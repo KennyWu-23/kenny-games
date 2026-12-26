@@ -2784,8 +2784,8 @@
   let atkEnd = -9;
   function heroPose(st, p) {
     if (p.pose) return p.pose; // 文件用：直接指定哪個動作的第幾格
-    if (st.hold || (st.fishing && st.fishing.phase === 'caught')) return p.hero ? ['idle', Math.floor(st.t * 8) % 32] : ['hold', Math.floor(st.t * 10) % 16]; // 舉起寶物、釣到的魚
-    const a = heroPose0(st, p); return p.hero ? a : G.heroGait(st, a[0], a[1]);
+    if (st.hold || (st.fishing && st.fishing.phase === 'caught')) return ['hold', Math.floor(st.t * 10) % 16]; // 舉起寶物、釣到的魚
+    return G.heroGait(st, ...heroPose0(st, p));
   }
   function heroPose0(st, p) {
     const t = st.t, w = Math.floor(p.walk * 2), fi = st.fishing; if (p.atk > 0) atkEnd = t; if (atkEnd > t) atkEnd = -9;
@@ -2803,7 +2803,7 @@
     const D = DIRS[p.dir], [mn, mi] = heroPose(st, p), charging = p.chg && p.atk <= 0;
     let wA = null, show = st.hold || mn === 'hold' ? 0 : p.dir; // 舉起寶物時面向畫面。旋轉斬：月牙繞身一圈（逆時針），角色跟著轉向
     if (p.whirl > 0) { wA = p.whirlA - (1 - p.whirl / p.whirlMax) * Math.PI * 2; const q = ((Math.round(wA / (Math.PI / 2)) % 4) + 4) % 4; show = [3, 0, 2, 1][q]; }
-    const F = G.heroMove(p.hero, show, mn, mi), [ax, ay] = F.at, P = G.paint, lit = shade || F.lit ? F.im : P.relight(F.im), im2 = p.dk && !shade ? P.dark(lit) : lit;
+    const F = G.heroMove(p.hero, show, mn, mi), [ax, ay] = F.at, P = G.paint, im2 = p.dk && !shade ? P.dark(F.im) : F.im;
     if (p.atk > 0 || p.pole) { x += D[0] * F.go / 2; y += D[1] * F.go * 0.3; } // 打出去時整個人往前踏一小步
     if (shade) { ctx.drawImage(im2, x - ax, y - ay); return; }
     const hand = F.hand ? [x + F.hand[0] / 2, y + F.hand[1] / 2] : [x + D[0] * 4, y - 11], hx = hand[0], hy = hand[1], len = p.hero === 0 ? 22 : 18;
@@ -2820,17 +2820,16 @@
       }
       if (wA !== null) { stick(p.hero, Math.atan2(Math.sin(wA) * 0.8, Math.cos(wA)), hx, hy, 44); return grip(); } // 旋轉斬：武器跟著月牙轉一圈
       if (p.atk > 0) { const an = arcOf(p)[1]; stick(p.hero, Math.atan2(Math.sin(an) * 0.8, Math.cos(an)), hx, hy, 48); return grip(); }
-      if (charging && p.hero === 0 && F.hand) { stick(0, Math.atan2(D[1], D[0]), hx, hy, len * 2); grip(); } // 集氣：悟空把棍子往面向的方向伸出去
+      if (charging && F.hand) { stick(p.hero, Math.atan2(D[1], D[0]), hx, hy, len * 2); grip(); } // 集氣：把武器往面向的方向伸出去
     };
     const glow = () => {
       if (!charging || p.chargeK <= 0.15) return;
       const g = GLOW[p.hero][p.chargeK >= 1 ? 1 : 0][Math.floor(st.t * 20) % 2];
-      if (p.hero === 0) ctx.drawImage(g, hx + D[0] * (len + 1) - 7, hy + D[1] * (len + 1) - 7);
-      else ctx.drawImage(g, hx + D[0] * 7 - 7, hy + D[1] * 7 - 7); // 小龍女的光點拿在手前方
+      ctx.drawImage(g, hx + D[0] * (len + 1) - 7, hy + D[1] * (len + 1) - 7);
     };
-    const back = (wA !== null ? show : p.dir) === 1 || F.under; if (back) { weapon(); glow(); }
+    const back = (wA !== null ? show : p.dir) === 1 || F.under; if (back) weapon();
     ctx.drawImage(im2, x - ax, y - ay);
-    if (!back) { weapon(); glow(); }
+    if (!back) weapon(); glow(); // 光點畫在最前面，不會被頭擋住
     if (wA !== null) {
       const C = CRESCENT[p.hero], idx = ((Math.round(wA / (Math.PI * 2) * 16) % 16) + 16) % 16, prev = (idx + 1) % 16;
       ctx.globalAlpha = 0.35; ctx.drawImage(C[prev], x - 32, y - 14 - 32); ctx.globalAlpha = 1;

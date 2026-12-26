@@ -3869,7 +3869,7 @@
     bx.fillStyle = '#0a0a20'; bx.fillRect(MX - 3.5, MY - 3.5, MW + 7, MH + 7); bx.strokeStyle = '#8a92b8'; bx.lineWidth = 1; bx.strokeRect(MX - 3, MY - 3, MW + 6, MH + 6); bx.strokeStyle = '#4a5080'; bx.lineWidth = 0.6; bx.strokeRect(MX - 1.4, MY - 1.4, MW + 2.8, MH + 2.8);
     const g = bx.createLinearGradient(0, MY, 0, MY + MH); g.addColorStop(0, '#10143c'); g.addColorStop(1, '#0c0e2c'); bx.fillStyle = g; bx.fillRect(MX, MY, MW, MH); bx.fillStyle = 'rgba(120,140,220,0.07)'; for (let x = 8; x < MW; x += 8) bx.fillRect(MX + x, MY, 0.4, MH); for (let y = 8; y < MH; y += 8) bx.fillRect(MX, MY + y, MW, 0.4);
   }
-  function mapHead(x, y, s) { const F = G.heroMove(st.p.hero, 0, 'idle', 0), im = F.lit ? F.im : G.paint.relight(F.im), f = im.height / G.ih(im), w = G.iw(im), h = F.chin || 27; s = (s || 1) * 11.3 / h; bx.imageSmoothingEnabled = false; bx.save(); bx.beginPath(); bx.rect(x - w, y - h * s, w * 2, h * s); bx.clip(); bx.drawImage(im, x - w * s / 2, y - h * s, w * s, im.height / f * s); bx.restore(); } // 地圖上的主角：只畫頭
+  function mapHead(x, y, s) { const F = G.heroMove(st.p.hero, 0, 'idle', 0), im = F.im, f = im.height / G.ih(im), w = G.iw(im), h = F.chin; s = (s || 1) * 11.3 / h; bx.imageSmoothingEnabled = false; bx.save(); bx.beginPath(); bx.rect(x - w, y - h * s, w * 2, h * s); bx.clip(); bx.drawImage(im, x - w * s / 2, y - h * s, w * s, im.height / f * s); bx.restore(); } // 地圖上的主角：只畫頭
   // 大地圖：每一區一張小風景，去過的才亮
   const VIEW = ['#1c4438 #5e823c #d0c45c #c03a30 #ffc860', '#0e2a30 #1e5a4c #4e8c5a #a8c890 #eef4d0', '#3a1c2c #8a3c34 #d07840 #4a90a0 #f0b468', '#160e1e #46323e #a82410 #f0540c #ffd060', '#28305e #4c6ca8 #8cb8d8 #d8ecf0 #ffe0c8', '#0e1424 #26344e #4a5c74 #3ad8b0 #c8ffe8', '#4a2c30 #a86c3c #e0ac5c #3a9a98 #f8e0a0', '#1a1c3c #3e4470 #7a7cb0 #f0e060 #b8c0e8', '#141e1c #34503a #6a7a40 #a060c0 #b8c89a', '#241c18 #5a4632 #a08050 #e0a03a #e0c89a', '#7a90cc #b8ccf0 #f0f6ff #f0c860 #ffe4d0'], viewIm = {};
   function viewOf(i) {
@@ -4067,7 +4067,7 @@
     return { map: 'hub', grid: d.base, mw: d.w, mh: d.h, ents: [], cam: { x: cx, y: cy }, t: st.t, p: null };
   }
   // 主角的大圖（像素圖放大 k 倍；x、y 是腳底中心；go＝走路，不然就是站著）
-  function bigHero(h, dir, go, x, y, k) { bx.imageSmoothingEnabled = false; const F = go ? G.heroMove(h, dir, 'walk', h ? Math.floor(st.t * 12) % 8 : Math.floor(st.t * 24) % 12) : G.heroMove(h, dir, 'idle', Math.floor(st.t * 8) % 32), im = F.lit ? F.im : G.paint.relight(F.im), [ax, ay] = F.at, s = k / G.K; bx.drawImage(im, x - ax * s, y - ay * s, G.iw(im) * s, G.ih(im) * s); }
+  function bigHero(h, dir, go, x, y, k) { bx.imageSmoothingEnabled = false; const F = go ? G.heroMove(h, dir, 'walk', Math.floor(st.t * 24) % 12) : G.heroMove(h, dir, 'idle', Math.floor(st.t * 8) % 32), im = F.im, [ax, ay] = F.at, s = k / G.K; bx.drawImage(im, x - ax * s, y - ay * s, G.iw(im) * s, G.ih(im) * s); }
   function drawTitle() {
     present(G.world.draw(sceneState(170 + Math.sin(st.t * 0.15) * 30, 120 + Math.cos(st.t * 0.11) * 12)));
     const g = bx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(8,6,30,0.62)'); g.addColorStop(0.45, 'rgba(8,6,30,0.12)'); g.addColorStop(1, 'rgba(8,6,30,0.5)');

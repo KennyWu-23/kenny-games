@@ -2,7 +2,7 @@
 // 悟空（猴王版，2026-12-26 定案）：不是一格一格畫死的圖，而是一副「骨架」——每個姿勢是一組關節數字，
 // 畫的時候才把手腳、身體、頭、尾巴接上去，所以全身每一格都會動，中間的姿勢可以自動算出來。
 // 造型：棕毛、桃心臉、大圓耳、金箍（前面有兩個雲頭）、紅短衫金邊、虎皮裙、翠綠腰帶、長尾巴。
-// 圖自己打好光（F.lit），不用再經過 paint.js 的 relight。側面只畫朝右，朝左翻過去；武器永遠在右手，所以拿武器的動作左右是兩套不同的圖。
+// 圖自己打好光，不用再經過 paint.js 的 relight。側面只畫朝右，朝左翻過去；武器永遠在右手，所以拿武器的動作左右是兩套不同的圖。
 (function () {
   const W = 120, H = 112, AX = 60, AY = 102, TAU = Math.PI * 2, rgb = G.rgb; // 畫布大小、腳底中心
   const R = s => s.split(' ').map(rgb), lerp = (a, b, k) => a + (b - a) * k, clamp = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -227,7 +227,7 @@
   const step = (t, st, li, fs) => { const a = cyc(FOOT, t), b = cyc(FOOT, t + 0.5); return { near: [a[0] * st + fs, a[1] * li, a[2] * 0.5], far: [b[0] * st + fs, b[1] * li, b[2] * 0.5], fs }; };
   const guard = (i, a) => { const j = i % 2 * 0.6; return { up: -2.8 + Math.sin(a) * 0.3, lag: -2.4, lean: 0.12, hip: 0.5, near: [-6.5, 0, 0], far: [6, 0, 0], reach: 1.1, hN: [11, -22 + j], hF: [18, -22.4 + j], wind: 0.5, sp: 2.6, vy: Math.sin(a * 2) * 0.5, fr: [[-12, -15 + j], [5, -20 + j]], bk: [[10, -29 + j], [-9, -23]] }; };
   // 每一格＝[姿勢, 表情等, 朝左時要換掉的數字]。武器永遠在右手：朝右時右手靠近畫面，朝左時右手在遠側（畫在身體後面）
-  const MOVES = {
+  const moves = WALK => ({
     atk: [mix(A0, AW, 0.6), AW, mix(AW, AH, 0.4), AH, mix(AH, AF, 0.55), AF, mix(AF, AH, 0.1), mix(AF, A0, 0.5), mix(AF, A0, 0.85)].map((P, i) => [P, { ph: i * 0.5, face: i > 1 && i < 7 ? 'shout' : 0 }, { under: 1, hN: P.hF, hF: P.hN, near: P.far, far: P.near }]),
     chg: mk(12, (i, a) => [POSE(guard(i, a)), { ph: a, face: 0 }, { under: 1, hN: [7, -22 + i % 2 * 0.6], hF: [16, -23 + i % 2 * 0.6] }]), // 集氣：蹲穩、棍子往前指，毛和腰帶被氣流吹起來
     // 邊走邊集氣：腳步和身體跟平常走路一樣，右手把棍子穩穩往前指，左手照走路的節奏擺動
@@ -237,34 +237,41 @@
     reel: mk(6, (i, a) => { const j = i % 3 ? 1 : 0; return [POSE({ up: -3 - j * 0.5, lag: -2.6, lean: -0.3, hip: -3, near: [4, 0, -0.3], far: [9, 0, -0.3], hN: [9, -26 - j], hF: [6, -23 - j], wind: 0.2, sp: 3, tw: 1, hdx: -1, fr: [[-7, -23 - j], [1, -24 - j]], bk: [[10, -27 - j], [4, -25 - j]] }), { ph: a, face: 'shout' }]; }), // 上鉤：往後仰，兩手用力拉
     hurt: [0, 1].map(i => [POSE({ up: i ? -1.6 : 0.8, lag: i ? -1 : 0, lean: i ? -0.2 : -0.34, hip: i ? -2 : -3, near: [i ? -3 : 4, i ? 0 : -3, -0.4], far: [i ? 5 : 8, i ? 0 : -1, -0.3], reach: 1.2, hN: [i ? 12 : 13, i ? -22 : -26], hF: [i ? 13 : 14, i ? -19 : -21], wind: 0.35, vy: 0.8, sp: 2.4, hdx: -1.5, tw: i ? -1 : 1, ti: i ? -1.4 : 1.6, fr: [[-17, i ? -26 : -36], [17, i ? -26 : -36]], bk: [[17, i ? -26 : -36], [-17, i ? -26 : -36]] }), { ph: i * 2, face: 'ouch' }]), // 被打到：往後彈、兩手揚起
     hold: mk(16, (i, a) => [POSE({ up: -0.4 + Math.sin(a) * 0.7, lag: -0.4 + Math.sin(a - 0.6) * 0.8, sp: 1.6, reach: 2.2, hN: [3, -52], hF: [6, -52], fr: [[-15, -60 - Math.sin(a) * 0.7], [15, -60 - Math.sin(a) * 0.7]], bk: [[17, -52], [-17, -52]] }), { ph: a, face: 'happy' }]) // 舉起寶物：兩手高舉、開心地笑
-  };
+  });
 
   // ───── 接進遊戲 ─────
   // 走路和站著另外算：walk／dash 12 格一輪；walk1、walk2 是起步和停下的中間姿勢（1/3、2/3）；idle 32 格
-  const NW = 12, NI = 32, GAIT = { idle: [0, WALK], walk1: [1 / 3, WALK], walk2: [2 / 3, WALK], walk: [1, WALK], dash: [1, DASH] };
+  const NW = 12, NI = 32;
   const GO = [-1.2, -2, 0.8, 5, 6.1, 7, 6.8, 3.5, 1.05], GRIP = { atk: 1, chg: 1, chgw: 1, fish: 1, reel: 1 }; // 揮棍時整個人往前踏幾點；哪些動作手上拿著東西
-  function make(d, name, i) {
-    const v = d === 3 ? 2 : d, G0 = GAIT[name]; let pen, under = false;
-    if (G0) {
-      const [k, B] = G0, w = k ? i : 0, s = k ? 0 : i, a = run(w / NW, B), b = idle((s % 16) / 16, B), P = k >= 1 ? a : k <= 0 ? b : mix(b, a, k);
-      pen = draw(v, B, P, { ph: k > 0.5 ? w / NW * TAU : s / NI * TAU * 2, sway: k > 0.5 ? Math.sin(w / NW * TAU - 0.9) * 1.2 * B.mo : Math.sin(s / 16 * TAU - 1) * 0.8, blink: k < 0.5 && (s === 12 || s === 27) });
-    } else { const [P0, o, left] = MOVES[name][i], P = d === 2 && left ? Object.assign({}, P0, left) : P0; under = !!P.under && d > 1; pen = draw(v, WALK, P, o); }
-    const F = pen.done(d === 2), h = GRIP[name] && pen.hand; F.lit = true; F.under = under; F.go = name === 'atk' ? GO[i] : 0; F.chin = F.at[1] - 16.5; // chin：頭頂到下巴多高（地圖上只畫頭）
-    if (h) F.hand = [Math.round(d === 2 ? -h[0] : h[0]), Math.round(h[1])]; return F;
+  // 把「怎麼畫」和「怎麼走」組成一個主角：draw(方向, 身材, 姿勢, 其他)；cad＝平常走路、衝刺一輪幾秒
+  function hero(draw, WALK, DASH, cad, chin) {
+    const MOVES = moves(WALK), GAIT = { idle: [0, WALK], walk1: [1 / 3, WALK], walk2: [2 / 3, WALK], walk: [1, WALK], dash: [1, DASH] }, store = {};
+    const make = (d, name, i) => {
+      const v = d === 3 ? 2 : d, G0 = GAIT[name]; let pen, under = false;
+      if (G0) {
+        const [k, B] = G0, w = k ? i : 0, s = k ? 0 : i, a = run(w / NW, B), b = idle((s % 16) / 16, B), P = k >= 1 ? a : k <= 0 ? b : mix(b, a, k);
+        pen = draw(v, B, P, { act: name, ph: k > 0.5 ? w / NW * TAU : s / NI * TAU * 2, sway: k > 0.5 ? Math.sin(w / NW * TAU - 0.9) * 1.2 * B.mo : Math.sin(s / 16 * TAU - 1) * 0.8, blink: k < 0.5 && (s === 12 || s === 27) });
+      } else { const [P0, o, left] = MOVES[name][i], P = d === 2 && left ? Object.assign({}, P0, left) : P0; under = !!P.under && d > 1; pen = draw(v, WALK, P, Object.assign({ act: name, left: d === 2 }, o)); }
+      const F = pen.done(d === 2), h = GRIP[name] && pen.hand; F.under = under; F.go = name === 'atk' ? GO[i] : 0; F.chin = F.at[1] - chin; // chin：頭頂到下巴多高（地圖上只畫頭）
+      if (h) F.hand = [Math.round(d === 2 ? -h[0] : h[0]), Math.round(h[1])]; return F;
+    };
+    const get = (d, name, i) => { const k = d + name + '_' + i; return store[k] || (store[k] = make(d, name, i)); };
+    get.cad = cad; get.size = Object.assign({ idle: NI, walk: NW, walk1: NW, walk2: NW, dash: NW }, Object.fromEntries(Object.entries(MOVES).map(([k, v]) => [k, v.length]))); return get;
   }
-  const store = {}, girl = G.heroMove, SIZE = Object.assign({ idle: NI, walk: NW, walk1: NW, walk2: NW, dash: NW }, Object.fromEntries(Object.entries(MOVES).map(([k, v]) => [k, v.length])));
-  // 回傳 { im, at: 腳底中心在圖上的位置, hand: 握武器的手（相對腳底中心，像素）, go, under: 武器畫在身體後面, lit: 已經打好光 }
-  G.heroMove = (h, d, name, i) => { if (h) return girl(h, d, name, i); const k = d + name + '_' + i; return store[k] || (store[k] = make(d, name, i)); };
+  // 用骨架畫的主角：RIGGED[角色]。回傳 { im, at: 腳底中心在圖上的位置, hand: 握武器的手（相對腳底中心，像素）, go, under: 武器畫在身體後面, chin: 頭頂到下巴多高 }
+  const RIGGED = G.rigged = [hero(draw, WALK, DASH, [0.5, 0.3], 16.5)]; // 小龍女在 girl.js 加進來
+  G.heroMove = (h, d, name, i) => RIGGED[h](d, name, i);
+  G.rig = { Pen, AX, AY, TAU, R, lerp, clamp, mix, dim, ik, spike, hero }; // 給其他主角共用
   // 走路的格子照時間走，不照移動距離：起步、停下各約 0.11 秒的過渡，衝刺換成小跑。同一個時間點呼叫好幾次（畫影子、畫人）結果一樣
   let mv = 0, wt = 0, last = 0;
   G.heroGait = (st, name, i) => {
     const t = st.t, dt = clamp(t - last, 0, 0.1), go = name === 'walk'; last = t; if (!go && name !== 'idle') return [name, i];
     mv = clamp(mv + (go ? dt : -dt) / 0.11, 0, 1); if (mv > 0) wt += dt; else wt = 0.47; // 0.47：下一次起步從後腳要離地的那一格開始
-    const dash = go && st.p.dash, q = Math.round(mv * 3), w = Math.floor(wt / (dash ? 0.3 : 0.5) * NW) % NW; return dash ? ['dash', w] : q === 0 ? ['idle', i] : [q === 3 ? 'walk' : 'walk' + q, w];
+    const dash = go && st.p.dash, cad = RIGGED[st.p.hero].cad, q = Math.round(mv * 3), w = Math.floor(wt / cad[dash ? 1 : 0] * NW) % NW; return dash ? ['dash', w] : q === 0 ? ['idle', i] : [q === 3 ? 'walk' : 'walk' + q, w];
   };
   // 開場後趁空檔先畫好，第一次做某個動作時才不會頓一下（沒畫到的，用到時會馬上畫）
   G.warmHero = () => {
-    const L = []; for (const n of ['idle', 'walk', 'walk1', 'walk2', 'atk', 'chg', 'chgw', 'dash', 'hurt', 'push', 'hold', 'fish', 'reel']) for (let i = 0; i < SIZE[n]; i++) for (let d = 0; d < 4; d++) L.push([d, n, i]);
-    const idle = window.requestIdleCallback ? f => requestIdleCallback(f, { timeout: 400 }) : f => setTimeout(f, 40), go = q => { do { const a = L.shift(); if (!a) return; G.heroMove(0, ...a); } while (q && q.timeRemaining && q.timeRemaining() > 6); idle(go); }; setTimeout(() => idle(go), 300);
+    const L = []; for (const n of ['idle', 'walk', 'walk1', 'walk2', 'atk', 'chg', 'chgw', 'dash', 'hurt', 'push', 'hold', 'fish', 'reel']) for (let h = 0; h < 2; h++) for (let i = 0; i < RIGGED[h].size[n]; i++) for (let d = 0; d < 4; d++) L.push([h, d, n, i]);
+    const idle = window.requestIdleCallback ? f => requestIdleCallback(f, { timeout: 400 }) : f => setTimeout(f, 40), go = q => { do { const a = L.shift(); if (!a) return; G.heroMove(...a); } while (q && q.timeRemaining && q.timeRemaining() > 6); idle(go); }; setTimeout(() => idle(go), 300);
   };
 })();
