@@ -11,20 +11,6 @@
   const put = (d, w, h, hd) => { const c = G.mk(w, h); c.getContext('2d').putImageData(new ImageData(d, w, h), 0, 0); if (hd) c.hd = hd; return c; };
 
   // ───────────── 重新打光 ─────────────
-  // 人物（主角、村民）：背光面、頭壓在身上的影子、受光側的亮邊
-  function relight(im) {
-    const w = im.width, h = im.height, s = raw(im).data, d = new Uint8ClampedArray(s), z = (im.hd || 1) / 2, chin = 37 * z, op = (x, y) => x >= 0 && y >= 0 && x < w && y < h && s[(y * w + x) * 4 + 3] > 0;
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      const i = (y * w + x) * 4; if (!s[i + 3]) continue;
-      if (!op(x - 1, y) || !op(x + 1, y) || !op(x, y - 1) || !op(x, y + 1)) { d[i] = s[i] * 0.8; d[i + 1] = s[i + 1] * 0.74; d[i + 2] = s[i + 2] * 0.95; continue; }
-      let far = 0; for (let k = 1; k <= 8; k++) if (op(x + k, y)) far++; else break;
-      let k = far < 3 ? 0.56 : far < 6 ? 0.74 : 1; if (y > chin && y <= chin + 5 && Math.abs(x - w / 2) < 11 - (y - chin)) k = Math.min(k, 0.6); if (y > h * 0.8) k *= 0.88;
-      if (k < 1) { d[i] = s[i] * k; d[i + 1] = s[i + 1] * (k * 0.98); d[i + 2] = s[i + 2] * (k + (1 - k) * 0.34); }
-      else if (!op(x - 2, y - 1) || !op(x - 1, y - 2)) { d[i] = s[i] * 1.12 + 34; d[i + 1] = s[i + 1] * 1.08 + 26; d[i + 2] = s[i + 2] + 8; }
-      else { d[i] = s[i] * 1.03 + 3; d[i + 2] = s[i + 2] * 0.94; }
-    }
-    return put(d, w, h, im.hd);
-  }
   // 妖怪：離輪廓越遠當成越鼓，推出每一點的朝向，再用左上的光算亮暗；線條、五官、顏色都不動
   function enhance(im) {
     const w = im.width, h = im.height, d = raw(im).data, n = w * h, D = new Float32Array(n), on = (x, y) => x >= 0 && y >= 0 && x < w && y < h && d[(y * w + x) * 4 + 3] > 200, at = (x, y) => x < 0 || y < 0 || x >= w || y >= h ? 0 : D[y * w + x];
@@ -46,7 +32,7 @@
   const memo = fn => { const M = new WeakMap(); return im => { let r = M.get(im); if (!r) M.set(im, r = fn(im)); return r; }; };
   const small = im => im.width < 12 || im.height < 12 || !im.getContext;
   G.paintRaw = raw;
-  const T = G.paint = { relight: memo(relight), enhance: memo(im => small(im) ? im : enhance(im)), white: memo(im => tint(im, '#fff')), dark: memo(im => tint(im, '#1c1c50', 0.4)), tint, ramp, pick, mixc, cl, lerp };
+  const T = G.paint = { enhance: memo(im => small(im) ? im : enhance(im)), white: memo(im => tint(im, '#fff')), dark: memo(im => tint(im, '#1c1c50', 0.4)), tint, ramp, pick, mixc, cl, lerp };
 
   // ───────────── 畫圖時換上打光後的圖、加上補格的變形 ─────────────
   // G.skin：畫這個角色期間，每張圖都先換成打光過的；G.pose：以腳底為中心壓扁、拉長、傾斜，尾巴下襬慢半拍

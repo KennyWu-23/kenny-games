@@ -2222,12 +2222,12 @@
     if (stun && !e.dying) { ctx.globalCompositeOperation = 'lighter'; for (let i = 0; i < 6; i++) { const a = st.t * 13 + i * 1.05, r = 20 + Math.sin(st.t * 21 + i) * 6; ctx.strokeStyle = i & 1 ? 'rgba(255,246,160,0.8)' : 'rgba(140,210,255,0.8)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * r, y - 26 + Math.sin(a) * r * 0.7); ctx.lineTo(x + Math.cos(a + 0.2) * (r + 8), y - 26 + Math.sin(a + 0.2) * (r + 8) * 0.7); ctx.stroke(); } ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = 'rgba(80,80,90,0.55)'; for (const [dx, dy] of drums()) { const u = (st.t * 0.8 + dx * 0.01) % 1; ctx.beginPath(); ctx.ellipse(dx + Math.sin(u * 6) * 3, dy - 6 - u * 16, 3 + u * 4, 2.5 + u * 3, 0, 0, Math.PI * 2); ctx.fill(); } }
     if (e.state === 'bonk') stars(x, y - 66, e.t);
   }
-  // 畫一個角色：人物用打光過的圖；妖怪再加上補格的動作（蠕動、飄、踏步、拍翅膀、出手前蹲低、挨打壓扁）
+  // 畫一個角色：鎮上人物的圖自己打好光，走進樹蔭才變暗；妖怪換成打光過的圖，再加上補格的動作（蠕動、飄、踏步、拍翅膀、出手前蹲低、挨打壓扁）
   const PEOPLE = { npc: 1 }, PLAIN = { fx: 1, shot: 1, pick: 1, puddle: 1, wave: 1 };
   function drawEnt(st, e, x, y, shade) {
     if (PLAIN[e.type] || (!e.enemy && !PEOPLE[e.type] && e.type !== 'dclone')) return drawEnt0(st, e, x, y);
     const P = G.paint, hit = !e.boss && e.flash > 0.13 || e.boss && e.flash > 0.27;
-    G.skin = shade ? im => im : hit ? P.white : e.enemy || e.type === 'dclone' ? P.enhance : e.dk ? im => P.dark(P.relight(im)) : P.relight; if (!shade && e.enemy) { const f = G.skin; G.skin = im => { e.im0 = im; return f(im); }; } G.pose = shade ? e.pose0 : e.enemy && !e.boss ? P.mobPose(e, x, y, st.t) : null; G.skinTop = 1e9;
+    G.skin = shade ? im => im : hit ? P.white : e.enemy || e.type === 'dclone' ? P.enhance : e.dk ? P.dark : null; if (!shade && e.enemy) { const f = G.skin; G.skin = im => { e.im0 = im; return f(im); }; } G.pose = shade ? e.pose0 : e.enemy && !e.boss ? P.mobPose(e, x, y, st.t) : null; G.skinTop = 1e9;
     if (!shade) e.pose0 = G.pose; else if (G.pose) G.pose = Object.assign({}, G.pose, { x, y });
     try { drawEnt0(st, e, x, y); } finally { G.skin = null; G.pose = null; }
     if (!shade && e.w0 != null && e.enemy && !e.boss) bang(x, Math.max(y - 60, G.skinTop) - 3, st.t - e.w0); // 要出手了：頭上跳出驚嘆號
@@ -2237,7 +2237,7 @@
     const S = G.spr;
     const put = (im, ax, ay) => ctx.drawImage(im, x - ax, y - ay);
     switch (e.type) {
-      case 'npc': { const im = S.npc[e.spr][Math.floor(e.t * 1.6) % 2]; put(im, 14, G.ih(im) - 1); break; }
+      case 'npc': { const F = G.npc(e.spr, e.t); put(F.im, F.at[0], F.at[1]); break; }
       case 'sign': put(once('sign', sign), 13, 29); break;
       case 'chest': { const im = S.chest[e.open ? 1 : 0]; put(im, G.iw(im) >> 1, G.ih(im) - 2); break; }
       case 'pot': { const im = S.pot[e.grey ? 1 : 0]; put(im, 10, G.ih(im) - 2); break; }

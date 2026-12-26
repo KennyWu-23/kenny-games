@@ -2,7 +2,7 @@
 // 悟空（猴王版，2026-12-26 定案）：不是一格一格畫死的圖，而是一副「骨架」——每個姿勢是一組關節數字，
 // 畫的時候才把手腳、身體、頭、尾巴接上去，所以全身每一格都會動，中間的姿勢可以自動算出來。
 // 造型：棕毛、桃心臉、大圓耳、金箍（前面有兩個雲頭）、紅短衫金邊、虎皮裙、翠綠腰帶、長尾巴。
-// 圖自己打好光，不用再經過 paint.js 的 relight。側面只畫朝右，朝左翻過去；武器永遠在右手，所以拿武器的動作左右是兩套不同的圖。
+// 圖自己打好光，不用再經過 paint.js。側面只畫朝右，朝左翻過去；武器永遠在右手，所以拿武器的動作左右是兩套不同的圖。
 (function () {
   const W = 120, H = 112, AX = 60, AY = 102, TAU = Math.PI * 2, rgb = G.rgb; // 畫布大小、腳底中心
   const R = s => s.split(' ').map(rgb), lerp = (a, b, k) => a + (b - a) * k, clamp = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -269,9 +269,9 @@
     mv = clamp(mv + (go ? dt : -dt) / 0.11, 0, 1); if (mv > 0) wt += dt; else wt = 0.47; // 0.47：下一次起步從後腳要離地的那一格開始
     const dash = go && st.p.dash, cad = RIGGED[st.p.hero].cad, q = Math.round(mv * 3), w = Math.floor(wt / cad[dash ? 1 : 0] * NW) % NW; return dash ? ['dash', w] : q === 0 ? ['idle', i] : [q === 3 ? 'walk' : 'walk' + q, w];
   };
-  // 開場後趁空檔先畫好，第一次做某個動作時才不會頓一下（沒畫到的，用到時會馬上畫）
+  // 開場後趁空檔先畫好（主角的站立和走路 → 鎮上人物 → 主角的其他動作），第一次做某個動作時才不會頓一下（沒畫到的，用到時會馬上畫）
   G.warmHero = () => {
-    const L = []; for (const n of ['idle', 'walk', 'walk1', 'walk2', 'atk', 'chg', 'chgw', 'dash', 'hurt', 'push', 'hold', 'fish', 'reel']) for (let h = 0; h < 2; h++) for (let i = 0; i < RIGGED[h].size[n]; i++) for (let d = 0; d < 4; d++) L.push([h, d, n, i]);
-    const idle = window.requestIdleCallback ? f => requestIdleCallback(f, { timeout: 400 }) : f => setTimeout(f, 40), go = q => { do { const a = L.shift(); if (!a) return; G.heroMove(...a); } while (q && q.timeRemaining && q.timeRemaining() > 6); idle(go); }; setTimeout(() => idle(go), 300);
+    const L = []; for (const n of ['idle', 'walk', 'npc', 'walk1', 'walk2', 'atk', 'chg', 'chgw', 'dash', 'hurt', 'push', 'hold', 'fish', 'reel']) if (n === 'npc') L.push(...G.npcJobs); else for (let h = 0; h < 2; h++) for (let i = 0; i < RIGGED[h].size[n]; i++) for (let d = 0; d < 4; d++) L.push(() => G.heroMove(h, d, n, i));
+    const idle = window.requestIdleCallback ? f => requestIdleCallback(f, { timeout: 400 }) : f => setTimeout(f, 40), go = q => { do { const a = L.shift(); if (!a) return; a(); } while (q && q.timeRemaining && q.timeRemaining() > 6); idle(go); }; setTimeout(() => idle(go), 300);
   };
 })();

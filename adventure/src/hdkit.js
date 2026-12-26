@@ -1,8 +1,8 @@
-// 精緻像素圖（2 倍密度）的畫圖工具：鎮上人物、妖怪、魔王、道具、場景物件共用。主角另外用骨架畫（monkey.js、girl.js）。
+// 精緻像素圖（2 倍密度）的畫圖工具：妖怪、魔王、道具、場景物件共用。主角和鎮上人物另外用骨架畫（monkey.js、girl.js、npcs.js）。
 // 每個部位用佔位字元畫形狀，再用 tone() 依位置上明暗；分層疊起來做影格。
 (function () {
-  const W = 56, H = 72, FOOT = 70;
-  const blank = (w, h) => [...Array(h || H)].map(() => Array(w || W).fill('.')); // 格子大小預設 56x72（主角），其他圖可以自訂
+  const W = 56, H = 72;
+  const blank = (w, h) => [...Array(h || H)].map(() => Array(w || W).fill('.')); // 格子大小預設 56x72，其他圖可以自訂
   const get = (g, x, y) => x >= 0 && y >= 0 && y < g.length && x < g[0].length ? g[y][x] : '.';
   const set = (g, x, y, c) => { x = Math.round(x); y = Math.round(y); if (c && c !== '.' && x >= 0 && y >= 0 && y < g.length && x < g[0].length) g[y][x] = c; };
   function ell(g, cx, cy, rx, ry, c, clip) { for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++) if (((x + 0.5 - cx) / rx) ** 2 + ((y + 0.5 - cy) / ry) ** 2 <= 1 && (!clip || clip(x, y))) set(g, x, y, typeof c === 'function' ? c(x, y) : c); }
@@ -35,33 +35,12 @@
       g[y][x] = R[Math.max(0, Math.min(R.length - 1, k))];
     }
   }
-  const radial = (cx, cy, n) => (x, y) => Math.floor(Math.atan2(x - cx, y - cy) * n) !== Math.floor(Math.atan2(x + 1 - cx, y - cy) * n);
   // 色票：每種材質一條色階，自動配字元
   function mats(def) {
     const pool = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'; let k = 0; const pal = {}, M = {};
     for (const [name, v] of Object.entries(def)) { const cols = v.length === 1 || v[1] === 1 ? [G.rgb(v[0])] : G.ramp(v[0], v[1], v[2]); let s = ''; for (const c of cols) { const ch = pool[k++]; pal[ch] = c; s += ch; } M[name] = s; }
     return { pal, M };
   }
-  // 對稱的工具（中線在 x = 28）
-  const mir = p => [56 - p[0], p[1]];
-  const sR = (g, y0, y1, hw, c) => spans(g, y0, y1, y => { const w = typeof hw === 'function' ? hw(y) : hw; return [28 - w, 27 + w]; }, c);
-  const sE = (g, dx, cy, rx, ry, c, clip) => { ell(g, 28 - dx, cy, rx, ry, c, clip); ell(g, 28 + dx, cy, rx, ry, c, clip); };
-  const sT = (g, a, b, c, ch) => { tri(g, a, b, c, ch); tri(g, mir(a), mir(b), mir(c), ch); };
-  const sP = (g, pts, r0, r1, c) => { path(g, pts, r0, r1, c); path(g, pts.map(mir), r0, r1, c); };
-  const sL = (g, x0, y0, x1, y1, c, th) => { line(g, x0, y0, x1, y1, c, th); line(g, 55 - x0 - (th || 1) + 1, y0, 55 - x1 - (th || 1) + 1, y1, c, th); };
-  // 眼睛：左眼照畫，右眼左右翻；反光點兩眼都在同一側
-  function eyes(g, rows, x, y, map, hi) {
-    const w = Math.max(...rows.map(r => r.length)); stamp(g, x, y, rows, map);
-    const x2 = 56 - x - w; stamp(g, x2, y, rows.map(r => r.padEnd(w, '.').split('').reverse().join('')), map);
-    for (const [dx, dy] of hi || []) { set(g, x + dx, y + dy, map.w); set(g, x2 + dx, y + dy, map.w); }
-  }
-  const EYE = {
-    anime: { rows: ['EEEEEE', 'EiiiiE', 'EiIIiE', 'EIJJIE', 'EIJJIE', '.EEEE.'], hi: [[1, 1], [2, 1], [1, 2], [4, 4]] },
-    big: { rows: ['.EEEEEE', 'EEiiiiE', 'EiiIIiE', 'EiIIIiE', 'EIIJJIE', 'EIJJJIE', '.EEEEE.'], hi: [[2, 1], [3, 1], [2, 2], [5, 5]] },
-    sharp: { rows: ['EEEEEEE', '.EiiIJE', '..EIJE.', '...EE..'], hi: [[3, 1]] },
-    serene: { rows: ['.EEEEE', 'EEiIJE', '.EEEE.'], hi: [] },
-    glow: { rows: ['IJJJI', '.III.'], hi: [] }
-  };
   function render(g, pal) {
     const W = g[0].length, H = g.length, c = document.createElement('canvas'); c.width = W; c.height = H; const x2 = c.getContext('2d'), im = x2.createImageData(W, H);
     const put = (x, y, v) => { const i = (y * W + x) * 4; im.data[i] = v[0]; im.data[i + 1] = v[1]; im.data[i + 2] = v[2]; im.data[i + 3] = 255; };
@@ -73,8 +52,6 @@
     }
     x2.putImageData(im, 0, 0); c.hd = 2; c.px = im; return c;
   }
-  // 分層：每個部位畫在自己的格子上（各自上色），再帶位移疊回主格子
-  function lay(g, dx, dy, fn) { const t = blank(g[0].length, g.length); fn(t); for (let y = 0; y < g.length; y++) for (let x = 0; x < g[0].length; x++) if (t[y][x] !== '.') set(g, x + dx, y + dy, t[y][x]); }
-  // 繪圖工具給其他精緻像素圖（NPC 等）共用
-  G.hdkit = { W, H, blank, get, set, ell, tri, spans, line, path, stamp, tone, radial, mats, sR, sE, sT, sP, sL, eyes, EYE, render, lay, mir };
+  // 繪圖工具給其他精緻像素圖共用
+  G.hdkit = { blank, get, set, ell, tri, spans, line, path, stamp, tone, mats, render };
 })();
