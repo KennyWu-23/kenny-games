@@ -581,6 +581,20 @@
   function ask(pages, cb, choices, o) { say(pages, cb, Object.assign({ choices: choices || ['是', '否'], yesNo: !choices }, o)); }
   function talkTo(id) { st.talker = id; try { TALK[id](); } finally { st.talker = null; } }
   G.dev = { say, ask, talkTo, pickFish, loadMap, enterRoom, roomAt, loadSlot, spawn }; // 測試用：直接開對話、抽一條魚、換地圖、進房間
+  // 鎮民講話時轉向主角（一次轉四分之一圈），講完過一下再轉回正面；講話時遊戲其他東西是停的，只有正在講話的人繼續動
+  const RING = [0, 3, 1, 2]; // 下 → 右 → 上 → 左
+  function faceNpcs(dt) {
+    const p = st.p, d = st.dialog; if (!p) return;
+    for (const e of st.ents) {
+      if (e.type !== 'npc') continue;
+      if (d && d.who === e.id) { const dx = p.x - e.x, dy = p.y - e.y; e.want = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 3 : 2) : dy < 0 ? 1 : 0; e.back = 1.2; }
+      else if (!d && !st.list && !st.hold && e.want && (e.back -= dt) <= 0) e.want = 0;
+      if (d || st.list) e.t += dt;
+      if ((e.want || 0) === (e.face || 0)) { e.turn = 0; continue; } // 第一格馬上轉，後面每 0.08 秒轉一次
+      if ((e.turn = (e.turn || 0) - dt) > 0) continue; e.turn = 0.08;
+      const a = RING.indexOf(e.face || 0), k = (RING.indexOf(e.want || 0) - a + 4) % 4; e.face = RING[(a + (k === 3 ? 3 : 1)) % 4];
+    }
+  }
   function updateDialog(dt) {
     const d = st.dialog, len = d.pg[d.i].join('').length, before = Math.floor(d.n);
     d.n = Math.min(len, d.n + dt * 32);
@@ -4068,8 +4082,15 @@
   }
   // 主角的大圖（像素圖放大 k 倍；x、y 是腳底中心；go＝走路，不然就是站著）
   function bigHero(h, dir, go, x, y, k) { bx.imageSmoothingEnabled = false; const F = go ? G.heroMove(h, dir, 'walk', Math.floor(st.t * 24) % 12) : G.heroMove(h, dir, 'idle', Math.floor(st.t * 8) % 32), im = F.im, [ax, ay] = F.at, s = k / G.K; bx.drawImage(im, x - ax * s, y - ay * s, G.iw(im) * s, G.ih(im) * s); }
+  // 標題、選角後面的雲來鎮：開網頁時還沒畫好，先放深色底，畫好再慢慢淡入，選單不用等
+  let backT = -1;
+  function backdrop(x, y) {
+    if (!G.world.prep('hub', 9)) { bx.fillStyle = '#141230'; bx.fillRect(0, 0, W, H); return; }
+    if (backT < 0) backT = st.t; present(G.world.draw(sceneState(x, y)));
+    const a = 1 - (st.t - backT) / 0.6; if (a > 0) { bx.fillStyle = `rgba(20,18,48,${a})`; bx.fillRect(0, 0, W, H); }
+  }
   function drawTitle() {
-    present(G.world.draw(sceneState(170 + Math.sin(st.t * 0.15) * 30, 120 + Math.cos(st.t * 0.11) * 12)));
+    backdrop(170 + Math.sin(st.t * 0.15) * 30, 120 + Math.cos(st.t * 0.11) * 12);
     const g = bx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(8,6,30,0.62)'); g.addColorStop(0.45, 'rgba(8,6,30,0.12)'); g.addColorStop(1, 'rgba(8,6,30,0.5)');
     bx.fillStyle = g; bx.fillRect(0, 0, W, H);
     bigHero(0, 3, true, 62, 150, 2.5); bigHero(1, 2, true, 258, 150, 2.5);
@@ -4091,7 +4112,7 @@
     if (pressed.act) { sfx(784, 0.1); startFade(() => { st.flags = {}; st.slotI = null; st.asFull = false; st.p = newPlayer(st.heroSel); st.mode = 'intro'; st.intro = { t: 0 }; }); }
   }
   function drawSelect() {
-    present(G.world.draw(sceneState(160, 150)));
+    backdrop(160, 150);
     bx.fillStyle = 'rgba(10,8,30,0.6)'; bx.fillRect(0, 0, W, H);
     text('請選擇主角上場', 160, 16, { size: 14, align: 'center', color: '#ffe066' });
     for (let i = 0; i < 2; i++) {
@@ -4200,7 +4221,8 @@
     }
     st.t += dt; updateWeather(dt); if (st.toast) { st.toast.t -= dt; if (st.toast.t <= 0) st.toast = null; } if (st.asNote) { st.asNote.t -= dt; if (st.asNote.t <= 0) st.asNote = null; }
     if (st.banner && !st.dialog && !st.pause) { st.banner.t -= dt; if (st.banner.t <= 0) st.banner = null; } st.quake = Math.max(0, (st.quake || 0) - dt); st.hurtFx = Math.max(0, (st.hurtFx || 0) - dt);
-    if (st.fade) { const f = st.fade; f.t += dt; if (f.phase === 0 && f.t >= 0.3) { f.phase = 1; f.t = 0; f.cb(); } else if (f.phase === 1 && f.t >= 0.3) st.fade = null; return; }
+    if (st.fade) { const f = st.fade; f.t += dt; if (f.phase === 0 && f.t >= 0.3) { f.phase = 1; f.t = 0; f.cb(); } if (f.phase === 1) { f.wait = !G.world.prep(st.mode === 'play' && st.map || 'hub', 28); if (f.wait) f.t = 0; else if (f.t >= 0.3) st.fade = null; } return; } // wait：新地圖還沒畫好，先停在全黑、每格畫一點
+    if (st.mode === 'play') faceNpcs(dt);
     if (st.cfgUI) return updateCfg();
     if (st.slots) return updateSlots();
     if (st.book) { if (pressed.left || pressed.right) { st.bookPg = (st.bookPg || 0) ^ 1; sfx(660, 0.04); } if (pressed.act || pressed.esc) { st.book = false; sfx(440, 0.05); } return; }
@@ -4219,6 +4241,7 @@
   function draw() {
     texts.length = 0;
     sx.setTransform(1, 0, 0, 1, 0, 0); sx.fillStyle = '#0a0818'; sx.fillRect(0, 0, cv.width, cv.height);
+    if (st.fade && st.fade.wait) { sx.fillStyle = '#000'; sx.fillRect(0, 0, cv.width, cv.height); return; }
     sx.setTransform(S, 0, 0, S, 0, 0); sx.imageSmoothingEnabled = false;
     if (st.mode === 'title') drawTitle();
     else if (st.mode === 'select') drawSelect();
@@ -4234,10 +4257,19 @@
     flushText();
     if (st.fade) { const f = st.fade, a = f.phase === 0 ? f.t / 0.3 : 1 - f.t / 0.3; sx.fillStyle = `rgba(0,0,0,${Math.max(0, Math.min(1, a))})`; sx.fillRect(0, 0, cv.width, cv.height); }
   }
-  let last = 0;
+  // 離主角最近的那個出口：用每格畫面剩下的時間先把那一張地圖畫好（大迷宮要畫好幾秒，早點開始），換過去就不用等。開始畫就畫完，不會因為主角轉頭又重來
+  let ahead = null;
+  function bakeAhead(ms) {
+    if (st.mode !== 'play' || !st.p || st.fade) { ahead = null; return; }
+    if (!ahead) { const x = st.p.x / T, y = st.p.y / T; let best = 1e9; for (const e of G.maps[st.map].exits || []) { const d = Math.max(Math.abs(x - e.x - (e.w || 1) / 2), Math.abs(y - e.y - (e.h || 1) / 2)); if (d < best && G.maps[e.to]) { best = d; ahead = e.to; } } }
+    if (ahead && G.world.prep(ahead, ms)) ahead = null;
+  }
+  let last = 0, gap = 16; // gap：這台螢幕一格畫面多久（毫秒）
   function frame(ts) {
+    const t0 = performance.now(), d = ts - last; if (d > 3 && d < 40) gap += (d - gap) * (d < gap ? 0.3 : 0.02);
     const dt = Math.max(0, Math.min(0.05, (ts - last) / 1000 || 0.016)); last = ts; // 時間不會倒退
     pollPad(); update(dt); if (!G.noDraw) draw(); for (const k in pressed) pressed[k] = false;
+    if (!G.noAhead) bakeAhead(Math.max(1.2, Math.min(6, gap - 2 - (performance.now() - t0)))); // 只用這一格剩下的時間
     requestAnimationFrame(frame);
   }
 

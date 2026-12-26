@@ -5,7 +5,9 @@
 (function () {
   const { hash2: h2, vnoise: vn, rgb } = G, P = G.paint, ramp = P.ramp, cl = (v, a, b) => v < a ? a : v > b ? b : v, T = 48;
   const cellAt = (Q, x, y) => ((y | 0) % Q.H) * Q.W + (x | 0) % Q.W;
-  const TX = {}, tex = (k, ...a) => TX[k] || (TX[k] = G.cellTex(...a)), flag = () => tex('flag', 12, 34, 1.3, 90), bed = () => tex('bed', 10, 46, 1.4, 93), grit = () => tex('grit', 24, 11, 1.2, 96), mudc = () => tex('mud', 14, 30, 1.15, 99), rift = () => tex('rift', 6, 92, 1.2, 102), hexa = () => tex('hexa', 16, 19, 1.3, 105);
+  // 石塊、裂縫的紋理：每種要算幾十毫秒，算一次就留著。每一區把會用到的寫在 tex，畫地圖時先用 warm 分段算好
+  const TX = {}, SPEC = { flag: [12, 34, 1.3, 90], bed: [10, 46, 1.4, 93], grit: [24, 11, 1.2, 96], mudc: [14, 30, 1.15, 99], rift: [6, 92, 1.2, 102], hexa: [16, 19, 1.3, 105] }, spec = k => SPEC[k] || [k[0], 192 / k[0], 1, k[1]], tex = k => TX[k] || (TX[k] = G.cellTex(...spec(k))), flag = () => tex('flag'), bed = () => tex('bed'), grit = () => tex('grit'), mudc = () => tex('mudc'), rift = () => tex('rift'), hexa = () => tex('hexa');
+  const warm = function* (L) { for (const k of L || []) if (!TX[k]) TX[k] = yield* G.cellTexG(...spec(k)); };
   // 草皮的筆觸：一根根短短的直線，亮暗交錯，近看才不會是一片糊
   const blade = (sx, sy) => { const r = h2(sx, (sy + h2(sx, 7, 3) * 5) >> 2, 41); return r < 0.13 ? -0.13 : r > 0.88 ? 0.13 : 0; };
 
@@ -43,9 +45,9 @@
     return K;
   }
   // 依格子撒東西：每 step 個像素試一次，fn(x, y, 亂數, 格子的代號)
-  const strew = (S, seed, step, fn) => { for (let j = 0; j < S.H; j += step) for (let i = 0; i < S.W; i += step) { const x = i + h2(i, j, seed) * step | 0, y = j + h2(i, j, seed + 1) * step | 0, c = S.at(x, y); if ('._kd'.includes(c || '#')) if (S.same(x, y)) fn(x, y, h2(i, j, seed + 2), c, i * 7 + j); } };
+  const strew = function* (S, seed, step, fn) { for (let j = 0; j < S.H; j += step, yield) for (let i = 0; i < S.W; i += step) { const x = i + h2(i, j, seed) * step | 0, y = j + h2(i, j, seed + 1) * step | 0, c = S.at(x, y); if ('._kd'.includes(c || '#')) if (S.same(x, y)) fn(x, y, h2(i, j, seed + 2), c, i * 7 + j); } };
 
-  G.groundKit = { flag, bed, grit, rift, cellAt, strew }; // 室內（halls.js）也用
+  G.groundKit = { tex, warm, flag, bed, grit, rift, cellAt, strew }; // 室內（halls.js）也用
 
   // 一階一階的岩台：用起伏的高度切成幾層，每層的下緣是一道小崖壁、上緣受光
   function terrace(th, sx, sy, X, Y, n, wall, fine) {
@@ -78,7 +80,7 @@
   G.terra = {
     // ───────────── 迷霧竹林：青苔地、滿地的竹葉、泥土小路上零星的踏腳石 ─────────────
     bamboo: {
-      pal: { grass: MOSSG, grassTop: MOSSG, sand: LOAM }, rock: MOSSR, bush: ramp(['#0c2428', '#183f36', '#2f6a3e', '#5c9a46', '#9cc65a', '#def09a'], 9), bamboo: ramp(['#12302c', '#22563a', '#44803c', '#78ac48', '#b4d468', '#eaf4ac'], 9),
+      tex: ['flag', 'grit'], pal: { grass: MOSSG, grassTop: MOSSG, sand: LOAM }, rock: MOSSR, bush: ramp(['#0c2428', '#183f36', '#2f6a3e', '#5c9a46', '#9cc65a', '#def09a'], 9), bamboo: ramp(['#12302c', '#22563a', '#44803c', '#78ac48', '#b4d468', '#eaf4ac'], 9),
       begin(S) { this.a = S.sm(S.w, S.h, 4, 34, 105); this.b = S.sm(S.w, S.h, 2, 9, 106); this.near = distTo(S, 'B', 1); this.mw = S.mw; },
       lit(X, Y) { return this.a(X, Y) + (this.b(X, Y) - 0.5) * 0.4 + (this.near[(Y / 24 | 0) * this.mw + (X / 24 | 0)] < 2 ? 0.12 : -0.05); },
       g(sx, sy, X, Y, n1, n2, r) {
@@ -89,31 +91,31 @@
         const Q = flag(), q = cellAt(Q, sx, sy); if (Q.id[q] > 0.7 + rim * 0.6 + (n1 - 0.5) * 0.3) { this.R = this.b(X, Y) > 0.6 && r > 0.3 ? MOSSG : MOSSR; return 0.08 + Q.v[q] * 0.8 + (n2 - 0.5) * 0.2 + (r - 0.5) * 0.05; }
         const e = grit(), u = cellAt(e, sx, sy); this.R = LOAM; return 0.5 + (n1 - 0.5) * 0.34 + (n2 - 0.5) * 0.24 + (e.v[u] - 0.5) * 0.2 + (r - 0.5) * 0.08;
       },
-      decal(S, K) {
-        strew(S, 701, 9, (x, y, r, c, s) => { const l = this.lit(x / 2, y / 2); if (r < (l > 0.7 ? 0.8 : l > 0.6 ? 0.34 : 0.1)) K.leaf(x, y, s, LEAFB); });
-        strew(S, 711, 21, (x, y, r, c, s) => { if (c === '.' && r < 0.34 && S.is(x, y, MOSSG)) K.tuft(x, y, MOSSG, 3 + s % 3, 6 + r * 14, s); });
-        strew(S, 721, 62, (x, y, r, c, s) => { if (c !== '.') { if (r < 0.25) K.pebble(x, y, 3, 2, MOSSR); return; } if (r < 0.34) { K.fern(x, y, s, MOSSG); K.fern(x + 11, y + 4, s + 3, MOSSG); } else if (r < 0.52) { K.pebble(x, y, 6, 4, MOSSR); K.pebble(x + 10, y + 3, 3, 2, MOSSR); } else if (r < 0.64) for (let i = 0; i < 4; i++) { const X = x + h2(s, i, 1) * 22 | 0, Y = y + h2(s, i, 2) * 12 | 0; K.px(X, Y - 1, [250, 250, 236]); K.px(X - 1, Y, [240, 240, 220]); K.px(X + 1, Y, [220, 224, 210]); K.px(X, Y, [240, 200, 90]); K.px(X, Y + 1, [206, 214, 200]); } });
+      *decal(S, K) {
+        yield* strew(S, 701, 9, (x, y, r, c, s) => { const l = this.lit(x / 2, y / 2); if (r < (l > 0.7 ? 0.8 : l > 0.6 ? 0.34 : 0.1)) K.leaf(x, y, s, LEAFB); });
+        yield* strew(S, 711, 21, (x, y, r, c, s) => { if (c === '.' && r < 0.34 && S.is(x, y, MOSSG)) K.tuft(x, y, MOSSG, 3 + s % 3, 6 + r * 14, s); });
+        yield* strew(S, 721, 62, (x, y, r, c, s) => { if (c !== '.') { if (r < 0.25) K.pebble(x, y, 3, 2, MOSSR); return; } if (r < 0.34) { K.fern(x, y, s, MOSSG); K.fern(x + 11, y + 4, s + 3, MOSSG); } else if (r < 0.52) { K.pebble(x, y, 6, 4, MOSSR); K.pebble(x + 10, y + 3, 3, 2, MOSSR); } else if (r < 0.64) for (let i = 0; i < 4; i++) { const X = x + h2(s, i, 1) * 22 | 0, Y = y + h2(s, i, 2) * 12 | 0; K.px(X, Y - 1, [250, 250, 236]); K.px(X - 1, Y, [240, 240, 220]); K.px(X + 1, Y, [220, 224, 210]); K.px(X, Y, [240, 200, 90]); K.px(X, Y + 1, [206, 214, 200]); } });
       }
     },
     // ───────────── 赤沙河：秋天的河岸，紅沙路、金黃的草、水邊的蘆葦、滿地紅葉 ─────────────
     redriver: {
-      pal: { grass: AUTG, grassTop: AUTG, sand: RSAND, bank: RCLAY }, rock: RIVST, bush: OLIVE, trees: [MAPLE, OLIVE, AUREA, MAPLE, OLIVE, AUREA],
+      tex: [], pal: { grass: AUTG, grassTop: AUTG, sand: RSAND, bank: RCLAY }, rock: RIVST, bush: OLIVE, trees: [MAPLE, OLIVE, AUREA, MAPLE, OLIVE, AUREA],
       begin(S) { this.a = S.sm(S.w, S.h, 4, 40, 115); this.b = S.sm(S.w, S.h, 2, 11, 116); this.wet = distTo(S, '~=r', 1); this.mw = S.mw; },
       g(sx, sy, X, Y, n1, n2, r) {
         const s = this.a(X, Y) + (this.b(X, Y) - 0.5) * 0.5 - 0.9 + (r - 0.5) * 0.16; if (s > 0) { this.R = RSAND; return 0.3 + (n2 - 0.5) * 0.3 + (r - 0.5) * 0.16; }
         this.R = AUTG; return 0.42 + (n1 - 0.5) * 0.6 + (n2 - 0.5) * 0.34 + (r - 0.5) * 0.07 + blade(sx, sy) - (s > -0.03 ? 0.12 : 0);
       },
       p(sx, sy, X, Y, n1, n2, r, rim) { const w = this.b(X, Y), rp = Math.sin((Y + w * 16 + X * 0.12) * 1.5), wet = this.wet[(Y / 24 | 0) * this.mw + (X / 24 | 0)] < 2 ? 0.08 : 0; this.R = RSAND; return 0.54 - wet + (n1 - 0.5) * 0.34 + (n2 - 0.5) * 0.2 + rp * Math.max(0, w - 0.42) * 0.22 + (r - 0.5) * 0.12; },
-      decal(S, K) {
-        strew(S, 801, 16, (x, y, r, c, s) => { if (c === '.' && r < 0.36 && S.is(x, y, AUTG)) K.tuft(x, y, AUTG, 3 + s % 3, 6 + r * 16, s); });
-        strew(S, 811, 25, (x, y, r, c, s) => { if (this.b(x / 2, y / 2) + this.a(x / 2, y / 2) > 0.98 ? r < 0.7 : r < 0.12) K.maple(x, y, s, s % 3 ? MAPLE : AUREA); });
-        strew(S, 821, 70, (x, y, r, c, s) => { if (r < 0.24) { K.pebble(x, y, 5, 3, RIVST); K.pebble(x + 9, y + 3, 3, 2, RIVST); K.pebble(x - 5, y + 5, 2, 1, RIVST); } else if (r < 0.4 && c === '.') K.fern(x, y, s, OLIVE); });
+      *decal(S, K) {
+        yield* strew(S, 801, 16, (x, y, r, c, s) => { if (c === '.' && r < 0.36 && S.is(x, y, AUTG)) K.tuft(x, y, AUTG, 3 + s % 3, 6 + r * 16, s); });
+        yield* strew(S, 811, 25, (x, y, r, c, s) => { if (this.b(x / 2, y / 2) + this.a(x / 2, y / 2) > 0.98 ? r < 0.7 : r < 0.12) K.maple(x, y, s, s % 3 ? MAPLE : AUREA); });
+        yield* strew(S, 821, 70, (x, y, r, c, s) => { if (r < 0.24) { K.pebble(x, y, 5, 3, RIVST); K.pebble(x + 9, y + 3, 3, 2, RIVST); K.pebble(x - 5, y + 5, 2, 1, RIVST); } else if (r < 0.4 && c === '.') K.fern(x, y, s, OLIVE); });
         shore(S, K, '~', 0.48, (x, y, s) => K.reed(x, y, s, REED, s % 2 ? RCLAY : null));
       }
     },
     // ───────────── 赤焰谷：火山灰、冷掉的玄武岩、熔岩旁邊縫裡透出的紅光、柱狀的岩壁 ─────────────
     ash: {
-      deep: { fog: [112, 44, 32], mist: [74, 44, 48], cap: null, lava: true, tuft: null, flash: [255, 140, 50] }, pal: { grass: CIND, grassTop: BASALT, sand: COALP }, high: 34, rock: BASALT, dead: Object.assign(ramp(['#0c0a10', '#1e1a20', '#38303a', '#584c54', '#887a7c'], 7), { ember: HALO }),
+      deep: { fog: [112, 44, 32], mist: [74, 44, 48], cap: null, lava: true, tuft: null, flash: [255, 140, 50] }, tex: ['flag', 'bed', 'grit', 'hexa'], pal: { grass: CIND, grassTop: BASALT, sand: COALP }, high: 34, rock: BASALT, dead: Object.assign(ramp(['#0c0a10', '#1e1a20', '#38303a', '#584c54', '#887a7c'], 7), { ember: HALO }),
       begin(S) { this.w = S.w; this.h = S.h; this.a = S.sm(S.w, S.h, 4, 42, 125); this.b = S.sm(S.w, S.h, 2, 12, 126); const near = distTo(S, 'l', 3); this.heat = (X, Y) => { let f = 0; const x = X / 24 - 0.5, y = Y / 24 - 0.5, i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, q = (a, b) => 1 - near[cl(b, 0, S.mh - 1) * S.mw + cl(a, 0, S.mw - 1)] / 4; f = (q(i, j) * (1 - u) + q(i + 1, j) * u) * (1 - v) + (q(i, j + 1) * (1 - u) + q(i + 1, j + 1) * u) * v; return f; }; },
       crack(sx, sy, X, Y, n2) { const h = this.heat(X, Y) + (this.b(X, Y) - 0.5) * 0.7; if (h > 0.62) { this.R = EMB; return cl((h - 0.6) * 1.5, 0.05, 0.62); } this.R = CIND; return 0.05; },
       g(sx, sy, X, Y, n1, n2, r) {
@@ -124,14 +126,14 @@
       p(sx, sy, X, Y, n1, n2, r, rim) { const Q = flag(), q = cellAt(Q, sx, sy); if (Q.id[q] > 0.6 + rim * 0.8 + (n1 - 0.5) * 0.4) { this.R = BASALT; return 0.12 + Q.v[q] * 0.7 + (r - 0.5) * 0.06; } const e = grit(), u = cellAt(e, sx, sy); this.R = COALP; return 0.5 + (n1 - 0.5) * 0.32 + (e.v[u] - 0.5) * 0.4 + (n2 - 0.5) * 0.2 + (r - 0.5) * 0.07; },
       top(sx, sy, X, Y, r) { const Q = hexa(), q = cellAt(Q, sx, sy); this.R = BASALT; return 0.16 + Q.v[q] * 0.62 + (Q.id[q] < 0 ? -0.06 : (Q.id[q] - 0.5) * 0.16) + (this.b(X, Y) - 0.5) * 0.16 + (r - 0.5) * 0.05; }, // 一根根六角石柱的頂面
       face(sx, sy, k, d, r) { const c = sx / 15 + vn(sx / 60, sy >> 7, 127) * 0.4, i = c | 0, u = c - i, drop = h2(i, sy >> 7, 128) * 13; this.R = BASALT; if (d < drop) return 0.66 - u * 0.24 + (r - 0.5) * 0.06; const br = (d + h2(i, 3, 129) * 40) % (22 + h2(i, 4, 129) * 18); return 0.6 - k * 0.34 + (h2(i, 5, 129) - 0.5) * 0.14 - Math.abs(u - 0.3) * 0.62 - (u < 0.08 || u > 0.93 ? 0.3 : 0) - (br < 1.4 ? 0.24 : br < 3 ? -0.12 : 0) + (d < drop + 2 ? 0.2 : 0) + (r - 0.5) * 0.05; },
-      decal(S, K) {
-        strew(S, 901, 52, (x, y, r, c, s) => { if (r < 0.2) { K.pebble(x, y, 5, 4, BASALT); K.pebble(x + 9, y + 3, 3, 2, BASALT); } else if (r < 0.36) { K.pebble(x, y, 2, 2, BASALT); K.pebble(x + 6, y + 2, 2, 1, BASALT); K.pebble(x + 2, y + 6, 1, 1, BASALT); } else if (r < 0.46 && c === '.') K.tuft(x, y, ramp(['#1c1418', '#4a3230', '#8a6048', '#c49a6c'], 5), 4, 9, s); });
-        strew(S, 911, 120, (x, y, r, c, s) => { if (c !== '.') return; if (r < 0.2) K.pat(x, y, bones, BP, s & 1); else if (r < 0.55) K.crack(x, y, 44, s, CIND[0], this.heat(x / 2, y / 2) > 0.3 ? EMB[2] : CIND[5]); });
+      *decal(S, K) {
+        yield* strew(S, 901, 52, (x, y, r, c, s) => { if (r < 0.2) { K.pebble(x, y, 5, 4, BASALT); K.pebble(x + 9, y + 3, 3, 2, BASALT); } else if (r < 0.36) { K.pebble(x, y, 2, 2, BASALT); K.pebble(x + 6, y + 2, 2, 1, BASALT); K.pebble(x + 2, y + 6, 1, 1, BASALT); } else if (r < 0.46 && c === '.') K.tuft(x, y, ramp(['#1c1418', '#4a3230', '#8a6048', '#c49a6c'], 5), 4, 9, s); });
+        yield* strew(S, 911, 120, (x, y, r, c, s) => { if (c !== '.') return; if (r < 0.2) K.pat(x, y, bones, BP, s & 1); else if (r < 0.55) K.crack(x, y, 44, s, CIND[0], this.heat(x / 2, y / 2) > 0.3 ? EMB[2] : CIND[5]); });
       }
     },
     // ───────────── 寒霜嶺：風吹出來的雪丘、腳印、裂了紋的冰湖、掛著冰柱的岩壁 ─────────────
     snow: {
-      deep: { fog: [140, 162, 208], mist: [226, 236, 252], cap: true, tuft: null, flash: [255, 255, 255] }, pal: { grass: SNOW, grassTop: SNOW, sand: FROZE, bank: FROCK }, high: 30, rock: FROCK, pine: FIR, ice: true,
+      deep: { fog: [140, 162, 208], mist: [226, 236, 252], cap: true, tuft: null, flash: [255, 255, 255] }, tex: ['flag', 'bed', 'grit', 'rift'], pal: { grass: SNOW, grassTop: SNOW, sand: FROZE, bank: FROCK }, high: 30, rock: FROCK, pine: FIR, ice: true,
       begin(S) {
         this.w = S.w; this.h = S.h; this.a = S.sm(S.w, S.h, 4, 52, 135); this.b = S.sm(S.w, S.h, 2, 20, 136); const M = new Uint8Array(S.mw * S.mh), N = this.icy = new Uint8Array(S.mw * S.mh); this.mw = S.mw; const at = (x, y) => (S.grid[y] || [])[x];
         for (let y = 0; y < S.mh; y++) for (let x = 0; x < S.mw; x++) if (at(x, y) === 'i' || (at(x, y) === 'o' && (at(x - 1, y) === 'i') + (at(x + 1, y) === 'i') + (at(x, y - 1) === 'i') + (at(x, y + 1) === 'i') >= 2)) { M[y * S.mw + x] = 1; for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) if (at(x + i, y + j)) N[(y + j) * S.mw + x + i] = 1; }
@@ -153,15 +155,15 @@
         const c = sx / 7 | 0, u = (sx % 7) / 7, L = h2(c, sy >> 7, 138), len = lip + (L > 0.52 ? 8 + (L - 0.52) * 46 : 0), wd = (1 - (d - lip) / (len - lip + 0.1)) * 0.5; if (d < len && Math.abs(u - 0.45) < wd) { this.R = ICE; return 0.72 - (u - 0.45) * 0.7 - (d - lip) / 60; } // 冰柱
         const Q = bed(), q = cellAt(Q, sx * 1.2, sy * 0.7 + 40); this.R = FROCK; return 0.5 - k * 0.3 + (Q.v[q] - 0.5) * 0.7 + (r - 0.5) * 0.05;
       },
-      decal(S, K) {
+      *decal(S, K) {
         const DG = ramp(['#4a5a72', '#7a7c70', '#b4a884', '#e0d8b8'], 5), clear = (x, y) => !this.icy[(y / T | 0) * S.mw + (x / T | 0)];
-        strew(S, 1001, 46, (x, y, r, c, s) => { if (!clear(x, y)) return; if (r < 0.2 && c === '.') { K.tuft(x, y, DG, 4 + s % 3, 9, s); for (let i = -5; i < 6; i++) K.px(x + i, y + 1, SNOW[Math.abs(i) < 4 ? 8 : 7]); } else if (r < 0.28) { K.pebble(x, y, 5, 3, FROCK); for (let i = -4; i < 4; i++) { K.px(x + i, y - 3 + (Math.abs(i) > 2 ? 1 : 0), SNOW[8]); K.px(x + i, y - 2, SNOW[7]); } } });
-        strew(S, 1011, 190, (x, y, r, c, s) => { if (r < 0.5 && c === '.' && clear(x, y) && clear(x + 50, y) && clear(x, y + 44) && S.same(x + 50, y) && S.same(x, y + 44)) K.prints(x, y, s, 0.86); });
+        yield* strew(S, 1001, 46, (x, y, r, c, s) => { if (!clear(x, y)) return; if (r < 0.2 && c === '.') { K.tuft(x, y, DG, 4 + s % 3, 9, s); for (let i = -5; i < 6; i++) K.px(x + i, y + 1, SNOW[Math.abs(i) < 4 ? 8 : 7]); } else if (r < 0.28) { K.pebble(x, y, 5, 3, FROCK); for (let i = -4; i < 4; i++) { K.px(x + i, y - 3 + (Math.abs(i) > 2 ? 1 : 0), SNOW[8]); K.px(x + i, y - 2, SNOW[7]); } } });
+        yield* strew(S, 1011, 190, (x, y, r, c, s) => { if (r < 0.5 && c === '.' && clear(x, y) && clear(x + 50, y) && clear(x, y + 44) && S.same(x + 50, y) && S.same(x, y + 44)) K.prints(x, y, s, 0.86); });
       }
     },
     // ───────────── 幽影沼澤：爛泥和青苔、小水窪、垂著苔的老樹、長滿藤的岩壁 ─────────────
     swamp: {
-      pal: { grass: MUCK, grassTop: MUCK, sand: MIRE, bank: MIRE }, high: 30, rock: BOGR, bush: BOGT, tree: BOGT, dead: ramp(['#0e1014', '#242626', '#444640', '#6e6e5c', '#a4a286'], 7),
+      tex: ['flag', 'bed'], pal: { grass: MUCK, grassTop: MUCK, sand: MIRE, bank: MIRE }, high: 30, rock: BOGR, bush: BOGT, tree: BOGT, dead: ramp(['#0e1014', '#242626', '#444640', '#6e6e5c', '#a4a286'], 7),
       begin(S) { this.w = S.w; this.h = S.h; this.a = S.sm(S.w, S.h, 4, 36, 145); this.b = S.sm(S.w, S.h, 2, 12, 146); },
       g(sx, sy, X, Y, n1, n2, r) {
         const s = this.a(X, Y) + (this.b(X, Y) - 0.5) * 0.4 - 0.68 + (r - 0.5) * 0.02;
@@ -172,15 +174,15 @@
       p(sx, sy, X, Y, n1, n2, r, rim) { const Q = flag(), q = cellAt(Q, sx, sy); if (Q.id[q] > 0.52 + rim + (n1 - 0.5) * 0.3) { this.R = this.b(X, Y) > 0.56 && r > 0.25 ? MUCK : BOGR; return 0.1 + Q.v[q] * 0.76 + (r - 0.5) * 0.06; } this.R = MIRE; return 0.48 + (n1 - 0.5) * 0.34 + (n2 - 0.5) * 0.36 + (r - 0.5) * 0.1; },
       top(sx, sy, X, Y, r) { const Q = bed(), q = cellAt(Q, sx, sy), m = this.a(X, Y) * 0.5 + this.b(X, Y) * 0.5; if (m > 0.44) { this.R = MUCK; return 0.46 + (m - 0.5) * 1.1 + blade(sx, sy) + (r - 0.5) * 0.08; } this.R = BOGR; return 0.2 + Q.v[q] * 0.6 + (r - 0.5) * 0.06; },
       face(sx, sy, k, d, r) { const c = sx / 5 | 0, L = h2(c, sy >> 7, 147), len = L > 0.45 ? 10 + (L - 0.45) * 80 : 0, sw = Math.sin(d * 0.3 + c) * 1.2, u = (sx + sw + 50) % 5; if (d < len && u < 2.4) { this.R = BOGT; return 0.62 - d / len * 0.26 + (d % 5 < 2 ? 0.16 : 0) - u * 0.08; } const Q = bed(), q = cellAt(Q, sx * 1.1, sy * 0.7 + 20); this.R = BOGR; return 0.46 - k * 0.32 + (Q.v[q] - 0.5) * 0.7 + (r - 0.5) * 0.06; },
-      decal(S, K) {
-        strew(S, 1101, 15, (x, y, r, c, s) => { if (c === '.' && r < 0.4 && S.is(x, y, MUCK)) K.tuft(x, y, MUCK, 3 + s % 3, 7 + r * 16, s); });
-        strew(S, 1111, 66, (x, y, r, c, s) => { if (r < 0.2) { K.pebble(x, y, 5, 4, BOGR); K.pebble(x + 9, y + 4, 3, 2, BOGR); } else if (r < 0.42 && c === '.') K.fern(x, y, s, BOGT); else if (r < 0.6 && c === '.' && S.is(x, y, MIRE)) K.reed(x, y, s, MUCK, null); else if (r < 0.68) for (let t = 0; t < 26; t++) { const X = x + t, Y = y + Math.sin(t * 0.3 + s) * 2.4; K.px(X, Y, MIRE[4]); K.px(X, Y + 1, MIRE[2]); K.px(X, Y + 2, MIRE[0]); } }); // 露出地面的樹根
+      *decal(S, K) {
+        yield* strew(S, 1101, 15, (x, y, r, c, s) => { if (c === '.' && r < 0.4 && S.is(x, y, MUCK)) K.tuft(x, y, MUCK, 3 + s % 3, 7 + r * 16, s); });
+        yield* strew(S, 1111, 66, (x, y, r, c, s) => { if (r < 0.2) { K.pebble(x, y, 5, 4, BOGR); K.pebble(x + 9, y + 4, 3, 2, BOGR); } else if (r < 0.42 && c === '.') K.fern(x, y, s, BOGT); else if (r < 0.6 && c === '.' && S.is(x, y, MIRE)) K.reed(x, y, s, MUCK, null); else if (r < 0.68) for (let t = 0; t < 26; t++) { const X = x + t, Y = y + Math.sin(t * 0.3 + s) * 2.4; K.px(X, Y, MIRE[4]); K.px(X, Y + 1, MIRE[2]); K.px(X, Y + 2, MIRE[0]); } }); // 露出地面的樹根
         shore(S, K, 'p', 0.45, (x, y, s) => K.reed(x, y, s, MUCK, s % 2 ? MIRE : null));
       }
     },
     // ───────────── 雲海天路：軟綿綿的雲、祥雲紋、金玉鋪的天路 ─────────────
     sky: {
-      pal: { grass: CLOUD, grassTop: CLOUD, sand: JADEP }, rock: JADER, puff: true,
+      tex: [], pal: { grass: CLOUD, grassTop: CLOUD, sand: JADEP }, rock: JADER, puff: true,
       begin(S) { this.w = S.w; this.h = S.h; this.a = S.sm(S.w, S.h, 4, 30, 155); this.b = S.sm(S.w, S.h, 2, 13, 156); },
       hgt(x, y) { return this.a(cl(x, 0, this.w - 5), cl(y, 0, this.h - 5)) * 0.75 + this.b(cl(x, 0, this.w - 5), cl(y, 0, this.h - 5)) * 0.25; },
       g(sx, sy, X, Y, n1, n2, r) { const h = this.hgt(X, Y), sl = (h - this.hgt(X - 5, Y - 5)) * 1.7; this.R = CLOUD; return 0.68 - sl + (h - 0.5) * 0.24 + (r - 0.5) * 0.03; }, // 一團團鼓起來的雲
@@ -189,11 +191,11 @@
         const row = sy / 32 | 0, ux = sx + (row & 1) * 24, col = ux / 48 | 0, jx = ux % 48, jy = sy % 32, id = h2(col, row, 157), dx = Math.abs(jx - 24) / 22, dy = Math.abs(jy - 16) / 14, dm = dx + dy; this.R = JADEP;
         if (!jx || !jy) return 0.14; return 0.58 + (id - 0.5) * 0.16 + (jx < 3 || jy < 3 ? 0.2 : jx > 45 || jy > 29 ? -0.14 : 0) + (dm < 0.62 && dm > 0.5 ? -0.16 : dm <= 0.5 ? 0.08 : 0) + (n1 - 0.5) * 0.16 + (Math.abs(Math.sin((X + Y * 0.7 + this.b(X, Y) * 20) * 0.22)) < 0.05 ? 0.12 : 0) + (r - 0.5) * 0.04;
       },
-      decal(S, K) { strew(S, 1201, 88, (x, y, r, c, s) => { if (c !== '.' || r > 0.5 || !S.same(x + 26, y) || !S.same(x - 26, y)) return; K.curl(x, y, 8 + s % 5, s, CLOUD[3], CLOUD[9]); }); }
+      *decal(S, K) { yield* strew(S, 1201, 88, (x, y, r, c, s) => { if (c !== '.' || r > 0.5 || !S.same(x + 26, y) || !S.same(x - 26, y)) return; K.curl(x, y, 8 + s % 5, s, CLOUD[3], CLOUD[9]); }); }
     },
     // ───────────── 荒墳坡：枯黃的草、翻過的墳土、長青苔的舊石板路、彼岸花 ─────────────
     grave: {
-      deep: { fog: [58, 74, 84], mist: [120, 150, 148], flash: [120, 220, 200], wisp: [96, 230, 210] }, pal: { grass: DRY, grassTop: DRY, sand: SOIL }, high: 32, rock: TOMB, bush: DRY, dead: ramp(['#100e18', '#262330', '#454050', '#6c6672', '#a09c9e'], 7),
+      deep: { fog: [58, 74, 84], mist: [120, 150, 148], flash: [120, 220, 200], wisp: [96, 230, 210] }, tex: ['flag', 'bed', 'grit'], pal: { grass: DRY, grassTop: DRY, sand: SOIL }, high: 32, rock: TOMB, bush: DRY, dead: ramp(['#100e18', '#262330', '#454050', '#6c6672', '#a09c9e'], 7),
       top(sx, sy, X, Y, r) { const m = this.b(X, Y); if (m > 0.4 + (r - 0.5) * 0.1) { this.R = DRY; return 0.42 + (m - 0.4) * 0.4 + blade(sx, sy) + (r - 0.5) * 0.06; } const Q = bed(), q = cellAt(Q, sx * 0.9, sy * 0.9); this.R = TOMB; return 0.36 + (Q.id[q] < 0 ? -0.14 : (Q.v[q] - 0.5) * 0.3) + (r - 0.5) * 0.06; },
       face(sx, sy, k, d, r) { // 風化的石壁，縫裡垂著枯根
         const c = sx / 7 | 0, L = h2(c, sy >> 7, 171), len = L > 0.62 ? 12 + (L - 0.62) * 130 : 0, u = (sx + Math.sin(d * 0.22 + c) * 2 + 70) % 7; if (d < len && u < 1.7) { this.R = SOIL; return 0.6 - d / len * 0.3 - u * 0.1; }
@@ -209,15 +211,15 @@
         const Q = flag(), q = cellAt(Q, sx, sy); if (Q.id[q] > 0.3 + rim + (n1 - 0.5) * 0.5) { const moss = this.b(X, Y) > 0.66; this.R = moss && r > 0.35 ? DRY : TOMB; return Q.v[q] * 0.8 + (n2 - 0.5) * 0.2 + (r - 0.5) * 0.06 - 0.02; }
         const e = grit(), u = cellAt(e, sx, sy); this.R = SOIL; return 0.46 + (n1 - 0.5) * 0.3 + (e.v[u] - 0.5) * 0.3 + (n2 - 0.5) * 0.2;
       },
-      decal(S, K) {
-        strew(S, 301, 15, (x, y, r, c, s) => { if (c === '.' && r < 0.42) K.tuft(x, y, DRY, 3 + (s % 3), 6 + r * 14, s); });
-        strew(S, 311, 84, (x, y, r, c, s) => { if (c !== '.') return; if (r < 0.3) for (let i = 0; i < 4; i++) K.lily(x + (h2(s, i, 1) - 0.5) * 26, y + (h2(s, i, 2) - 0.5) * 14, s + i, i % 2); else if (r < 0.42) K.pat(x, y, bones, BP, s & 1); else if (r < 0.45) { K.shade(x + 5, y + 8, 7, 3, 0.5); K.pat(x, y, skull, BP); } else if (r < 0.7) K.pebble(x, y, 4, 3, TOMB); else if (r < 0.8) K.crack(x, y, 34, s, SOIL[0], DRY[5]); });
+      *decal(S, K) {
+        yield* strew(S, 301, 15, (x, y, r, c, s) => { if (c === '.' && r < 0.42) K.tuft(x, y, DRY, 3 + (s % 3), 6 + r * 14, s); });
+        yield* strew(S, 311, 84, (x, y, r, c, s) => { if (c !== '.') return; if (r < 0.3) for (let i = 0; i < 4; i++) K.lily(x + (h2(s, i, 1) - 0.5) * 26, y + (h2(s, i, 2) - 0.5) * 14, s + i, i % 2); else if (r < 0.42) K.pat(x, y, bones, BP, s & 1); else if (r < 0.45) { K.shade(x + 5, y + 8, 7, 3, 0.5); K.pat(x, y, skull, BP); } else if (r < 0.7) K.pebble(x, y, 4, 3, TOMB); else if (r < 0.8) K.crack(x, y, 34, s, SOIL[0], DRY[5]); });
         for (let y = 0; y < S.mh; y++) for (let x = 0; x < S.mw; x++) if (S.grid[y][x] === 'G' && h2(x, y, 7) < 0.55) for (let i = 0; i < 3; i++) K.lily(x * T + (i === 1 ? -3 : i ? 46 : 41) + h2(x, i, y) * 5, y * T + 44 + h2(x, y, i) * 5, x + y + i, i);
       }
     },
     // ───────────── 鳴雷山：高山草地、露出來的青灰岩盤、碎石路、一階一階的岩台 ─────────────
     storm: {
-      pal: { grass: HIGH, grassTop: HIGH, sand: GRAVEL }, high: 32, rock: SLATE, bush: HIGH, tree: ramp(['#0a1822', '#142f38', '#25504a', '#437256', '#7d9a68', '#c0c68c'], 9), dead: ramp(['#120f1a', '#2b2632', '#4c4550', '#78707a', '#aaa6a8'], 7),
+      tex: ['flag', 'bed', 'grit'], pal: { grass: HIGH, grassTop: HIGH, sand: GRAVEL }, high: 32, rock: SLATE, bush: HIGH, tree: ramp(['#0a1822', '#142f38', '#25504a', '#437256', '#7d9a68', '#c0c68c'], 9), dead: ramp(['#120f1a', '#2b2632', '#4c4550', '#78707a', '#aaa6a8'], 7),
       begin(S) { this.w = S.w; this.h = S.h; this.a = S.sm(S.w, S.h, 4, 44, 15); this.b = S.sm(S.w, S.h, 2, 13, 16); },
       g(sx, sy, X, Y, n1, n2, r) {
         const s = this.a(X, Y) + (this.b(X, Y) - 0.5) * 0.4 - 0.74 + (r - 0.5) * 0.03;
@@ -233,14 +235,14 @@
         this.R = SLATE; return 0.6 + t + (Q.id[q] < 0 ? -0.1 : (Q.v[q] - 0.5) * 0.24) + (m - 0.5) * 0.16 + (r - 0.5) * 0.06;
       },
       face(sx, sy, k, d, r) { const Q = bed(), q = cellAt(Q, sx * 1.25, sy * 0.62 + 90); this.R = SLATE; return 0.5 - k * 0.36 + (Q.v[q] - 0.5) * 0.8 + (r - 0.5) * 0.06; },
-      decal(S, K) {
-        strew(S, 401, 15, (x, y, r, c, s) => { if (c === '.' && r < 0.4 && S.is(x, y, HIGH)) K.tuft(x, y, HIGH, 3 + (s % 3), 6 + r * 12, s); });
-        strew(S, 411, 76, (x, y, r, c, s) => { if (r < 0.25) K.pebble(x, y, 5, 4, SLATE); if (r < 0.4) { K.pebble(x + 9, y + 3, 3, 2, SLATE); K.pebble(x - 6, y + 5, 2, 2, SLATE); } else if (r < 0.52) K.crack(x, y, 40, s, SLATE[0], SLATE[5]); else if (r < 0.66 && c === '_') { const rx = 9 + s % 7, ry = 4 + s % 3; for (let j = -ry; j <= ry; j++) for (let i = -rx; i <= rx; i++) { const e = (i / rx) ** 2 + (j / ry) ** 2 + (vn((x + i) / 6, (y + j) / 4, 3) - 0.5) * 0.7; if (e < 1) K.px(x + i, y + j, e > 0.8 ? [26, 30, 48] : j < -ry * 0.3 ? [58, 70, 100] : i + j * 2 > -2 && i + j * 2 < 3 ? [150, 170, 200] : [76, 92, 126]); } } }); // 積水
+      *decal(S, K) {
+        yield* strew(S, 401, 15, (x, y, r, c, s) => { if (c === '.' && r < 0.4 && S.is(x, y, HIGH)) K.tuft(x, y, HIGH, 3 + (s % 3), 6 + r * 12, s); });
+        yield* strew(S, 411, 76, (x, y, r, c, s) => { if (r < 0.25) K.pebble(x, y, 5, 4, SLATE); if (r < 0.4) { K.pebble(x + 9, y + 3, 3, 2, SLATE); K.pebble(x - 6, y + 5, 2, 2, SLATE); } else if (r < 0.52) K.crack(x, y, 40, s, SLATE[0], SLATE[5]); else if (r < 0.66 && c === '_') { const rx = 9 + s % 7, ry = 4 + s % 3; for (let j = -ry; j <= ry; j++) for (let i = -rx; i <= rx; i++) { const e = (i / rx) ** 2 + (j / ry) ** 2 + (vn((x + i) / 6, (y + j) / 4, 3) - 0.5) * 0.7; if (e < 1) K.px(x + i, y + j, e > 0.8 ? [26, 30, 48] : j < -ry * 0.3 ? [58, 70, 100] : i + j * 2 > -2 && i + j * 2 < 3 ? [150, 170, 200] : [76, 92, 126]); } } }); // 積水
       }
     },
     // ───────────── 蜃氣沙漠：有受光面和背光面的沙丘、乾裂的硬土路、一層一層的砂岩 ─────────────
     desert: {
-      pal: { grass: DUNE, grassTop: DUNE, sand: CLAY }, high: 26, rock: SANDST, dead: ramp(['#3a2428', '#6a4a40', '#a07c60', '#ceb088', '#f0dcb4'], 7),
+      tex: ['mudc'], pal: { grass: DUNE, grassTop: DUNE, sand: CLAY }, high: 26, rock: SANDST, dead: ramp(['#3a2428', '#6a4a40', '#a07c60', '#ceb088', '#f0dcb4'], 7),
       begin(S) { this.w = S.w; this.h = S.h; this.a = S.sm(S.w, S.h, 4, 58, 25); this.b = S.sm(S.w, S.h, 2, 24, 26); this.grid = S.grid; },
       hgt(x, y) { return this.a(cl(x + y * 0.35, 0, this.w - 5), cl(y, 0, this.h - 5)); },
       g(sx, sy, X, Y, n1, n2, r) {
@@ -250,9 +252,9 @@
       p(sx, sy, X, Y, n1, n2, r, rim) { const Q = mudc(), q = cellAt(Q, sx, sy), dry = this.b(X, Y) > 0.42 - rim * 0.2 && rim < 0.4 && this.grid[Y / 24 | 0][X / 24 | 0] === '_'; this.R = CLAY; return 0.54 + (n1 - 0.5) * 0.3 + (n2 - 0.5) * 0.16 + (r - 0.5) * 0.09 + (dry ? (Q.id[q] < 0 ? -0.24 : (Q.v[q] - 0.5) * 0.14) : 0) + rim * 0.24; },
       top(sx, sy, X, Y, r) { const t = terrace(this, sx, sy, X, Y, 4, 0.4, 0.12); this.R = SANDST; return 0.58 + t + (this.b(X, Y) - 0.5) * 0.2 + (r - 0.5) * 0.07 + (h2(sx >> 3, sy >> 1, 44) < 0.08 ? -0.08 : 0); },
       face(sx, sy, k, d, r) { const y = d + vn(sx / 40, 3, 45) * 14, b = y / 7 | 0, f = y / 7 - b, gr = vn(sx / 5, sy / 60, 46); this.R = SANDST; return 0.6 - k * 0.22 + (h2(b, 5, 47) - 0.5) * 0.34 + (f < 0.16 ? 0.12 : f > 0.86 ? -0.2 : 0) - (gr < 0.3 ? 0.18 : 0) + (r - 0.5) * 0.07; },
-      decal(S, K) {
-        strew(S, 501, 34, (x, y, r, c, s) => { if (r < 0.14) K.tuft(x, y, ramp(['#6e4a30', '#94783e', '#c4b060', '#e8dc98'], 5), 4 + s % 3, 9, s); else if (r < 0.3) K.pebble(x, y, 2 + (s % 3), 2, SANDST); });
-        strew(S, 511, 170, (x, y, r, c, s) => {
+      *decal(S, K) {
+        yield* strew(S, 501, 34, (x, y, r, c, s) => { if (r < 0.14) K.tuft(x, y, ramp(['#6e4a30', '#94783e', '#c4b060', '#e8dc98'], 5), 4 + s % 3, 9, s); else if (r < 0.3) K.pebble(x, y, 2 + (s % 3), 2, SANDST); });
+        yield* strew(S, 511, 170, (x, y, r, c, s) => {
           if (c !== '.') return; if (r < 0.16) { K.shade(x + 5, y + 8, 7, 3, 0.62); K.pat(x, y, skull, BP); } else if (r < 0.24) K.pat(x, y, bones, BP, s & 1);
           else if (r < 0.52) for (let i = 0; i < 5; i++) for (let t = 0; t < 15; t++) { const q = t / 14 * 2.6, X = x + i * 8 - Math.cos(q) * 5, Y = y - Math.sin(q) * (11 - Math.abs(i - 2) * 2); K.px(X, Y, BONE[t < 7 ? 4 : 2]); K.px(X + 1, Y, BONE[t < 7 ? 3 : 1]); if (t === 14 || !t) K.shade(X + 2, Y + 1, 3, 1, 0.65); } // 半埋在沙裡的獸骨
           else if (r < 0.64) { for (let j = -5; j <= 5; j++) for (let i = -8; i <= 8; i++) if ((i / 8) ** 2 + (j / 5) ** 2 < 1 && j < 2) K.px(x + i, y + j, j < -2 && (i / 6) ** 2 + ((j + 4) / 2) ** 2 < 1 ? [58, 30, 28] : P.pick(SANDST, 0.6 - i / 16 - (j === -1 ? 0.3 : 0))); K.shade(x + 9, y + 2, 5, 2, 0.7); } // 半埋的陶罐
@@ -261,7 +263,7 @@
     },
     // ───────────── 千機城：磨舊的磚地、鐵板、齒輪、大石板路；城牆是磚砌的，牆頂鋪鐵皮 ─────────────
     mech: {
-      pal: { grass: ASH, grassTop: IRON, sand: ROAD, bank: ROAD }, hard: true, high: 30, rock: IRON,
+      tex: ['grit'], pal: { grass: ASH, grassTop: IRON, sand: ROAD, bank: ROAD }, hard: true, high: 30, rock: IRON,
       begin(S) { this.w = S.w; this.h = S.h; this.a = S.sm(S.w, S.h, 4, 40, 35); this.b = S.sm(S.w, S.h, 2, 12, 36); },
       g(sx, sy, X, Y, n1, n2, r) {
         const s = this.a(X, Y) + (this.b(X, Y) - 0.5) * 0.5 - 0.4, row = sy / 13 | 0, ux = sx + (row & 1) * 13, col = ux / 26 | 0, jx = ux % 26, jy = sy % 13, id = h2(col, row, 62);
@@ -278,24 +280,24 @@
         const y = d - 7; if (y > 14 && y < 22) { this.R = COPPER; const t = (y - 14) / 8, c = sx % 96; return (c < 7 ? 0.2 : 0) + 0.95 - Math.abs(t - 0.32) * 1.3; } // 一條銅管沿著牆走
         const row = y / 8 | 0, ux = sx + (row & 1) * 9, jx = ux % 18, jy = y % 8; this.R = WALLB; if (!jx || !jy) return 0.08; return 0.56 - k * 0.24 + (h2(ux / 18 | 0, row + (sy / T | 0) * 9, 66) - 0.5) * 0.3 + (jy < 2 ? 0.1 : jy > 6 ? -0.1 : 0) - (y >= 22 && y < 27 ? 0.18 : 0) - (y < 4 ? 0.16 : 0) + (r - 0.5) * 0.06;
       },
-      decal(S, K) {
-        strew(S, 601, 58, (x, y, r, c, s) => { if (r < 0.035 && c === '.') K.gear(x, y, 14 + s % 8, RUST, s); else if (r < 0.3) { const rx = 10 + s % 12, ry = 5 + s % 6; for (let j = -ry; j <= ry; j++) for (let i = -rx; i <= rx; i++) if ((i / rx) ** 2 + (j / ry) ** 2 + (vn((x + i) / 7, (y + j) / 5, 5) - 0.5) < 0.8) K.mul(x + i, y + j, 0.66); } else if (r < 0.42) { K.pebble(x, y, 2, 1, RUST); K.pebble(x + 7, y + 3, 1, 1, RUST); } else if (r < 0.52 && c === '.') K.tuft(x, y, ramp(['#2a2420', '#5a5236', '#8c8450', '#bcb47c'], 5), 4, 8, s); else if (r < 0.62) K.crack(x, y, 30, s, ASH[0], BRICK[6]); });
+      *decal(S, K) {
+        yield* strew(S, 601, 58, (x, y, r, c, s) => { if (r < 0.035 && c === '.') K.gear(x, y, 14 + s % 8, RUST, s); else if (r < 0.3) { const rx = 10 + s % 12, ry = 5 + s % 6; for (let j = -ry; j <= ry; j++) for (let i = -rx; i <= rx; i++) if ((i / rx) ** 2 + (j / ry) ** 2 + (vn((x + i) / 7, (y + j) / 5, 5) - 0.5) < 0.8) K.mul(x + i, y + j, 0.66); } else if (r < 0.42) { K.pebble(x, y, 2, 1, RUST); K.pebble(x + 7, y + 3, 1, 1, RUST); } else if (r < 0.52 && c === '.') K.tuft(x, y, ramp(['#2a2420', '#5a5236', '#8c8450', '#bcb47c'], 5), 4, 8, s); else if (r < 0.62) K.crack(x, y, 30, s, ASH[0], BRICK[6]); });
       }
     }
   };
 
   // ───────────── 崖壁、城牆（#）─────────────
   // 先決定每個像素是不是崖（邊緣只往裡縮、彎彎的；城牆是直的），再一直行一直行找出底部，往上一段是正面、其餘是頂面
-  G.cliffs = function (a, grid, mw, mh, th) {
+  G.cliffs = function* (a, grid, mw, mh, th) {
     const W = a.w, H = a.h, D = a.d, S = new Uint8Array(W * H), hi = th.high * 2, c0 = (x, y) => grid[y] && grid[y][x], GATE = '%vmuSDZ?n!I';
     const sol = (x, y) => { if (x < 0 || y < 0 || x >= mw || y >= mh) return true; const c = grid[y][x]; return c === '#' || (c === '|' && (c0(x - 1, y) === '#') + (c0(x + 1, y) === '#') + (c0(x, y - 1) === '#') + (c0(x, y + 1) === '#') > 2); }, occ = (x, y) => sol(x, y) || GATE.includes(c0(x, y)) ? 1 : 0;
     let any = false; const near = new Uint8Array(mw * mh);
-    for (let ty = 0; ty < mh; ty++) for (let tx = 0; tx < mw; tx++) {
+    for (let ty = 0; ty < mh; ty++, yield) for (let tx = 0; tx < mw; tx++) {
       if (!sol(tx, ty)) continue; any = true; const O = []; let full = 1; for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) { const o = occ(tx + i, ty + j); O.push(o); full &= o; if (tx + i >= 0 && ty + j >= 0 && tx + i < mw && ty + j < mh) near[(ty + j) * mw + tx + i] = 1; }
       for (let j = 0; j < T; j++) for (let i = 0; i < T; i++) { const x = tx * T + i, y = ty * T + j; let s = 1; if (!full && !th.hard) { const fx = (i + 0.5) / T + 0.5, fy = (j + 0.5) / T + 0.5, u = fx | 0, v = fy | 0, p = fx - u, q = fy - v, k = v * 3 + u, f = (O[k] * (1 - p) + O[k + 1] * p) * (1 - q) + (O[k + 3] * (1 - p) + O[k + 4] * p) * q; s = f > 0.5 + Math.max(0, vn(x / 26, y / 26, 31) * 0.7 + vn(x / 8, y / 8, 32) * 0.3 - 0.28) * 0.42 ? 1 : 0; } S[y * W + x] = s; }
     }
     if (!any) return; const put = (i, R, v, x, y) => { const c = G.pick(R, v, x, y); D[i] = c[0]; D[i + 1] = c[1]; D[i + 2] = c[2]; D[i + 3] = 255; }, on = (x, y) => x < 0 || y < 0 || x >= W || y >= H || S[y * W + x];
-    for (let x = 0; x < W; x++) for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++, yield) for (let y = 0; y < H; y++) {
       if (!S[y * W + x]) continue; let e = y; while (e + 1 < H && S[(e + 1) * W + x]) e++;
       const L = e - y + 1, fh = e === H - 1 ? 0 : Math.min(hi, L * (y === 0 && L < 60 ? 0.8 : 0.68)) + (th.hard ? 0 : (vn(x / 11, e / 48 | 0, 33) - 0.5) * 7) | 0, ft = e - fh + 1;
       for (let yy = y; yy <= e; yy++) {
@@ -307,13 +309,13 @@
       y = e;
     }
     // 崖壁投在地上的影子（往右下）
-    for (let ty = 0; ty < mh; ty++) for (let tx = 0; tx < mw; tx++) if (near[ty * mw + tx]) for (let y = ty * T; y < ty * T + T; y++) for (let x = tx * T; x < tx * T + T; x++) {
+    for (let ty = 0; ty < mh; ty++, yield) for (let tx = 0; tx < mw; tx++) if (near[ty * mw + tx]) for (let y = ty * T; y < ty * T + T; y++) for (let x = tx * T; x < tx * T + T; x++) {
       if (S[y * W + x]) continue; for (let k = 1; k < 19; k += 2) { const X = x - (k * 0.55 | 0), Y = y - (k * 0.7 | 0); if (X >= 0 && Y >= 0 && S[Y * W + X]) { const i = (y * W + x) * 4, m = 0.5 + k / 19 * 0.5; D[i] *= m; D[i + 1] *= m * 0.98; D[i + 2] = D[i + 2] * m + 5 * (1 - m); break; } }
     }
   };
 
   // ───────────── 雲島的邊緣：沿著缺口排一圈雲團，下緣再墊一層暗的，看起來有厚度 ─────────────
-  G.puffs = function (g, grid, mw, mh, th) {
+  G.puffs = function* (g, grid, mw, mh, th) {
     const a = g.art, D = a.d, W = a.w, H = a.h, mat = g.mat, R = th.pal.grass, L = [], v0 = (x, y) => x >= 0 && y >= 0 && x < mw && y < mh && ';:'.includes(grid[y][x]);
     const ok = (x, y) => !';:_RHDZ'.includes(grid[y][x]), sz = k => k * k * 11; // 大部分是小團，偶爾一大團
     for (let y = 0; y < mh; y++) for (let x = 0; x < mw; x++) {
@@ -322,7 +324,7 @@
         for (let i = 0; i < 3; i++) { const h = k => h2(x * 3 + i, y * 4 + d, k), r = 11 + sz(h(161)), t = i * 16 + 8 + (h(162) - 0.5) * 12, out = 3 + h(163) * 4, cx = dx ? ex - dx * (r - out) : X + t, cy = dy ? ey - dy * (r * 0.9 - out) : Y + t; L.push([cx, cy, r, 0, dx, dy, ex, ey]); if (dy > 0) L.push([X + t + 7, ey + 2 + h(164) * 3, 9 + h(165) * 5, 1, dx, dy, ex, ey]); } });
     }
     L.sort((p, q) => q[3] - p[3] || p[1] - q[1]);
-    for (const [cx, cy, r, low, dx, dy, ex, ey] of L) for (let y = Math.max(0, cy - r | 0); y <= Math.min(H - 1, cy + r); y++) for (let x = Math.max(0, cx - r | 0); x <= Math.min(W - 1, cx + r); x++) {
+    for (const [cx, cy, r, low, dx, dy, ex, ey] of L) for (let y = Math.max(0, cy - r | 0); y <= Math.min(H - 1, cy + r); y++, yield) for (let x = Math.max(0, cx - r | 0); x <= Math.min(W - 1, cx + r); x++) {
       const u = (x - cx) / r, v = (y - cy) / r, q = y * W + x; if (u * u + v * v > 1 || (low && mat[q] !== 9) || grid[y / T | 0][x / T | 0] === '_') continue;
       const inn = dx ? (ex - x) * dx : (ey - y) * dy, k = low || D[q * 4 + 3] === 0 ? 1 : cl(1.05 - inn / 15, 0, 1); if (k <= 0) continue; // 往雲島裡面慢慢融進原本的雲
       const p = G.pick(R, low ? 0.34 - u * 0.08 - v * 0.16 : 0.7 - u * 0.12 - v * 0.26, x, y); for (let n = 0; n < 3; n++) D[q * 4 + n] = D[q * 4 + n] * (1 - k) + p[n] * k; D[q * 4 + 3] = 255; if (!low) mat[q] = 1;
@@ -330,8 +332,8 @@
   };
 
   // 撒小東西時要用的查詢：S.at 那一點是哪種格子、S.same 周圍都是同一種地、S.is 那一點現在是不是這組顏色
-  G.strewOn = function (a, grid, mw, mh, mat, th) {
+  G.strewOn = function* (a, grid, mw, mh, mat, th) {
     const W = a.w, H = a.h, S = { W, H, mw, mh, grid, at: (x, y) => (grid[y / T | 0] || [])[x / T | 0], same: (x, y) => { const m = mat[y * W + x]; for (const [i, j] of [[-9, 0], [9, 0], [0, -8], [0, 6]]) { const X = x + i, Y = y + j; if (X < 0 || Y < 0 || X >= W || Y >= H || mat[Y * W + X] !== m || !'._kd'.includes(S.at(X, Y) || '#')) return false; } return true; }, is: (x, y, R) => { const i = (y * W + x) * 4; return R.some(c => c[0] === a.d[i] && c[1] === a.d[i + 1] && c[2] === a.d[i + 2]); } };
-    th.decal(S, kit(a));
+    yield* th.decal(S, kit(a));
   };
 })();

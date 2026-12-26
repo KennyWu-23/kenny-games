@@ -271,7 +271,7 @@
   };
   // 開場後趁空檔先畫好（主角的站立和走路 → 鎮上人物 → 主角的其他動作），第一次做某個動作時才不會頓一下（沒畫到的，用到時會馬上畫）
   G.warmHero = () => {
-    const L = []; for (const n of ['idle', 'walk', 'npc', 'walk1', 'walk2', 'atk', 'chg', 'chgw', 'dash', 'hurt', 'push', 'hold', 'fish', 'reel']) if (n === 'npc') L.push(...G.npcJobs); else for (let h = 0; h < 2; h++) for (let i = 0; i < RIGGED[h].size[n]; i++) for (let d = 0; d < 4; d++) L.push(() => G.heroMove(h, d, n, i));
+    const L = []; for (const n of ['idle', 'walk', 'npc', 'turn', 'walk1', 'walk2', 'atk', 'chg', 'chgw', 'dash', 'hurt', 'push', 'hold', 'fish', 'reel']) if (n === 'npc') L.push(...G.npcJobs); else if (n === 'turn') L.push(...G.npcTurnJobs); else for (let h = 0; h < 2; h++) for (let i = 0; i < RIGGED[h].size[n]; i++) for (let d = 0; d < 4; d++) L.push(() => G.heroMove(h, d, n, i));
     const idle = window.requestIdleCallback ? f => requestIdleCallback(f, { timeout: 400 }) : f => setTimeout(f, 40), go = q => { do { const a = L.shift(); if (!a) return; a(); } while (q && q.timeRemaining && q.timeRemaining() > 6); idle(go); }; setTimeout(() => idle(go), 300);
   };
 })();

@@ -43,10 +43,11 @@
   // 公式照舊用美術單位算（X = 像素 / D），所以整體長相不變；但邊線、接縫、描邊只有 1 個像素粗，雜訊和抖色也細一倍
   // 低頻雜訊先在粗網格上取樣、再內插，省下大部分的計算時間（大地圖也能很快畫好）
   function smoothN(w, h, step, scale, seed) {
-    const gw = Math.ceil(w / step) + 2, gh = Math.ceil(h / step) + 2, v = new Float32Array(gw * gh);
-    for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) v[j * gw + i] = vnoise(i * step / scale, j * step / scale, seed);
+    const gw = Math.ceil(w / step) + 2, gh = Math.ceil(h / step) + 2, v = new Float32Array(gw * gh), ok = new Uint8Array(gh);
+    const row = j => { if (j < 0 || j >= gh) return; ok[j] = 1; for (let i = 0; i < gw; i++) v[j * gw + i] = vnoise(i * step / scale, j * step / scale, seed); }; // 用到那一列才算，大地圖才不會一開始就卡一下
     return (x, y) => {
-      const fx = x / step, fy = y / step, i = fx | 0, j = fy | 0, u = fx - i, t = fy - j, q = j * gw + i, a = v[q], b = v[q + 1], c = v[q + gw];
+      const fx = x / step, fy = y / step, i = fx | 0, j = fy | 0, u = fx - i, t = fy - j, q = j * gw + i; if (!ok[j]) row(j); if (!ok[j + 1]) row(j + 1);
+      const a = v[q], b = v[q + 1], c = v[q + gw];
       return a + (b - a) * u + (c - a) * t + (a - b - c + v[q + gw + 1]) * u * t;
     };
   }
@@ -56,39 +57,40 @@
   const pk = (R, v, x, y) => { const n = R.length - 1, f = v <= 0 ? 0 : v >= 1 ? n : v * n; let i = f | 0; if ((f - i - 0.5) * 3 + 0.5 > BAY[((y & 3) << 2) | (x & 3)]) i++; return R[i > n ? n : i]; };
 
   // 不規則的石塊紋理（一塊塊大小不一的石頭，左上亮、縫裡暗）：先算好一張可以無縫拼接的小圖，鋪地時直接查
-  function cellTex(n, c, sq, seed) { // n：一邊幾塊、c：一塊多大（像素）、sq：壓扁多少
+  function* cellTexG(n, c, sq, seed) { // n：一邊幾塊、c：一塊多大（像素）、sq：壓扁多少
     const W = n * c, rows = Math.round(n * sq / 2) * 2, H = Math.round(rows * c / sq), v = new Float32Array(W * H), id = new Float32Array(W * H), sy = rows * c / H;
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    for (let y = 0; y < H; y++, yield) for (let x = 0; x < W; x++) {
       const Y = y * sy, gx = Math.floor(x / c), gy = Math.floor(Y / c); let a = 1e9, b = 1e9, q = 0, cx = 0, cy = 0;
       for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) { const X = (gx + i + n) % n, Z = (gy + j + rows) % rows, px = (gx + i + 0.2 + hash2(X, Z, seed) * 0.6) * c, py = (gy + j + 0.2 + hash2(X, Z, seed + 1) * 0.6) * c, d = Math.hypot(x - px, Y - py); if (d < a) { b = a; a = d; q = hash2(X, Z, seed + 2); cx = px; cy = py; } else if (d < b) b = d; }
       const e = b - a; id[y * W + x] = e < 2.4 ? -1 : q; v[y * W + x] = 0.55 + (q - 0.5) * 0.26 - (x - cx) / c * 0.28 - (Y - cy) / c * 0.36 - (e < 2.4 ? 0.42 : e < 4 ? 0.08 : 0);
     }
     return { W, H, v, id };
   }
-  G.cellTex = cellTex; G.softEdge = (...a) => softEdge(...a);
-  const TEX = {}; const tex = k => TEX[k] || (TEX[k] = k === 'cob' ? cellTex(16, 25, 1.25, 60) : k === 'pave' ? cellTex(16, 23, 1.2, 80) : cellTex(12, 36, 1.35, 70));
+  const drain = it => { let r; do r = it.next(); while (!r.done); return r.value; }, cellTex = (...a) => drain(cellTexG(...a)); // drain：一口氣做到完
+  G.cellTex = cellTex; G.cellTexG = cellTexG; G.drain = drain; G.softEdge = (...a) => softEdge(...a);
+  const TEX = {}, texG = function* (k) { return TEX[k] || (TEX[k] = yield* cellTexG(...(k === 'cob' ? [16, 25, 1.25, 60] : k === 'pave' ? [16, 23, 1.2, 80] : [12, 36, 1.35, 70]))); }, tex = k => TEX[k] || drain(texG(k));
   // 平滑的格子邊界：四個格子中心之間內插，轉角變圓、直邊照舊；wob 是彎曲的幅度（美術單位）。isOn(tx, ty) 回傳 0～1
   function softEdge(X, Y, wob, isOn) {
     const x = (X + (vnoise(X / 11, Y / 11, 11) - 0.5) * wob) / AT - 0.5, y = (Y + (vnoise(X / 11, Y / 11, 12) - 0.5) * wob) / AT - 0.5, i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j;
     return (isOn(i, j) * (1 - u) + isOn(i + 1, j) * u) * (1 - v) + (isOn(i, j + 1) * (1 - u) + isOn(i + 1, j + 1) * u) * v;
   }
-  function buildGround(grid, mw, mh, indoor, o) { // o：{ paved 鋪石頭的路, cave 天然洞穴的地, rim 池塘邊一圈石頭, th 這一區自己的畫法（ground.js）}
-    o = o || {}; const TH = o.th, HL = o.hall; // hall：室內自己的地板（halls.js）
+  function* buildGround(grid, mw, mh, indoor, o) { // o：{ paved 鋪石頭的路, cave 天然洞穴的地, rim 池塘邊一圈石頭, th 這一區自己的畫法（ground.js）}
+    o = o || {}; const TH = o.th, HL = o.hall; if (o.paved) yield* texG('cob'); if (o.paved || o.rim) yield* texG('pave'); if (o.cave) yield* texG('cave'); for (const q of [TH, HL]) if (q) yield* G.groundKit.warm(q.tex); // hall：室內自己的地板（halls.js）
     const GA = SNOWY ? 0.5 : 0.8; // 大片深淺差多少：雪地、沙丘、雲海淡一點
     const D = G.R, inv = 1 / D, w = mw * AT, h = mh * AT, W = w * D, H = h * D;
     const tileMat = (tx, ty) => { const c = grid[clamp(ty, 0, mh - 1)][clamp(tx, 0, mw - 1)], m = MAT(c); if (indoor && m === 1 && HL && HL.sand) { const R = grid[clamp(ty, 0, mh - 1)], s = x => MAT(R[clamp(x, 0, mw - 1)]) === 2; if (s(tx - 1) || s(tx + 1)) return 2; } return indoor && (m === 1 || c === 'v') ? 6 : m; }; // 室內：物件底下一律是石地板
     // 每格的材質；周圍 8 格都一樣的格子，彎曲的邊緣也不會改變它（邊緣最多偏移半格），不用逐點算雜訊
     const tm = new Uint8Array(mw * mh), edgy = new Uint8Array(mw * mh);
-    for (let ty = 0; ty < mh; ty++) for (let tx = 0; tx < mw; tx++) tm[ty * mw + tx] = tileMat(tx, ty);
-    for (let ty = 0; ty < mh; ty++) for (let tx = 0; tx < mw; tx++) {
+    for (let ty = 0; ty < mh; ty++, yield) for (let tx = 0; tx < mw; tx++) tm[ty * mw + tx] = tileMat(tx, ty);
+    for (let ty = 0; ty < mh; ty++, yield) for (let tx = 0; tx < mw; tx++) {
       const m = tm[ty * mw + tx]; if (!NATURAL(m)) continue;
       for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (tileMat(tx + i, ty + j) !== m) edgy[ty * mw + tx] = 1;
     }
     // 每個像素的材質：草地和沙地的交界做成彎彎曲曲的自然邊緣
     // 彎曲量每個美術單位算一次，裡面的 D×D 個像素共用（美術單位整數點上的結果和逐點算完全一樣）
     const mat = new Uint8Array(W * H), T = AT * D;
-    for (let ty = 0; ty < mh; ty++) for (let tx = 0; tx < mw; tx++) if (!edgy[ty * mw + tx]) { const m0 = tm[ty * mw + tx]; for (let J = 0; J < T; J++) mat.fill(m0, (ty * T + J) * W + tx * T, (ty * T + J) * W + tx * T + T); }
-    for (let py = 0; py < h; py++) for (let px = 0; px < w; px++) {
+    for (let ty = 0; ty < mh; ty++, yield) for (let tx = 0; tx < mw; tx++) if (!edgy[ty * mw + tx]) { const m0 = tm[ty * mw + tx]; for (let J = 0; J < T; J++) mat.fill(m0, (ty * T + J) * W + tx * T, (ty * T + J) * W + tx * T + T); }
+    for (let py = 0; py < h; py++, yield) for (let px = 0; px < w; px++) {
       const t = (py / AT | 0) * mw + (px / AT | 0), m0 = tm[t];
       if (!edgy[t] || (TH && TH.hard)) { if (edgy[t]) for (let dj = 0; dj < D; dj++) for (let di = 0; di < D; di++) mat[(py * D + dj) * W + px * D + di] = m0; continue; }
       if (TH) { const own = m0 === 2 ? 1 : 0, f2 = (i, j) => { const m = tm[clamp(j, 0, mh - 1) * mw + clamp(i, 0, mw - 1)]; return m === 2 ? 1 : m === 1 ? 0 : own; }; for (let dj = 0; dj < D; dj++) for (let di = 0; di < D; di++) mat[(py * D + dj) * W + px * D + di] = TH.puff && (m0 === 9 || softEdge(px + di * inv, py + dj * inv, 4, (i, j) => tm[clamp(j, 0, mh - 1) * mw + clamp(i, 0, mw - 1)] === 9 ? 1 : 0) > 0.5) ? 9 : softEdge(px + di * inv, py + dj * inv, TH.puff ? 2 : 11, f2) > 0.5 ? 2 : 1; continue; }
@@ -99,7 +101,7 @@
       }
     }
     // 水池的外角修圓（只影響畫面，碰撞仍以格子為準）
-    for (let ty = 0; ty < mh; ty++) for (let tx = 0; tx < mw; tx++) {
+    for (let ty = 0; ty < mh; ty++, yield) for (let tx = 0; tx < mw; tx++) {
       const wm = tm[ty * mw + tx]; if (wm !== 7 && wm !== 8) continue;
       for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
         const nx = tileMat(tx + sx, ty), ny = tileMat(tx, ty + sy);
@@ -112,7 +114,7 @@
       }
     }
     // 水、熔岩的邊緣往裡面縮一點、彎彎的（只縮不凸：看起來安全的地方一定安全）
-    if (!indoor || o.cave) for (let ty = 0; ty < mh; ty++) for (let tx = 0; tx < mw; tx++) {
+    if (!indoor || o.cave) for (let ty = 0; ty < mh; ty++, yield) for (let tx = 0; tx < mw; tx++) {
       const m0 = tm[ty * mw + tx]; if (m0 !== 7 && m0 !== 8) continue;
       for (const [sx, sy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) { const n = tileMat(tx + sx, ty + sy); if (n === m0 || tx + sx < 0 || ty + sy < 0 || tx + sx >= mw || ty + sy >= mh || grid[ty][tx] === '=' || 'SDu'.includes(grid[ty + sy][tx + sx])) continue;
         for (let i = 0; i < T; i++) { const X = tx * T + i, Y = ty * T + i, w0 = Math.max(0, (vnoise((sx ? Y : X) / 17, (sx ? tx + sx : ty + sy) * 3.1, 14) - 0.22) * 5.4 * D) | 0; for (let d = 0; d < w0; d++) mat[sx ? Y * W + (sx < 0 ? tx * T + d : (tx + 1) * T - 1 - d) : (sy < 0 ? ty * T + d : (ty + 1) * T - 1 - d) * W + X] = n; } }
@@ -121,13 +123,13 @@
     // 每個方向逐點累加（離岸的距離＝旁邊那點的距離＋1），不用每點往外一格格找；只看有水的那一塊範圍
     const wUp = new Uint8Array(W * H), wSide = new Uint8Array(W * H), wetRow = new Uint8Array(mh);
     let bx0 = mw, by0 = mh, bx1 = -1, by1 = -1;
-    for (let ty = 0; ty < mh; ty++) for (let tx = 0; tx < mw; tx++) if (tm[ty * mw + tx] === 7) { wetRow[ty] = 1; bx0 = Math.min(bx0, tx); by0 = Math.min(by0, ty); bx1 = Math.max(bx1, tx); by1 = Math.max(by1, ty); }
+    for (let ty = 0; ty < mh; ty++, yield) for (let tx = 0; tx < mw; tx++) if (tm[ty * mw + tx] === 7) { wetRow[ty] = 1; bx0 = Math.min(bx0, tx); by0 = Math.min(by0, ty); bx1 = Math.max(bx1, tx); by1 = Math.max(by1, ty); }
     if (bx1 >= 0) {
       const X0 = bx0 * T, Y0 = by0 * T, BW = (bx1 - bx0 + 1) * T, BH = (by1 - by0 + 1) * T, n = BW * BH, CAP = 6 * D, DCAP = 4 * D;
       const Lf = new Uint8Array(n), Rt = new Uint8Array(n), Dn = new Uint8Array(n), DL = new Uint8Array(n), DR = new Uint8Array(n);
       // land：旁邊那點在地圖內而且不是水 → 1；是水 → 那點的距離＋1（沒找到就是 0）；在地圖外 → 0
       const step = (inMap, nq, nl, arr) => !inMap ? 0 : mat[nq] !== 7 ? 1 : arr[nl] ? arr[nl] + 1 : 0;
-      for (let y = 0; y < BH; y++) {
+      for (let y = 0; y < BH; y++, yield) {
         const sy = Y0 + y;
         for (let x = 0; x < BW; x++) { const sx = X0 + x, q = sy * W + sx, l = y * BW + x; if (mat[q] !== 7) continue; Lf[l] = step(sx > 0, q - 1, l - 1, x > 0 ? Lf : null); }
         for (let x = BW - 1; x >= 0; x--) { const sx = X0 + x, q = sy * W + sx, l = y * BW + x; if (mat[q] !== 7) continue; Rt[l] = step(sx < W - 1, q + 1, l + 1, x < BW - 1 ? Rt : null); }
@@ -136,7 +138,7 @@
           wUp[q] = mat[q - W] !== 7 ? 1 : wUp[q - W] && wUp[q - W] < 12 * D ? wUp[q - W] + 1 : 0;
         }
       }
-      for (let y = BH - 1; y >= 0; y--) {
+      for (let y = BH - 1; y >= 0; y--, yield) {
         const sy = Y0 + y, below = sy < H - 1, inB = y < BH - 1;
         for (let x = 0; x < BW; x++) {
           const sx = X0 + x, q = sy * W + sx, l = y * BW + x; if (mat[q] !== 7) continue;
@@ -159,7 +161,7 @@
     const put = (x, y, c, al) => { const i = (y * W + x) << 2; AD[i] = c[0]; AD[i + 1] = c[1]; AD[i + 2] = c[2]; AD[i + 3] = al === undefined ? 255 : al; };
     if (HL) HL.begin({ w, h, W, H, mw, mh, grid, sm: smoothN });
     if (TH) TH.begin({ w, h, W, H, mw, mh, grid, sm: smoothN });
-    for (let py = 0; py < h; py++) for (let px = 0; px < w; px++) {
+    for (let py = 0; py < h; py++, yield) for (let px = 0; px < w; px++) {
      const n1 = N1(px, py), n2 = N2(px, py), t = (py / AT | 0) * mw + (px / AT | 0), tmt = tm[t]; // 低頻雜訊：每個美術單位算一次
      if (TH && (tmt === 1 || tmt === 2) && !edgy[t]) { // 這一區自己的地面
        for (let dj = 0; dj < D; dj++) for (let di = 0; di < D; di++) { const sx = px * D + di, sy = py * D + dj, r = hash2(sx, sy, 3), v = tmt === 1 ? TH.g(sx, sy, sx * inv, sy * inv, n1, n2, r) : TH.p(sx, sy, sx * inv, sy * inv, n1, n2, r, 0); put(sx, sy, pk(TH.R, v, sx, sy)); }
@@ -292,7 +294,7 @@
     // 草地上的小花、小草叢、石子（依格子撒點，位置固定）
     const MA = (x, y) => M(x * D, y * D); // 美術單位座標的材質
     const dot = (x, y, c) => { for (let j = 0; j < D; j++) for (let i = 0; i < D; i++) a.px(x * D + i, y * D + j, c); }; // 一個美術單位大小的點
-    if (!TH) for (let cy = 0; cy < h; cy += 8) for (let cx = 0; cx < w; cx += 8) {
+    if (!TH) for (let cy = 0; cy < h; cy += 8, yield) for (let cx = 0; cx < w; cx += 8) {
       const r = hash2(cx, cy, 31), x = cx + (hash2(cx, cy, 32) * 7 | 0), y = cy + (hash2(cx, cy, 33) * 7 | 0);
       const here = MA(x, y); let ok = true; for (const [dx, dy] of [[-2, -3], [3, -3], [-2, 2], [3, 2]]) if (MA(x + dx, y + dy) !== here) ok = false;
       if (!ok) continue;
@@ -330,14 +332,14 @@
       }
     }
     // 給遊戲用的 mat 仍是美術單位一格一點（取每個美術單位左上角那個像素）
-    const matA = new Uint8Array(w * h); for (let py = 0; py < h; py++) for (let px = 0; px < w; px++) matA[py * w + px] = mat[py * D * W + px * D];
+    const matA = new Uint8Array(w * h); for (let py = 0; py < h; py++, yield) for (let px = 0; px < w; px++) matA[py * w + px] = mat[py * D * W + px * D];
     return { art: a, mat, hot, matA, w: W, h: H, aw: w, ah: h, D, wUp, wSide, wetRow };
   }
 
   // 崖壁（#）與室內牆（W 木牆、w 石牆）：直接畫進地面，上面一段是頂面、下面一段是正面
   // 室內牆：最下面兩格的牆會露出約一格半高的正面，看起來比較有高度；地圖外圍算作牆，所以最底下那排牆只看得到頂面
   // 和地面一樣用 D 倍密度畫：邊線、磚縫、木板縫只有 1 個像素粗
-  function bakeRaised(a, grid, mw, mh, TH, HL) {
+  function* bakeRaised(a, grid, mw, mh, TH, HL) {
     const full = (x, y) => { for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) if (!solidW(x + i, y + j)) return false; return true; }, thick = (x, y) => { for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) if (full(x + i, y + j)) return true; return false; }; // 薄牆、小牆塊：頂面整片是壓條的顏色，中間不挖暗（不然像破了一個洞）
     const DEEP = {}; // 走不到的實心牆：四格一輪的圖，算一次就一直複製
     const D = G.R, inv = 1 / D, T = AT * D, N2 = NZ.N2, ftopA = new Int16Array(T), AD = a.d, AW = a.w;
@@ -345,7 +347,7 @@
     const inb = (x, y) => x >= 0 && y >= 0 && x < mw && y < mh;
     const is = (x, y, set) => inb(x, y) && set.includes(grid[y][x]);
     const solidW = (x, y) => !inb(x, y) || 'Ww'.includes(grid[y][x]);
-    for (let ty = 0; ty < mh; ty++) for (let tx = 0; tx < mw; tx++) {
+    for (let ty = 0; ty < mh; ty++) for (let tx = 0; tx < mw; tx++, yield) {
       const c = grid[ty][tx]; if (!'#Ww'.includes(c) || (TH && c === '#')) continue;
       const cliff = c === '#', set = cliff ? '#' : 'Ww', above = is(tx, ty - 1, set), left = is(tx - 1, ty, set), right = is(tx + 1, ty, set);
       let below, faceTop, faceStart, faceEnd;
@@ -871,12 +873,12 @@
     coral2: { m: ['.a...a.', '.b.a.b.', 'ab.b.ba', '.bbbbb.', '..bbb..', '..cbc..'], c: { a: [255, 232, 150], b: [236, 150, 60], c: [140, 82, 40] } },
     pebble: { m: ['.ab..', 'abbc.', '.cc.a', '....c'], c: { a: [196, 214, 216], b: [132, 156, 164], c: [82, 102, 112] } }
   };
-  function palaceArt(g, grid, mw, mh, HL) {
+  function* palaceArt(g, grid, mw, mh, HL) {
     const A = g.art.d, D = g.D, W = g.w, T = AT * D, iv = 1 / D;
     const ch = (tx, ty) => tx >= 0 && ty >= 0 && tx < mw && ty < mh ? grid[ty][tx] : 'w';
     const sandN = smoothN(g.aw, g.ah, 2, 20, 31), mossN = smoothN(g.aw, g.ah, 2, 8, 32);
     const mix = (i, c, k) => { A[i] += (c[0] - A[i]) * k; A[i + 1] += (c[1] - A[i + 1]) * k; A[i + 2] += (c[2] - A[i + 2]) * k; };
-    if (!HL) for (let py = 0; py < g.h; py++) for (let px = 0; px < W; px++) {
+    if (!HL) for (let py = 0; py < g.h; py++, yield) for (let px = 0; px < W; px++) {
       const i = (py * W + px) * 4; if (!A[i + 3]) continue;
       const X = px * iv, Y = py * iv, wall = ch(px / T | 0, py / T | 0) === 'w', l = A[i] * 0.3 + A[i + 1] * 0.55 + A[i + 2] * 0.15;
       if (wall) { // 牆：深青色，一塊塊青苔
@@ -896,7 +898,7 @@
       for (let j = 0; j < h; j++) { const x = ax + Math.round(Math.sin(j * 0.32 + sd * 6) * 2.4 * (j / h)), tip = j > h - 3;
         put(x, ay - j, [30, 92 + j * 2, 64]); if (!tip) put(x + 1, ay - j, [64, 150 + j, 88]); if (!tip && j > 2) put(x + 2, ay - j, [104, 190, 112]); if (j % 4 === 3 && !tip) put(x - 1, ay - j, [46, 124, 76]); }
     };
-    for (let ty = 1; ty < mh; ty++) for (let tx = 0; tx < mw; tx++) {
+    for (let ty = 1; ty < mh; ty++, yield) for (let tx = 0; tx < mw; tx++) {
       if (ch(tx, ty) !== 'k') continue; const ox = tx * AT, oy = ty * AT, r = hash2(tx, ty, 61);
       if (ch(tx, ty - 1) === 'w' && ch(tx, ty - 2) === 'w' && ch(tx - 1, ty) === 'k' && ch(tx + 1, ty) === 'k') { // 靠著上面的牆（不是門口）
         if (r < 0.34) { weed(ox + 3 + (hash2(tx, ty, 62) * 6 | 0), oy + 18, 16 + (hash2(tx, ty, 63) * 6 | 0), r); weed(ox + 12 + (hash2(tx, ty, 64) * 6 | 0), oy + 15, 11 + (hash2(tx, ty, 65) * 5 | 0), r + 0.3); }
@@ -936,12 +938,29 @@
   }
   // 房子的招牌：門通往哪裡就寫哪裡的名字
   function signOf(d, x0, x1, y1) { const q = d.exits.find(e => e.y === y1 && e.x >= x0 && e.x <= x1), t = q && G.maps[q.to]; return t && t.indoor && !t.dungeon ? t.name : ''; }
+  // 一張地圖的地面、牆、水岸、房子要畫零點幾秒，一口氣畫完遊戲會停住，所以寫成可以中途暫停的（yield），每格畫面只做幾毫秒：
+  //   prep(地圖, 毫秒)：做這麼多毫秒就先停，回傳做完了沒有。趁每格剩下的時間先把最近的出口那一張畫好（game.js 的 bakeAhead）
+  //   mapOf(地圖)：馬上就要用，還沒畫好的部分一口氣做完
+  // 畫的時候會換這一區的色盤，暫停時一定要換回來，別的東西才不會畫錯顏色
+  let job = null;
+  function mapKey(name) { // 機關會改地形的（bake：例如放掉一池水、露出水底的地板），達成之後地面要照新的地形重畫一張
+    const bk = (G.maps[name].mechs || []).map((mc, i) => mc.bake && G.st && G.st.flags['mk_' + name + i] ? i : -1).filter(i => i >= 0); return [bk.length ? name + '#' + bk.join(',') : name, bk];
+  }
+  function prep(name, ms) {
+    const [key, bk] = mapKey(name); if (maps[key]) return true;
+    if (!job || job.key !== key) job = { key, it: bakeMap(name, key, bk), pal: Object.assign({}, PAL), snowy: false, nz: null }; // 同時只畫一張；換一張就重來
+    const keep = Object.assign({}, PAL), end = performance.now() + ms, J = job; let r; Object.assign(PAL, J.pal); SNOWY = J.snowy; NZ = J.nz;
+    try { do r = J.it.next(); while (!r.done && performance.now() < end); } finally { J.pal = Object.assign({}, PAL); J.snowy = SNOWY; J.nz = NZ; Object.assign(PAL, keep); SNOWY = false; }
+    if (r.done) job = null; return r.done;
+  }
   function mapOf(name) {
-    // 機關會改地形的（bake：例如放掉一池水、露出水底的地板），達成之後地面要照新的地形重畫一張
-    const d0 = G.maps[name], bk = (d0.mechs || []).map((mc, i) => mc.bake && G.st && G.st.flags['mk_' + name + i] ? i : -1).filter(i => i >= 0), key = bk.length ? name + '#' + bk.join(',') : name;
-    if (maps[key]) { if (mapLRU[mapLRU.length - 1] !== key) { mapLRU.splice(mapLRU.indexOf(key), 1); mapLRU.push(key); } return maps[key]; }
-    mapLRU.push(key); while (mapLRU.length > 4) delete maps[mapLRU.shift()];
-    const d = d0, mw = d.w, mh = d.h; let grid = d.base;
+    const [key] = mapKey(name); if (!maps[key]) prep(name, 1e9);
+    if (mapLRU[mapLRU.length - 1] !== key) { mapLRU.splice(mapLRU.indexOf(key), 1); mapLRU.push(key); } return maps[key];
+  }
+  // 很大的圖一段一段放進畫布，才不會一次卡太久
+  function* canvasG(a) { const c = G.mk(a.w, a.h), g = c.getContext('2d'), I = new ImageData(a.d, a.w, a.h), n = Math.max(16, 1e6 / a.w | 0); for (let y = 0; y < a.h; y += n) { g.putImageData(I, 0, 0, 0, y, a.w, Math.min(n, a.h - y)); yield; } return c; }
+  function* bakeMap(name, key, bk) {
+    const d = G.maps[name], mw = d.w, mh = d.h; let grid = d.base;
     if (bk.length) { grid = grid.map(r => r.slice()); for (const i of bk) for (const [x, y, c] of d.mechs[i].set) grid[y][x] = c; }
     // 雪地（寒霜嶺）：草地換成積雪、沙路換成踩實的灰藍色雪路、崖壁偏冷色；畫完再換回來
     const snow = d.theme === 'snow', keep = { grass: PAL.grass, grassTop: PAL.grassTop, sand: PAL.sand, cliff: PAL.cliff, bank: PAL.bank };
@@ -949,12 +968,12 @@
     const sky = d.theme === 'sky', heaven = d.theme === 'heaven'; Object.assign(keep, { stone: PAL.stone, stoneF: PAL.stoneF, wallS: PAL.wallS, brickS: PAL.brickS });
     if (snow) Object.assign(PAL, SNOWPAL); if (dune) Object.assign(PAL, DUNEPAL); if (sky) Object.assign(PAL, SKYPAL); if (heaven) Object.assign(PAL, HEAVENPAL); SNOWY = snow || dune || sky;
     const TH = G.terra[d.theme], HL = G.halls[d.theme]; if (TH) Object.assign(PAL, TH.pal); if (HL) Object.assign(PAL, HL.pal); // 這一區有自己的地面和崖壁（ground.js）
-    const g = buildGround(grid, mw, mh, d.indoor, { paved: name === 'hub', rim: d.fishSpot === 'pond' || d.fishSpot === 'canal', cave: d.theme === 'lava' || d.theme === 'bog', th: TH, hall: HL }); const late = HL && HL.rough; if (!late) bakeRaised(g.art, grid, mw, mh, TH, HL); /* 天然洞穴的地面後面還要調色，牆等調完再畫 */ if (HL) G.strewOn(g.art, grid, mw, mh, g.mat, HL);
-    if (TH) { G.strewOn(g.art, grid, mw, mh, g.mat, TH); const HT = d.heights; G.cliffs(g.art, HT ? G.heights.mask(grid, HT) : grid, mw, mh, HT ? Object.assign(Object.create(TH), { high: 62 }) : TH); if (HT) G.heights.paint(g.art, grid, mw, mh, TH, HT); }
+    const g = yield* buildGround(grid, mw, mh, d.indoor, { paved: name === 'hub', rim: d.fishSpot === 'pond' || d.fishSpot === 'canal', cave: d.theme === 'lava' || d.theme === 'bog', th: TH, hall: HL }); const late = HL && HL.rough; if (!late) yield* bakeRaised(g.art, grid, mw, mh, TH, HL); /* 天然洞穴的地面後面還要調色，牆等調完再畫 */ if (HL) yield* G.strewOn(g.art, grid, mw, mh, g.mat, HL);
+    if (TH) { yield; yield* G.strewOn(g.art, grid, mw, mh, g.mat, TH); const HT = d.heights; yield; yield* G.cliffs(g.art, HT ? G.heights.mask(grid, HT) : grid, mw, mh, HT ? Object.assign(Object.create(TH), { high: 62 }) : TH); if (HT) yield* G.heights.paint(g.art, grid, mw, mh, TH, HT); }
     Object.assign(PAL, keep); SNOWY = false;
     if (d.sky) { // 雲海的缺口：邊緣往下幾點畫成雲（或地板）的厚度，越下面越暗；缺口上緣一條淡淡的亮邊
       const D = g.art.d, w = g.w;
-      for (let py = 0; py < g.h; py++) for (let px = 0; px < w; px++) {
+      for (let py = 0; py < g.h; py++, yield) for (let px = 0; px < w; px++) {
         const q = py * w + px; if (g.mat[q] === 9 || !D[q * 4 + 3]) continue;
         let k = 0; for (let j = 1; j <= 5 * g.D; j++) { if (py + j < g.h && g.mat[q + j * w] === 9) { k = Math.ceil(j / g.D); break; } }
         if (k) { const f = [0, 0.5, 0.6, 0.7, 0.8, 0.9][k]; D[q * 4] *= f; D[q * 4 + 1] *= f * 0.98; D[q * 4 + 2] = Math.min(255, D[q * 4 + 2] * f + 18); }
@@ -963,23 +982,23 @@
     }
     if (dune && !TH) { // 沙丘上一道道風吹出來的沙紋（彎彎曲曲的深色細線，下面跟著一條亮線）
       const D = g.art.d, w = g.w, iv = 1 / g.D, dn = smoothN(g.aw, g.ah, 2, 26, 7);
-      for (let py = 0; py < g.h; py++) for (let px = 0; px < w; px++) {
+      for (let py = 0; py < g.h; py++, yield) for (let px = 0; px < w; px++) {
         if (g.mat[py * w + px] !== 1) continue;
         const X = px * iv, Y = py * iv, s = ((Y + dn(X, Y) * 14 + Math.sin(X / 11) * 2.2) % 8 + 8) % 8, i = (py * w + px) * 4;
         if (s < iv) { D[i] *= 0.9; D[i + 1] *= 0.87; D[i + 2] *= 0.84; } else if (s < 2 * iv) { D[i] = Math.min(255, D[i] * 1.05); D[i + 1] = Math.min(255, D[i + 1] * 1.05); D[i + 2] = Math.min(255, D[i + 2] * 1.03); }
       }
     }
     if (!HL && d.theme === 'ruin') { // 流沙古城：石頭偏暖，像砂岩
-      const D = g.art.d; for (let i = 0; i < D.length; i += 4) { if (!D[i + 3]) continue; const l = D[i] * 0.3 + D[i + 1] * 0.55 + D[i + 2] * 0.15; D[i] = Math.min(255, l * 0.86 + D[i] * 0.2 + 30); D[i + 1] = l * 0.7 + D[i + 1] * 0.15 + 16; D[i + 2] = l * 0.46 + D[i + 2] * 0.1 + 4; }
+      const D = g.art.d; for (let i = 0; i < D.length; i += 4) { if (!(i & 0x3ffff)) yield; if (!D[i + 3]) continue; const l = D[i] * 0.3 + D[i + 1] * 0.55 + D[i + 2] * 0.15; D[i] = Math.min(255, l * 0.86 + D[i] * 0.2 + 30); D[i + 1] = l * 0.7 + D[i + 1] * 0.15 + 16; D[i + 2] = l * 0.46 + D[i + 2] * 0.1 + 4; }
     }
     if (!HL && d.theme === 'ice') { // 冰晶宮：石頭偏冰藍、帶一點白
-      const D = g.art.d; for (let i = 0; i < D.length; i += 4) { if (!D[i + 3]) continue; const l = D[i] * 0.3 + D[i + 1] * 0.55 + D[i + 2] * 0.15; D[i] = l * 0.62 + D[i] * 0.1 + 22; D[i + 1] = l * 0.8 + D[i + 1] * 0.1 + 34; D[i + 2] = Math.min(255, l * 0.95 + D[i + 2] * 0.1 + 62); }
+      const D = g.art.d; for (let i = 0; i < D.length; i += 4) { if (!(i & 0x3ffff)) yield; if (!D[i + 3]) continue; const l = D[i] * 0.3 + D[i + 1] * 0.55 + D[i + 2] * 0.15; D[i] = l * 0.62 + D[i] * 0.1 + 22; D[i + 1] = l * 0.8 + D[i + 1] * 0.1 + 34; D[i + 2] = Math.min(255, l * 0.95 + D[i + 2] * 0.1 + 62); }
     }
-    if (d.theme === 'water') palaceArt(g, grid, mw, mh, HL); // 河底水府：水底的青綠石板、沙堆、貝殼、海藻和珊瑚
-    if (TH && TH.puff) G.puffs(g, grid, mw, mh, TH); // 雲島的邊緣：一團一團的雲
+    if (d.theme === 'water') yield* palaceArt(g, grid, mw, mh, HL); // 河底水府：水底的青綠石板、沙堆、貝殼、海藻和珊瑚
+    if (TH && TH.puff) yield* G.puffs(g, grid, mw, mh, TH); // 雲島的邊緣：一團一團的雲
     if (!TH && d.theme === 'ash' || d.theme === 'lava') { // 赤焰谷：草地變成焦褐色的火山土、沙路偏紅；熔岩窟：石頭偏暗紅
       const D = g.art.d, cave = d.theme === 'lava';
-      for (let i = 0; i < D.length; i += 4) {
+      for (let i = 0; i < D.length; i += 4) { if (!(i & 0x3ffff)) yield;
         if (!D[i + 3]) continue; const l = D[i] * 0.3 + D[i + 1] * 0.55 + D[i + 2] * 0.15;
         if (cave && g.hot[i >> 2] && !'#Ww'.includes(grid[(i >> 2) / g.w / (AT * g.D) | 0][(i >> 2) % g.w / (AT * g.D) | 0])) { const k = 0.5 + vnoise((i >> 2) % g.w / 7, ((i >> 2) / g.w | 0) / 7, 2) * 0.5; D[i] = 232 * k; D[i + 1] = 92 * k; D[i + 2] = 30 * k; continue; } // 縫裡透出來的紅光
         D[i] = l * (cave ? 0.8 : 0.88) + D[i] * 0.16 + (cave ? 16 : 14); D[i + 1] = l * (cave ? 0.6 : 0.6) + D[i + 1] * 0.1 + (cave ? 4 : 0); D[i + 2] = l * (cave ? 0.56 : 0.48) + D[i + 2] * 0.08 + (cave ? 10 : 0);
@@ -987,7 +1006,7 @@
     }
     if (!TH && !HL && (d.theme === 'grave' || d.theme === 'tomb')) { // 荒墳坡：草地枯黃偏灰、帶一點青紫；古墓：石頭偏灰綠，像長了青苔
       const D = g.art.d, tomb = d.theme === 'tomb';
-      for (let i = 0; i < D.length; i += 4) {
+      for (let i = 0; i < D.length; i += 4) { if (!(i & 0x3ffff)) yield;
         if (!D[i + 3]) continue; const l = D[i] * 0.3 + D[i + 1] * 0.55 + D[i + 2] * 0.15;
         if (tomb) { D[i] = l * 0.72 + D[i] * 0.1 + 4; D[i + 1] = l * 0.8 + D[i + 1] * 0.1 + 10; D[i + 2] = l * 0.7 + D[i + 2] * 0.1 + 6; }
         else { D[i] = l * 0.62 + D[i] * 0.14 + 14; D[i + 1] = l * 0.66 + D[i + 1] * 0.12 + 10; D[i + 2] = l * 0.7 + D[i + 2] * 0.1 + 22; }
@@ -995,7 +1014,7 @@
     }
     if (!TH && !HL && (d.theme === 'storm' || d.theme === 'tower')) { // 鳴雷山：烏雲底下的高山草地，偏灰綠、帶一點藍；雷音塔：石頭偏青灰、帶一點紫
       const D = g.art.d, tower = d.theme === 'tower';
-      for (let i = 0; i < D.length; i += 4) {
+      for (let i = 0; i < D.length; i += 4) { if (!(i & 0x3ffff)) yield;
         if (!D[i + 3]) continue; const l = D[i] * 0.3 + D[i + 1] * 0.55 + D[i + 2] * 0.15;
         if (tower) { D[i] = l * 0.7 + D[i] * 0.1 + 10; D[i + 1] = l * 0.72 + D[i + 1] * 0.1 + 10; D[i + 2] = Math.min(255, l * 0.82 + D[i + 2] * 0.12 + 30); }
         else { D[i] = l * 0.5 + D[i] * 0.22 + 6; D[i + 1] = l * 0.62 + D[i + 1] * 0.22 + 8; D[i + 2] = Math.min(255, l * 0.66 + D[i + 2] * 0.2 + 24); }
@@ -1003,7 +1022,7 @@
     }
     if (!TH && !HL && (d.theme === 'mech' || d.theme === 'works')) { // 千機城：草地變成蒙著煤灰的黃褐色、路面偏鐵灰；機關樓：石頭偏暗的青銅色
       const D = g.art.d, works = d.theme === 'works';
-      for (let i = 0; i < D.length; i += 4) {
+      for (let i = 0; i < D.length; i += 4) { if (!(i & 0x3ffff)) yield;
         if (!D[i + 3]) continue; const l = D[i] * 0.3 + D[i + 1] * 0.55 + D[i + 2] * 0.15;
         if (works) { D[i] = l * 0.78 + D[i] * 0.1 + 14; D[i + 1] = l * 0.68 + D[i + 1] * 0.1 + 8; D[i + 2] = l * 0.55 + D[i + 2] * 0.08; }
         else { D[i] = l * 0.62 + D[i] * 0.16 + 16; D[i + 1] = l * 0.6 + D[i + 1] * 0.12 + 10; D[i + 2] = l * 0.52 + D[i + 2] * 0.1 + 6; }
@@ -1011,20 +1030,20 @@
     }
     if (!TH && d.theme === 'swamp' || d.theme === 'bog') { // 幽影沼澤：草地偏暗的墨綠、帶一點紫灰，像泡在濕氣裡；毒瘴洞：石頭偏暗綠，像長滿了青苔
       const D = g.art.d, bog = d.theme === 'bog';
-      for (let i = 0; i < D.length; i += 4) {
+      for (let i = 0; i < D.length; i += 4) { if (!(i & 0x3ffff)) yield;
         if (!D[i + 3]) continue; const l = D[i] * 0.3 + D[i + 1] * 0.55 + D[i + 2] * 0.15;
         if (bog) { D[i] = l * 0.6 + D[i] * 0.1 + 4; D[i + 1] = l * 0.78 + D[i + 1] * 0.12 + 12; D[i + 2] = l * 0.62 + D[i + 2] * 0.1 + 10; }
         else { D[i] = l * 0.55 + D[i] * 0.15 + 10; D[i + 1] = l * 0.62 + D[i + 1] * 0.2 + 6; D[i + 2] = l * 0.56 + D[i + 2] * 0.15 + 16; }
       }
     }
-    if (late) bakeRaised(g.art, grid, mw, mh, TH, HL);
+    if (late) yield* bakeRaised(g.art, grid, mw, mh, TH, HL);
     // 岸邊的浪花：三圈白線。第一圈貼著岸、幾乎不斷，外面兩圈斷斷續續，畫的時候輪流浮現
     // 浪花的圖只涵蓋有水的那一塊（沒有水的地圖就沒有），省記憶體
     let fx0 = mw, fy0 = mh, fx1 = -1, fy1 = -1;
     for (let ty = 0; ty < mh; ty++) for (let tx = 0; tx < mw; tx++) if (MAT(grid[ty][tx]) === 7) { fx0 = Math.min(fx0, tx); fy0 = Math.min(fy0, ty); fx1 = Math.max(fx1, tx); fy1 = Math.max(fy1, ty); }
-    const foam = fx1 < 0 ? null : (() => {
+    const foam = fx1 < 0 ? null : yield* (function* () {
       const gD = g.D, iv = 1 / gD, T = AT * gD, ox = fx0 * T, oy = fy0 * T, w = (fx1 - fx0 + 1) * T, h = (fy1 - fy0 + 1) * T, A = [0, 1, 2].map(() => new Art(w, h)), lo = [1.2, 2.4, 4.2], sp = [1, 1.6, 2.4]; // 和地面一樣 R 倍密度：浪花線只有 1 個像素粗。三張一次掃完
-      for (let y = oy; y < oy + h; y++) {
+      for (let y = oy; y < oy + h; y++, yield) {
         if (!g.wetRow[y / T | 0]) continue; // 這一排格子沒有水
         for (let x = ox; x < ox + w; x++) {
           const q = y * g.w + x; if (g.mat[q] !== 7) continue;
@@ -1038,7 +1057,7 @@
           }
         }
       }
-      return { x: fx0 * AT, y: fy0 * AT, imgs: A.map(a => G.hd(a.canvas(), gD)) };
+      const imgs = []; for (const a of A) imgs.push(G.hd(yield* canvasG(a), gD)); return { x: fx0 * AT, y: fy0 * AT, imgs };
     })();
     // 房子
     const keepH = { roof: PAL.roof, beam: PAL.beam }; if (d.theme === 'sky') Object.assign(PAL, { roof: ramp('#e0b040', 6, 0.42), beam: ramp('#b8302a', 4, 0.3) }); // 雲宮的大殿：金色屋頂、紅柱子
@@ -1049,10 +1068,15 @@
       for (let j = y; j <= y1; j++) for (let i = x; i <= x1; i++) seen.add(i + ',' + j);
       let nR = 0; while (grid[y + nR][x] === 'R') nR++;
       const doors = []; for (let i = x; i <= x1; i++) if (grid[y1][i] === 'D') doors.push(i - x);
-      houses.push({ x0: x, y0: y, x1, y1, img: G.paint.house(x1 - x + 1, nR, y1 - y + 1 - nR, doors, signOf(d, x, x1, y1), d.theme === 'sky') });
+      yield; houses.push({ x0: x, y0: y, x1, y1, img: yield* G.paint.house(x1 - x + 1, nR, y1 - y + 1 - nR, doors, signOf(d, x, x1, y1), d.theme === 'sky') });
     }
     Object.assign(PAL, keepH);
-    return (maps[key] = { ground: G.hd(g.art.canvas(), g.D), mat: g.matA, foam, houses, mw, mh });
+    yield; const ground = G.hd(yield* canvasG(g.art), g.D), M = { ground, mat: g.matA, foam, houses, mw, mh };
+    yield; if (foam) M.shore = G.water.shoreMap(d.base, mw, mh, c => '~=rt4'.includes(c)); // 水的深淺（water.js）
+    yield; if (!d.indoor) M.depth = G.light.depthMap(d.heights ? G.heights.mask(d.base, d.heights) : d.base, mw, mh, c => { const q = G.tiles[c]; return q && q.solid && !q.deep && !'RHDLVU'.includes(c); }); // 樹林、崖壁深處的暗部（light.js）
+    if (d.sky) for (let i = 0; i < 4; i++) yield* skyCloudG(i); if (d.heights && d.heights.abyss) yield* G.heights.backG(name, d, TH); // 天空的雲、懸崖底下的山峰
+    mapLRU.push(key); while (mapLRU.length > 4) delete maps[mapLRU.shift()];
+    return (maps[key] = M);
   }
 
   // 迷宮的門（寬兩格）：n 上鎖的木門（掛金鎖）、N 魔王大門（紅漆金釘）、q 關上的鐵柵、! 石閘門
@@ -1666,10 +1690,11 @@
     ctx.globalAlpha = 1;
   }
   const SKYC = []; // 天空的雲：一團團圓球疊起來，上面亮、底下淡紫，邊緣散開
-  function skyCloud(n) {
+  const skyCloud = n => SKYC[n] || drain(skyCloudG(n));
+  function* skyCloudG(n) {
     if (SKYC[n]) return SKYC[n]; const W = 460, H = 220, c = G.mk(W, H), g = c.getContext('2d'), I = g.createImageData(W, H), B = [], CL = [[178, 190, 232], [198, 208, 242], [218, 226, 250], [236, 241, 255], [255, 255, 255]];
     for (let i = 0; i < 16; i++) { const u = (i + 0.5) / 16 * 2 - 1, k = 1 - u * u; B.push([W / 2 + u * W * 0.4, H * 0.66 - k * hash2(i, n, 401) * H * 0.36, 20 + k * (26 + hash2(i, n, 402) * 26)]); }
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    for (let y = 0; y < H; y++, yield) for (let x = 0; x < W; x++) {
       let d = 0, s = 0, best = -9; for (const [a, b, r] of B) { const q = 1 - Math.hypot(x - a, (y - b) * 1.15) / r; if (q > 0) d += q; if (q > best) { best = q; s = -(y - b) / r * 0.5 - (x - a) / r * 0.2; } }
       if (!d) continue; d += (vnoise(x / 16, y / 12, 403 + n) - 0.5) * 0.5 * Math.min(1, d * 3); const a = Math.min(1, Math.max(0, d * 2.6)) * Math.min(1, Math.max(0, (H * 0.86 - y) / 46)); if (a <= 0.02) continue;
       const v = 0.62 + s * 0.6 - (y / H - 0.45) * 0.5 + (vnoise(x / 20, y / 14, 409 + n) - 0.5) * 0.3, C = CL[Math.max(0, Math.min(4, Math.floor(v * 5 + (hash2(x >> 1, y >> 1, 3) - 0.5) * 0.5)))], i = (y * W + x) * 4; I.data[i] = C[0]; I.data[i + 1] = C[1]; I.data[i + 2] = C[2]; I.data[i + 3] = Math.round(a * 6) / 6 * 255;
@@ -1718,7 +1743,6 @@
       if (c === '&') { ctx.drawImage(POISON[wf], (tx * AT) % 96, (ty * AT) % 96, AT, AT, tx * AT - camX, ty * AT - camY, AT, AT); ctx.fillStyle = 'rgba(20,8,28,0.5)'; ctx.fillRect(tx * AT - camX, ty * AT - camY, AT, AT); continue; } // 毒水溝：比毒沼更深更暗
     }
     const WV = { x0, y0, x1, y1, camX, camY, t: st.t }, md1 = G.maps[st.map]; // 水（water.js）
-    if (!M.shore && M.foam) M.shore = G.water.shoreMap(md1.base, mw, mh, c => '~=rt4'.includes(c));
     G.water.surface(ctx, at, WV, c => c && '~rt4'.includes(c) || (c === '=' && !lavaMap), indoor ? null : md1.flow, M.shore);
     // 2. 地面、浪花、貼地的東西（橋、樓梯、樹樁、地毯）
     ctx.drawImage(M.ground, -camX, -camY);
@@ -1868,7 +1892,6 @@
       if (e.type === 'fx' && (e.kind === 'boom' || e.kind === 'flare')) LT(X, Y, 170, [255, 180, 96], Math.max(0, 1 - e.t / 0.45), 0, 0, true);
     }
     const SP = opt.noLight ? null : G.light.spell(st); if (SP) for (const [x, y, r, c, a] of SP.lights) LT(A(x), A(y), r, c, a, 0, 0, true);
-    if (!indoor && !M.depth) M.depth = G.light.depthMap(G.maps[st.map].heights ? G.heights.mask(G.maps[st.map].base, G.maps[st.map].heights) : G.maps[st.map].base, mw, mh, c => { const q = G.tiles[c]; return q && q.solid && !q.deep && !'RHDLVU'.includes(c); });
     if (!opt.noLight) G.light.lightUp(ctx, st, MD, lamps, lava, camX, camY, SP.dim, M.depth);
     ctx.globalCompositeOperation = 'lighter';
     // 障眼法的假石頭：偶爾閃過一道淡淡的紫光（仔細看才看得出來）
@@ -2237,7 +2260,7 @@
     const S = G.spr;
     const put = (im, ax, ay) => ctx.drawImage(im, x - ax, y - ay);
     switch (e.type) {
-      case 'npc': { const F = G.npc(e.spr, e.t); put(F.im, F.at[0], F.at[1]); break; }
+      case 'npc': { const F = G.npc(e.spr, e.t, e.face); put(F.im, F.at[0], F.at[1]); break; }
       case 'sign': put(once('sign', sign), 13, 29); break;
       case 'chest': { const im = S.chest[e.open ? 1 : 0]; put(im, G.iw(im) >> 1, G.ih(im) - 2); break; }
       case 'pot': { const im = S.pot[e.grey ? 1 : 0]; put(im, 10, G.ih(im) - 2); break; }
@@ -2889,5 +2912,5 @@
     try { fn(); } finally { ctx = old; } return c;
   }
   const figEnt = (st, e, w, h, px, py) => figure(w, h, () => drawEnt(st, e, px, py)), figHero = (st, w, h, px, py) => figure(w, h, () => drawPlayer0(st, px, py, 0, 0));
-  G.world = { draw, buf, drawPearl, icon, figEnt, figHero };
+  G.world = { prep, mapOf, draw, buf, drawPearl, icon, figEnt, figHero };
 })();

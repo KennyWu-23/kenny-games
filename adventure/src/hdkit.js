@@ -21,11 +21,12 @@
   // 上色：佔位字元換成色階；靠右、靠下暗，靠左、靠上亮
   function tone(g, ph, R, mid, o) {
     o = o || {}; if (mid == null) mid = Math.floor(R.length / 2);
-    const src = g.map(r => r.slice()), is = (x, y) => get(src, x, y) === ph;
-    const run = (x, y, dx, dy) => { let n = 0; while (n < 6 && is(x + dx * (n + 1), y + dy * (n + 1))) n++; return n; };
-    for (let y = 0; y < g.length; y++) for (let x = 0; x < g[0].length; x++) {
-      if (!is(x, y)) continue;
-      const dR = run(x, y, 1, 0), dB = run(x, y, 0, 1), dL = run(x, y, -1, 0), dT = run(x, y, 0, -1);
+    const src = g.map(r => r.slice()), H = g.length, W = g[0].length; // 開網頁時會跑幾百次，直接查格子，不透過 get
+    for (let y = 0; y < H; y++) for (let x = 0, w = src[y]; x < W; x++) {
+      if (w[x] !== ph) continue;
+      let dR = 0, dL = 0, dB = 0, dT = 0; // 往右、左、下、上還有幾格是同一塊（最多數到 6）
+      while (dR < 6 && w[x + dR + 1] === ph) dR++; while (dL < 6 && w[x - dL - 1] === ph) dL++;
+      while (dB < 6 && y + dB + 1 < H && src[y + dB + 1][x] === ph) dB++; while (dT < 6 && y > dT && src[y - dT - 1][x] === ph) dT++;
       let k = mid;
       if (dR === 0 || dB === 0) k -= 1; if (dR === 0 && dB === 0) k -= 1; else if (dR <= 2 || dB <= 1) k -= 1;
       if ((dL === 0 || dT === 0) && dR > 1 && dB > 0) k += 1;
@@ -41,13 +42,14 @@
     for (const [name, v] of Object.entries(def)) { const cols = v.length === 1 || v[1] === 1 ? [G.rgb(v[0])] : G.ramp(v[0], v[1], v[2]); let s = ''; for (const c of cols) { const ch = pool[k++]; pal[ch] = c; s += ch; } M[name] = s; }
     return { pal, M };
   }
+  const NB = [[1, 0], [-1, 0], [0, 1], [0, -1]];
   function render(g, pal) {
     const W = g[0].length, H = g.length, c = document.createElement('canvas'); c.width = W; c.height = H; const x2 = c.getContext('2d'), im = x2.createImageData(W, H);
     const put = (x, y, v) => { const i = (y * W + x) * 4; im.data[i] = v[0]; im.data[i + 1] = v[1]; im.data[i + 2] = v[2]; im.data[i + 3] = 255; };
-    const op = (x, y) => get(g, x, y) !== '.';
+    const op = (x, y) => x >= 0 && y >= 0 && x < W && y < H && g[y][x] !== '.';
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const ch = g[y][x]; if (ch !== '.') put(x, y, pal[ch] || [255, 0, 255]); }
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-      if (op(x, y)) continue; const n = [[1, 0], [-1, 0], [0, 1], [0, -1]].find(([dx, dy]) => op(x + dx, y + dy)); if (!n) continue;
+      if (op(x, y)) continue; const n = op(x + 1, y) ? NB[0] : op(x - 1, y) ? NB[1] : op(x, y + 1) ? NB[2] : op(x, y - 1) ? NB[3] : null; if (!n) continue;
       const v = pal[g[y + n[1]][x + n[0]]] || [0, 0, 0]; put(x, y, v.map((q, i) => Math.round(q * 0.25 + [22, 12, 20][i] * 0.75)));
     }
     x2.putImageData(im, 0, 0); c.hd = 2; c.px = im; return c;
