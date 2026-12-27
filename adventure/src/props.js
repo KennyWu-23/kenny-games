@@ -247,15 +247,55 @@
 
   // ═════ 荒墳坡、古墓 ═════
 
-  // 陰氣 48x60（兩格）：一團黑紫色、會翻滾的霧，偶爾閃過紫色的光點（長明燈的強光驅散得了）
-  const MI = G.ramp('#3a2a52', 6, 0.3).concat([G.rgb('#6a4a9a')]);
-  S.miasma = [0, 1].map(f => pixels(48, 60, (x, y) => {
-    const n = G.vnoise(x / 10 + f * 1.7, y / 10 - f * 0.9, 21) * 0.82 + G.vnoise(x / 4 + f, y / 4 - f * 0.5, 23) * 0.18, e = Math.min(x, 47 - x, y, 59 - y) / 2;
-    const s = n + e * 0.07; if (s < 0.53) return null;
-    if (s < 0.56) return MI[1].concat(120);                                                                               // 霧的邊緣淡淡的
-    if (n > 0.8 && hs(x, y, f + 1) < 0.06) return G.rgb('#c098ff').concat(255);
-    return G.pick(MI, n * 0.95 - y / 130 + (G.vnoise(x / 3, y / 3 + f * 2, 25) - 0.5) * 0.2, x, y).concat(n > 0.7 ? 245 : 205);
-  }));
+  // 陰氣（M）、毒瘴（a）：擋住去路的一團煙。左右相鄰的格子畫成同一團（一次最多三格），上下相鄰的靠前後排序疊在一起，所以看不到格子的直角。
+  // 煙＝一片往上飄的濃淡（雜點上下首尾相接，捲一圈剛好回到原點），底部濃、越高越散；濃淡的坡度拿來算受光。32 張一輪，第一次用到才畫
+  const MISTS = {
+    M: { c: ['#0c0916', '#1a1429', '#2c2242', '#453762', '#66558a', '#9488b8'], c2: ['#0a0c18', '#141a2e', '#22304c', '#36506e', '#587a94', '#90b0c0'], mix: 0.4, base: 0.46, lit: 0.42, top: 0.92, edge: '#120d1a', mote: ['#8f86d8', '#e6e2ff'], sd: 21 },  // 陰氣：暗紫，偶爾浮出一點冷冷的幽光（長明燈的強光驅散得了）
+    a: { c: ['#20281e', '#3a4630', '#586a3c', '#788a4a', '#9cac62', '#c4ce8e'], c2: ['#221a2e', '#3c3048', '#584a62', '#78687c', '#9c8e98', '#c4bcb8'], mix: 0.8, base: 0.36, lit: 0.3, top: 0.84, edge: '#1c1a1e', mote: ['#b4c46c', '#f0f4b8'], sd: 57 },   // 毒瘴：灰綠，摻著一縷縷灰紫，裡面冒著小泡泡（淨瓶的水化得掉）
+  };
+  const MF = 32, MPX = 22, MPT = 62, MPB = 12, mistC = {}, mistL = {}, TAU = Math.PI * 2, sst = (a, b, v) => { v = Math.max(0, Math.min(1, (v - a) / (b - a))); return v * v * (3 - 2 * v); };
+  let mistN = -1;
+  const LT = {}, latt = s => { if (LT[s]) return LT[s]; const a = LT[s] = new Float32Array(4096); for (let i = 0; i < 4096; i++) a[i] = hs(i & 63, i >> 6, s); return a; };
+  const loopN = (x, y, P, s) => { const T = latt(s), xi = Math.floor(x), yi = Math.floor(y), p = x - xi, q = y - yi, u = p * p * (3 - 2 * p), v = q * q * (3 - 2 * q), a = (((yi % P) + P) % P) << 6, b = ((((yi + 1) % P) + P) % P) << 6, i = xi & 63, j = (xi + 1) & 63; return (T[a + i] * (1 - u) + T[a + j] * u) * (1 - v) + (T[b + i] * (1 - u) + T[b + j] * u) * v; }; // 上下每 P 格重複一次的雜點
+  function mist(kind, n, f) {
+    const Q = MISTS[kind], R = Q.R || (Q.R = G.paint.ramp(Q.c, 12)), R2 = Q.R2 || (Q.R2 = G.paint.ramp(Q.c2, 12)), W = n * 48 + MPX * 2, H = 48 + MPT + MPB, t = f / MF, S0 = Q.sd, PY = 96, F = new Float32Array(W * H);
+    for (let y = 0; y < H; y += 2) {
+      const Y = y - MPT, hi = Y < 6 ? sst(-60, 0, Y) : 1, sw = Math.sin(TAU * (t + y / 74)) * (Y < 10 ? 1 + (10 - Y) * 0.05 : 1);                                                                                // 越高越往左右飄
+      const yy = y + t * PY;
+      const cut = loopN(3.3, yy / 16, 6, S0), cut2 = loopN(7.7, yy / 16, 6, S0);
+      for (let x = 0; x < W; x += 2) {
+        const X = x + sw, lo = 1 - sst(32, 58, Y + (loopN(x / 13, yy / 24, 4, S0 + 5) - 0.5) * 16), e = Math.min(x + 0.5, W - x - 0.5) - MPX, side = sst(-19, 6, e + ((x < W / 2 ? cut : cut2) - 0.5) * 14);
+        const w = (loopN(X / 26, yy / 24, 4, S0 + 1) - 0.5) * 20, m = loopN((X + w) / 17, yy / 24, 4, S0 + 2) * 0.68 + loopN((X - w) / 9, yy / 12, 8, S0 + 3) * 0.26 + loopN((X + w) / 5, yy / 6, 16, S0 + 4) * 0.06;
+        F[y * W + x] = Math.max(0, m * 1.35 + 0.72 * hi - 0.66) * side * lo + (Y > -6 ? 0.27 * side * lo * sst(-6, 16, Y) : 0);
+      }
+    }
+    for (let y = 0; y < H; y += 2) for (let x = 1; x < W; x += 2) F[y * W + x] = (F[y * W + x - 1] + (x + 1 < W ? F[y * W + x + 1] : 0)) / 2; // 濃淡很平滑，隔一點算一次、中間補平均
+    for (let y = 1; y < H; y += 2) for (let x = 0; x < W; x++) F[y * W + x] = (F[(y - 1) * W + x] + (y + 1 < H ? F[(y + 1) * W + x] : 0)) / 2;
+    const im = new ImageData(W, H), D = im.data, ed = G.rgb(Q.edge), g = (x, y) => F[Math.max(0, Math.min(H - 1, y)) * W + Math.max(0, Math.min(W - 1, x))];
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const i = (y * W + x) * 4, d = F[y * W + x], u = (x + 0.5 - W / 2) / (n * 24 + 6), v = (y - MPT - 40) / 11, q = u * u * u * u + v * v, under = q < 0.5 ? 0.42 : q < 1 ? 0.24 : 0;                                                     // 地上一圈暗暗的痕跡，把煙和地面接起來
+      const al = Math.min(Q.top, Math.floor(sst(0.04, 0.72, d) * 9 + (BY[(y & 3) * 4 + (x & 3)] + 0.5) / 16) / 9), na = al + under * (1 - al); if (na <= 0) continue;
+      const lit = (d - g(x - 3, y - 4)) * Q.lit + (d - g(x, y - 9)) * Q.lit * 0.6, vv = Math.max(0.03, Math.min(0.97, Q.base + (d - 0.66) * 0.62 + lit - (y - MPT) / 300));
+      const c = G.pick(R, vv, x, y), k2 = Q.mix * sst(0.5, 0.72, loopN(x / 30 + 9, (y + t * PY) / 32, 3, S0 + 6)), c2 = k2 > 0 ? G.pick(R2, vv, x, y) : c;
+      for (let k = 0; k < 3; k++) D[i + k] = ((c[k] * (1 - k2) + c2[k] * k2) * al + ed[k] * under * (1 - al)) / na; D[i + 3] = na * 255;
+    }
+    const m0 = G.rgb(Q.mote[0]), m1 = G.rgb(Q.mote[1]), put = (x, y, c) => { x |= 0; y |= 0; const i = (y * W + x) * 4; if (x < 0 || y < 0 || x >= W || y >= H) return; D[i] = c[0]; D[i + 1] = c[1]; D[i + 2] = c[2]; D[i + 3] = 255; };
+    for (let i = 0; i < n * 2; i++) {
+      const u = (t + hs(i, 11, S0)) % 1, x = MPX + 8 + (i + 0.2 + hs(i, 12, S0) * 0.6) * (n * 48 - 16) / (n * 2) + Math.sin(TAU * (u + hs(i, 13, S0))) * 2, y = MPT + 36 - u * 26 - hs(i, 14, S0) * 8;
+      if (kind === 'M') { if (u > 0.7) continue; const q = Math.sin(u / 0.7 * Math.PI); if (q < 0.35) continue; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) put(x + dx, y + dy, m0); put(x, y, q > 0.7 ? m1 : m0); }
+      else { const r = 1.2 + u * 2.6; if (u > 0.85) { for (const [dx, dy] of [[-4, -1], [4, -1], [0, -4]]) put(x + dx, y + dy, m0); continue; } for (let a = 0; a < 16; a++) put(x + Math.cos(a * TAU / 16) * r, y + Math.sin(a * TAU / 16) * r, m0); if (r > 1.8) put(x - r * 0.4, y - r * 0.4, m1); } // 毒瘴裡的小泡泡：越浮越大，啵一聲破掉
+    }
+    const cv = G.mk(W, H); cv.getContext('2d').putImageData(im, 0, 0); return G.hd(cv, 2);
+  }
+  // 這一格要不要畫、畫哪一張：[圖, 錨點 x, 錨點 y]（world.js 用）。每一次畫面最多新畫一張，還沒畫好的先用上一張，才不會卡一下
+  G.mistAt = (c, tx, ty, at, now) => {
+    let k = 0; while (k < 40 && at(tx - k - 1, ty) === c) k++; if (k % 3) return null;
+    let n = 1; while (n < 3 && at(tx + n, ty) === c) n++;
+    const f = Math.floor(now * 7 + tx * 5 + ty * 9) % MF, key = c + n, id = key + '_' + f;
+    if (!mistC[id] && (mistN !== now || !mistL[key])) { mistN = now; mistC[id] = mist(c, n, f); }
+    if (mistC[id]) mistL[key] = mistC[id];
+    return [mistL[key], 12 + MPX / 2, 21 + MPT / 2, 0, 0];
+  };
 
   // 墓門的石板 48x52：蓋住往下的石階，刻著格紋，正中間貼一張畫著紅字的黃符
   S.slab = sprite(48, 52, { sl: ['#7a7a8a', 6, 0.36], pap: ['#e0c050', 4, 0.26], red: ['#c0302a', 3, 0.3], moss: ['#5a7a4a', 3, 0.3] }, (g, M) => {
@@ -362,15 +402,7 @@
 
   // ═════ 幽影沼澤、毒瘴洞 ═════
 
-  // 毒瘴 48x60（兩格）：一團黃綠色夾著紫色的毒霧，裡面冒著小泡泡（淨瓶的水化得掉）
-  const TX = G.ramp('#7a9a3a', 6, 0.36), PUR = G.ramp('#8a4ab0', 5, 0.42);
-  S.toxic = [0, 1].map(f => pixels(48, 60, (x, y) => {
-    const n = G.vnoise(x / 10 + f * 1.7, y / 10 - f * 0.9, 27) * 0.82 + G.vnoise(x / 4 - f, y / 4 + f * 0.5, 28) * 0.18, e = Math.min(x, 47 - x, y, 59 - y) / 2;
-    const s = n + e * 0.07; if (s < 0.53) return null;
-    if (s < 0.56) return TX[1].concat(120);
-    for (let i = 0; i < 6; i++) { const bx = 8 + hs(i, f, 29) * 32, by = 10 + hs(i, 3, 29) * 40, r = 1.6 + hs(i, 4, 29) * 1.6, d = Math.hypot(x + 0.5 - bx, y + 0.5 - by); if (n > 0.62 && d < r + 0.6) return d > r - 0.7 ? G.rgb('#e8ff90').concat(255) : (d < 1 ? G.rgb('#ffffff').concat(255) : null); } // 小泡泡
-    return G.pick(n > 0.76 ? PUR : TX, n * 0.95 - y / 150 + (G.vnoise(x / 3, y / 3 - f * 2, 26) - 0.5) * 0.2, x, y).concat(n > 0.7 ? 240 : 195);
-  }));
+  // 毒瘴（a）和陰氣（M）用同一套畫法，在上面的 mist
 
   // ═════ 千機城、機關樓 ═════
 

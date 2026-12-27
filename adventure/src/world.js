@@ -1508,7 +1508,7 @@
       case 'z': return [once('barricade', barricade), 12, 27, 0, 0];
       case 'U': return [G.spr.brazierU, 10, 29, 8, 3];                                               // 燭台（沒點）
       case 'V': return [G.spr.brazierV[Math.floor(NOW * 7 + tx * 0.7) % 2], 10, 29, 8, 3];          // 燭台（點著，火苗搖動）
-      case 'M': return [G.spr.miasma[Math.floor(NOW * 2 + tx * 0.5 + ty * 0.3) % 2], 12, 27, 0, 0]; // 陰氣
+      case 'M': case 'a': return G.mistAt(c, tx, ty, at, NOW); // 陰氣、毒瘴：左右相鄰的畫成同一團霧
       case 'Z': return [G.spr.slab, 12, 24, 0, 0];
       case '4': { if (at(tx, ty - 1) === '4') return null; const f = Math.floor(NOW * 8) % 4; return [G.spr.wheel[G.st.flags['rev_' + G.st.map] ? 3 - f : f], 16, 22, 0, 0]; } // 水車：上下兩格一組，順著水流的方向轉
       case '1': return [G.spr.shootTile, 10, 22, 8, 2];                                                   // 竹筍
@@ -1524,7 +1524,6 @@
       case 'e': return [G.spr.post[0], 8, 33, 7, 3];                                                   // 雷樁（沒電）
       case 'g': return [G.spr.post[1 + (Math.floor(NOW * 8 + tx) % 2)], 8, 33, 7, 3];                  // 雷樁（充飽電）
       case 'm': return [G.spr.tgate[Math.floor(NOW * 3 + tx * 0.7) % 3 === 0 ? 1 : 0], 12, 27, 0, 0]; // 雷門
-      case 'a': return [G.spr.toxic[Math.floor(NOW * 2 + tx * 0.5 + ty * 0.3) % 2], 12, 27, 0, 0]; // 毒瘴
       case '%': return [G.spr.gearblade[Math.floor(NOW * 12 + tx) % 2], 12, 27, 0, 0];                    // 刀輪閘（一直轉）
       case '$': return [G.spr.crate, 12, 23, 11, 3];                                                     // 木箱
       case '|': return [G.spr.chimney, 10, 41, 9, 3];                                                    // 煙囪
@@ -1879,7 +1878,7 @@
       if (c === 'l' || (c === '5' && G.tideAt(tx, ty)[0] === 2)) lava.push([X - camX, Y - camY]);
       else if (c === 'L') LT(X + 3, Y - 10, 72, FIRE, 1); else if (c === 'V') LT(X, Y - 16, 76, FIRE, 1);
       else if (c === '9') LT(X, Y - 10, 56, [140, 230, 255], 0.8); else if (c === ']' || c === 'g') LT(X, Y - 6, 44, [120, 190, 255], 0.8);
-      else if (c === '(') LT(X, Y - 10, 40, [200, 120, 255], 0.6); else if (c === '*') LT(X, Y - 6, 50, [170, 240, 80], 0.6); else if (c === 'p' && hash2(tx, ty, 66) < 0.4) LT(X, Y, 34, [170, 230, 80], 0.4);
+      else if (c === '(') LT(X, Y - 10, 40, [200, 120, 255], 0.6); else if (c === '*') LT(X, Y - 6, 50, [170, 240, 80], 0.6); else if (c === 'a') LT(X, Y - 6, 40, [180, 220, 110], 0.2); else if (c === 'p' && hash2(tx, ty, 66) < 0.4) LT(X, Y, 34, [170, 230, 80], 0.4);
       else if (c === '|') LT(X, Y - 24, 40, [255, 140, 60], 0.6);
     }
     for (const hs of M.houses) for (const [wx, wy, w, h] of hs.img.lit || []) LT(hs.x0 * AT - G.paint.EAVE + wx, (hs.y1 + 1) * AT - G.ih(hs.img) + wy, 52, [255, 176, 92], 0.75, w, h);
@@ -2287,7 +2286,7 @@
     const S = G.spr;
     const put = (im, ax, ay) => ctx.drawImage(im, x - ax, y - ay);
     switch (e.type) {
-      case 'npc': { const F = G.npc(e.spr, e.t, e.face); put(F.im, F.at[0], F.at[1]); if (G.quests && G.quests.mark(e.id)) bang(x, y - F.at[1] - 5 + Math.round(Math.sin(st.t * 4) * 1.4 * R) / R, 1); break; } // 有事情要說的人：頭上一個「！」
+      case 'npc': { const F = G.npc(e.spr, e.t, e.face); put(F.im, F.at[0], F.at[1]); if (G.quests && !e.fest && G.quests.mark(e.id)) bang(x, y - F.at[1] - 5 + Math.round(Math.sin(st.t * 4) * 1.4 * R) / R, 1); break; } // 有事情要說的人：頭上一個「！」
       case 'sign': put(once('sign', sign), 13, 29); break;
       case 'chest': { const im = S.chest[e.open ? 1 : 0]; put(im, G.iw(im) >> 1, G.ih(im) - 2); break; }
       case 'pot': { const im = S.pot[e.grey ? 1 : 0]; put(im, 10, G.ih(im) - 2); break; }
