@@ -3135,11 +3135,11 @@
     // 出口
     const tx = Math.floor(p.x / T), ty = Math.floor((p.y - 3) / T);
     // 迷宮裡的樓梯（地圖的 stairs：[[x1, y1, x2, y2]]，兩頭都是樓梯格，互通）：走上去就到另一頭；剛到的那頭要先走開才會再觸發
-    if (st.stairLock && (tx !== st.stairLock[0] || ty !== st.stairLock[1])) st.stairLock = null;
+    if (st.stairLock && (tx < st.stairLock[0] || tx >= st.stairLock[0] + (st.stairLock[2] || 1) || ty !== st.stairLock[1])) st.stairLock = null;
     if (!st.stairLock && !(p.dropY > 0) && !st.ents.some(e => e.boss && !e.dead && st.room && rkey(roomAt(e.x, e.y)) === rkey(st.room))) for (const s of (G.maps[st.map].stairs || []).concat((G.maps[st.map].lifts || []).filter((l, i) => st.flags['lf_' + st.map + i]))) { // 魔王還在的房間：樓梯走不了；充過電的升降台跟樓梯一樣
-      const a = s[0] === tx && s[1] === ty, b = s[2] === tx && s[3] === ty; if (!a && !b) continue;
-      const to = a ? [s[2], s[3]] : [s[0], s[1]]; st.stairLock = to; snd('steps');
-      startFade(() => warpTo(to[0], to[1], null)); return;
+      const a = tx >= s[0] && tx < s[0] + (s[4] || 1) && s[1] === ty, b = s[2] === tx && s[3] === ty; if (!a && !b) continue;
+      const to = a ? [s[2], s[3]] : [s[0], s[1], s[4]]; st.stairLock = to; snd('steps');
+      startFade(() => warpTo(to[0] + ((to[2] || 1) - 1) / 2, to[1], null)); return; // 兩格寬的站在正中間
     }
     for (const ex of G.maps[st.map].exits) {
       if (tx < ex.x || ty < ex.y || tx >= ex.x + ex.w || ty >= ex.y + ex.h) continue;

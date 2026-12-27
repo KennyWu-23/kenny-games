@@ -91,15 +91,16 @@
   }
 
   // ───────────── 地上往下的石階井 ─────────────
-  function hole(R, F, o) {
-    const m = 11, W = T + m * 2, H = T + 22, p = new Pix(W, H), x0 = 9, x1 = W - 10, yt = 20, yb = H - 7, dark = darkOf(R);
+  // n 幾格寬；fit：夾在兩道牆中間的凹洞，邊框縮進格子裡，不蓋到牆
+  function hole(R, F, o, n = 1, fit) {
+    const m = fit ? 0 : 11, W = n * T + m * 2, H = T + 22, p = new Pix(W, H), x0 = 9, x1 = W - 10, yt = 20, yb = H - 7, dark = darkOf(R);
     for (let y = yt - 12; y < H - 1; y++) for (let x = 3; x < W; x++) p.set(x, y, [10, 8, 20], 0.3); // 邊框的影子
     for (let y = 9; y < yt; y++) for (let x = x0; x <= x1; x++) { const j = y - 9, br = (Math.floor((x + (j > 5 ? 8 : 0)) / 15)), u = (x + (j > 5 ? 8 : 0)) % 15; p.set(x, y, mix(G.pick(R, u === 0 || j === 5 ? 0.04 : 0.34 + (h2(br, j > 5, 101) - 0.5) * 0.14 - j * 0.012, x, y), dark, 0.35 + j * 0.03)); } // 裡面那道牆
     descend(p, x0, x1, yb, yt, 5, R, dark, o.glow);
     for (let y = 9; y < yb - 6; y++) for (let q = 0; q < 6; q++) p.mul(x0 + q, y, 0.55 + q * 0.07); // 左邊框投下來的影子
     const seg = [16, 19, 17, 18, 20]; let x = 0; for (let i = 0; x < W - 1; i++) { const w = Math.min(W - 1 - x, seg[i % 5]); block(p, x, 0, W - 1 - x - w < 8 ? W - 1 - x : w, 11, F, 0.66, 111 + i); x += W - 1 - x - w < 8 ? 99 : w; } // 上框
     for (const s of [0, 1]) { let y = 10; for (let i = 0; y < H - 4; i++) { const h = Math.min(H - 3 - y, seg[(i + s * 2) % 5]), hh = H - 3 - y - h < 8 ? H - 3 - y : h; block(p, s ? W - 11 : 0, y, 10, hh, F, s ? 0.56 : 0.62, 121 + i + s * 7); y += hh; } }
-    for (let q = 0, X = 9; q < 3; q++) { const w = q === 2 ? W - 10 - X : 17; block(p, X, H - 8, w, 7, F, 0.72, 131 + q); X += w; } // 門檻
+    for (let q = 0, X = 9; X < W - 10; q++) { const w = W - 10 - X < 25 ? W - 10 - X : 17; block(p, X, H - 8, w, 7, F, 0.72, 131 + q); X += w; } // 門檻
     if (o.moss) { for (let x = 0; x < W; x++) for (let y = 0; y < H; y++) if (p.has(x, y) && (x < 10 || x > W - 12 || y < 10 || y > H - 8) && vn(x / 7, y / 6, 141) > 0.6 && h2(x, y, 142) > 0.2) p.set(x, y, G.pick(o.moss, 0.55 + (vn(x / 7, y / 6, 141) - 0.6) + (y < 3 ? 0.14 : 0) + (h2(x, y, 143) - 0.5) * 0.3, x, y)); }
     if (o.root) for (let i = 0; i < 4; i++) { let X = 12 + i * 14, Y = 6; for (let t = 0; t < 17 + i * 3 % 8; t++) { X += (h2(i, t, 151) - 0.5) * 1.6; Y += 0.9; p.set(X, Y, ROOT[4]); p.set(X + 1, Y, ROOT[2]); } }
     return p.done(m, 17);
@@ -142,7 +143,10 @@
       return once('hole' + th, () => hole(R, R, { moss: TH && TH.pal.grass, root: th === 'bamboo' }));
     }
     HT = HT || HALL(); const [R, F, L] = HT[th] || HT.cellar, light = ramp([L, L], 2)[0];
-    if (c === 'S') return once('hole' + th, () => hole(R, F, { moss: th === 'tomb' ? VINE : null }));
+    if (c === 'S') { // 兩格寬的只在左邊那格畫一次
+      if (at(tx - 1, ty) === 'S') return null; const n = at(tx + 1, ty) === 'S' ? 2 : 1, fit = n > 1 && 'wW'.includes(at(tx - 1, ty)) && 'wW'.includes(at(tx + n, ty));
+      return once('hole' + th + n + fit, () => hole(R, F, { moss: th === 'tomb' ? VINE : null }, n, fit));
+    }
     if (ex && 'wW'.includes(at(tx, ty + 1))) return once('south' + th, () => south(R, F, light));
     return once('up' + th + (ex ? 1 : 0), () => up(R, F, light, ex ? 1 : 0.62));
   };

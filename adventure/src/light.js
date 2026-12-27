@@ -67,21 +67,21 @@
     for (let y = 0; y < mh * 4; y++) for (let x = 0; x < mw * 4; x++) { const X = (x - 1.5) / 4, Y = (y - 1.5) / 4, a = Math.floor(X), b = Math.floor(Y), u = X - a, v = Y - b, k = (at(a, b) * (1 - u) + at(a + 1, b) * u) * (1 - v) + (at(a, b + 1) * (1 - u) + at(a + 1, b + 1) * u) * v, i = (y * mw * 4 + x) * 4; I.data[i] = 255 * (1 - k * 1.1); I.data[i + 1] = 255 * (1 - k); I.data[i + 2] = 255 * (1 - k * 0.72); I.data[i + 3] = 255; }
     g.putImageData(I, 0, 0); return c;
   }
-  // 放招的光：集氣、旋轉斬、魔王要放大招時，四周先暗下來，招式的光把旁邊的地面、樹、人物照亮。回傳 { dim 壓暗多少, lights 光源（座標是遊戲座標）}
-  const GOLD = [255, 170, 72], CYAN = [96, 226, 255], FL = { dim: 0, full: 0, t: 0, map: '' };
+  // 放招的光：招式的光把旁邊的地面、樹、人物照亮。只有魔王要放大招時四周才會先暗下來；主角集氣、旋轉斬不壓暗（Kenny 2026-12-27）。回傳 { dim 壓暗多少, lights 光源（座標是遊戲座標）}
+  const GOLD = [255, 170, 72], CYAN = [96, 226, 255], FL = { dim: 0, t: 0, map: '' };
   const BIG = { // 魔王哪些動作算大招：[顏色, 預兆多久]
     bamboo: { spikes: [130, 255, 110], summon: [130, 255, 110] }, catfish: { inhale: [90, 190, 255] }, crow: { rain: [255, 140, 50], reignite: [255, 120, 40] }, wolf: { howl: [150, 220, 255], breath: [150, 220, 255] },
     general: { summon: [120, 255, 190], douse: [120, 255, 190] }, queen: { erupt: [255, 190, 90] }, drum: { beat: [140, 190, 255] }, toad: { gape: [150, 240, 80], leap: [150, 240, 80] }, mecha: { spin: [255, 110, 60], traps: [255, 150, 60] }, demon: { orb: [190, 100, 255], storm: [150, 170, 255], split: [190, 100, 255] }
   };
   function spell(st) {
-    const p = st.p, L = [], dt = cl(st.t - FL.t, 0, 0.1); if (FL.map !== st.map || st.t < FL.t) { FL.dim = 0; FL.full = 0; FL.map = st.map; } FL.t = st.t; let to = 0;
+    const p = st.p, L = [], dt = cl(st.t - FL.t, 0, 0.1); if (FL.map !== st.map || st.t < FL.t) { FL.dim = 0; FL.map = st.map; } FL.t = st.t; let to = 0;
     if (p) {
       const C = p.hero ? CYAN : GOLD, y = p.y - 7;
-      if (p.chg && p.atk <= 0 && p.chargeK > 0.12) { // 集氣：越集越亮；集滿之後光一明一暗，四周稍微亮回來，才不會一直暗著走路
-        const k = p.chargeK, e = k * k * (3 - 2 * k), on = k >= 1; FL.full = on ? FL.full + dt : 0; to = FL.full > 1.2 ? 0.26 : 0.42 * e;
+      if (p.chg && p.atk <= 0 && p.chargeK > 0.12) { // 集氣：越集越亮；集滿之後光一明一暗
+        const k = p.chargeK, e = k * k * (3 - 2 * k), on = k >= 1;
         L.push([p.x, y, 60 + 80 * e + (on ? Math.sin(st.t * 9) * 5 : 0), C, 0.25 + 0.6 * e]);
-      } else FL.full = 0;
-      if (p.whirl > 0) { const q = p.whirl / p.whirlMax; to = Math.max(to, 0.4 * q); L.push([p.x, y, 190, C, 0.35 + 0.65 * q]); }
+      }
+      if (p.whirl > 0) { const q = p.whirl / p.whirlMax; L.push([p.x, y, 190, C, 0.35 + 0.65 * q]); }
       else if (p.atk > 0) L.push([p.x, y, 56, C, 0.3]);
     }
     for (const e of st.ents) { const B = e.boss && !e.dead && !e.dying && BIG[e.kind], c = B && B[e.state]; if (!c) continue; const w = Math.min(1, (e.st || 0) / 0.4); to = Math.max(to, (G.ult && G.ult.on() ? 0.12 : 0.36) * w); L.push([e.x, e.y - 14 - (e.air || 0) * 0.5, 150 + Math.sin(st.t * 11) * 6, c, 0.75 * w]); }
