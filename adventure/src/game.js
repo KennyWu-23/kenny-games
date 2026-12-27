@@ -394,6 +394,7 @@
   // 突然冒出來的人或東西剛好壓在主角身上：把主角挪到旁邊最近的空地
   function unstick() {
     const p = st.p; if (canStand(p, p.x, p.y)) return;
+    for (let r = 2; r <= 32; r += 2) for (let a = 0; a < 16; a++) { const u = Math.cos(a * Math.PI / 8) * r, v = Math.sin(a * Math.PI / 8) * r; if (canStand({}, p.x + u, p.y + v) && !lavaOrSolid(p.x + u, p.y + v - 10) && !solidPx(p.x + u / 2, p.y - 3 + v / 2)) { p.x += u; p.y += v; return; } } // 先找安全的地方：不是熔岩、毒水、流沙，不貼在它們旁邊，中間也沒有隔著牆
     for (let r = 4; r <= 48; r += 4) for (let a = 0; a < 16; a++) { const x = p.x + Math.cos(a * Math.PI / 8) * r, y = p.y + Math.sin(a * Math.PI / 8) * r; if (canStand(p, x, y)) { p.x = x; p.y = y; return; } }
     for (const d of Object.values(G.maps)) for (const q of d.exits || []) if (q.to === st.map) { p.x = q.tx * T + 8; p.y = q.ty * T + 14; if (canStand(p, p.x, p.y)) return; } // 旁邊都站不了（小鎮重新規劃過，舊存檔的位置變成水）：回到入口
   }
@@ -452,7 +453,7 @@
     }
     st.flags[clrFlag(r)] = true;
     const opened = setShutters(r, false); let chest = false;
-    for (const e of st.ents) if (e.type === 'chest' && e.hidden && e.clear && rkey(roomAt(e.x, e.y)) === rkey(r)) { e.hidden = false; chest = true; fx_(e.x, e.y - 8, 'puff'); fx_(e.x, e.y - 8, 'spark'); }
+    for (const e of st.ents) if (e.type === 'chest' && e.hidden && e.clear && rkey(roomAt(e.x, e.y)) === rkey(r)) { e.hidden = false; unstick(); chest = true; fx_(e.x, e.y - 8, 'puff'); fx_(e.x, e.y - 8, 'spark'); }
     if (chest) { snd('solve'); toast('寶箱出現了！'); }
     else if (opened) { snd('gateUp'); }
   }
@@ -558,15 +559,16 @@
     toast(st.flags.sentryN >= 2 ? '石獸一看見人就噴沙……要是牠們看不見你就好了。' : '守門石獸噴出一陣狂沙，把你吹回去了！', 2.6);
   }
   function shotBlocked(x, y) { const c = tileAt(Math.floor(x / T), Math.floor(y / T)); return !c || tiles[c].shot; }
-  function canStand(e, x, y) {
+  // out＝true（走路用）：已經疊在一起的東西，往外走不擋，才走得出來
+  function canStand(e, x, y, out) {
     if (e.ghost) { const b = e.bounds; return b ? x > b[0] && y > b[1] && x < b[2] && y < b[3] : x > 10 && y > 20 && x < st.mw * T - 10 && y < st.mh * T - 4; }
     const bad = e === st.p ? solidPx : lavaOrSolid;
     if (bad(x - 4, y - 6) || bad(x + 4, y - 6) || bad(x - 4, y - 1) || bad(x + 4, y - 1)) return false;
-    for (const o of st.ents) if (o.solid && !o.hidden && !o.under && o !== e && Math.abs(x - o.x) < (o.boss ? 17 : 11) && Math.abs(y - o.y) < (o.boss ? 10 : 8)) return false;
+    for (const o of st.ents) if (o.solid && !o.hidden && !o.under && o !== e && Math.abs(x - o.x) < (o.boss ? 17 : 11) && Math.abs(y - o.y) < (o.boss ? 10 : 8) && !(out && Math.abs(e.x - o.x) < (o.boss ? 17 : 11) && Math.abs(e.y - o.y) < (o.boss ? 10 : 8) && Math.hypot(x - o.x, y - o.y) > Math.hypot(e.x - o.x, e.y - o.y))) return false;
     return true;
   }
   function moveB(e, dx, dy) { const b = e.bounds; if (b && (e.x + dx < b[0] || e.x + dx > b[2] || e.y + dy < b[1] || e.y + dy > b[3])) return false; return move(e, dx, dy); } // 迷宮裡的妖怪不會走出自己的房間
-  function move(e, dx, dy) { let m = false; if (dx && canStand(e, e.x + dx, e.y)) { e.x += dx; m = true; } if (dy && canStand(e, e.x, e.y + dy)) { e.y += dy; m = true; } return m; }
+  function move(e, dx, dy) { let m = false; if (dx && canStand(e, e.x + dx, e.y, true)) { e.x += dx; m = true; } if (dy && canStand(e, e.x, e.y + dy, true)) { e.y += dy; m = true; } return m; }
 
   // ───────────── 對話 ─────────────
   // 換行：每行 n 個字；標點符號不放在行首（多塞一個字到上一行）
@@ -1150,7 +1152,7 @@
         st.flags[key] = true; st.plOpen[i] = false; for (const o of ps) { o.lock = true; o.down = true; }
         const rk = rkey(roomAt(ps[0].x, ps[0].y)); for (const b of st.ents) if (b.type === 'block' && rkey(roomAt(b.x, b.y)) === rk) st.flags[b.bid] = [Math.floor(b.x / T), Math.floor(b.y / T)];
         for (const [x, y, c] of set) { st.grid[y][x] = c; fx_(x * T + 8, y * T + 8, 'puff'); }
-        let chest = false; for (const e of st.ents) if (e.type === 'chest' && e.hidden && e.plates === i) { e.hidden = false; chest = true; fx_(e.x, e.y - 8, 'puff'); fx_(e.x, e.y - 8, 'spark'); }
+        let chest = false; for (const e of st.ents) if (e.type === 'chest' && e.hidden && e.plates === i) { e.hidden = false; unstick(); chest = true; fx_(e.x, e.y - 8, 'puff'); fx_(e.x, e.y - 8, 'spark'); }
         snd('solve', 1, 1, 0.15);
         toast(g.msg || (chest ? '喀啦一聲，寶箱出現了！' : '喀啦一聲，石閘門打開了！'), 2.4); if (set.length) st.quake = Math.max(st.quake || 0, 0.12);
         return;
@@ -1236,7 +1238,7 @@
     const D = DIRS[p.dir], f = swing ? 13 : p.hero === 0 ? 17 : 11; // 集氣時：悟空的棍子伸得比較長，小龍女的劍在手前
     return { x: p.x + D[0] * f, y: p.y - 7 + D[1] * f, r: swing ? 13 : 7, D, tip: swing ? 15 : f };
   }
-  const inFront = (g, x, y) => (x - st.p.x) * g.D[0] + (y - (st.p.y - 7)) * g.D[1] > 2;
+  const inFront = (g, x, y) => { const u = x - st.p.x, v = y - (st.p.y - 7), f = u * g.D[0] + v * g.D[1]; return f > 2 && (g.r < 13 || Math.abs(u * g.D[1] + v * g.D[0]) < f * 1.74); }; // 揮擊時只擋前方 120 度
   function clink(x, y) { fx_(x, y, 'clink', 0.25); hitStop(0.03); snd('clang'); }
   function guardShot(e) { // 子彈飛到武器上：打散
     const g = guardPos(); if (!g || e.fake || Math.hypot(e.x - g.x, e.y - g.y) > g.r + 2 || !inFront(g, e.x, e.y)) return false;
@@ -1252,8 +1254,8 @@
     }
     return true;
   }
-  // ── 揮擊打不打得到：武器前方的方框，或刀光掃到妖怪的身體（G.swingOver）。整段揮動都算，揮到一半才走進來的也打得到；同一下每隻只打一次 ──
-  function swingAt(p, e) { return reach(e, p.x + DIRS[p.dir][0] * 13, p.y - 7 + DIRS[p.dir][1] * 13, 13) || G.swingOver(p, e, st.t); }
+  // ── 揮擊打不打得到：刀光（前方 120 度）掃到妖怪的身體（G.swingOver），或妖怪就在武器正前方。整段揮動都算，揮到一半才走進來的也打得到；同一下每隻只打一次 ──
+  function swingAt(p, e) { return reach(e, p.x + DIRS[p.dir][0] * 15, p.y - 7 + DIRS[p.dir][1] * 15, 8) || G.swingOver(p, e, st.t); }
   function swingHit(p) {
     if (!p.foes || p.atk <= 0.11) return; // 0.11：刀光掃到底了
     p.foes = p.foes.filter(e => {
@@ -1510,7 +1512,7 @@
       st.flags['lg_' + st.map + i] = true; for (const [x, y, c] of g.set) { st.grid[y][x] = c; fx_(x * T + 8, y * T + 8, 'puff'); fx_(x * T + 8, y * T + 4, 'rubble'); }
       jingle(); toast(g.msg, 2.4);
     });
-    if (d.dungeon && !roomHasUnlit(r)) for (const e of st.ents) if (e.type === 'chest' && e.hidden && e.lamp && rkey(roomAt(e.x, e.y)) === rkey(r)) { e.hidden = false; fx_(e.x, e.y - 8, 'puff'); fx_(e.x, e.y - 8, 'spark'); jingle(); toast('燭台全部點亮了！寶箱出現了！'); }
+    if (d.dungeon && !roomHasUnlit(r)) for (const e of st.ents) if (e.type === 'chest' && e.hidden && e.lamp && rkey(roomAt(e.x, e.y)) === rkey(r)) { e.hidden = false; unstick(); fx_(e.x, e.y - 8, 'puff'); fx_(e.x, e.y - 8, 'spark'); jingle(); toast('燭台全部點亮了！寶箱出現了！'); }
   }
   // ── 飛雲履：往前跳，途中不能穿過牆（水面、熔岩可以）；落點挑最遠、能站、不是熔岩的地方 ──
   function leap(p) {
@@ -1686,7 +1688,7 @@
         st.flags[id] = true;
         if (!load) {
           const r = st.room; for (const [x, y] of mc.set) if (r && Math.floor(x / RW) === r.rx && Math.floor(y / RH) === r.ry) fx_(x * T + 8, y * T + 8, 'puff');
-          for (const e of st.ents) if (e.type === 'chest' && e.hidden && e.mech === i) { e.hidden = false; fx_(e.x, e.y - 8, 'puff'); fx_(e.x, e.y - 8, 'spark'); }
+          for (const e of st.ents) if (e.type === 'chest' && e.hidden && e.mech === i) { e.hidden = false; unstick(); fx_(e.x, e.y - 8, 'puff'); fx_(e.x, e.y - 8, 'spark'); }
           st.quake = 0.3; snd('gears'); snd('solve', 1, 1, 0.3);
           toast(mc.msg || '遠處傳來一陣機關轉動的聲音……', 2.8); if (mc.set.some(s => 'yO'.includes(s[2]))) buildQuick();
         }
@@ -1835,7 +1837,7 @@
     });
     if (msg) { jingle(); toast(msg, 2.6); return; }
     const r = roomAt(tx * T + 8, ty * T + 8);
-    if (d.dungeon && !roomHasUncharged(r)) for (const e of st.ents) if (e.type === 'chest' && e.hidden && e.charge && rkey(roomAt(e.x, e.y)) === rkey(r)) { e.hidden = false; fx_(e.x, e.y - 8, 'puff'); fx_(e.x, e.y - 8, 'zap'); jingle(); toast('雷樁全部充飽了電！寶箱出現了！', 2.4); return; }
+    if (d.dungeon && !roomHasUncharged(r)) for (const e of st.ents) if (e.type === 'chest' && e.hidden && e.charge && rkey(roomAt(e.x, e.y)) === rkey(r)) { e.hidden = false; unstick(); fx_(e.x, e.y - 8, 'puff'); fx_(e.x, e.y - 8, 'zap'); jingle(); toast('雷樁全部充飽了電！寶箱出現了！', 2.4); return; }
     if (!st.flags.chhint) { st.flags.chhint = true; toast('雷樁吸飽了雷，發出藍光！', 2); }
   }
   // 雷令旗：插下 0.7 秒後，天上打一道雷到旗子上
@@ -1892,7 +1894,7 @@
     if (!n) return;
     snd('drip');
     const r = roomAt(tx * T + 8, ty * T + 8);
-    if (dun() && !roomHasPoison(r)) for (const e of st.ents) if (e.type === 'chest' && e.hidden && e.pure && rkey(roomAt(e.x, e.y)) === rkey(r)) { e.hidden = false; fx_(e.x, e.y - 8, 'puff'); fx_(e.x, e.y - 8, 'spark'); snd('solve', 1, 1, 0.2); toast('毒水全部淨化乾淨了！寶箱出現了！', 2.4); return; }
+    if (dun() && !roomHasPoison(r)) for (const e of st.ents) if (e.type === 'chest' && e.hidden && e.pure && rkey(roomAt(e.x, e.y)) === rkey(r)) { e.hidden = false; unstick(); fx_(e.x, e.y - 8, 'puff'); fx_(e.x, e.y - 8, 'spark'); snd('solve', 1, 1, 0.2); toast('毒水全部淨化乾淨了！寶箱出現了！', 2.4); return; }
     if (!st.flags.pzhint) { st.flags.pzhint = true; toast('毒沼被淨化成清水了！', 2); }
   }
   // 毒泉源頭（*）被淨水打中：淨化成清澈的泉眼（-），記成開關 sw_（地圖的 mechs 用它讓整批毒水退掉）
@@ -3073,6 +3075,7 @@
         if (tileAt(Math.floor(p.x / T), Math.floor((p.y - 3) / T)) === '7') { const D = DIRS[p.dir]; if (!glideStart(p, D[0], D[1]) && !tryDoor(true)) pushBlock(p, D[0], D[1], dt); } // 站在鏡冰上：往哪邊按就往哪邊一路滑；前面擋著石墩就推
         else if (onIce) slide(p, dx * sp, dy * sp, dt, true);
         else { if (!move(p, dx * k, dy * k)) { if (!(dx && dy) && !tryDoor(true) && !tryGate(p, dx, dy) && !pushBlock(p, dx, dy, dt)) nudge(p, dx * k, dy * k); } else p.pushT = 0; p.ivx = dx * sp; p.ivy = dy * sp; } // 撞到上鎖的門：有鑰匙就打開；記住速度，走上冰面時會帶著滑過去
+        if (DIRS.some(([u, v]) => canStand(p, p.x + u, p.y + v, true))) p.jamT = 0; else if ((p.jamT = (p.jamT || 0) + dt) > 0.25) { p.jamT = 0; unstick(); } // 上下左右都動不了：卡住了，挪到旁邊
         if (!p.walk) p.walk = 1; p.walk += dt * hs.speed / 6; // 步頻跟著速度（悟空每秒 12 格、小龍女 14 格）；一起步就直接跨出第一步
       } else { p.walk = 0; if (onIce) slide(p, 0, 0, dt, false); else { p.ivx = 0; p.ivy = 0; } }
       if (pressed.act) { if (!tryInteract()) attack(); }

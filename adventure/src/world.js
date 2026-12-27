@@ -2715,8 +2715,8 @@
     if (s) { ctx.restore(); ctx.fillStyle = '#9a7448'; ctx.beginPath(); ctx.ellipse(x, y + 2, 13, 4, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#c8a060'; for (let i = 0; i < 5; i++) { const a = st.t * 6 + i * 1.26; ctx.fillRect(Math.round(x + Math.cos(a) * 12), Math.round(y + 1 + Math.sin(a) * 3), 2, 2); } }
     if (st.p.dash) { const w = G.spr.itemWheel; for (const s of [-1, 1]) { ctx.save(); ctx.translate(x + s * 6, y - 2); ctx.rotate(st.t * 24 * s); ctx.drawImage(w, -8, -8); ctx.restore(); } } // 風火輪：衝刺時腳下兩個轉動的火輪
   }
-  // 揮武器：武器和刀光從身體內側往外側掃。ARC＝[起點角度, 終點角度]（下、上、左、右）
-  const cl01 = v => Math.max(0, Math.min(1, v)), swing = p => cl01((0.26 - p.atk) / 0.15), ARC = [[-0.1, 3.2], [3.05, 6.35], [4.5, 2.0], [-1.36, 1.14]];
+  // 揮武器：武器和刀光從身體內側往外側掃。ARC＝[起點角度, 終點角度]（下、上、左、右）：四個方向在畫面上都剛好 120 度（Kenny 2026-12-27：180 度太簡單）；刀光是壓扁的橢圓，所以上下和左右的數字不一樣
+  const cl01 = v => Math.max(0, Math.min(1, v)), swing = p => cl01((0.26 - p.atk) / 0.15), ARC = [[0.625, 2.517], [3.766, 5.658], [4.279, 2.004], [-1.138, 1.138]];
   const arcOf = p => { const q = swing(p), [a, b] = ARC[p.dir]; return [a, a + (b - a) * (1 - (1 - q) * (1 - q)), b]; };
   function stick(h, an, gx, gy, L) { // 棍子從手中間穿過去；劍是劍柄握在手裡
     const g = ctx, r = (x, y, w, z, c) => { g.fillStyle = c; g.fillRect(x, y, w, z); }; g.save(); g.translate(gx, gy); g.rotate(an); g.scale(0.5, 0.5);
