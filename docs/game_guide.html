@@ -70,7 +70,7 @@
 <nav><div>
   <a href="#heroes">主角</a><a href="#npcs">鎮上人物</a><a href="#others">其他角色</a><a href="#enemies">妖怪</a>
   <a class="r" href="#r-迷霧竹林">迷霧竹林</a><a class="r" href="#r-赤沙河">赤沙河</a><a class="r" href="#r-赤焰谷">赤焰谷</a><a class="r" href="#r-寒霜嶺">寒霜嶺</a><a class="r" href="#r-荒墳坡">荒墳坡</a><a class="r" href="#r-蜃氣沙漠">蜃氣沙漠</a><a class="r" href="#r-鳴雷山">鳴雷山</a><a class="r" href="#r-幽影沼澤">幽影沼澤</a><a class="r" href="#r-千機城">千機城</a><a class="r" href="#r-雲海天路">雲海天路</a><a class="r" href="#r-魔王召喚／分裂出來的">魔王召喚／分裂出來的</a>
-  <a href="#terrain">地形</a><a href="#dungeons">迷宮</a><a href="#bosses">魔王</a><a href="#fish">釣魚圖鑑</a><a href="#music">音樂</a><a href="#items">道具</a><a class="r" href="#i-main">主道具</a><a class="r" href="#i-treasure">寶物</a><a class="r" href="#i-dungeon">迷宮裡用的</a><a class="r" href="#i-consume">回復和消耗品</a><a class="r" href="#i-peach">蟠桃一覽</a>
+  <a href="#terrain">地形</a><a href="#dungeons">迷宮</a><a href="#bosses">魔王</a><a href="#fish">釣魚圖鑑</a><a href="#music">音樂</a><a href="#sounds">音效</a><a href="#items">道具</a><a class="r" href="#i-main">主道具</a><a class="r" href="#i-treasure">寶物</a><a class="r" href="#i-dungeon">迷宮裡用的</a><a class="r" href="#i-consume">回復和消耗品</a><a class="r" href="#i-peach">蟠桃一覽</a>
 </div></nav>
 <main>
   <section id="heroes"><h2>主角<small>開場時二選一</small></h2><div class="grid wide">
@@ -1097,6 +1097,10 @@
     <h3 class="group">樂器單獨聽<small>同一句主題換不同的樂器，聲音都是程式即時算的</small></h3><div class="insts" id="insts"></div>
     <noscript><p>要打開 JavaScript 才能試聽。</p></noscript>
   </section>
+  <section id="sounds"><h2>音效<small>135 種，用實物和國樂樂器的音色；點名稱就能聽</small></h2>
+    <p>聲音照東西實際怎麼發聲算出來：揮武器是風聲、打中是木頭和鼓皮、銅錢和劍是金屬、小曲用揚琴、琵琶和古箏，魔王出場和發怒用大鼓和大鑼。常出現的音效有兩三個版本輪流放，連續打的時候不會每一下都一樣。</p>
+    <div id="sfx"></div>
+  </section>
   <section id="items"><h2>道具<small>主道具 13 種、寶物 7 種、迷宮裡用的 4 種、回復和消耗品 9 種</small></h2>
     <p class="legend">「怎麼拿」的綠色標籤是野外地區、藍色是迷宮。每座迷宮有兩樣大獎：半路的「寶物房」（房裡的妖怪全部打倒後出現寶箱）和最深處的魔王房（打倒魔王後出現寶箱）。主道具按 X 使用，在 Esc 選單的「道具」頁切換要裝哪一樣（左邊用方向鍵選圖示、按 Z 裝備，下方看說明，右邊是目前所在地的地圖）；寶物帶在身上就有效果，不用裝（風火輪按 C 衝刺）。</p>
     <h3 class="group" id="i-main">主道具<small>按 X 使用，依拿到的順序排</small></h3>
@@ -1351,6 +1355,7 @@
 <div id="player" hidden><div><b id="pn"></b><div class="st" id="ps"></div><span class="now" id="pt" aria-live="off"></span><label>音量 <input id="pv" type="range" min="0" max="100" value="80"></label><button class="mb" id="px">停止</button><div class="bar"><i id="pb"></i></div></div></div>
 <script>window.G = {};</script>
 <script src="../adventure/src/orch.js"></script><script src="../adventure/src/scores.js"></script><script src="../adventure/src/scores_world.js"></script>
+<script>G.audio = () => null;</script><script src="../adventure/src/sounds.js"></script>
 <script>
 // 音樂試聽：曲名、長度、樂器都直接讀遊戲的曲譜（adventure/src/scores*.js），播放用遊戲的樂團（orch.js）
 (function () {
@@ -1375,6 +1380,18 @@
   const card = t => { const c = el('article', id('songs'), { className: 'card' }); el('h3', c, { textContent: t }); return c; };
   for (const [n, ...L] of REG) { const c = card(n); L.forEach((k, i) => song(c, ['區域', '迷宮', '魔王'][i], k)); }
   { const c = card('其他'); song(c, '開場', 'title'); song(c, '勝利', 'victory'); song(c, '結局', 'ending'); }
+  // 音效：[分類, { 名字: 說明 }]，名字跟 adventure/src/sounds.js 一樣
+  const SFX = [
+    ['主角', { staff: '揮棍', sword: '揮劍', hitStaff: '棍子打中', hitSword: '劍砍中', defeat: '打倒妖怪', hurt: '自己受傷', clang: '被盾牌擋下', full: '集氣滿了', whirlStaff: '旋轉斬（悟空）', whirlSword: '旋轉斬（小龍女）', moon: '飛行月牙（悟空）', spark: '光點（小龍女）', land: '落地', jump: '翻身跳', slide: '冰上滑', fallDown: '掉下去', poison: '中毒' }],
+    ['選單、撿東西', { move: '選單移動', ok: '選單確定', back: '選單關掉', no: '不行', talk: '對話出字', coin: '撿到錢', buy: '付錢、收錢', heart: '撿到紅心', orb: '撿到法力珠', key: '小鑰匙', get: '得到小東西', solve: '解開機關、寶箱出現', great: '大收穫', heal: '體力補滿', drink: '喝葫蘆瓶', chest: '打開寶箱' }],
+    ['道具', { put: '放下霹靂彈', boom: '爆炸', pole: '龍杖伸出去', shotWater: '水彈', shotFire: '火球', shotIce: '冰彈', pure: '淨水', gust: '芭蕉扇', cloak: '披上隱身衣', ring: '乾坤圈', mirror: '照妖鏡', lamp: '長明燈', dash: '風火輪衝刺', cloud: '駕雲', warp: '回迷宮入口', magic: '施法' }],
+    ['門和機關', { locked: '鎖著', unlock: '開鎖、門打開', unbolt: '拉開門閂', gate: '柵門落下、石門關上', gateUp: '柵門升起', plate: '踩板', drag: '推石頭', lever: '開關', gears: '大機關轉動', thud: '撞到、放下', tap: '碰到硬的東西', crumble: '石頭碎掉、垮下來', pot: '打破罐子', grass: '割草', steps: '走樓梯、出入口', spikes: '地上的鐵刺', crystal: '冰晶亮起來' }],
+    ['火、水、冰、沙、雷', { burn: '燒起來', steam: '冒蒸氣', freeze: '結冰', icebreak: '冰碎掉', iceTick: '水面結冰', splash: '水花', plop: '噗通', bubble: '冒泡泡', drip: '淨化毒水', sand: '沙子翻動', shotSand: '沙彈', gale: '狂風、陰風', zap: '電', thunder: '落雷', rumble: '地底隆隆作響' }],
+    ['妖怪', { lunge: '妖怪撲過來', swipe: '大刀掃過', growl: '低吼', howl: '狼嚎', moan: '殭屍爬起來', croak: '蛙叫', buzz: '蜂俯衝', hop: '小跳', squish: '黏答答', spit: '吐毒液', arrow: '射箭', pop: '噴種子', ghost: '鬼現身', ghostShot: '鬼火、妖氣彈', vanish: '消失', puff: '散成煙', spore: '毒菇噴孢子', ray: '銅鏡射出光', string: '提線一扯', clatter: '木偶癱下來', clack: '木頭關節', ratchet: '上弦', bonk: '敲昏', spike: '竹刺', spikeIce: '冰柱' }],
+    ['魔王和大場面', { drums: '妖兵衝下來', bossIn: '魔王登場', rage: '魔王發怒', ult: '魔王大招', roar: '魔王大吼', caw: '鴉啼', hiss: '女王嘶聲', drum3: '三聲鼓', drumHit: '雷鼓獸打鼓', stomp: '重重踩一腳', swoop: '大鳥俯衝', lash: '舌頭甩出去', inhale: '深吸一口氣', gulp: '一口吞下去', shotLeaf: '竹葉鏢', bamboo: '竹子彎起來', spin: '機關手臂轉個不停', launch: '鐵拳、黑氣球射出去', gather: '聚起黑氣', omen: '詭異的鐘聲', bossFall: '魔王摔倒', wake: '魔王爬起來', bossDown: '打倒魔王', shatter: '鎮雲珠碎掉' }],
+    ['釣魚', { cast: '拋竿', bite: '魚上鉤', hook: '拉住了', click: '收線', snapLine: '線斷了' }]
+  ];
+  for (const [t, L] of SFX) { el('h3', id('sfx'), { className: 'group', textContent: t }); const d = el('div', id('sfx'), { className: 'insts' }); for (const k in L) el('button', d, { className: 'mb', textContent: L[k], onclick: async () => { await wake(); G.sound.play(k, 1); } }); }
   for (const k in INST) el('button', id('insts'), { className: 'mb', textContent: INST[k], onclick: async () => { if (cur) stop(); await wake(); G.orch.audition(k); } });
 })();
 </script>
