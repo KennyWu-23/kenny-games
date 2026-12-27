@@ -2245,15 +2245,43 @@
     if (stun && !e.dying) { ctx.globalCompositeOperation = 'lighter'; for (let i = 0; i < 6; i++) { const a = st.t * 13 + i * 1.05, r = 20 + Math.sin(st.t * 21 + i) * 6; ctx.strokeStyle = i & 1 ? 'rgba(255,246,160,0.8)' : 'rgba(140,210,255,0.8)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * r, y - 26 + Math.sin(a) * r * 0.7); ctx.lineTo(x + Math.cos(a + 0.2) * (r + 8), y - 26 + Math.sin(a + 0.2) * (r + 8) * 0.7); ctx.stroke(); } ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = 'rgba(80,80,90,0.55)'; for (const [dx, dy] of drums()) { const u = (st.t * 0.8 + dx * 0.01) % 1; ctx.beginPath(); ctx.ellipse(dx + Math.sin(u * 6) * 3, dy - 6 - u * 16, 3 + u * 4, 2.5 + u * 3, 0, 0, Math.PI * 2); ctx.fill(); } }
     if (e.state === 'bonk') stars(x, y - 66, e.t);
   }
-  // 畫一個角色：鎮上人物的圖自己打好光，走進樹蔭才變暗；妖怪換成打光過的圖，再加上補格的動作（蠕動、飄、踏步、拍翅膀、出手前蹲低、挨打壓扁）
-  const PEOPLE = { npc: 1 }, PLAIN = { fx: 1, shot: 1, pick: 1, puddle: 1, wave: 1 };
+  // 有特效的妖怪和魔王，光圈、影子、電花是照身體的寬高（美術單位）定位的；身體的圖由 G.beasts 畫，這裡只給寬高
+  const bb = (w, h) => ({ width: w * 2, height: h * 2, hd: 2 });
+  Object.assign(G.spr, {
+    carp: [bb(30, 20), bb(30, 20)], sandworm: [bb(22, 28), bb(22, 28)], scorpion: [bb(28, 22), bb(28, 22), bb(28, 22)], scorpionR: [bb(28, 22), bb(28, 22), bb(28, 22)], scorpionFlip: bb(28, 18),
+    tbird: [bb(24, 18), bb(24, 18)], stormlet: [bb(24, 20), bb(24, 20), bb(24, 20), bb(24, 20)], shroom: [bb(20, 24), bb(20, 24)], leech: [bb(30, 17), bb(30, 17)], puppet: [bb(16, 24), bb(16, 24), bb(16, 24)],
+    xbowBase: bb(20, 14), xbowArm: [bb(18, 12), bb(18, 12)], mirrorboy: [bb(20, 26), bb(20, 26), bb(20, 26)], tiangou: [bb(30, 20), bb(30, 20), bb(30, 20), bb(30, 20)], tiangouShade: [bb(30, 20), bb(30, 20), bb(30, 20), bb(30, 20)],
+    catHead: [bb(64, 40), bb(64, 40)], catBelly: [bb(72, 34), bb(72, 34)], crow: [bb(60, 48), bb(60, 48)], crowDown: bb(56, 30), wolf: [bb(64, 46), bb(64, 46)],
+    wolfA: [bb(64, 46), bb(64, 46)], wolfR: [bb(64, 46), bb(64, 46)], wolfAR: [bb(64, 46), bb(64, 46)], toad: { idle: [bb(76, 58), bb(76, 58)], gape: bb(76, 58), air: bb(76, 58), stun: [bb(76, 58), bb(76, 58)] }, mecha: { front: [bb(64, 66), bb(64, 66)], spin: bb(64, 66), noL: bb(64, 66), noR: bb(64, 66), jam: bb(64, 66), prone: [bb(64, 48), bb(64, 48)] },
+    demon: { idle: [bb(56, 74), bb(56, 74)], cast: bb(56, 74), stun: bb(56, 74) }, general: [bb(56, 66), bb(56, 66)], generalUp: bb(56, 66), generalR: [bb(56, 66), bb(56, 66)], generalUpR: bb(56, 66),
+    queen: [bb(66, 54), bb(66, 54)], queenUp: bb(66, 54), queenFlip: [bb(66, 44), bb(66, 44)], drumbeast: { idle: [bb(76, 64), bb(76, 64)], beat: bb(76, 64), charge: bb(76, 64), stun: bb(76, 64) }
+  });
+  // 妖怪和魔王（G.beasts）：圖自己打好光；倒下的樣子是 fx 的 corpse
+  const blanks = new Map(), blank = im => { const k = im.width + 'x' + im.height + 'x' + (im.hd || 1); let r = blanks.get(k); if (!r) { r = G.mk(im.width, im.height); if (im.hd) r.hd = im.hd; blanks.set(k, r); } return r; };
+  const WARN = new Set('mud mudlet magma leech hopper shroom hopz ghost jelly lanternghost mistghost wisp ballspark cloudbeast stormlet mirage zombie guard snowwolf archer kappa skeleton puppet tsoldier marionette tiangou mirrorboy snowman mole crab firebat icebat bee vulture tbird salamander scorpion frog xbow turret icecrystal ghosthand'.split(' ')), WIND = { wind: 1, crouch: 1, coil: 1, warn: 1, aim: 1, swell: 1, raise: 1 }; // 出手前頭上會跳驚嘆號的妖怪、狀態
+  function drawBeast(st, e, x, y, shade) {
+    const F = G.beasts.pick(e, st.t), B = F.def, A = B.at ? B.at(e, st.t) : {}, X = x + (A.dx || 0), Y = y + (A.dy || 0), im = !shade && e.flash > (e.boss ? 0.27 : 0.13) ? G.paint.white(F.im) : F.im; e.im0 = F.im;
+    const T0 = ctx.getTransform(), GA = ctx.globalAlpha, body = () => {
+      if (A.hide) return; ctx.save(); ctx.setTransform(T0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = GA * (A.alpha == null ? 1 : Math.max(0, Math.min(1, A.alpha))); // GA：封印守衛的幻影是半透明的
+      if (B.pre) B.pre(ctx, e, X, Y, st.t, F); // 影子也要：洞口、絲線
+      if (A.rot) { ctx.translate(X, Y - A.ry); ctx.rotate(A.rot); ctx.translate(-X, A.ry - Y); }
+      const w = G.iw(im), h = G.ih(im); if (A.rise != null && A.rise < 1) { const v = Math.round((F.at[1] + 2) * A.rise); if (v > 0) ctx.drawImage(im, 0, 0, w, v, X - F.at[0], Y + 2 - v, w, v); } else ctx.drawImage(im, X - F.at[0], Y - F.at[1]);
+      ctx.restore(); if (!shade && B.post) B.post(ctx, e, X, Y, st.t, F);
+    };
+    if (A.hide && B.pre) { ctx.save(); B.pre(ctx, e, X, Y, st.t, F); ctx.restore(); }
+    if (shade) return body();
+    if (B.fx) { // 原本的特效照舊：跑一次原本的畫法，畫到身體的那一刻換成新的圖，前後順序就跟原本一樣
+      let done = false; G.skin = p => { if (p === G.spr.mechaFist) return p; if (!done) { done = true; body(); } return blank(p); }; try { drawEnt0(st, e, x, y); } finally { G.skin = null; } if (!done) body();
+    } else body();
+    const q = B.star && B.star(e); if (q) stars(x + q[0], y + q[1], e.t);
+    if (e.boss || !e.enemy) return; e.w0 = !WARN.has(e.type) || !(WIND[e.state] || e.wind > 0 || e.aim > 0) ? null : e.w0 == null ? st.t : e.w0; // 要出手了：從什麼時候開始的
+    if (B.bang && F.act === 'wind') { if (e.w1 == null) e.w1 = st.t; } else e.w1 = null; const w0 = e.w0 != null ? e.w0 : e.w1; if (w0 != null && !A.hide) bang(X, Y - F.at[1] - 3, st.t - w0);
+  }
   function drawEnt(st, e, x, y, shade) {
-    if (PLAIN[e.type] || (!e.enemy && !PEOPLE[e.type] && e.type !== 'dclone')) return drawEnt0(st, e, x, y);
-    const P = G.paint, hit = !e.boss && e.flash > 0.13 || e.boss && e.flash > 0.27;
-    G.skin = shade ? im => im : hit ? P.white : e.enemy || e.type === 'dclone' ? P.enhance : e.dk ? P.dark : null; if (!shade && e.enemy) { const f = G.skin; G.skin = im => { e.im0 = im; return f(im); }; } G.pose = shade ? e.pose0 : e.enemy && !e.boss ? P.mobPose(e, x, y, st.t) : null; G.skinTop = 1e9;
-    if (!shade) e.pose0 = G.pose; else if (G.pose) G.pose = Object.assign({}, G.pose, { x, y });
-    try { drawEnt0(st, e, x, y); } finally { G.skin = null; G.pose = null; }
-    if (!shade && e.w0 != null && e.enemy && !e.boss) bang(x, Math.max(y - 60, G.skinTop) - 3, st.t - e.w0); // 要出手了：頭上跳出驚嘆號
+    if (e.type === 'fx' && e.kind === 'corpse') { const F = G.beasts.corpse(e); if (!shade) ctx.drawImage(F.im, x - F.at[0], y - F.at[1] + (F.def.cdy || 0)); return; }
+    if (G.beasts.hasE(e)) return drawBeast(st, e, x, y, shade);
+    if (e.type !== 'npc' || !e.dk || shade) return drawEnt0(st, e, x, y);
+    G.skin = G.paint.dark; try { drawEnt0(st, e, x, y); } finally { G.skin = null; } // 走進樹蔭的人變暗
   }
   function bang(x, y, s) { const z = 0.5 * (1 + (1 - Math.min(1, s / 0.14)) * 1.2), r = (a, b, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x + a * z, y + b * z, w * z, h * z); }; r(-4, -15, 8, 19, '#3a0a18'); r(-2, -13, 4, 9, '#ffd84a'); r(-2, -2, 4, 4, '#ffd84a'); }
   function drawEnt0(st, e, x, y) {
@@ -2264,9 +2292,6 @@
       case 'sign': put(once('sign', sign), 13, 29); break;
       case 'chest': { const im = S.chest[e.open ? 1 : 0]; put(im, G.iw(im) >> 1, G.ih(im) - 2); break; }
       case 'pot': { const im = S.pot[e.grey ? 1 : 0]; put(im, 10, G.ih(im) - 2); break; }
-      case 'ghost': { const im = S.ghost[Math.floor(e.t * 4) % 2]; ctx.globalAlpha = 0.9; put(im, G.iw(im) >> 1, G.ih(im) + 2 - Math.round(Math.sin(e.t * 4) * 2)); ctx.globalAlpha = 1; break; }
-      case 'archer': { const im = S.archer[e.face < 0 ? 0 : 1]; put(im, G.iw(im) >> 1, G.ih(im) - 2); break; }
-      case 'turret': { const row = st.grid[Math.floor(e.y / G.T)], wet = row && '~='.includes(row[Math.floor(e.x / G.T)]), im = (wet ? S.turretW : S.turret)[e.up ? 0 : 1]; put(im, G.iw(im) >> 1, G.ih(im) - 2); break; }
       case 'shot': if (e.kind === 'ray') { // 捧鏡仙童射出的光：一道金白色的短光束
         const n = Math.hypot(e.vx, e.vy) || 1, ux = e.vx / n, uy = e.vy / n; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
         ctx.strokeStyle = 'rgba(255,210,90,0.55)'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(x - ux * 14, y - uy * 14); ctx.lineTo(x + ux * 4, y + uy * 4); ctx.stroke();
@@ -2283,59 +2308,7 @@
       } if (e.kind === 'gust') { drawGust(e, x, y); break; } if (e.kind === 'leafdart') { ctx.save(); ctx.translate(x, y); ctx.rotate(Math.atan2(e.vy, e.vx)); ctx.drawImage(S.leafdart, -6, -4); ctx.restore(); break; }
       if (e.kind === 'gbolt') { ctx.save(); ctx.translate(x, y); ctx.rotate(Math.atan2(e.vy, e.vx)); ctx.drawImage(S.gbolt, -6, -2); ctx.restore(); break; }
       { const im = e.kind === 'arrow' ? S.arrow[e.vx < 0 ? 0 : 1] : S[e.kind]; put(im, G.iw(im) >> 1, G.ih(im) >> 1); break; }
-      case 'boss': if (e.kind === 'demon') { drawDemon(st, e, x, y); break; } if (e.kind === 'mecha') { drawMecha(st, e, x, y); break; } if (e.kind === 'toad') { drawToad(st, e, x, y); break; } if (e.kind === 'drum') { drawDrum(st, e, x, y); break; } if (e.kind === 'queen') { drawQueen(st, e, x, y); break; } if (e.kind === 'general') { drawGeneral(st, e, x, y); break; } if (e.kind === 'wolf') { drawWolf(st, e, x, y); break; } if (e.kind === 'catfish') { drawCatfish(st, e, x, y); break; } if (e.kind === 'crow') { drawCrow(st, e, x, y); break; } { // 青竹妖：vis 是露出地面的比例（從土裡冒出來／鑽回去時只畫上半截）；出招前抖動
-        const im = S.bossBamboo[Math.floor(e.t * 2.4) % 2], h = Math.round(G.ih(im) * Math.max(0, Math.min(1, e.vis))), sh = e.shake > 0 ? Math.round(Math.sin(e.t * 70) * 1.5) : 0;
-        if (e.vis < 1) { ctx.fillStyle = '#5a3c22'; ctx.beginPath(); ctx.ellipse(x, y + 1, 22, 5, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#7a5634'; ctx.beginPath(); ctx.ellipse(x, y, 17, 3.5, 0, 0, Math.PI * 2); ctx.fill(); }
-        if (h > 0) ctx.drawImage(im, 0, 0, G.iw(im), h, x - 24 + sh, y + 4 - h, G.iw(im), h);
-        if (e.dying && Math.floor(e.t * 16) % 2) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.5; if (h > 0) ctx.drawImage(im, 0, 0, G.iw(im), h, x - 24 + sh, y + 4 - h, G.iw(im), h); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
-        break;
-      }
-      case 'shoot': { const air = e.hopT > 0 ? Math.round(Math.sin((1 - e.hopT / 0.3) * Math.PI) * 6) : 0, im = S.shoot[air ? 1 : 0]; put(im, 10, G.ih(im) - 1 + air); break; }
-      case 'kappa': { // 河童：衝刺前蹲低抖動
-        const im = S.kappa[e.dash > 0 ? 1 : Math.floor(e.t * 5) % 2], sq = e.wind > 0 ? Math.round(Math.sin(e.t * 60)) : 0; put(im, 11 + sq, G.ih(im) - 1 - (e.wind > 0 ? -1 : 0)); break;
-      }
-      case 'hopper': { const air = e.jump > 0 ? Math.round(Math.sin((1 - e.jump / 0.4) * Math.PI) * 9) : 0, im = S.hopper[air > 2 ? 1 : 0]; put(im, 11, G.ih(im) - 1 + air); break; }
-      case 'mole': { // 地洞一直留在原地；躲著時只看得到洞，快出來時洞口的土會抖
-        const hx = x + Math.round((e.hx - e.x) * K), hy = y + Math.round((e.hy - e.y) * K);
-        ctx.drawImage(S.moleHole, hx - 13, hy - 7);
-        if (e.state === 'peek') { const j = Math.floor(e.t * 30) % 2 ? 1 : -1; ctx.fillStyle = '#8a6a44'; for (let i = 0; i < 6; i++) ctx.fillRect(hx - 10 + i * 4 + j, hy - 7 - (i & 1) * 2, 2, 2); }
-        if (!e.under) { const im = S.mole[Math.floor(e.t * 8) % 2]; put(im, 11, G.ih(im) - 1); }
-        break;
-      }
-      case 'hopz': { const air = e.air > 0 ? Math.round(Math.sin((1 - e.air / 0.4) * Math.PI) * 10) : 0, im = S.hopz[air > 1 ? 1 : 0]; put(im, 11, G.ih(im) - 1 + air); break; }
-      case 'bee': { const im = S.bee[Math.floor(e.t * 16) % 2], fl = e.dvx > 0 && e.dive > 0; if (fl || (e.dive <= 0 && Math.sin(e.ang) < 0)) { ctx.save(); ctx.translate(x, 0); ctx.scale(-1, 1); ctx.drawImage(im, -9, y - 30); ctx.restore(); } else put(im, 9, 30); break; }
-      case 'twister': { // 小旋風：一層層轉動的灰白橢圓，越上面越寬，底下捲起塵土
-        for (let i = 0; i < 7; i++) {
-          const k = i / 6, w = 5 + k * 13, yy = y - 3 - i * 5, ox = Math.round(Math.sin(e.t * 9 + i * 0.9) * (2 + k * 3));
-          ctx.strokeStyle = `rgba(${230 - i * 6},${236 - i * 4},${240},${0.85 - k * 0.25})`; ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.ellipse(x + ox, yy, w, 2 + k * 1.5, 0, e.t * 12 + i, e.t * 12 + i + Math.PI * 1.4); ctx.stroke();
-        }
-        ctx.fillStyle = 'rgba(160,130,90,0.7)'; for (let i = 0; i < 5; i++) { const a = e.t * 10 + i * 1.3; ctx.fillRect(Math.round(x + Math.cos(a) * 10), Math.round(y - 2 + Math.sin(a) * 3), 2, 2); }
-        break;
-      }
-      // 第 3 區的妖怪（動作跟對應的妖怪一樣：火蜥＝河童、火蝠＝大黃蜂、炎靈＝鬼火、熔岩怪＝跳跳花）
-      case 'salamander': { const im = S.salamander[e.dash > 0 ? 1 : Math.floor(e.t * 5) % 2], sq = e.wind > 0 ? Math.round(Math.sin(e.t * 60)) : 0; put(im, 12 + sq, G.ih(im) - 1 - (e.wind > 0 ? -1 : 0)); break; }
-      case 'firebat': { const im = S.firebat[Math.floor(e.t * 14) % 2]; put(im, 11, 30); break; }
-      case 'wisp': { const im = S.wisp[Math.floor(e.t * 6) % 2]; put(im, 10, G.ih(im) + 2 - Math.round(Math.sin(e.t * 4) * 2)); break; }
-      case 'magma': { const air = e.jump > 0 ? Math.round(Math.sin((1 - e.jump / 0.4) * Math.PI) * 8) : 0, im = S.magma[air > 2 ? 1 : 0]; put(im, 12, G.ih(im) - 1 + air); break; }
-      // 第 4 區的妖怪（雪球兵＝紅鬼弓手、冰蝠＝大黃蜂、雪狼崽＝河童、冰晶怪＝跳跳花）
-      case 'snowman': { const im = S.snowman[e.face < 0 ? 0 : 1]; put(im, G.iw(im) >> 1, G.ih(im) - 2); break; }
-      case 'icebat': { const im = S.icebat[Math.floor(e.t * 14) % 2]; put(im, 11, 30); break; }
-      case 'snowwolf': { const im = S.snowwolf[e.dash > 0 ? 1 : Math.floor(e.t * 5) % 2], sq = e.wind > 0 ? Math.round(Math.sin(e.t * 60)) : 0; put(im, 12 + sq, G.ih(im) - 1 - (e.wind > 0 ? -1 : 0)); break; }
-      case 'icecrystal': { const air = e.jump > 0 ? Math.round(Math.sin((1 - e.jump / 0.4) * Math.PI) * 8) : 0, im = S.icecrystal[air > 2 ? 1 : 0]; put(im, 11, G.ih(im) - 1 + air); break; }
-      // 第 5 區的妖怪（骷髏弓兵＝紅鬼弓手、燈籠鬼＝鬼火、鬼手＝地鼠精；殭屍倒下後會再爬起來）
-      case 'zombie': {
-        if (e.state === 'down') { const tw = e.st > e.downT - 1 ? Math.round(Math.sin(e.t * 40)) : 0; put(S.zombieDown, 12 + tw, 10); break; } // 倒在地上：快爬起來時抽動
-        if (e.state === 'rise') { // 從土裡爬出來
-          const im = S.zombie[0], k = Math.min(1, e.st / 0.7), h = Math.round(G.ih(im) * k);
-          ctx.fillStyle = '#3a2c24'; ctx.beginPath(); ctx.ellipse(x, y, 11, 3, 0, 0, Math.PI * 2); ctx.fill();
-          if (h > 0) ctx.drawImage(im, 0, 0, G.iw(im), h, x - 11, y + 1 - h, G.iw(im), h); break;
-        }
-        const im = S.zombie[Math.floor(e.t * 3) % 2], sq = e.wind > 0 ? Math.round(Math.sin(e.t * 60)) : 0; put(im, 11 + sq, G.ih(im) - 1); break;
-      }
-      case 'lanternghost': { const im = S.lanternghost[Math.floor(e.t * 4) % 2]; put(im, 11, G.ih(im) + 4 - Math.round(Math.sin(e.t * 3) * 3)); break; }
-      case 'skeleton': { const im = S.skeleton[e.face < 0 ? 0 : 1]; put(im, 12, G.ih(im) - 2); break; }
-      // 第 6 區的妖怪（禿鷲＝大黃蜂；沙蟲躲在沙裡時只看得到沙浪；蜃影的真身和假分身長得一模一樣）
+      case 'boss': if (e.kind === 'demon') { drawDemon(st, e, x, y); break; } if (e.kind === 'mecha') { drawMecha(st, e, x, y); break; } if (e.kind === 'toad') { drawToad(st, e, x, y); break; } if (e.kind === 'drum') { drawDrum(st, e, x, y); break; } if (e.kind === 'queen') { drawQueen(st, e, x, y); break; } if (e.kind === 'general') { drawGeneral(st, e, x, y); break; } if (e.kind === 'wolf') { drawWolf(st, e, x, y); break; } if (e.kind === 'catfish') { drawCatfish(st, e, x, y); break; } if (e.kind === 'crow') drawCrow(st, e, x, y); break;
       case 'sandworm': {
         if (e.under) { drawRipple(x, y, e.t, e.state === 'warn' ? 1 : 0, 1); break; }
         const k = e.state === 'down' ? Math.max(0, 1 - e.st / 0.3) : e.state === 'up' && e.st < 0.15 ? e.st / 0.15 : 1, im = S.sandworm[e.state === 'up' && Math.floor(e.t * 6) % 2 ? 1 : 0], h = Math.round(G.ih(im) * k), wob = e.state === 'stun' ? Math.round(Math.sin(e.t * 12) * 2) : 0;
@@ -2348,25 +2321,11 @@
         const raise = e.state === 'raise' || e.state === 'stab', im = (e.face > 0 ? S.scorpionR : S.scorpion)[raise ? 2 : e.state === 'walk' ? Math.floor(e.t * 6) % 2 : 0], sq = e.state === 'raise' ? Math.round(Math.sin(e.t * 60)) : 0;
         put(im, 14 + sq, G.ih(im) - 1); break;
       }
-      case 'vulture': { const im = S.vulture[Math.floor(e.t * 8) % 2]; put(im, 15, 36); break; }
-      case 'mirage': { const im = S.mirage[Math.floor(e.t * 4) % 2]; ctx.globalAlpha = 0.66 + Math.sin(e.t * 5) * 0.16; put(im, 11, G.ih(im) + 2 - Math.round(Math.sin(e.t * 3) * 2)); ctx.globalAlpha = 1; break; }
       case 'sentry': { const im = S.sentry[st.sentryT > 0 || (st.p && st.p.blow) ? 1 : 0]; put(im, 15, 35); break; } // 守門石獸：看見人時眼睛發光
       case 'qfake': drawRipple(x, y, e.t, 0, 2); break; // 沙蠍女王（第 2 階段）的假沙浪
       case 'thunder': drawThunder(st, e, x, y); break;
       case 'flag': { const s = e.t > 0.7 && Math.floor(st.t * 14) % 2; put(S.flagPlant, 3, 29); if (s) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.6; put(S.flagPlant, 3, 29); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; } break; } // 雷令旗：快打雷時一閃一閃
       case 'tbird': { const im = S.tbird[Math.floor(e.t * (e.dive > 0 ? 14 : 8)) % 2]; put(im, 12, 30); if (e.dive > 0) { ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = 'rgba(255,246,160,0.8)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x - 6, y - 22); ctx.lineTo(x, y - 17); ctx.lineTo(x + 6, y - 22); ctx.stroke(); ctx.globalCompositeOperation = 'source-over'; } break; } // 雷雀：俯衝時身上帶電
-      case 'guard': { const C2 = e.cracked; let im; if (e.state === 'statue') im = S.guard[0]; else if (e.state === 'wind' || e.state === 'lunge') im = C2 ? S.guardC[2] : S.guard[3]; else { const f = Math.floor(e.t * 4) % 2; im = C2 ? S.guardC[f] : S.guard[1 + f]; } const j = e.state === 'wind' ? Math.round(Math.sin(e.t * 50)) : 0; put(im, 10 - j, 33); break; } // 石像兵
-      case 'ballspark': { const im = S.ballspark[Math.floor(e.t * 12) % 2]; put(im, 8, 18 + Math.round(Math.sin(e.t * 6) * 2)); break; } // 雷球
-      case 'frog': { const im = S.frog[e.state === 'jump' ? 1 : e.state === 'swell' ? 2 : 0], air = Math.round((e.air || 0) * K), j = e.state === 'swell' ? Math.round(Math.sin(e.t * 50)) : 0; put(im, 10 + j, 17 + air); break; } // 毒蛙：吐毒液前鼓起喉嚨抖一抖
-      case 'mud': { // 泥怪：躲著時是地上一灘冒泡的爛泥；站起來時從泥裡慢慢冒出來
-        if (e.state === 'hide' || e.state === 'rise') {
-          ctx.fillStyle = '#3e342a'; ctx.beginPath(); ctx.ellipse(x, y - 1, 15, 5, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#5e5040'; ctx.beginPath(); ctx.ellipse(x, y - 2, 12, 3.5, 0, 0, Math.PI * 2); ctx.fill();
-          const ph = (st.t * 0.8 + (e.x % 7) / 7) % 1; if (ph < 0.6) { ctx.strokeStyle = '#9a8a70'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(x - 4 + (e.x % 9), y - 3, 1 + ph * 2, 0, Math.PI * 2); ctx.stroke(); }
-          if (e.state === 'rise') { const im = S.mud[0], h = Math.round(G.ih(im) * Math.min(1, e.st / 0.6)); if (h > 0) ctx.drawImage(im, 0, 0, G.iw(im), h, x - 12 + Math.round(Math.sin(e.t * 40)), y - h, G.iw(im), h); }
-          break;
-        }
-        put(S.mud[Math.floor(e.t * 4) % 2], 12, 21); break;
-      }
       case 'puppet': { // 木人：上發條時抖個不停，衝刺時身子往前傾
         const j = e.state === 'wind' ? Math.round(Math.sin(e.t * 60)) : 0, im = S.puppet[e.state === 'wind' || e.state === 'dash' ? 2 : e.state === 'walk' ? Math.floor(e.t * 5) % 2 : 0];
         if (e.state === 'wind') { const D = [[0, 1], [0, -1], [-1, 0], [1, 0]][e.face]; ctx.fillStyle = Math.floor(st.t * 12) % 2 ? 'rgba(255,70,50,0.85)' : 'rgba(255,70,50,0.4)'; for (let i = 1; i <= 3; i++) ctx.fillRect(x + D[0] * i * 12 - 2, y - 6 + D[1] * i * 12 - 2, 4, 4); }
@@ -2421,7 +2380,6 @@
         if (e.aim > 0) { ctx.strokeStyle = Math.floor(st.t * 14) % 2 ? 'rgba(255,60,40,0.8)' : 'rgba(255,60,40,0.35)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, y - 9); ctx.lineTo(x + Math.cos(a) * 80, y - 9 + Math.sin(a) * 80); ctx.stroke(); }
         ctx.save(); ctx.translate(x, y - 9); ctx.rotate(a); ctx.drawImage(S.xbowArm[e.aim > 0 ? 1 : 0], -7, -6); ctx.restore(); break;
       }
-      case 'roller': put(S.roller[Math.floor(e.spin) % 2], 9, 17); break;
       case 'board': { put(S.board, 14, 29); if (G.questReady && G.questReady() && Math.floor(st.t * 2.5) % 2) { ctx.fillStyle = '#ffe066'; ctx.fillRect(Math.round(x) - 1, Math.round(y) - 52, 3, 7); ctx.fillRect(Math.round(x) - 1, Math.round(y) - 43, 3, 3); } break; } // 有懸賞可以領：頭上閃一個「！」
       case 'spring': { // 靈泉：水面泛著光，一顆顆光點往上飄
         put(S.spring, 12, 16); const k = 0.5 + 0.5 * Math.sin(st.t * 2.4);
@@ -2437,36 +2395,12 @@
         if (on) { ctx.fillStyle = 'rgba(255,240,180,0.8)'; for (let i = 0; i < 3; i++) { const u = (st.t * 0.6 + i / 3) % 1; ctx.fillRect(Math.round(x - 12 + i * 12 + Math.sin(st.t * 2 + i) * 2), Math.round(y - 10 - u * 26), 1, 2); } }
         ctx.globalCompositeOperation = 'source-over'; break;
       }
-      case 'tsoldier': { // 天兵：長槍握在盾牌後面；收槍時槍往後拉、槍尖發紅光，刺出去時槍往前伸
-        const R = e.face > 0, im = (R ? S.tsoldier : S.tsoldierL)[e.state === 'wind' ? 2 : e.state === 'walk' && st.p && Math.hypot(st.p.x - e.x, st.p.y - e.y) < 150 ? Math.floor(e.t * 5) % 2 : 0], sq = e.state === 'wind' ? Math.round(Math.sin(e.t * 60)) : 0;
-        const ext = e.state === 'wind' ? -8 : e.state === 'thrust' ? Math.min(1, e.st / 0.08) * 26 : 0, f = e.face, sy = y - 13, sx0 = x - f * 10 + sq, sx1 = x + f * (22 + ext) + sq;
-        ctx.strokeStyle = '#7a4a26'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(sx0, sy); ctx.lineTo(sx1, sy); ctx.stroke();                                  // 槍桿
-        ctx.fillStyle = e.state === 'wind' && Math.floor(e.t * 20) % 2 ? '#ff6a4a' : '#e8ecf4'; ctx.beginPath(); ctx.moveTo(sx1 + f * 7, sy); ctx.lineTo(sx1, sy - 3); ctx.lineTo(sx1, sy + 3); ctx.fill(); // 槍尖
-        ctx.fillStyle = '#d0302a'; ctx.fillRect(Math.round(sx1 - f * 3) - 1, sy + 1, 2, 3);                                                                     // 紅纓
-        put(im, 11 + sq, G.ih(im) - 1); break;
-      }
       case 'block': put(e.coffin ? S.coffin : S.block, 12, 27); break;
       case 'bargate': put(S.bargate, 12, 28); break;                                          // 木閂門（單向門）                                            // 石墩
       case 'plate': put(S.plate[e.heavy ? 'heavy' : 'light'][e.down ? 1 : 0], 11, 20); break;   // 踩板（踩下去時凹進去）
-      case 'mistghost': { // 霧鬼：藏在霧裡時只剩一道若有若無的影子和兩點眼光；現形時一閃一閃（預兆）；撲完喘氣時慢慢上下晃
-        const v = vis(e), bob = Math.round(Math.sin(e.t * (e.state === 'tired' ? 2 : 4)) * 2), im = S.mistghost[Math.floor(e.t * 3) % 2];
-        ctx.globalAlpha = e.state === 'show' && Math.floor(e.t * 16) % 2 ? v * 0.5 : v * 0.92;
-        put(im, 12, 32 - bob);
-        if (e.mist) { const k = 0.35 + 0.35 * Math.sin(e.t * 2.3); ctx.globalAlpha = k; ctx.fillStyle = '#b8fff4'; ctx.fillRect(x - 3, y - 23 + bob, 2, 2); ctx.fillRect(x + 2, y - 23 + bob, 2, 2); }
-        ctx.globalAlpha = 1; break;
-      }
-      case 'cloudbeast': { // 雲獸：飄著上下晃；化成雲霧時只剩幾團半透明的雲氣（打不到）；凝形時一閃一閃（預兆）
-        const bob = Math.round(Math.sin(e.t * 3) * 2);
-        if (e.mist) { ctx.globalAlpha = 0.45; for (let i = 0; i < 4; i++) { const a = e.t * 4 + i * 1.57; ctx.fillStyle = i % 2 ? '#e8ecfa' : '#c8cce4'; ctx.beginPath(); ctx.ellipse(x + Math.cos(a) * 8, y - 16 + Math.sin(a) * 4 + bob, 7, 5, 0, 0, Math.PI * 2); ctx.fill(); } ctx.globalAlpha = 1; break; }
-        if (e.state === 'form' && Math.floor(e.t * 16) % 2) ctx.globalAlpha = 0.5;
-        const im = S.cloudbeast[e.state === 'bite' || e.state === 'form' ? 1 : Math.floor(e.t * 3) % 2], fl = st.p && st.p.x < e.x;
-        if (fl) { ctx.save(); ctx.translate(x, 0); ctx.scale(-1, 1); ctx.drawImage(im, -12, y - 30 + bob); ctx.restore(); } else put(im, 12, 30 - bob);
-        ctx.globalAlpha = 1; break;
-      }
       case 'dclone': if (e.owner) drawDemon(st, e, x, y, e.owner); break;
       case 'trap': put(S.trap[e.up ? 2 : e.warn ? 1 : 0], 12, 20); break;
       case 'ring': { const im = S.ringShot[Math.floor(e.t * 16) % 2]; ctx.globalAlpha = 0.35; put(im, 6 + Math.round(e.vx * 0.02), 6); ctx.globalAlpha = 1; put(im, 6, 6); break; } // 乾坤圈：一邊轉一邊閃
-      case 'mudlet': put(S.mudlet[Math.floor(e.t * 6) % 2], 7, 11); break;
       case 'shroom': { // 毒菇：快噴孢子時菌傘鼓起來、抖動，地上一圈越來越亮的綠色範圍（預兆）
         if (e.swell > 0) { const k = 1 - e.swell / 0.8; ctx.strokeStyle = `rgba(170,230,80,${0.3 + k * 0.6})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(x, y - 2, 30 * K, 30 * K / 1.3, 0, 0, Math.PI * 2); ctx.stroke(); ctx.fillStyle = `rgba(170,230,80,${0.08 + k * 0.12})`; ctx.fill(); }
         const j = e.swell > 0 ? Math.round(Math.sin(e.t * 50)) : 0; put(S.shroom[e.swell > 0 ? 1 : 0], 10 + j, 23); break;
@@ -2478,12 +2412,6 @@
         ctx.globalAlpha = 1; break;
       }
       case 'wave': { const r = (e.r0 + e.t * e.v) * K, k = Math.max(0, 1 - (e.r0 + e.t * e.v) / e.max); ctx.strokeStyle = `rgba(210,190,140,${0.25 + k * 0.6})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(x, y - 2, r, r / 1.6, 0, 0, Math.PI * 2); ctx.stroke(); ctx.strokeStyle = `rgba(255,250,220,${k * 0.6})`; ctx.lineWidth = 1; ctx.stroke(); break; } // 落地的震波
-      case 'ghosthand': { // 躲著時只看得到土堆（快出來時土堆抖動）；伸出來時整隻手從土裡冒出來
-        if (e.under) { const hx = x + Math.round((e.hx - e.x) * K), hy = y + Math.round((e.hy - e.y) * K), j = e.state === 'peek' ? (Math.floor(e.t * 30) % 2 ? 1 : -1) : 0; ctx.drawImage(S.ghosthand[1], hx - 11 + j, hy - 23); }
-        else { const im = S.ghosthand[0]; put(im, 11, 23 + Math.round(Math.sin(e.t * 14))); }
-        break;
-      }
-      case 'crab': { const im = S.crab[Math.floor(e.t * (e.pause > 0 ? 2 : 7)) % 2]; put(im, 13, G.ih(im) - 1); break; }
       case 'leech': { // 水蛭精：躲在毒沼裡只看得到泡泡；預兆時探出頭扭來扭去；彈在空中；黏在主角肩上一鼓一鼓地吸；被甩下來縮成一團；爬的時候一拱一伸
         const im = S.leech[Math.floor(e.t * (e.state === 'crawl' ? 6 : 3)) % 2], w = G.iw(im), h = G.ih(im);
         if (e.state === 'lurk') { drawBogRipple(x, y, e.t, false); break; }
@@ -2518,7 +2446,6 @@
         if (e.state === 'flop') stars(x, y - 22, e.t);
         break;
       }
-      case 'jelly': { const im = S.jelly[Math.floor(e.t * 3) % 2]; put(im, 10, G.ih(im) + 4 - Math.round(Math.sin(e.t * 3) * 3)); break; }
       case 'spike': if (e.icy) { // 冰柱：地上的影子越來越大（預兆），冰柱從上面掉下來，砸在地上碎掉
         if (e.t < 0) break;
         if (e.t < e.warn) {

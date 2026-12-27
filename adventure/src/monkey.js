@@ -3,7 +3,7 @@
 // 畫的時候才把手腳、身體、頭、尾巴接上去，所以全身每一格都會動，中間的姿勢可以自動算出來。
 // 造型：棕毛、桃心臉、大圓耳、金箍（前面有兩個雲頭）、紅短衫金邊、虎皮裙、翠綠腰帶、長尾巴。
 // 圖自己打好光，不用再經過 paint.js。側面只畫朝右，朝左翻過去；武器永遠在右手，所以拿武器的動作左右是兩套不同的圖。
-(function () {
+(G.drawSrc = [], G.drawSrc[0] = function () {
   const W = 120, H = 112, AX = 60, AY = 102, TAU = Math.PI * 2, rgb = G.rgb; // 畫布大小、腳底中心
   const R = s => s.split(' ').map(rgb), lerp = (a, b, k) => a + (b - a) * k, clamp = (v, a, b) => v < a ? a : v > b ? b : v;
   const mix = (a, b, k) => typeof a === 'number' ? lerp(a, b, k) : Array.isArray(a) ? a.map((v, i) => mix(v, b[i], k)) : Object.fromEntries(Object.keys(a).map(q => [q, mix(a[q], b[q], k)]));
@@ -11,9 +11,8 @@
   // ───── 畫筆：把形狀變成有明暗的硬邊像素 ─────
   const LX = -0.42, LY = -0.66, LZ = 0.62, NEAR = {}; // NEAR[半徑]：附近的格子照距離由近到遠排好，找最近的邊緣時一碰到就停
   const near = r => NEAR[r] || (NEAR[r] = (() => { const q = [], n = Math.ceil(r); for (let v = -n; v <= n; v++) for (let u = -n; u <= n; u++) { const d = Math.sqrt(u * u + v * v) - 0.5; if (d < r + 0.5 && (u || v)) q.push([d, u, v]); } return q.sort((a, b) => a[0] - b[0]); })());
-  const HGT = new Float32Array(W * H);
-  class Pen {
-    constructor() { this.c = new Array(W * H).fill(null); this.m = new Uint8Array(W * H); this.L = []; this.x0 = W; this.y0 = H; this.x1 = this.y1 = -1; }
+  const penOf = (W, H, AX, AY) => { const HGT = new Float32Array(W * H); return class Pen { // 魔王比較大，用大一點的畫布
+    constructor() { this.W = W; this.H = H; this.ax0 = AX; this.ay0 = AY; this.c = new Array(W * H).fill(null); this.m = new Uint8Array(W * H); this.L = []; this.x0 = W; this.y0 = H; this.x1 = this.y1 = -1; }
     begin() { for (const i of this.L) this.m[i] = 0; this.L = []; return this; }
     on(x, y) { const i = y * W + x; if (!this.m[i]) { this.m[i] = 1; this.L.push(i); } }
     grow(x, y) { if (x < this.x0) this.x0 = x; if (x > this.x1) this.x1 = x; if (y < this.y0) this.y0 = y; if (y > this.y1) this.y1 = y; }
@@ -67,7 +66,8 @@
       }
       const im = G.mk(w, h); im.getContext('2d').putImageData(new ImageData(o, w, h), 0, 0); im.hd = 2; return { im, at: [(flip ? X1 - AX : AX - X0) / 2, (AY - Y0) / 2] };
     }
-  }
+  }; };
+  const Pen = penOf(W, H, AX, AY);
   const cr = (a, b, c, d, t) => a.map((_, i) => { const t2 = t * t, t3 = t2 * t; return 0.5 * (2 * b[i] + (c[i] - a[i]) * t + (2 * a[i] - 5 * b[i] + 4 * c[i] - d[i]) * t2 + (3 * b[i] - a[i] - 3 * c[i] + d[i]) * t3); });
   // 循環關鍵格：K＝[[時間, ...數值]]
   const cyc = (K, t) => { t = ((t % 1) + 1) % 1; const n = K.length; let i = 0; while (i < n - 1 && K[i + 1][0] <= t) i++; const g = j => K[((j % n) + n) % n].slice(1), t0 = K[i][0], t1 = i < n - 1 ? K[i + 1][0] : 1 + K[0][0]; return cr(g(i - 1), g(i), g(i + 1), g(i + 2), (t - t0) / (t1 - t0)); };
@@ -261,7 +261,7 @@
   // 用骨架畫的主角：RIGGED[角色]。回傳 { im, at: 腳底中心在圖上的位置, hand: 握武器的手（相對腳底中心，像素）, go, under: 武器畫在身體後面, chin: 頭頂到下巴多高 }
   const RIGGED = G.rigged = [hero(draw, WALK, DASH, [0.5, 0.3], 16.5)]; // 小龍女在 girl.js 加進來
   G.heroMove = (h, d, name, i) => RIGGED[h](d, name, i);
-  G.rig = { Pen, AX, AY, TAU, R, lerp, clamp, mix, dim, ik, spike, hero }; // 給其他主角共用
+  G.rig = { Pen, penOf, AX, AY, TAU, R, lerp, clamp, mix, dim, ik, spike, hero }; // 給其他主角共用
   // 走路的格子照時間走，不照移動距離：起步、停下各約 0.11 秒的過渡，衝刺換成小跑。同一個時間點呼叫好幾次（畫影子、畫人）結果一樣
   let mv = 0, wt = 0, last = 0;
   G.heroGait = (st, name, i) => {

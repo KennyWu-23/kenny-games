@@ -1,6 +1,5 @@
 'use strict';
-// 畫面質感的工具：把原本的圖重新打光、主角和妖怪的補格動作、新的樹／房子／石頭畫法。
-// 造型不改：打光只動明暗，補格是把原圖稍微壓扁、拉長、傾斜。
+// 畫面質感的工具：整張換色（受傷變白、樹蔭變暗）、畫圖時換圖（G.skin）、樹／房子／石頭的畫法。
 (function () {
   const { hash2: h2, vnoise: vn, rgb } = G, cl = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
   const mixc = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
@@ -10,69 +9,20 @@
   const raw = im => im.px || (im.px = im.getContext('2d').getImageData(0, 0, im.width, im.height)); // 讀過一次就留著
   const put = (d, w, h, hd) => { const c = G.mk(w, h); c.getContext('2d').putImageData(new ImageData(d, w, h), 0, 0); if (hd) c.hd = hd; return c; };
 
-  // ───────────── 重新打光 ─────────────
-  // 妖怪：離輪廓越遠當成越鼓，推出每一點的朝向，再用左上的光算亮暗；線條、五官、顏色都不動
-  function enhance(im) {
-    const w = im.width, h = im.height, d = raw(im).data, n = w * h, D = new Float32Array(n), on = (x, y) => x >= 0 && y >= 0 && x < w && y < h && d[(y * w + x) * 4 + 3] > 200, at = (x, y) => x < 0 || y < 0 || x >= w || y >= h ? 0 : D[y * w + x];
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (on(x, y)) D[y * w + x] = Math.min(at(x - 1, y) + 1, at(x, y - 1) + 1, at(x - 1, y - 1) + 1.4, at(x + 1, y - 1) + 1.4);
-    for (let y = h - 1; y >= 0; y--) for (let x = w - 1; x >= 0; x--) if (on(x, y)) D[y * w + x] = Math.min(at(x, y), at(x + 1, y) + 1, at(x, y + 1) + 1, at(x + 1, y + 1) + 1.4, at(x - 1, y + 1) + 1.4);
-    const Q = im.hd > 1 ? 13 : 7; let H = D.map(v => { const k = 1 - Math.min(1, v / Q); return Q * Math.sqrt(1 - k * k); });
-    for (let q = 0; q < 2; q++) { const o = new Float32Array(n); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let s = 0; for (let b = -1; b < 2; b++) for (let a = -1; a < 2; a++) { const X = x + a, Y = y + b; if (X >= 0 && Y >= 0 && X < w && Y < h) s += H[Y * w + X]; } o[y * w + x] = s / 9; } H = o; }
-    const hh = (x, y) => x < 0 || y < 0 || x >= w || y >= h ? 0 : H[y * w + x], o = new Uint8ClampedArray(d);
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      const i = (y * w + x) * 4; if (!on(x, y)) continue; const r = d[i], g = d[i + 1], b = d[i + 2], lum = r * 0.3 + g * 0.59 + b * 0.11, dist = D[y * w + x]; if (lum < 46 || (r > 215 && r - b > 130 && g > 90)) continue; // 描邊、眼珠、會發光的顏色不動
-      const nx = (hh(x - 1, y) - hh(x + 1, y)) / 2, ny = (hh(x, y - 1) - hh(x, y + 1)) / 2, L = Math.hypot(nx, ny, 1); let v = (nx * -0.52 + ny * -0.62 + 0.59) / L - 0.59; v = Math.round(v / 0.13) * 0.13;
-      let c; if (v < 0) { const k = cl(1 + v * 0.82, 0.42, 1), q = 1 - k; c = [r * (k - q * 0.12), g * (k - q * 0.1), b * (k + q * 0.42)]; } else { const k = v * 0.78; c = [r + (255 - r) * k + 6 * v, g + (246 - g) * k, b + (205 - b) * k * 0.7]; }
-      if (dist > 1 && dist < 2.6 && nx + ny < -0.75 && !on(x + 3, y + 2)) c = [c[0] + 20, c[1] + 34, c[2] + 62]; // 背光邊一道淡淡的反光，跟地面分開
-      const m = c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11; for (let q = 0; q < 3; q++) o[i + q] = m + (c[q] - m) * 1.12;
-    }
-    return put(o, w, h, im.hd);
-  }
+  // ───────────── 整張換色 ─────────────
   const tint = (im, col, a) => { const c = G.mk(im.width, im.height), g = c.getContext('2d'); g.drawImage(im, 0, 0, im.width, im.height); g.globalCompositeOperation = 'source-atop'; g.globalAlpha = a == null ? 1 : a; g.fillStyle = col; g.fillRect(0, 0, c.width, c.height); if (im.hd) c.hd = im.hd; return c; };
   const memo = fn => { const M = new WeakMap(); return im => { let r = M.get(im); if (!r) M.set(im, r = fn(im)); return r; }; };
-  const small = im => im.width < 12 || im.height < 12 || !im.getContext;
   G.paintRaw = raw;
-  const T = G.paint = { enhance: memo(im => small(im) ? im : enhance(im)), white: memo(im => tint(im, '#fff')), dark: memo(im => tint(im, '#1c1c50', 0.4)), tint, ramp, pick, mixc, cl, lerp };
+  const T = G.paint = { white: memo(im => tint(im, '#fff')), dark: memo(im => tint(im, '#1c1c50', 0.4)), tint, ramp, pick, mixc, cl, lerp };
 
-  // ───────────── 畫圖時換上打光後的圖、加上補格的變形 ─────────────
-  // G.skin：畫這個角色期間，每張圖都先換成打光過的；G.pose：以腳底為中心壓扁、拉長、傾斜，尾巴下襬慢半拍
-  G.skin = null; G.pose = null; G.skinTop = 0;
+  // ───────────── 畫圖時換圖 ─────────────
+  // G.skin：畫這個角色期間，每張圖都先經過它換成別張（變暗、換成新的妖怪圖）；被換掉的圖可以只有寬高
+  G.skin = null;
   const P = CanvasRenderingContext2D.prototype, DI = P.drawImage;
   P.drawImage = function (im) {
     if (!G.skin) return DI.apply(this, arguments);
     const a = arguments, fn = G.skin; G.skin = null; const k = fn(im); G.skin = fn; // 換圖的時候先關掉，免得換圖用的畫圖又繞回來
-    const n = a.length, q = G.pose; let X, Y, W, H, sx = 0, sy = 0, sw = G.iw(im), sh = G.ih(im);
-    if (n === 3) { X = a[1]; Y = a[2]; W = sw; H = sh; } else if (n === 5) { X = a[1]; Y = a[2]; W = a[3]; H = a[4]; } else { sx = a[1]; sy = a[2]; sw = a[3]; sh = a[4]; X = a[5]; Y = a[6]; W = a[7]; H = a[8]; }
-    if (Y < G.skinTop) G.skinTop = Y;
-    if (!q) return DI.call(this, k, sx, sy, sw, sh, X, Y, W, H);
-    this.save(); this.translate(q.x, q.y - q.lift); this.transform(q.sx, 0, -q.lean, q.sy, 0, 0);
-    if (!q.wave) DI.call(this, k, sx, sy, sw, sh, X - q.x, Y - q.y, W, H);
-    else { const N = 8; for (let i = 0; i < N; i++) { const v = 1 - (i + 0.5) / N; DI.call(this, k, sx, sy + sh * i / N, sw, sh / N, X - q.x + Math.round(q.wave(v) * 2) / 2, Y - q.y + H * i / N, W, H / N + 0.02); } }
-    this.restore();
-  };
-
-  // 每種妖怪怎麼動：blob 果凍一樣蠕動、float 飄、walk 一步一步踏、fly 拍翅膀、crawl 爬、still 不走動的只有呼吸
-  const KIND = {}; for (const [k, l] of Object.entries({
-    blob: 'mud mudlet magma leech hopper shroom hopz', float: 'ghost jelly lanternghost mistghost wisp ballspark cloudbeast stormlet mirage', walk: 'zombie guard snowwolf archer kappa skeleton puppet tsoldier marionette tiangou mirrorboy snowman mole crab',
-    fly: 'firebat icebat bee vulture tbird', crawl: 'salamander scorpion', still: 'frog xbow turret icecrystal ghosthand'
-  })) for (const n of l.split(' ')) KIND[n] = k;
-  const TAU = Math.PI * 2, WIND = { wind: 1, crouch: 1, coil: 1, warn: 1, aim: 1, swell: 1, raise: 1 }, LUNGE = { lunge: 1, spring: 1, thrust: 1, dash: 1, bite: 1 };
-  T.mobPose = function (e, x, y, t) {
-    const kind = KIND[e.type]; if (!kind) return null;
-    const q = { x, y, sx: 1, sy: 1, lean: 0, lift: 0, wave: null }, sp = e.px0 == null ? 0 : Math.hypot(e.x - e.px0, e.y - e.py0); e.px0 = e.x; e.py0 = e.y; if (sp > 0.05 && sp < 8) e.mvT = t; // 剛剛有沒有在動
-    const mv = t - (e.mvT || -9) < 0.15, p = e.t + (e.id0 || (e.id0 = Math.random() * 9 + 0.01)), s = r => Math.sin(p * r * TAU);
-    if (kind === 'blob') { const r = mv ? 1.15 : 0.7, k = s(r); q.sy = 1 + k * 0.08; q.sx = 1 - k * 0.06; q.wave = v => Math.sin((p * r - v * 0.24) * TAU) * 1.5 * v; }
-    else if (kind === 'float') { q.lift = s(0.75) * 1.2; q.sy = 1 + s(0.77) * 0.03; q.wave = v => Math.sin((p * 0.75 - (1 - v) * 0.6) * TAU) * 2.1 * Math.pow(1 - v, 1.3); q.lean = s(0.75) * 0.03; }
-    else if (kind === 'walk') { if (mv) { const k = s(1.4); q.lift = Math.abs(k) * 1.1; q.lean = k * 0.05; const c = Math.abs(Math.cos(p * 1.4 * TAU)); q.sy = 1 - c * 0.035; q.sx = 1 + c * 0.025; } else { q.sy = 1 + s(0.5) * 0.018; q.sx = 1 - s(0.5) * 0.012; } }
-    else if (kind === 'fly') { const k = s(1.9); q.lift = -k * 1.3; q.sy = 1 - k * 0.05; q.sx = 1 + k * 0.03; }
-    else if (kind === 'crawl') { const k = s(mv ? 1.6 : 0.5) * (mv ? 1 : 0.4); q.sx = 1 + k * 0.05; q.sy = 1 - k * 0.05; }
-    else { q.sy = 1 + s(0.6) * 0.022; q.sx = 1 - s(0.6) * 0.016; }
-    const f = e.face === 1 || e.face === -1 ? e.face : 0, w = WIND[e.state] || e.wind > 0 || e.aim > 0;
-    if (w) { if (e.w0 == null) e.w0 = t; const k = Math.min(1, (t - e.w0) / 0.15); q.sy *= 1 - k * 0.12; q.sx *= 1 + k * 0.1; q.lean -= f * k * 0.1; if (k === 1) q.x += Math.floor(t * 30) % 2 ? 0.5 : -0.5; } // 出手前：往下蹲、微微發抖
-    else e.w0 = null;
-    if (LUNGE[e.state] || e.dash > 0 || e.dive > 0) { q.sy *= 0.96; q.sx *= 1.08; q.lean += f * 0.16; }
-    if (e.flash > 0) { const u = 0.2 - e.flash, k = Math.exp(-u * 9) * Math.cos(u * 34); q.sx *= 1 + k * 0.22; q.sy *= 1 - k * 0.18; } // 挨打：壓扁再彈回來
-    return q;
+    if (a.length === 3) return DI.call(this, k, a[1], a[2], G.iw(im), G.ih(im)); a[0] = k; return DI.apply(this, a);
   };
 
   // ───────────── 新的場景物件（2 倍密度）─────────────

@@ -1,4 +1,4 @@
-// 精緻像素圖（2 倍密度）的畫圖工具：妖怪、魔王、道具、場景物件共用。主角和鎮上人物另外用骨架畫（monkey.js、girl.js、npcs.js）。
+// 精緻像素圖（2 倍密度）的畫圖工具：道具、場景物件、子彈共用。主角、鎮上人物、妖怪和魔王另外用骨架畫（monkey.js、girl.js、npcs.js、beasts*.js、bosses1.js、bosses2.js）。
 // 每個部位用佔位字元畫形狀，再用 tone() 依位置上明暗；分層疊起來做影格。
 (function () {
   const W = 56, H = 72;

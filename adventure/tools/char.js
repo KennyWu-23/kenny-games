@@ -1,5 +1,5 @@
 // 角色圖（在 play_t.html 裡跑，char_docs.sh 用）：主角每個動作、鎮上人物、守門石獸、妖怪、魔王，跟遊戲裡一樣打光，畫在透明底上
-//   會動的做成一排影格（n 格），網頁用 CSS 播放。妖怪的動作是好幾個週期疊在一起的，所以自動找「第幾格跟第一格最像」當作循環的長度
+//   會動的做成一排影格（n 格），網頁用 CSS 播放。會走路的妖怪放走路，其他的放平常的樣子（特效和身體的週期不同，所以自動找「第幾格跟第一格最像」當作循環的長度）
 //   順便印出每種妖怪出沒的地圖、血量、每座迷宮的魔王血量和鑰匙數，給 char_docs.js 填進說明文字。印成 JSON
 (() => { try {
   const R = G.R, W = G.world, res = { img: {}, mob: {}, dun: {} };
@@ -45,13 +45,17 @@
     let best = max, bs = 1e18; for (let n = 8; n <= max; n++) { const s = diff(D[0], D[n]) + diff(D[1], D[Math.min(max, n + 1)]) * (n < max ? 1 : 1.2); if (s < bs) { bs = s; best = n; } }
     return sheet(cs.slice(0, best), fps);
   }
+  function beast(k, e, w, h, px, py, fps, max) { // 同一隻從頭用到尾，動作才會接得起來
+    const B = G.beasts.BEAST[k]; if (!B.acts.includes('walk') || G.dev.ICON_POSE[k]) return loop(() => e, w, h, px, py, fps, max);
+    const [n, f] = G.beasts.size(k, 'walk'), st = Object.assign({}, base); return sheet(seq(n, i => { const t = 4 + i / f; e.t = t; e.force = ['walk', i, B.dirs === 2 ? 3 : 0]; return W.figEnt(Object.assign(st, { t }), e, w, h, px, py); }), f);
+  }
   const rnd = Math.random; let sd = 7; Math.random = () => { sd = (sd * 16807) % 2147483647; return (sd - 1) / 2147483646; }; // 亂數固定：每次匯出都一樣
   const reset = () => { sd = 7; };
   const MOB = G.dev.BESTIARY.map(b => b[0]);
-  for (const t of MOB) res.img['mob_' + t] = loop(() => { reset(); const e = G.dev.spawn({ type: t, x: 0, y: 0 }); return Object.assign(e, { flash: 0 }, G.dev.ICON_POSE[t] || {}); }, 120, 120, 60, 96, 12, 24);
-  for (const t of ['shoot', 'mudlet']) res.img['mob_' + t] = loop(() => ({ type: t, x: 0, y: 0, hp: 1, enemy: true, poison: t === 'mudlet', flash: 0, kt: 0, hop: 0.5, hopT: 0, wx: 0, wy: 0, wt: 0 }), 120, 120, 60, 96, 12, 24);
+  for (const t of MOB) res.img['mob_' + t] = beast(t, (reset(), Object.assign(G.dev.spawn({ type: t, x: 0, y: 0 }), { flash: 0 }, G.dev.ICON_POSE[t] || {})), 120, 120, 60, 96, 12, 24);
+  for (const t of ['shoot', 'mudlet']) res.img['mob_' + t] = beast(t, (reset(), { type: t, x: 0, y: 0, hp: 1, enemy: true, poison: t === 'mudlet', flash: 0, kt: 0, hop: 0.5, hopT: 0, wx: 0, wy: 0, wt: 0 }), 120, 120, 60, 96, 12, 24);
   const BP = { bamboo: {}, catfish: { state: 'idle' }, crow: {}, wolf: { state: 'prowl' }, general: { state: 'walk' }, queen: { state: 'walk' }, drum: { state: 'walk' }, toad: {}, mecha: { state: 'walk' }, demon: { state: 'hover' } };
-  for (const k in BP) res.img['boss_' + k] = loop(() => { reset(); const e = G.dev.spawn({ type: 'boss', kind: k, name: k, x: 0, y: 0, pool: [0, 0, 10, 5] }); return Object.assign(e, { flash: 0, state: 'idle', vis: 1, under: false, shake: 0, st: 0.5, dead: false, air: k === 'crow' || k === 'demon' ? 6 : 0 }, BP[k]); }, 180, 180, 90, 140, 10, 20);
+  for (const k in BP) res.img['boss_' + k] = beast(k, (reset(), Object.assign(G.dev.spawn({ type: 'boss', kind: k, name: k, x: 0, y: 0, pool: [0, 0, 10, 5] }), { flash: 0, state: 'idle', vis: 1, under: false, shake: 0, st: 0.5, dead: false, air: k === 'crow' || k === 'demon' ? 6 : 0 }, BP[k])), 180, 180, 90, 140, 10, 20);
   for (const k of G.faceKeys) res.img['face_' + k] = sheet([G.face(k)], 0); // 對話框的大頭像
   for (const s of ['elder', 'villager', 'owner', 'merchant', 'innkeeper', 'fisher']) res.img['npc_' + s] = loop(() => ({ type: 'npc', spr: s, x: 0, y: 0 }), 80, 80, 40, 60, 8, 32);
   Math.random = rnd;

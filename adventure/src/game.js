@@ -355,7 +355,7 @@
 
   function loadMap(name, tx, ty, dir) {
     const d = G.maps[name]; if (d.ver && (st.flags['ver_' + name] || 1) < d.ver) migrateDun(name, d);
-    st.map = name; st.regrow = []; st.cool = {}; st.grid = d.base.map(r => r.slice()); st.mw = d.w; st.mh = d.h; st.mini = null; st.fishing = null; st.slide = null; st.room = null; st.banner = null; st.flare = 0; st.eclipse = 0;
+    st.map = name; G.beasts.plan(name); st.regrow = []; st.cool = {}; st.grid = d.base.map(r => r.slice()); st.mw = d.w; st.mh = d.h; st.mini = null; st.fishing = null; st.slide = null; st.room = null; st.banner = null; st.flare = 0; st.eclipse = 0;
     if (name === 'hub' && st.flags.gateOpen) for (let y = 0; y < d.h; y++) for (let x = 0; x < d.w; x++) if (st.grid[y][x] === 'X') st.grid[y][x] = '_';
     (d.hidden || []).forEach((h, i) => { if (st.flags['hid_' + name + i]) st.grid[h.y][h.x] = h.to; });
     for (let y = 0; y < d.h; y++) for (let x = 0; x < d.w; x++) if ('nN'.includes(st.grid[y][x]) && st.flags['dr_' + name + '_' + x + '_' + y]) st.grid[y][x] = 'k'; // 已經打開的門
@@ -919,6 +919,8 @@
     const parts = Array.from({ length: n }, () => { const a = Math.random() * 6.283, v = (0.4 + Math.random() * 0.8) * sp; return { vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.5, vz: 45 + Math.random() * up, r: 0.8 + Math.random() * 1.6, c: cols[Math.random() * cols.length | 0] }; });
     st.ents.push({ type: 'fx', kind: 'chips', x: e.x, y: e.y, t: 0, life: 0.75, parts });
   }
+  // 妖怪倒下：翻過去、趴下、碎開，再化成亮點飄散（約 1 秒，只是畫面，不影響清房和掉寶）
+  function fall_(e) { if (!e.fake && !e.boss && G.beasts.hasE(e)) st.ents.push({ type: 'fx', kind: 'corpse', who: e.type, dir: G.beasts.dirOf(e), x: e.x, y: e.y, t: 0, life: 1 }); }
   function hitFx(e, big) { st.ents.push({ type: 'fx', kind: 'hitspark', x: e.x, y: e.y - (e.boss ? 20 : 9), t: 0, life: 0.2, a: Math.random() }); chips(e, big ? 16 : 6, big ? 75 : 45, big ? 130 : 90); if (big) fx_(e.x, e.y - 9, 'hitring', 0.45); }
   function drop(x, y, rich) {
     const r = Math.random(); let kind = null;
@@ -1017,7 +1019,7 @@
       return;
     }
     if (e.hp <= 0 && src === 'flame' && e.type === 'zombie') { zombieBurn(e); return; }
-    if (e.hp <= 0) { e.dead = true; countKill(e); fx_(e.x, e.y - 10, 'bloom', 0.7); drop(e.x, e.y, true); sfx(140, 0.2, 'sawtooth', 0.05, -80); hitStop(0.08); st.quake = Math.max(st.quake || 0, 0.08); }
+    if (e.hp <= 0) { e.dead = true; countKill(e); fall_(e); fx_(e.x, e.y - 10, 'bloom', 0.7); drop(e.x, e.y, true); sfx(140, 0.2, 'sawtooth', 0.05, -80); hitStop(0.08); st.quake = Math.max(st.quake || 0, 0.08); }
   }
   // ── 木閂門：只有站在門閂那一邊（from）撞上去才拉得開；打開後記在 flags，之後就是一條捷徑 ──
   function tryGate(p, dx, dy) {
@@ -1103,7 +1105,7 @@
     if (!st.flags.gdhint) { st.flags.gdhint = true; toast('石像兵硬得像石頭，打不動！（被雷劈一下，或炸一下……？）', 2.8); }
   }
   function countKill(e) { if (!e.enemy || e.boss || e.fake) return; const k = st.flags.kills || (st.flags.kills = {}); k[e.type] = (k[e.type] || 0) + 1; }
-  function zombieBurn(e) { e.dead = true; countKill(e); fx_(e.x, e.y - 4, 'burn'); fx_(e.x, e.y - 8, 'puff'); drop(e.x, e.y, true); sfx(240, 0.4, 'sawtooth', 0.045, -150); }
+  function zombieBurn(e) { e.dead = true; countKill(e); fall_(e); fx_(e.x, e.y - 4, 'burn'); fx_(e.x, e.y - 8, 'puff'); drop(e.x, e.y, true); sfx(240, 0.4, 'sawtooth', 0.045, -150); }
   // ── 蜃影：主角靠近時分出兩個分身（一打就散、吐的沙彈也是假的），三個一起繞著主角轉 ──
   // 打中真身：真身和一個分身互換位置（又分不清了）；真身被打倒，分身跟著散掉。照妖鏡一照，分身全部散掉
   function mirageVanish(e) { e.dead = true; fx_(e.x, e.y - 10, 'shimmer'); sfx(1500, 0.25, 'sine', 0.025, -900); }
@@ -2852,9 +2854,9 @@
     // 魔影：在黑雲裡現身，奪走珠子後慢慢消失
     const da = ramp(8, 10) * (1 - ramp(15, 17.5));
     if (da > 0) {
-      const im = t > 10.3 && t < 12.8 ? spr.demon.cast : spr.demon.idle[Math.floor(st.t * 2) % 2], k = 1.35 / G.K, w = G.iw(im) * k, h = G.ih(im) * k;
+      const F = t > 10.3 && t < 12.8 ? G.beasts.get('demon', 'cast', Math.floor(st.t * 14) % 16, 0) : G.beasts.get('demon', 'idle', Math.floor(st.t * 8) % 16, 0), k = 1.35 / G.K;
       bx.save(); bx.globalAlpha = da * 0.85; const g = bx.createRadialGradient(160, 40, 0, 160, 40, 60); g.addColorStop(0, 'rgba(150,60,200,0.45)'); g.addColorStop(1, 'rgba(60,20,90,0)'); bx.fillStyle = g; bx.fillRect(100, -20, 120, 120);
-      bx.imageSmoothingEnabled = false; bx.drawImage(im, 160 - w / 2, 70 - h, w, h); bx.restore();
+      bx.imageSmoothingEnabled = false; bx.drawImage(F.im, 160 - F.at[0] * k, 70 - F.at[1] * k, G.iw(F.im) * k, G.ih(F.im) * k); bx.restore();
     }
     // 閃電
     for (const lt of [7.2, 9.1, 12.6]) { const k = 1 - ramp(lt, lt + 0.35); if (t >= lt && k > 0) { bx.fillStyle = `rgba(235,240,255,${0.55 * k})`; bx.fillRect(0, 0, W, H); } }
@@ -4221,7 +4223,7 @@
     }
     st.t += dt; updateWeather(dt); if (st.toast) { st.toast.t -= dt; if (st.toast.t <= 0) st.toast = null; } if (st.asNote) { st.asNote.t -= dt; if (st.asNote.t <= 0) st.asNote = null; }
     if (st.banner && !st.dialog && !st.pause) { st.banner.t -= dt; if (st.banner.t <= 0) st.banner = null; } st.quake = Math.max(0, (st.quake || 0) - dt); st.hurtFx = Math.max(0, (st.hurtFx || 0) - dt);
-    if (st.fade) { const f = st.fade; f.t += dt; if (f.phase === 0 && f.t >= 0.3) { f.phase = 1; f.t = 0; f.cb(); } if (f.phase === 1) { f.wait = !G.world.prep(st.mode === 'play' && st.map || 'hub', 28); if (f.wait) f.t = 0; else if (f.t >= 0.3) st.fade = null; } return; } // wait：新地圖還沒畫好，先停在全黑、每格畫一點
+    if (st.fade) { const f = st.fade; f.t += dt; if (f.phase === 0 && f.t >= 0.3) { f.phase = 1; f.t = 0; f.cb(); } if (f.phase === 1) { const m = st.mode === 'play' && st.map || 'hub'; f.w0 = f.w0 || performance.now(); f.wait = !G.world.prep(m, 28) || (st.mode === 'play' && performance.now() - f.w0 < 1500 && !G.beasts.ready(m)); if (f.wait) f.t = 0; else if (f.t >= 0.3) st.fade = null; } return; } // wait：新地圖（和這裡妖怪的站立、走路）還沒畫好，先停在全黑、每格畫一點
     if (st.mode === 'play') faceNpcs(dt);
     if (st.cfgUI) return updateCfg();
     if (st.slots) return updateSlots();
@@ -4260,6 +4262,7 @@
   // 離主角最近的那個出口：用每格畫面剩下的時間先把那一張地圖畫好（大迷宮要畫好幾秒，早點開始），換過去就不用等。開始畫就畫完，不會因為主角轉頭又重來
   let ahead = null;
   function bakeAhead(ms) {
+    G.beasts.pump(ms / 2);
     if (st.mode !== 'play' || !st.p || st.fade) { ahead = null; return; }
     if (!ahead) { const x = st.p.x / T, y = st.p.y / T; let best = 1e9; for (const e of G.maps[st.map].exits || []) { const d = Math.max(Math.abs(x - e.x - (e.w || 1) / 2), Math.abs(y - e.y - (e.h || 1) / 2)); if (d < best && G.maps[e.to]) { best = d; ahead = e.to; } } }
     if (ahead && G.world.prep(ahead, ms)) ahead = null;
