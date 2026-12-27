@@ -121,8 +121,8 @@
 
   // 房子：一片片圓瓦、翹起的屋角、白牆木柱、透光的格子窗。Wd、nR、nH 是佔地（格），門開在哪幾格由地圖決定；sign 是招牌上的字
   T.EAVE = 12; // 屋簷往兩邊多出來幾個美術單位
-  T.house = function* (Wd, nR, nH, doors, sign, gilt) {
-    const S = 48, W = Wd * S, ea = T.EAVE * 2, up = 44, H = (nR + nH) * S + up, Q = new Px(W + ea * 2, H), CX = Q.w / 2, X0 = ea, B = H - 5, WT = B - nH * S - 6, RB = WT + 14, RT = up - 12, lit = [], RF = gilt ? GILT : TILE, PO = gilt ? CRIM : WOOD;
+  T.house = function* (Wd, nR, nH, doors, sign, gilt, roof) {
+    const S = 48, W = Wd * S, ea = T.EAVE * 2, up = 44, H = (nR + nH) * S + up, Q = new Px(W + ea * 2, H), CX = Q.w / 2, X0 = ea, B = H - 5, WT = B - nH * S - 6, RB = WT + 14, RT = up - 12, lit = [], RF = gilt ? GILT : roof || TILE, PO = gilt ? CRIM : WOOD;
     const box = (x, y, w, h, R, v, f) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) Q.set(x + i, y + j, pick(R, v - i / w * 0.18 + (i === 0 || j === 0 ? 0.16 : i === w - 1 || j === h - 1 ? -0.2 : 0) + (f ? f(i, j) : 0))); };
     for (let y = WT; y < B; y++, yield) for (let x = X0; x < X0 + W; x++) { const d = y - WT; if (B - y < 16) { const r = y - B + 16 >> 3, xx = x + (r & 1) * 9, gx = xx % 18, gy = (y - B + 16) % 8; Q.set(x, y, pick(STONE, 0.5 + h2(Math.floor(xx / 18), r, 3) * 0.22 - (gx < 1 || gy === 7 ? 0.34 : gy === 0 ? -0.14 : 0) - (x - X0) / W * 0.12)); } else Q.set(x, y, pick(WALL, 0.92 - (d < 26 ? 0.6 - Math.max(0, d - 14) * 0.05 : 0) - (x - X0) / W * 0.16 + (vn(x / 13, y / 9, 6) - 0.5) * 0.24 - (B - y < 26 ? 0.14 : 0) + (h2(x, y, 2) - 0.5) * 0.05)); }
     const posts = [0, Wd]; doors.forEach(d => posts.push(d, d + 1)); if (!doors.length && Wd > 3) posts.push(Wd >> 1); for (const i of new Set(posts)) box(Math.round(X0 + cl(i * S - 4, 0, W - 9)), WT, 9, B - WT, PO, 0.62, (a, b) => (b < 24 ? -0.28 : 0) + (vn(a, b / 7, i) - 0.5) * 0.2); box(X0, WT + 18, W, 7, PO, 0.42);

@@ -22,7 +22,7 @@
     skyway: { amb: '#fff0dc', sh: '#8c7ab8', k: [-0.7, 0.3], beam: [255, 232, 180, 0.4], glow: 0.4, sl: 0.24, cloud: 0.6, vg: 0.4 }                         // 逆光的金色雲海
   };
   const IN = { // 室內：影子只留腳下一圈，靠燈火照亮
-    cellar: '#cdd2bc', palace: '#a8d0dc', lavacave: '#c6a2a6', icepalace: '#c4d6f2', tomb: '#b4c0c0', sandcity: '#ecca9c', tower: '#b4b6dc', bogcave: '#acbca2', gearworks: '#d6b48e', cloudpalace: '#f6ecf4', shop: '#e8c49c', store: '#ecca9e', inn: '#f0c696'
+    cellar: '#cdd2bc', palace: '#a8d0dc', lavacave: '#c6a2a6', icepalace: '#c4d6f2', tomb: '#b4c0c0', sandcity: '#ecca9c', tower: '#b4b6dc', bogcave: '#acbca2', gearworks: '#d6b48e', cloudpalace: '#f6ecf4', shop: '#e8c49c', store: '#ecca9e', inn: '#f0c696', rb_soup: '#f2c898', rb_boat: '#ecca9e', rb_home: '#f0c8a0'
   };
   const mix = (a, b, k) => { const o = {}; for (const n in a) { const p = a[n], q = b[n]; o[n] = typeof p === 'number' ? lerp(p, q || 0, k) : Array.isArray(p) ? p.map((v, i) => lerp(v, (q || p)[i], k)) : hex(p).map((v, i) => lerp(v, hex(q)[i], k)); } return o; };
   // 時間看遊玩時間（存檔裡本來就有）。雲來鎮的一天：10 分鐘一輪。白天 5 分、黃昏 1 分半、夜晚 2 分半、清晨 1 分；中間慢慢變。別的地方有自己的主光，晚上只稍微暗一點

@@ -363,6 +363,7 @@
         // 東邊：往荒墳坡的小路，被兩顆障眼法變出來的假石頭（Q）堵住，要用照妖鏡照開
         m.rect(21, 19, 15, 4, '.').rect(36, 18, 3, 6, 'T').rect(19, 20, 21, 2, '_').put(37, 20, 'Q').put(37, 21, 'Q');
         m.rect(24, 13, 3, 2, '.').put(25, 10, '.');                                          // 河中間的小沙洲（後期：寒冰珠凍出冰路，或飛雲履跳過去）
+        m.rect(18, 18, 2, 12, '_');                                                            // 往南到蘆灣村的路
         m.put(30, 12, '=');                                                                   // 河心小島北邊的小木橋（橋頭的木閂門從島上才拉得開）
         return m;
       },
@@ -377,7 +378,7 @@
         { type: 'chest', id: 'c_river_isle', item: 'money', amount: 120, x: 25, y: 13 },
         { type: 'sign', x: 25, y: 10, text: ['河中間的小沙洲上有個寶箱。', '水流這麼急，游是游不過去的……要是水面能結冰就好了。'] },
         { type: 'bargate', x: 30, y: 12, from: 's', msg: '從島上拉開了木橋的門閂！以後從北岸就能直接走上小島了。' },
-        { type: 'sign', x: 17, y: 26, text: ['【赤沙河】', '河心的小島底下，據說有一座河伯的水府。', '最近水府裡的鯰魚大王作怪，連河水都染紅了。'] },
+        { type: 'sign', x: 17, y: 26, text: ['【赤沙河】　往南：蘆灣村', '河心的小島底下，據說有一座河伯的水府。', '最近水府裡的鯰魚大王作怪，連河水都染紅了。'] },
         { type: 'sign', x: 4, y: 20, text: ['【往西：赤焰谷】', '谷裡到處是熔岩，小心別踩進去。'] },
         { type: 'sign', x: 34, y: 19, text: ['【往東：荒墳坡】', '路被幾顆石頭堵住了……', '這幾顆石頭陰森森的，好像在發著微光。'] }
       ],
@@ -385,8 +386,63 @@
         { x: 19, y: 0, w: 2, h: 1, to: 'hub', tx: 19, ty: 28, dir: 1 },
         { x: 39, y: 20, w: 1, h: 2, to: 'grave', tx: 1, ty: 14, dir: 3 },
         { x: 0, y: 21, w: 1, h: 2, to: 'valley', tx: 38, ty: 21, dir: 2 },
+        { x: 18, y: 29, w: 2, h: 1, to: 'reedbay', tx: 19, ty: 1, dir: 0 },
         { x: 32, y: 13, w: 1, h: 1, to: 'palace', tx: 30, ty: 32, dir: 1, tile: 'S' }
       ]
+    },
+
+    // ── 小鎮：蘆灣村（赤沙河南邊的漁村）──
+    // 一條街三間藍瓦房：魚湯鋪、船作坊、漁家；南邊是河灣，碼頭旁停著烏篷船。沒有妖怪，碼頭上可以釣魚
+    reedbay: {
+      name: '蘆灣村', theme: 'redriver', town: true, roof: 'sea', fishSpot: 'river',
+      build() {
+        const m = M(40, 27, '.').frame('T');
+        m.rect(19, 0, 2, 19, '_').rect(4, 10, 32, 2, '_');                                    // 北邊進村的路、村裡的街
+        m.rect(5, 4, 7, 2, 'R').rect(5, 6, 7, 2, 'H').put(8, 7, 'D').rect(8, 8, 1, 2, '_');     // 魚湯鋪
+        m.rect(27, 4, 8, 2, 'R').rect(27, 6, 8, 2, 'H').put(30, 7, 'D').rect(30, 8, 1, 2, '_'); // 船作坊
+        m.rect(5, 13, 5, 2, 'R').rect(5, 15, 5, 2, 'H').put(7, 16, 'D').rect(7, 17, 13, 1, '_'); // 漁家
+        m.rect(1, 19, 38, 8, '~').rect(1, 18, 5, 1, '~').rect(26, 18, 13, 1, '~').rect(31, 17, 8, 1, '~').rect(35, 16, 4, 1, '~'); // 河灣
+        m.rect(19, 19, 2, 5, '=').rect(17, 23, 6, 1, '=');                                     // 碼頭
+        m.put(17, 9, 'L').put(22, 9, 'L').put(17, 17, 'L').put(22, 17, 'L');
+        m.rect(12, 14, 3, 1, '"').rect(24, 13, 4, 1, '"').rect(14, 7, 2, 1, '"').rect(30, 13, 2, 1, '"').put(23, 17, '"').put(4, 8, '"').put(12, 8, '"'); // 曬網架、船台、曬魚架、魚簍底下
+        const keep = [[13, 6, 5, 4], [11, 12, 5, 6], [22, 12, 7, 5], [29, 12, 4, 4], [4, 8, 9, 2], [26, 8, 10, 2], [15, 12, 9, 7], [15, 7, 10, 3], [21, 2, 4, 5]]; keep.forEach(([x, y, w, h]) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if (m.g[j][i] === '.') m.put(i, j, ','); }); // 房子和擺設前面先佔住，不長樹
+        m.scatter('T', 13, 1207).scatter('b', 12, 1308).scatter('o', 3, 1409); m.g.forEach(r => r.forEach((c, i) => { if (c === ',') r[i] = '.'; }));
+        return m;
+      },
+      decor: [['netRack', 12, 14], ['slipway', 24, 13], ['fishRack', 14, 7], ['creels', 12, 8], ['fishRack', 30, 13], ['creels', 23, 17], ['awningBoat', 22, 21], ['skiff', 12, 21], ['skiff', 31, 20], ['bollard', 17, 23], ['bollard', 22, 23]],
+      ents: [
+        { type: 'npc', id: 'boatwright', spr: 'boatwright', x: 27, y: 15 },
+        { type: 'npc', id: 'fishkid', spr: 'fishkid', x: 18, y: 18 },
+        { type: 'sign', x: 22, y: 3, text: ['【蘆灣村】', '村裡：魚湯鋪（西）　船作坊（東）　碼頭（南）', '往北：赤沙河、雲來鎮'] }
+      ],
+      exits: [
+        { x: 19, y: 0, w: 2, h: 1, to: 'river', tx: 18, ty: 28, dir: 1 },
+        { x: 8, y: 7, w: 1, h: 1, to: 'rb_soup', tx: 10, ty: 9, dir: 1 },
+        { x: 30, y: 7, w: 1, h: 1, to: 'rb_boat', tx: 10, ty: 9, dir: 1 },
+        { x: 7, y: 16, w: 1, h: 1, to: 'rb_home', tx: 10, ty: 9, dir: 1 }
+      ]
+    },
+    rb_soup: {
+      name: '魚湯鋪', theme: 'shop', indoor: true,
+      // 左邊大灶煮著一鍋魚湯，灣嬸站在櫃台後面；前面三張飯桌
+      build() { return M(20, 12, 'F').frame('W').rect(1, 1, 18, 2, 'W').rect(1, 3, 6, 2, '+').rect(7, 4, 6, 1, ')').rect(15, 3, 4, 2, '+').rect(2, 7, 3, 1, '+').rect(15, 7, 3, 1, '+').put(1, 9, '+').put(18, 9, '+').put(10, 10, '^'); },
+      decor: [['soupWall', 1, 1], ['stove', 1, 4], ['sacks', 5, 4], ['soupCounter', 7, 4], ['jarShelf', 15, 4], ['jarShelf', 17, 4], ['diningTable', 2, 7], ['diningTable', 15, 7], ['plant', 1, 9], ['plant', 18, 9]],
+      ents: [{ type: 'npc', id: 'soupaunt', spr: 'soupaunt', x: 9, y: 3 }],
+      exits: [{ x: 10, y: 10, w: 1, h: 1, to: 'reedbay', tx: 8, ty: 8, dir: 0 }]
+    },
+    rb_boat: {
+      name: '船作坊', theme: 'shop', indoor: true,
+      build() { return M(20, 12, 'F').frame('W').rect(1, 1, 18, 2, 'W').rect(1, 4, 4, 1, '+').rect(15, 4, 4, 1, '+').rect(3, 7, 3, 1, '+').rect(13, 7, 4, 1, '+').put(10, 10, '^'); },
+      decor: [['boatWall', 1, 1], ['lumber', 1, 4], ['lumber', 3, 4], ['lumber', 15, 4], ['lumber', 17, 4], ['workbench', 3, 7], ['slipway', 13, 7]],
+      ents: [{ type: 'pot', x: 18, y: 9 }, { type: 'pot', x: 1, y: 9 }],
+      exits: [{ x: 10, y: 10, w: 1, h: 1, to: 'reedbay', tx: 30, ty: 8, dir: 0 }]
+    },
+    rb_home: {
+      name: '漁家', theme: 'shop', indoor: true,
+      build() { return M(20, 12, 'F').frame('W').rect(1, 1, 18, 2, 'W').rect(1, 4, 3, 1, '+').rect(5, 4, 3, 1, '+').rect(15, 4, 4, 1, '+').rect(8, 7, 3, 1, '+').put(18, 9, '+').put(10, 10, '^'); },
+      decor: [['homeWall', 1, 1], ['bed', 1, 4], ['bed', 5, 4], ['jarShelf', 15, 4], ['sacks', 17, 4], ['diningTable', 8, 7], ['plant', 18, 9]],
+      ents: [{ type: 'pot', x: 17, y: 9 }, { type: 'pot', x: 1, y: 9 }, { type: 'sign', x: 12, y: 3, text: ['（牆邊的木牌上寫著幾行字）', '「阿爺出船了，天黑前回來。灶上有飯，記得吃。別一個人跑到碼頭邊！」'] }],
+      exits: [{ x: 10, y: 10, w: 1, h: 1, to: 'reedbay', tx: 7, ty: 17, dir: 0 }]
     },
 
     // ── 第 2 座迷宮：河底水府（3x3 的房間格，9 間全用）──

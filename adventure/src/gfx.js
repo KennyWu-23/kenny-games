@@ -153,6 +153,7 @@ G.rng = function (seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 
   t('b', { solid: true, cut: true });
   t('c', { solid: true }); t('L', { solid: true }); t('f', { solid: true });
   t('+', { solid: true });                    // 室內家具底下的格子：擋路，家具本身由地圖的 decor 畫
+  t('"', { solid: true });                    // 戶外擺設底下的格子（曬網架、船台……）：擋路，地面照樣是草地，東西由地圖的 decor 畫
   t(')', { solid: true, counter: true });     // 室內的櫃台格（長相由 decor 畫）：隔著它也能跟櫃台後面的店員說話
   t('v', { solid: true, shot: true, crack: true }); // 有裂縫的大石頭：霹靂彈炸得開
   t('r', { flow: true }); // 淺灘急流：走得過去，但水流會把人往下游推（方向由地圖的 flow 決定）

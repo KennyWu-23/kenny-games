@@ -1068,12 +1068,12 @@
       for (let j = y; j <= y1; j++) for (let i = x; i <= x1; i++) seen.add(i + ',' + j);
       let nR = 0; while (grid[y + nR][x] === 'R') nR++;
       const doors = []; for (let i = x; i <= x1; i++) if (grid[y1][i] === 'D') doors.push(i - x);
-      yield; houses.push({ x0: x, y0: y, x1, y1, img: yield* G.paint.house(x1 - x + 1, nR, y1 - y + 1 - nR, doors, signOf(d, x, x1, y1), d.theme === 'sky') });
+      yield; houses.push({ x0: x, y0: y, x1, y1, img: yield* G.paint.house(x1 - x + 1, nR, y1 - y + 1 - nR, doors, signOf(d, x, x1, y1), d.theme === 'sky', d.roof && G.townRoof[d.roof]) });
     }
     Object.assign(PAL, keepH);
     yield; const ground = G.hd(yield* canvasG(g.art), g.D), M = { ground, mat: g.matA, foam, houses, mw, mh };
     yield; if (foam) M.shore = G.water.shoreMap(d.base, mw, mh, c => '~=rt4'.includes(c)); // 水的深淺（water.js）
-    yield; if (!d.indoor) M.depth = G.light.depthMap(d.heights ? G.heights.mask(d.base, d.heights) : d.base, mw, mh, c => { const q = G.tiles[c]; return q && q.solid && !q.deep && !'RHDLVU'.includes(c); }); // 樹林、崖壁深處的暗部（light.js）
+    yield; if (!d.indoor) M.depth = G.light.depthMap(d.heights ? G.heights.mask(d.base, d.heights) : d.base, mw, mh, c => { const q = G.tiles[c]; return q && q.solid && !q.deep && !'RHDLVU"'.includes(c); }); // 樹林、崖壁深處的暗部（light.js）
     if (d.sky) for (let i = 0; i < 4; i++) yield* skyCloudG(i); if (d.heights && d.heights.abyss) yield* G.heights.backG(name, d, TH); // 天空的雲、懸崖底下的山峰
     mapLRU.push(key); while (mapLRU.length > 4) delete maps[mapLRU.shift()];
     return (maps[key] = M);
@@ -1473,9 +1473,9 @@
     if (decorCache[map]) return decorCache[map];
     const flat = [], obj = [];
     for (const [k, tx, ty] of G.maps[map].decor || []) {
-      const [fn, isFlat, dx, dy, sh] = DECOR[k], img = once('decor_' + k, fn), x = tx * AT + dx;
+      const [fn, isFlat, dx, dy, sh, bob] = DECOR[k] || G.townDecor[k], img = once('decor_' + k, fn), x = tx * AT + dx;
       if (isFlat) flat.push({ img, x, y: ty * AT + dy });
-      else { const foot = (ty + 1) * AT - 2; obj.push({ img, x, yy: foot + dy, y: foot - 1, sh: sh ? [tx * AT + sh[0], ty * AT + sh[1], sh[2], sh[3]] : null }); }
+      else { const foot = (ty + 1) * AT - 2; obj.push({ img, x, yy: foot + dy, y: foot - 1, bob, sh: sh ? [tx * AT + sh[0], ty * AT + sh[1], sh[2], sh[3]] : null }); }
     }
     return (decorCache[map] = { flat, obj });
   }
@@ -1827,7 +1827,7 @@
       const bx = tx * AT + 12, by = ty * AT + 21;
       list.push({ y: by, img: o[0], x: bx - o[1], yy: by - o[2], sh: o[3] ? [bx, by, o[3], o[4]] : null, sway: o[5], bx, by });
     }
-    for (const o of DEC.obj) list.push({ y: o.y, img: o.img, x: o.x, yy: o.yy, sh: o.sh });
+    for (const o of DEC.obj) list.push({ y: o.y, img: o.img, x: o.x, yy: o.yy + (o.bob ? Math.round(Math.sin(st.t * 1.5 + o.x) * 0.8 * R) / R : 0), sh: o.sh }); // 船隨著水波輕輕上下晃
     for (const hs of M.houses) {
       const x = hs.x0 * AT - G.paint.EAVE, y = (hs.y1 + 1) * AT - G.ih(hs.img); if (x > camX + VW || x + G.iw(hs.img) < camX || y > camY + VH || (hs.y1 + 1) * AT < camY) continue;
       list.push({ y: (hs.y1 + 1) * AT - 2, img: hs.img, x, yy: y, sh: null, house: hs });

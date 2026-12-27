@@ -214,7 +214,7 @@
   // ───────────── 天氣：野外偶爾下一陣雨 ─────────────
   // 晴一陣、雨一陣輪流（晴 80～180 秒、雨 50～120 秒，開新遊戲後頭一兩分鐘不下雨），雨慢慢變大、慢慢停
   // 只有這幾張野外地圖會下雨（鳴雷山本來就一直下雷雨；沙漠、雪地、火山、雲海不下雨）；下雨時進迷宮、進屋子就聽不到也看不到
-  const RAINY = { hub: 1, forest: 1, river: 1, grave: 1, swamp: 1, gearcity: 1 };
+  const RAINY = { hub: 1, reedbay: 1, forest: 1, river: 1, grave: 1, swamp: 1, gearcity: 1 };
   let rainSnd = null;
   // 天氣：開始玩 3～5 分鐘後才可能第一次下雨；晴天 4～8 分鐘、雨 40～90 秒輪流（大約一成五的時間在下雨）
   function updateWeather(dt) {
@@ -556,7 +556,7 @@
     return out;
   }
   // 說話的人：跟 NPC 說話時（st.talker）對話框左邊放頭像、上面放名字；旁白（「得到了…」、括號裡的）不放頭像
-  const SPEAKER = { tudi: ['土地公', 'elder'], villager: ['村民', 'villager'], fisher: ['老漁翁', 'fisher'], owner: ['彈弓屋老闆', 'owner'], merchant: ['雜貨鋪掌櫃', 'merchant'], innkeeper: ['客棧老闆娘', 'innkeeper'], wukong: ['悟空', 'hero0'], girl: ['小龍女', 'hero1'] };
+  const SPEAKER = { tudi: ['土地公', 'elder'], villager: ['村民', 'villager'], fisher: ['老漁翁', 'fisher'], owner: ['彈弓屋老闆', 'owner'], merchant: ['雜貨鋪掌櫃', 'merchant'], innkeeper: ['客棧老闆娘', 'innkeeper'], soupaunt: ['灣嬸', 'soupaunt'], boatwright: ['船匠', 'boatwright'], fishkid: ['小漁童', 'fishkid'], wukong: ['悟空', 'hero0'], girl: ['小龍女', 'hero1'] };
   const narr = s => /^(（|得到了|拿到了|領到了)/.test(s);
   // 悟空和小龍女的台詞不一樣：byHero(悟空的, 小龍女的)；對話裡「＠」開頭的那一頁是主角自己說的（放主角的頭像）
   const byHero = (a, b) => st.p && st.p.hero === 1 ? b : a, me = () => byHero('wukong', 'girl');
@@ -764,6 +764,35 @@
         p.money += val; p.basket = {}; snd('buy');
         say([`成交！這是 ${val} 兩。`], after);
       }, [`賣掉（${val} 兩）`, '先不賣']);
+    },
+    // ── 蘆灣村 ──
+    // 灣嬸的魚湯：體力全滿（法力不補）；付 5 兩，或拿魚簍裡最便宜的一尾魚抵
+    soupaunt() {
+      const p = st.p, f = st.flags, first = !f.metSoup; f.metSoup = true;
+      const k = Object.keys(p.basket).filter(q => p.basket[q] > 0 && G.fish[q].val > 0).sort((a, b) => G.fish[a].val - G.fish[b].val)[0], pick = ['喝一碗（5 兩）'].concat(k ? `拿一尾${G.fish[k].name}抵湯錢` : [], '不用了');
+      const serve = s => { p.hp = p.maxHp; snd('heal'); fx_(p.x, p.y - 14, 'spark'); say(['（咕嚕咕嚕……熱騰騰的魚湯，從喉嚨一路暖到肚子裡。）', '體力全部回復了！', s]); };
+      ask([first ? '哎喲，生面孔！走遠路來的吧？我這鍋魚湯從天沒亮就熬著，喝一碗，多累都補得回來。' : f.boss_palace ? '鯰魚大王一倒，河水清了，魚也鮮了，今天這鍋湯可甜著呢！' : '又來啦？快坐快坐，湯正滾著。', '一碗 5 兩，體力全滿。身上有魚的話，拿一尾來抵也行！'], c => {
+        if (c === pick.length - 1) return say(['那改天餓了再來啊！']);
+        if (p.hp >= p.maxHp) return say(['瞧你氣色紅潤，體力滿滿的，先留著肚子，累了再來喝。']);
+        if (c === 1) { p.basket[k]--; if (!p.basket[k]) delete p.basket[k]; snd('buy'); return serve(`這尾${G.fish[k].name}真新鮮，正好下鍋！`); }
+        if (p.money < 5) { snd('no'); return say(['銀兩不夠啊？沒關係，到碼頭釣一尾魚來，我一樣給你盛一碗。']); }
+        p.money -= 5; snd('buy'); serve('慢走，路上小心！');
+      }, pick);
+    },
+    boatwright() {
+      const f = st.flags;
+      say(f.boss_palace ? ['河裡總算太平了！這幾天村裡的船都下水捕魚去了，我這邊修船的活也排滿了。', byHero('聽說是你把水府那條大鯰魚打翻的？好樣的，哪天想學造船就來找我！', '聽說是姑娘把水府那條大鯰魚打翻的？真人不露相啊！'), '等這艘新船造好，我想順著河往下游划，看看河的盡頭到底長什麼樣子。']
+        : ['這艘船的肋骨才釘到一半。唉，造好了也不敢下水。', '這陣子河底不平靜，水府裡那條大鯰魚一翻身，浪比屋頂還高，已經翻了我們三條船了。', '河心小島上那塊有裂縫的大石頭，底下就是往水府的石階。要是有什麼東西炸得開它……']);
+    },
+    // 小漁童：想看大鯰魚；給他一尾，換他存的銅錢（只有一次）
+    fishkid() {
+      const f = st.flags, p = st.p, has = p.basket.catfish > 0;
+      if (f.kidFish) return say([f.boss_palace ? '我把大鯰魚養在水缸裡，牠都不兇了，還會冒泡泡給我看！' : '嘿嘿，那條大鯰魚我養在水缸裡，每天都跟牠說話！', '等我長大，我也要釣一尾比我還高的魚！']);
+      if (!has) return say(['你看你看！這尾是我自己釣的！', '可是我最想看的是大鯰魚，鬍鬚長長的那種。阿爺說碼頭這邊釣得到，我等了好幾天都等不到……', '你要是釣到了，拿來給我看好不好？我存了好多銅錢喔！']);
+      ask(['哇！你的魚簍裡那尾……是大鯰魚！鬍鬚真的好長！', '可以送給我嗎？我把存的銅錢全部給你！'], y => {
+        if (!y) return say(['好吧……那你要是改變主意，要來找我喔！']);
+        f.kidFish = true; if (!--p.basket.catfish) delete p.basket.catfish; p.money += 40; snd('get'); say(['太棒了！我要把牠養在水缸裡！', '領到了 40 兩！']);
+      });
     },
     owner() {
       const best = st.flags.slingBest || {}, done = SLING.filter(L => best[L.name]).map(L => L.name);
@@ -3811,14 +3840,15 @@
   // ── 地圖畫面（原作規則：去過的地方會亮起來）──
   // 世界地圖：雲來鎮在中間，10 個區域圍在四周；迷宮地圖：去過的房間會亮，目前所在的房間會閃
   const WORLD = [
-    { name: '雲來鎮', x: 160, y: 100, maps: ['hub', 'shop'] },
-    { name: '迷霧竹林', x: 216, y: 100, maps: ['forest'], dun: 'cellar', boss: 'boss_cellar' },
-    { name: '赤沙河', x: 160, y: 146, maps: ['river'], dun: 'palace', boss: 'boss_palace' },
-    { name: '赤焰谷', x: 104, y: 146, maps: ['valley'], dun: 'lavacave', boss: 'boss_lavacave' }, { name: '寒霜嶺', x: 48, y: 146, maps: ['frost'], dun: 'icepalace', boss: 'boss_icepalace' }, { name: '荒墳坡', x: 216, y: 146, maps: ['grave'], dun: 'tomb', boss: 'boss_tomb' },
-    { name: '蜃氣沙漠', x: 104, y: 100, maps: ['desert'], dun: 'sandcity', boss: 'boss_sandcity' }, { name: '鳴雷山', x: 216, y: 54, maps: ['mountain'], dun: 'tower', boss: 'boss_tower' }, { name: '幽影沼澤', x: 272, y: 100, maps: ['swamp'], dun: 'bogcave', boss: 'boss_bogcave' },
-    { name: '千機城', x: 48, y: 100, maps: ['gearcity'], dun: 'gearworks', boss: 'boss_gearworks' }, { name: '天外雲宮', x: 160, y: 54, maps: ['skyway'], dun: 'cloudpalace', boss: 'boss_cloudpalace' }
+    { name: '雲來鎮', x: 160, y: 91, maps: ['hub', 'shop', 'store', 'inn'] },
+    { name: '迷霧竹林', x: 216, y: 91, maps: ['forest'], dun: 'cellar', boss: 'boss_cellar' },
+    { name: '赤沙河', x: 160, y: 134, maps: ['river'], dun: 'palace', boss: 'boss_palace' },
+    { name: '赤焰谷', x: 104, y: 134, maps: ['valley'], dun: 'lavacave', boss: 'boss_lavacave' }, { name: '寒霜嶺', x: 48, y: 134, maps: ['frost'], dun: 'icepalace', boss: 'boss_icepalace' }, { name: '荒墳坡', x: 216, y: 134, maps: ['grave'], dun: 'tomb', boss: 'boss_tomb' },
+    { name: '蜃氣沙漠', x: 104, y: 91, maps: ['desert'], dun: 'sandcity', boss: 'boss_sandcity' }, { name: '鳴雷山', x: 216, y: 48, maps: ['mountain'], dun: 'tower', boss: 'boss_tower' }, { name: '幽影沼澤', x: 272, y: 91, maps: ['swamp'], dun: 'bogcave', boss: 'boss_bogcave' },
+    { name: '千機城', x: 48, y: 91, maps: ['gearcity'], dun: 'gearworks', boss: 'boss_gearworks' }, { name: '天外雲宮', x: 160, y: 48, maps: ['skyway'], dun: 'cloudpalace', boss: 'boss_cloudpalace' },
+    { name: '蘆灣村', x: 160, y: 154, maps: ['reedbay', 'rb_soup', 'rb_boat', 'rb_home'], town: [0, 14.5] } // 小鎮：畫小一點的一格；town 是在道具頁的小地圖上，離主要道路那一區多遠
   ];
-  const ROADS = [[0, 1], [0, 2], [0, 6], [0, 10], [1, 7], [1, 8], [2, 3], [2, 5], [6, 3], [3, 4], [4, 9], [6, 9], [10, 7]];
+  const ROADS = [[0, 1], [0, 2], [0, 6], [0, 10], [1, 7], [1, 8], [2, 3], [2, 5], [6, 3], [3, 4], [4, 9], [6, 9], [10, 7], [2, 11]];
   function drawWorldMap() {
     const blink = Math.floor(st.t * 3) % 2, here = WORLD.findIndex(r => (r.maps || []).includes(st.map) || r.dun === st.map);
     const lit = r => (r.maps || []).some(m => st.flags['vis_' + m]);
@@ -3826,13 +3856,17 @@
     for (const [a, b] of ROADS) { const A = WORLD[a], B = WORLD[b], on = lit(A) && lit(B); bx.strokeStyle = on ? 'rgba(232,200,120,0.8)' : 'rgba(140,140,170,0.25)'; bx.lineWidth = on ? 2 : 1; bx.setLineDash(on ? [] : [3, 3]); bx.beginPath(); bx.moveTo(A.x, A.y); bx.lineTo(B.x, B.y); bx.stroke(); }
     bx.setLineDash([]);
     WORLD.forEach((r, i) => {
+      if (r.town) { // 小鎮：去過才寫名字
+        const on = lit(r), w = on ? r.name.length * 8 + 10 : 20; bx.fillStyle = on ? '#5a3a20' : '#24223a'; bx.fillRect(r.x - w / 2, r.y - 6, w, 12); bx.strokeStyle = i === here && blink ? '#ffe066' : on ? '#c8a860' : '#4a4868'; bx.lineWidth = i === here ? 2 : 1; bx.strokeRect(r.x - w / 2 + 0.5, r.y - 5.5, w - 1, 11);
+        text(on ? r.name : '？', r.x, r.y - 4.4, { size: 7.5, align: 'center', color: on ? '#ffe8b0' : '#6a6a88' }); return;
+      }
       const on = lit(r), x = r.x - 25, y = r.y - 11;
       bx.fillStyle = on ? (i === 0 ? '#5a3a20' : '#2e4a3a') : '#24223a'; bx.fillRect(x, y, 50, 22);
       bx.strokeStyle = i === here && blink ? '#ffe066' : on ? '#c8a860' : '#4a4868'; bx.lineWidth = i === here ? 2 : 1; bx.strokeRect(x + 0.5, y + 0.5, 49, 21);
       text(on ? r.name : '？？？', r.x, y + (r.dun && on ? 2 : 6), { size: 8, align: 'center', color: on ? '#fff' : '#6a6a88' });
       if (r.dun && on) { const dv = st.flags['vis_' + r.dun]; text((dv ? G.maps[r.dun].name : '？？？') + (st.flags[r.boss] ? '★' : ''), r.x, y + 12, { size: 7, align: 'center', color: dv ? '#9ad0ff' : '#6a6a88' }); }
     });
-    if (here >= 0) { const r = WORLD[here]; bx.fillStyle = blink ? '#ff5a3a' : '#ffe066'; bx.beginPath(); bx.arc(r.x + 22, r.y - 9, 3, 0, Math.PI * 2); bx.fill(); }
+    if (here >= 0) { const r = WORLD[here]; bx.fillStyle = blink ? '#ff5a3a' : '#ffe066'; bx.beginPath(); bx.arc(r.x + (r.town ? 19 : 22), r.y - (r.town ? 6 : 9), 3, 0, Math.PI * 2); bx.fill(); }
     text('★ 已打倒魔王　● 目前位置', 160, 166, { size: 8, align: 'center', color: '#c9c9d8' });
     text(dun() ? '← → 切換迷宮地圖　{act}／{esc} 返回' : '{act}／{esc} 返回', 160, 178, { size: 8, align: 'center', color: '#c9c9d8' });
   }
@@ -3887,15 +3921,18 @@
     return viewIm[i] = c;
   }
   function miniWorld() {
-    mapFrame('大地圖'); const here = WORLD.findIndex(r => r.maps.includes(st.map) || r.dun === st.map), lit = r => r.maps.some(m => st.flags['vis_' + m]), at = r => [MX + 14.6 + (r.x - 48) / 56 * 26.7, MY + 20 + (r.y - 54) / 46 * 36.5];
+    mapFrame('大地圖'); const here = WORLD.findIndex(r => r.maps.includes(st.map) || r.dun === st.map), lit = r => r.maps.some(m => st.flags['vis_' + m]), at = r => r.town ? [MX + 14.6 + (r.x - 48) / 56 * 26.7 + r.town[0], MY + 88 + r.town[1] + 6] : [MX + 14.6 + (r.x - 48) / 56 * 26.7, MY + 14 + (r.y - 48) / 43 * 34.5];
     for (const [a, b] of ROADS) { const on = lit(WORLD[a]) && lit(WORLD[b]); bx.strokeStyle = on ? '#e8c878' : 'rgba(150,154,200,0.28)'; bx.lineWidth = on ? 1.6 : 0.8; bx.setLineDash(on ? [] : [2, 2]); bx.beginPath(); bx.moveTo(...at(WORLD[a])); bx.lineTo(...at(WORLD[b])); bx.stroke(); } bx.setLineDash([]);
     WORLD.forEach((r, i) => {
       const [x, y] = at(r), w = 23, h = 16, me = i === here;
+      if (r.town) { // 小鎮：一間小房子，去過才寫名字
+        const on = lit(r); bx.fillStyle = on ? me && Math.sin(st.t * 6) > 0 ? '#fff2a0' : '#e8c878' : '#3e4068'; bx.beginPath(); bx.moveTo(x - 5, y - 0.6); bx.lineTo(x, y - 5); bx.lineTo(x + 5, y - 0.6); bx.fill(); bx.fillRect(x - 3.4, y - 0.6, 6.8, 4); bx.fillStyle = on ? '#6a3a1c' : '#1c1c3c'; bx.fillRect(x - 1, y + 0.6, 2, 2.8); if (on) text(r.name, x + 8, y - 4.6, { size: 6.2, color: me ? '#ffe066' : '#fff' }); return;
+      }
       if (!lit(r)) { bx.fillStyle = '#1c1c3c'; bx.fillRect(x - w / 2, y - h / 2, w, h); bx.strokeStyle = '#3e4068'; bx.lineWidth = 0.7; bx.strokeRect(x - w / 2, y - h / 2, w, h); text('？', x, y - 4.4, { size: 8, align: 'center', color: '#5c608c' }); return; }
       bx.imageSmoothingEnabled = false; bx.drawImage(viewOf(i), x - w / 2, y - h / 2, w, h); bx.strokeStyle = me ? (Math.sin(st.t * 6) > 0 ? '#fff2a0' : '#ffc23a') : '#c8a860'; bx.lineWidth = me ? 1.5 : 0.8; bx.strokeRect(x - w / 2, y - h / 2, w, h);
       text(r.name, x, y + 9, { size: 6.2, align: 'center', color: me ? '#ffe066' : '#fff' }); if (st.flags[r.boss]) text('★', x + 8.4, y - 11, { size: 6.5, align: 'center', color: '#ffd23a' });
     });
-    if (here >= 0) { const [x, y] = at(WORLD[here]); bx.fillStyle = 'rgba(6,4,24,0.5)'; bx.beginPath(); bx.ellipse(x, y + 5, 4, 1.2, 0, 0, 7); bx.fill(); mapHead(x, y + 5 - Math.abs(Math.sin(st.t * 3.4)) * 2); }
+    if (here >= 0) { const [x, y] = at(WORLD[here]); bx.fillStyle = 'rgba(6,4,24,0.5)'; bx.beginPath(); bx.ellipse(x, y + 5, 4, 1.2, 0, 0, 7); bx.fill(); mapHead(x - (WORLD[here].town ? 12 : 0), y + 5 - Math.abs(Math.sin(st.t * 3.4)) * 2); }
     text('★ 已打倒魔王', 236, 156, { size: 7.5, align: 'center', color: '#c9c9d8' });
   }
   // mini：道具頁右邊的小地圖（只看目前這一層）；沒有 mini 就是選單「地圖」的整頁
