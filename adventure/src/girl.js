@@ -27,7 +27,7 @@
     const brow = (x, y, n) => { for (let i = 0; i < n; i++) p.px(x + i, y, HAIR[1]); };
     if (d === 2) {
       ribbon(p, X(-8.4), Y(-8.4), 9, P, o, S(12));
-      const tip = (x, y, k) => [X(x - w * 2.6 * k + sw * 0.5 * k), Y(y + lift * k)]; [[-6.6, 3, 3.6, -9, 9.6, 1], [-3.6, 4, 3.8, -5, 10.6, 0.8]].forEach(q => { const t = tip(q[3], q[4], q[5]); spike(p, X(q[0]), Y(q[1]), S(q[2]), t[0], t[1], HAIR, { b: -0.16 }); });
+      const tip = (x, y, k) => [X(x - w * 2.6 * k + sw * 0.5 * k), Y(y + lift * k)]; [[-6.6, 3, 3.6, -9, 9.6, 1], [-3.6, 4, 3.8, -5 + w * 2.4, 10.6, 0.8]].forEach(q => { const t = tip(q[3], q[4], q[5]); spike(p, X(q[0]), Y(q[1]), S(q[2]), t[0], t[1], HAIR, { b: -0.16 }); });
       p.begin().ell(X(-2.4), Y(-1.6), S(8.6), S(9.8)).fill(HAIR, { r: S(8), b: -0.02 });
       p.begin().poly([[X(2), Y(-7)], [X(8), Y(-5)], [X(8.7), Y(-0.5)], [X(8.5), Y(1.4)], [X(9.7), Y(2.6)], [X(8.6), Y(3.5)], [X(8.2), Y(4.8)], [X(7.7), Y(6.1)], [X(6.9), Y(7.4)], [X(5.6), Y(8.4)], [X(4), Y(8.2)], [X(1.5), Y(6.6)], [X(-0.4), Y(5.5)], [X(-1.4), Y(4)], [X(-2), Y(-5)]]).fill(FAIR, { r: S(3.4), b: 0.2, k: 0.45, edge: 0.62 });
       const ex = X(3.6), ey = Y(-1.2); if (o.blink) for (let i = 0; i < 3; i++) p.px(ex + 1 + i, ey + 4, DK); else if (FE[o.face]) p.stamp(ex, ey, FE[o.face][1], EK); else p.stamp(ex + 1, ey, ES, EK);
@@ -91,6 +91,7 @@
   }
 
   // ───── 整個人 ─────
+  const low = /^(walk|dash|chgw)/; // 側面走動時頭髮往後飄、後頸露出來，脖子看起來會變長：頭往下收 1 點（頭髮飄多少就收多少）
   const neck = (ty, chin, cy) => clamp(cy, ty - chin * B0.hs - 1.7, ty - chin * B0.hs - 0.8); // 脖子露出來的長度固定在一點點：不縮進肩膀，也不會太長
   function draw(d, B, P, o) {
     const p = new Pen(), C = near, F = far, legH = B.lu + B.ll + 2.1, hy = -legH - P.up, w = P.wind, drawn = o.act === 'atk' || o.act === 'chg' || o.act === 'chgw'; o = Object.assign({ ph: 0, sway: 0, blink: false }, o);
@@ -104,7 +105,7 @@
       p.begin().poly([[tx - r * 0.7, ty + 1], [tx + r * 0.5, ty + 0.4], [tx + r * 1.12, ty + 4.6], [tx + r * 1.08, ty + 6.4], [lerp(tx, hx, 0.75) + r * 0.86, lerp(ty, hy, 0.72)], [hx + r * 0.86, hy - 1.6], [hx - r * 0.9, hy - 1.6], [hx - r * 0.8, hy - 5], [tx - r * 0.98, ty + 5]], true).fill(WHITE, { r: r * 0.95, b: 0.04 });
       p.begin().chain([[tx + r * 0.3, ty + 0.8], [tx + r * 0.95, ty + 5], [tx + r * 0.7, ty + 7.6]], 1.1, 1).fill(SKY, { r: 1.4, b: 0.06, edge: 0.8 });
       { const tl = le * r * 0.7; p.begin().chain([[hx - r * 0.95, hy - 3 - tl], [hx + r * 0.95, hy - 3 + tl]], 1.7, 1.7).fill(PINK, { r: 1.8, b: 0.06 }); }
-      head(p, 2, tx + (P.hdx || 0) - 0.9 + le * 7, neck(ty - 1.1, 8.9, ty - 10 * B.hs - 0.4 + B.nk - B.up + le * 3 - (P.lag - P.up) * 0.7 + (P.hdy || 0)), P, o);
+      head(p, 2, tx + (P.hdx || 0) - 0.9 + le * 7, (low.test(o.act) ? clamp(w / 0.4, 0, 1) : 0) + neck(ty - 1.1, 8.9, ty - 10 * B.hs - 0.4 + B.nk - B.up + le * 3 - (P.lag - P.up) * 0.7 + (P.hdy || 0)), P, o);
       if (P.hN) { const A = armTo(p, C, B, sx - 0.4, sy, P.hN, -1, P.reach || 1); if (!P.under) p.hand = A; } else armSide(p, C, B, sx - 0.4, sy, P.aN); return p;
     }
     const back = d === 1, sgn = back ? -1 : 1, sway = P.turn * 1.1 * w, hx = sway * 0.7 + (P.tw || 0) * 0.45 * sgn, tx = sway * 1.3 + (P.tw || 0) * sgn, ty = hy - B.tl + 0.5, r = B.tw, tilt = P.turn * w * 0.9 + (P.ti || 0) * sgn, HD = back ? P.bk : P.fr;
