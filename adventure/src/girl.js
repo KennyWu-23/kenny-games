@@ -3,7 +3,7 @@
 // 藍色雙丸子頭、分岔小龍角、粉紅髮帶、藍色大眼，白衣藍交領、寬袖、粉紅腰帶、藍裙、背上一把劍（拔出來時背上只剩劍鞘）
 // 脖子要看得到、只露一點點（neck()）；側面站得直、頭在身體正上方
 (function () {
-  const { Pen, R, lerp, clamp, dim, ik, spike, hero } = G.rig;
+  const { Pen, R, lerp, clamp, dim, ik, spike, hero, airOf: air } = G.rig;
   const B0 = { hs: 1.1, tl: 14.6, tw: 5.7, sw: 7.2, lu: 10.6, ll: 10.6, up: 3, lr: 2.5, au: 6.8, al: 6.4, ar: 2.3, hr: 2.5, nk: 2.6 };
   const WALK = Object.assign({}, B0, { lean: 0.05, fs: -0.6, st: 7.2, lift: 4.8, bob: 1, a0: -0.1, a1: 0.42, el: 0.62, hp: 0.3, mo: 0.45 }), DASH = Object.assign({}, B0, { lean: 0.17, fs: -3.8, st: 9.6, lift: 6.4, bob: 1.4, a0: -0.44, a1: 0.7, el: 1.25, hp: 1.1, mo: 0.62 });
   const HAIR = R('#182058 #2a3f94 #4266c8 #6c9aec #b4dcff'), FAIR = R('#b8685c #e29c80 #f9ccaa #ffe2c6 #fff3e4'), WHITE = R('#7c86b0 #aeb8d6 #dde4f2 #f6f8fd #ffffff'), SKY = R('#1c3a88 #2f64c0 #4a98e8 #7ec4f8 #c4e8ff'), PINK = R('#8a2c5c #c8587f #f08aa8 #ffb8c8 #ffe4ec'), HORN = R('#8a5434 #c8905c #f4cc94 #ffe8c0 #fffbea'),
@@ -13,15 +13,15 @@
   const near = { skin: FAIR, white: WHITE, sky: SKY, shoe: SHOE }, far = Object.fromEntries(Object.entries(near).map(([k, v]) => [k, dim(v, 0.86)])); far.white = R('#6a78aa #94a2cc #bcc8e4 #d4def2 #e6eefa');
 
   // ───── 頭 ─────
-  const EF = ['.KKKK', 'KKNNN', 'KWNNN', 'WWBNB', 'WBBGB', '.GCCG'], ES = ['.KKK', 'KNNK', 'WWNN', 'WBNB', 'BGGB', '.CC.'];
+  const EF = [".KKK","KWNN","WNNN","WBNB","WGGB",".CC."], ES = ["KKK","WNN","WNN","BNB","GGB",".C."]; // 眼睛不要太大（Kenny 2026-12-27）
   const FE = { ouch: [['K....', '.KK..', '...KK', '.KK..', 'K....'], ['...K', '.KK.', 'K...', '.KK.', '...K']], happy: [['.....', '.KKK.', 'K...K', '.....'], ['....', '.KK.', 'K..K', '....']] };
   function horn(p, X, Y, S, x, y, tx, ty, bx, by) { p.begin().chain([[X(x), Y(y)], [X(lerp(x, tx, 0.5) + (tx - x) * 0.2), Y(lerp(y, ty, 0.5) + 0.5)], [X(tx), Y(ty)]], S(1.45), S(0.6)).chain([[X(lerp(x, tx, 0.42)), Y(lerp(y, ty, 0.42))], [X(bx), Y(by)]], S(0.9), S(0.5)).fill(HORN, { r: 1.8, b: 0.06 }); }
   function ribbon(p, x, y, dir, P, o, L) { // 髮帶：一節一節慢半拍
-    const w = P.wind, n = 7, Q = []; for (let i = 0; i < n; i++) { const k = i / (n - 1), wv = Math.sin(o.ph * 2 - k * 4.2) * 2.6 * k * (0.25 + w), sl = Math.sin(o.ph - k * 2.2) * 1.3 * k; Q.push(dir === 9 ? [x - L * k * (0.3 + 0.95 * w), y + L * (k * (1 - 0.95 * w) + k * k * 0.4 * w) + wv] : [x + dir * (2.6 * Math.sin(k * 2.2) + 1.5 * k * w) + sl, y + L * k * (1 - 0.15 * w) + wv * 0.3]); }
+    const w = air(P), n = 7, Q = []; for (let i = 0; i < n; i++) { const k = i / (n - 1), wv = Math.sin(o.ph * 2 - k * 4.2) * 2.6 * k * (0.25 + w), sl = Math.sin(o.ph - k * 2.2) * 1.3 * k; Q.push(dir === 9 ? [x - L * k * (0.3 + 0.95 * w), y + L * (k * (1 - 0.95 * w) + k * k * 0.4 * w) + wv] : [x + dir * (2.6 * Math.sin(k * 2.2) + 1.5 * k * w) + sl, y + L * k * (1 - 0.15 * w) + wv * 0.3]); }
     p.begin().chain(Q, 1.2, 1.7).fill(PINK, { r: 1.8, b: 0.02 });
   }
   function head(p, d, cx, cy, P, o) {
-    const s = B0.hs; cx = Math.round(cx); cy = Math.round(cy); const S = v => v * s, X = v => cx + v * s, Y = v => cy + v * s, w = P.wind, lift = P.vy * 2 * w, sw = o.sway;
+    const s = B0.hs; cx = Math.round(cx); cy = Math.round(cy); const S = v => v * s, X = v => cx + v * s, Y = v => cy + v * s, w = air(P), lift = P.vy * 2 * w, sw = o.sway;
     const bun = (x, y, r) => { p.begin().ell(X(x), Y(y), S(r), S(r * 0.95)).fill(HAIR, { r: S(r), b: -0.08 }); }, knot = (x, y) => p.begin().ell(X(x), Y(y), 2.1, 1.7).fill(PINK, { r: 2, b: 0.12 });
     const hair = (face, r, b, more) => { const cut = new Set(p.begin().poly(face).L.slice()); if (d === 2) p.begin().ell(X(-0.8), Y(-1.7), S(10.1), S(10.1)); else p.begin().ell(X(0), Y(-1), S(10.9), S(10.7)); if (more) p.poly(more); p.L = p.L.filter(i => { if (!cut.has(i)) return true; p.m[i] = 0; return false; }); p.fill(CAP, { r, b }); };
     const brow = (x, y, n) => { for (let i = 0; i < n; i++) p.px(x + i, y, HAIR[1]); };
@@ -29,11 +29,11 @@
       ribbon(p, X(-8.4), Y(-8.4), 9, P, o, S(12));
       const tip = (x, y, k) => [X(x - w * 2.6 * k + sw * 0.5 * k), Y(y + lift * k)]; [[-6.6, 3, 3.6, -9, 9.6, 1], [-3.6, 4, 3.8, -5, 10.6, 0.8]].forEach(q => { const t = tip(q[3], q[4], q[5]); spike(p, X(q[0]), Y(q[1]), S(q[2]), t[0], t[1], HAIR, { b: -0.16 }); });
       p.begin().ell(X(-2.4), Y(-1.6), S(8.6), S(9.8)).fill(HAIR, { r: S(8), b: -0.02 });
-      p.begin().poly([[X(2), Y(-7)], [X(8), Y(-5)], [X(8.7), Y(-0.5)], [X(8.5), Y(1.4)], [X(9.7), Y(2.6)], [X(8.7), Y(3.6)], [X(8.6), Y(5.4)], [X(7.6), Y(7.4)], [X(5.8), Y(8.7)], [X(4), Y(8.3)], [X(0.4), Y(5.8)], [X(-1.4), Y(4)], [X(-2), Y(-5)]]).fill(FAIR, { r: S(3.4), b: 0.2, k: 0.45, edge: 0.62 });
-      const ex = X(3.6), ey = Y(-1.2); if (o.blink) for (let i = 0; i < 4; i++) p.px(ex + i, ey + 4, DK); else p.stamp(ex, ey, FE[o.face] ? FE[o.face][1] : ES, EK);
-      if (!o.face) { p.px(X(7.3), Y(5.6), '#c8685c'); p.px(X(7.3) - 1, Y(5.6), '#b85850'); p.px(X(7.3) - 2, Y(5.6) - 1, '#dc9080'); } if (o.face) p.stamp(X(7.3) - 2, Y(5), o.face === 'happy' ? ['MMM', '.R.'] : ['.MM', '.RM', '.M.'], EK); for (let i = 0; i < 3; i++) p.px(X(2.4) + i, Y(4.6), '#f8a8a8');
+      p.begin().poly([[X(2), Y(-7)], [X(8), Y(-5)], [X(8.7), Y(-0.5)], [X(8.5), Y(1.4)], [X(9.7), Y(2.6)], [X(8.6), Y(3.5)], [X(8.2), Y(4.8)], [X(7.7), Y(6.1)], [X(6.9), Y(7.4)], [X(5.6), Y(8.4)], [X(4), Y(8.2)], [X(1.5), Y(6.6)], [X(-0.4), Y(5.5)], [X(-1.4), Y(4)], [X(-2), Y(-5)]]).fill(FAIR, { r: S(3.4), b: 0.2, k: 0.45, edge: 0.62 });
+      const ex = X(3.6), ey = Y(-1.2); if (o.blink) for (let i = 0; i < 3; i++) p.px(ex + 1 + i, ey + 4, DK); else if (FE[o.face]) p.stamp(ex, ey, FE[o.face][1], EK); else p.stamp(ex + 1, ey, ES, EK);
+      if (!o.face) { p.px(X(7), Y(5.4), '#c8685c'); p.px(X(7) - 1, Y(5.4), '#c06a5e'); p.px(X(7) - 2, Y(5.4) - 1, '#e8a890'); } if (o.face) p.stamp(X(6.9) - 2, Y(4.8), o.face === 'happy' ? ['MMM', '.R.'] : ['.MM', '.RM', '.M.'], EK); for (let i = 0; i < 2; i++) p.px(X(3.2) + i, Y(4.4), '#f8b8b0');
       hair([[X(-0.8), Y(14)], [X(-0.6), Y(0)], [X(1), Y(-3.4)], [X(2.6), Y(-1.2)], [X(4.4), Y(-3.6)], [X(6.2), Y(-1.8)], [X(7.6), Y(-3.4)], [X(9.4), Y(-2.2)], [X(16), Y(-1.4)], [X(16), Y(14)]], S(3.6), 0, [[X(3), Y(-10)], [X(7.4), Y(-8)], [X(9.3), Y(-4.8)], [X(9.4), Y(-2 + lift * 0.3)], [X(8), Y(-3.6)], [X(3), Y(-3.6)]]);
-      { const q = tip(-1.2, 9.4, 0.7); spike(p, X(-1), Y(-2), S(2), q[0], q[1], HAIR, { b: 0, edge: 0.7 }); } bun(-6.8, -10.2, 4.6);
+      { const q = tip(-0.8, 9.6, 0.7); spike(p, X(-0.6), Y(-2), S(2), q[0], q[1], HAIR, { b: 0, edge: 0.7 }); } bun(-6.8, -10.2, 4.6);
       for (let i = 0; i < 6; i++) p.px(X(-1) + i, Y(-8.8) - (i > 1 && i < 5 ? 1 : 0), HAIR[4]);
       horn(p, X, Y, S, -0.8, -10.4, -2.6, -17, 1, -15.6); horn(p, X, Y, S, 4, -10, 6.4, -16, 2.8, -14.8); knot(-4.2, -7.4); return;
     }
@@ -46,13 +46,13 @@
       locks([[-4.6, 5, 3.6, -5.6, 10.4, 0.7], [4.6, 5, 3.6, 5.6, 10.4, 0.7], [0, 6, 3.6, 0, 11, 0.7]], { b: -0.06, edge: 0.8 });
       [[-7, -2, -7.6, 6], [-3.4, 1, -3.8, 8], [0.4, -9, 0, 7], [3.8, 1, 4.2, 8], [7.2, -2, 7.8, 6]].forEach(q => { for (let i = 0; i <= 10; i++) p.px(lerp(X(q[0]), X(q[2]), i / 10), lerp(Y(q[1]), Y(q[3]), i / 10), HAIR[1]); });
     } else {
-      p.begin().poly([[X(-8.8), Y(-6)], [X(-9), Y(1.6)], [X(-7), Y(6.4)], [X(-3), Y(9.6)], [cx, Y(10.2)], [X(3), Y(9.6)], [X(7), Y(6.4)], [X(9), Y(1.6)], [X(8.8), Y(-6)]]).fill(FAIR, { r: S(4), b: 0.17, k: 0.5, edge: 0.62 });
+      p.begin().poly([[X(-8.6), Y(-6)], [X(-8.6), Y(1.4)], [X(-6.6), Y(6)], [X(-3.1), Y(9.1)], [X(-0.6), Y(10)], [X(0.6), Y(10)], [X(3.1), Y(9.1)], [X(6.6), Y(6)], [X(8.6), Y(1.4)], [X(8.6), Y(-6)]]).fill(FAIR, { r: S(4), b: 0.17, k: 0.5, edge: 0.62 });
       const ey = Y(-1), el = Math.round(X(-4.3) - 2.5), er = 2 * cx - el - 4;
-      if (o.blink) for (let i = 0; i < 5; i++) { p.px(el + i, ey + 4, DK); p.px(er + i, ey + 4, DK); } else { const Q = FE[o.face] ? FE[o.face][0] : EF; p.stamp(el, ey, Q, EK); p.stamp(er, ey, Q, EK, true); }
-      p.px(cx, Y(4), '#dc9478'); if (o.face) p.stamp(cx - 2, Y(5.8), o.face === 'happy' ? ['MMMMM', 'MTTTM', '.RRR.'] : ['.MMM.', 'MRRRM', '.MMM.'], EK); else { for (let i = -1; i <= 1; i++) p.px(cx + i, Y(6.6), '#a04848'); p.px(cx - 2, Y(6.6) - 1, '#a04848'); p.px(cx + 2, Y(6.6) - 1, '#a04848'); }
-      [-1, 1].forEach(q => { for (let i = 0; i < 3; i++) p.px(X(q * 6.8) - q * i, Y(4.8), '#f59aa0'); });
+      if (o.blink) for (let i = 0; i < 4; i++) { p.px(el + 1 + i, ey + 4, DK); p.px(er + i, ey + 4, DK); } else { const Q = FE[o.face] ? FE[o.face][0] : 0; p.stamp(el + (Q ? 0 : 1), ey, Q || EF, EK); p.stamp(er, ey, Q || EF, EK, true); }
+      p.px(cx, Y(4), '#dc9478'); if (o.face) p.stamp(cx - 2, Y(5.8), o.face === 'happy' ? ['MMMMM', 'MTTTM', '.RRR.'] : ['.MMM.', 'MRRRM', '.MMM.'], EK); else { for (let i = -1; i <= 1; i++) p.px(cx + i, Y(6.4), '#b0524e'); p.px(cx - 2, Y(6.4) - 1, '#d08878'); p.px(cx + 2, Y(6.4) - 1, '#d08878'); }
+      [-1, 1].forEach(q => { for (let i = 0; i < 2; i++) p.px(X(q * 5.4) - q * i, Y(4.6), '#f8b0a8'); });
       hair([[X(-7.4), Y(14)], [X(-8), Y(1)], [X(-6.8), Y(-2.8)], [X(-4.6), Y(-0.2)], [X(-2), Y(-2.8)], [X(0.4 + sw * 0.3), Y(0.6)], [X(3), Y(-2.8)], [X(5), Y(-0.4)], [X(7), Y(-2.6)], [X(8), Y(1)], [X(7.4), Y(14)]], S(3.6), 0);
-      locks([[-9.2, -1, 2.3, -9.4, 10.8, 0.6], [9.2, -1, 2.3, 9.4, 10.8, 0.6]], { b: 0.02 });
+      locks([[-8.9, -1, 2.4, -8.6, 11.2, 0.6], [8.9, -1, 2.4, 8.6, 11.2, 0.6]], { b: 0.02 });
       brow(el + 1, ey - 2, 3); brow(er + 1, ey - 2, 3);
     }
     bun(-9.9, -9.8, 4.7); bun(9.9, -9.8, 4.7);
@@ -75,12 +75,12 @@
     p.begin().cap(sx, sy, r * 1.4, ex, ey, r * 1.34).cap(ex, ey, r * 1.34, a[0], a[1], r * 1.55).fill(C.white, { r: r * 1.3, edge: 0.75 });
   }
   function hilt(p, x0, y0, x1, y1, P, o) { // 背上的劍柄：護手、纏繩、圓頭、紅色劍穗
-    const w = P.wind, Q = []; for (let i = 0; i < 5; i++) { const k = i / 4; Q.push([x1 + 1 + Math.sin(o.ph - k * 2) * 1.2 * k - w * 3 * k * (x1 < x0 ? -1 : 1) * (x1 < x0 ? -1 : 0), y1 + 1 + 8.5 * k]); }
+    const w = air(P), Q = []; for (let i = 0; i < 5; i++) { const k = i / 4; Q.push([x1 + 1 + Math.sin(o.ph - k * 2) * 1.2 * k - w * 3 * k * (x1 < x0 ? -1 : 1) * (x1 < x0 ? -1 : 0), y1 + 1 + 8.5 * k]); }
     p.begin().chain(Q, 0.9, 1.6).fill(TAS, { r: 1.6 }); p.begin().cap(x0, y0, 1.7, x1, y1, 1.4).fill(WOOD, { r: 1.7, b: 0.06 }); p.begin().ell(x1, y1, 1.9, 1.9).fill(GOLD, { r: 1.8, b: 0.08 });
     const dx = x1 - x0, dy = y1 - y0, l = Math.hypot(dx, dy); p.begin().cap(x0 - dy / l * 3, y0 + dx / l * 3, 1.2, x0 + dy / l * 3, y0 - dx / l * 3, 1.2).fill(GOLD, { r: 1.4, b: 0.06 });
   }
   function tails(p, x, y, dir, P, o) { // 腰帶垂下來的兩條
-    const w = P.wind; [1, 0].forEach(j => { const Q = [], n = 7, L = j ? 9 : 11.5; for (let i = 0; i < n; i++) { const k = i / (n - 1), wv = Math.sin(o.ph * 2 - k * 3.6 - j) * 1.8 * k * (0.2 + 0.8 * w), sl = Math.sin(o.ph - k * 2 - j) * 1.3 * k; Q.push(dir ? [x - L * k * (0.2 + 0.7 * w), y + L * k * (0.95 - 0.45 * w) + wv] : [x + (j ? 1.6 : -1.2) + (j ? 1.6 : -1.4) * k + sl * (0.5 + w), y + L * k * (1 - 0.15 * w)]); }
+    const w = air(P); [1, 0].forEach(j => { const Q = [], n = 7, L = j ? 9 : 11.5; for (let i = 0; i < n; i++) { const k = i / (n - 1), wv = Math.sin(o.ph * 2 - k * 3.6 - j) * 1.8 * k * (0.2 + 0.8 * w), sl = Math.sin(o.ph - k * 2 - j) * 1.3 * k; Q.push(dir ? [x - L * k * (0.2 + 0.7 * w), y + L * k * (0.95 - 0.45 * w) + wv] : [x + (j ? 1.6 : -1.2) + (j ? 1.6 : -1.4) * k + sl * (0.5 + w), y + L * k * (1 - 0.15 * w)]); }
       p.begin().chain(Q, 1.1, 1.6).fill(j ? dim(PINK, 0.86) : PINK, { r: 1.8 }); });
   }
   function skirt(p, L, Rr, y0, xl, xr, y1, o, w, side) { // 裙子：下襬有波浪，最下面一圈深藍，上面幾朵白雲

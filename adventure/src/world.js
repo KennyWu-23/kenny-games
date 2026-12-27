@@ -1834,7 +1834,7 @@
     }
     for (const e of st.ents) {
       if (e.hidden) continue; // 還沒出現的寶箱（清房後才出現）
-      const ex = A(e.x), ey = A(e.y);
+      const F = e.enemy || MOVER.has(e.type) ? AP : A, ex = F(e.x), ey = F(e.y); // 會動的東西跟主角一樣細，慢慢移動時才不會一頓一頓
       if (ex < camX - 40 || ex > camX + VW + 40 || ey < camY - 20 || ey > camY + VH + 60) continue;
       list.push({ y: e.type === 'fx' ? 1e9 : e.type === 'stormlet' ? ey + 60 : e.type === 'leech' && e.state === 'latched' ? ey + 4 : e.type === 'puddle' || e.type === 'wave' || e.type === 'trap' || e.type === 'plate' ? ey - 1e6 : ey, e, ex, ey }); // 毒水窪、震波、地刺機關貼在地上：最先畫
     }
@@ -2259,6 +2259,7 @@
   // 妖怪和魔王（G.beasts）：圖自己打好光；倒下的樣子是 fx 的 corpse
   const blanks = new Map(), blank = im => { const k = im.width + 'x' + im.height + 'x' + (im.hd || 1); let r = blanks.get(k); if (!r) { r = G.mk(im.width, im.height); if (im.hd) r.hd = im.hd; blanks.set(k, r); } return r; };
   const WARN = new Set('mud mudlet magma leech hopper shroom hopz ghost jelly lanternghost mistghost wisp ballspark cloudbeast stormlet mirage zombie guard snowwolf archer kappa skeleton puppet tsoldier marionette tiangou mirrorboy snowman mole crab firebat icebat bee vulture tbird salamander scorpion frog xbow turret icecrystal ghosthand'.split(' ')), WIND = { wind: 1, crouch: 1, coil: 1, warn: 1, aim: 1, swell: 1, raise: 1 }; // 出手前頭上會跳驚嘆號的妖怪、狀態
+  const MOVER = new Set('shot fx pick bomb carp wave dclone thunder spring block'.split(' ')); // 妖怪以外會移動的東西
   function drawBeast(st, e, x, y, shade) {
     const F = G.beasts.pick(e, st.t), B = F.def, A = B.at ? B.at(e, st.t) : {}, X = x + (A.dx || 0), Y = y + (A.dy || 0), im = !shade && e.flash > (e.boss ? 0.27 : 0.13) ? G.paint.white(F.im) : F.im; e.im0 = F.im;
     const T0 = ctx.getTransform(), GA = ctx.globalAlpha, body = () => {
@@ -2750,8 +2751,8 @@
   }
   function drawPlayer0(st, x, y, camX, camY, shade) {
     const p = st.p; if (!shade && p.inv > 0 && p.inv < 0.85 && Math.floor(p.inv * 14) % 2) return; // 剛被打到先看得到受傷的表情，之後才閃爍
-    const D = DIRS[p.dir], [mn, mi] = heroPose(st, p), charging = p.chg && p.atk <= 0;
-    let wA = null, show = st.hold || mn === 'hold' ? 0 : p.dir; // 舉起寶物時面向畫面。旋轉斬：月牙繞身一圈（逆時針），角色跟著轉向
+    const D = DIRS[p.dir], [mn, mi, md] = heroPose(st, p), charging = p.chg && p.atk <= 0;
+    let wA = null, show = st.hold || mn === 'hold' ? 0 : md == null ? p.dir : md; // 舉起寶物時面向畫面。旋轉斬：月牙繞身一圈（逆時針），角色跟著轉向
     if (p.whirl > 0) { wA = p.whirlA - (1 - p.whirl / p.whirlMax) * Math.PI * 2; const q = ((Math.round(wA / (Math.PI / 2)) % 4) + 4) % 4; show = [3, 0, 2, 1][q]; }
     const F = G.heroMove(p.hero, show, mn, mi), [ax, ay] = F.at, P = G.paint, im2 = p.dk && !shade ? P.dark(F.im) : F.im;
     if (p.atk > 0 || p.pole) { x += D[0] * F.go / 2; y += D[1] * F.go * 0.3; } // 打出去時整個人往前踏一小步

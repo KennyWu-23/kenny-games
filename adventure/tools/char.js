@@ -25,6 +25,9 @@
     [['f', 0], ['b', 1], ['s', 3]].forEach(([k, d]) => { put('idle_' + k, seq(32, i => hero(h, d, {}, (i + 0.5) / 8)), 8); put('walk_' + k, seq(12, i => hero(h, d, { pose: ['walk', i] }, 1)), h ? 26 : 24); });
     { // 衝刺的小跑、舉寶物；拿武器的動作往左往右是不同的圖
       put('dash', seq(12, i => hero(h, 3, { pose: ['dash', i] }, 1)), 40); put('hold', seq(16, i => hero(h, 0, { pose: ['hold', i] }, 1)), 10);
+      // 走一段停下來、左右來回：照遊戲的時間播
+      { const gait = (k, L) => { const s = Object.assign({}, base, { t: 500 + h * 50, p: Object.assign({}, G.st.p, { hero: h, dir: 3, walk: 0 }) }), F = []; for (let r = 0; r < 2; r++) for (const [d, sec] of L) for (let i = 0; i < Math.round(sec * 60); i++) { s.t += 1 / 60; if (d < 0) s.p.walk = 0; else { s.p.dir = d; s.p.walk += 0.2; } const q = G.heroGait(s, d < 0 ? 'idle' : 'walk', Math.floor(s.t * 8) % 32); if (r && i % 2 === 0) F.push([q[0], q[1], q[2] == null ? s.p.dir : q[2]]); } put(k, F.map(q => hero(h, q[2], { pose: [q[0], q[1]] }, 1)), 30); };
+        gait('stop', [[3, 0.6], [-1, 0.8]]); gait('turn', [[3, 0.5], [2, 0.5]]); }
       [['l', 2], ['r', 3]].forEach(([k, d]) => put('chgw_' + k, seq(12, i => hero(h, d, { pose: ['chgw', i], chg: true, chargeK: 1 }, 20 + i / 24)), 24));
       put('atk_l', seq(20, i => { const s = i / 30; return hero(h, 2, { atk: Math.max(0, 0.3 - s) }, 170 + h * 10 + s); }), 24);
     }
