@@ -13,7 +13,7 @@
   const tint = (im, col, a) => { const c = G.mk(im.width, im.height), g = c.getContext('2d'); g.drawImage(im, 0, 0, im.width, im.height); g.globalCompositeOperation = 'source-atop'; g.globalAlpha = a == null ? 1 : a; g.fillStyle = col; g.fillRect(0, 0, c.width, c.height); if (im.hd) c.hd = im.hd; return c; };
   const memo = fn => { const M = new WeakMap(); return im => { let r = M.get(im); if (!r) M.set(im, r = fn(im)); return r; }; };
   G.paintRaw = raw;
-  const T = G.paint = { white: memo(im => tint(im, '#fff')), dark: memo(im => tint(im, '#1c1c50', 0.4)), tint, ramp, pick, mixc, cl, lerp };
+  const T = G.paint = { raw, white: memo(im => tint(im, '#fff')), dark: memo(im => tint(im, '#1c1c50', 0.4)), tint, ramp, pick, mixc, cl, lerp };
 
   // ───────────── 畫圖時換圖 ─────────────
   // G.skin：畫這個角色期間，每張圖都先經過它換成別張（變暗、換成新的妖怪圖）；被換掉的圖可以只有寬高

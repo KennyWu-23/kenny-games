@@ -2732,6 +2732,22 @@
     g.restore();
   }
   // 主角現在該用哪一個動作的第幾格
+  // 刀光有沒有掃到這隻妖怪（座標是世界座標）：刀光整個掃過的弧，跟妖怪現在這張圖的身體重疊夠多就算。game.js 的揮擊判定用，所以看起來打到就是打到
+  function bodyPts(F) { // 身體的點，每 4 個像素取一點；同一張圖只算一次
+    if (F.pts) return F.pts; const im = F.im, d = G.paint.raw(im).data, h = im.hd || 1, L = F.pts = [];
+    for (let y = 1; y < im.height; y += 4) for (let x = 1; x < im.width; x += 4) if (d[(y * im.width + x) * 4 + 3] > 150) L.push(x / h - F.at[0], y / h - F.at[1]);
+    return L;
+  }
+  G.swingOver = (p, e, t) => {
+    if (!G.beasts.hasE(e)) return false; const F = G.beasts.pick(e, t), A = F.def.at ? F.def.at(e, t) : {}; if (A.hide) return false;
+    const L = bodyPts(F), D = DIRS[p.dir], [a, b] = ARC[p.dir], lo = Math.min(a, b), hi = Math.max(a, b), need = Math.max(1, Math.min(L.length / 2 * 0.1, 16));
+    const ox = (e.x - p.x) * K + (A.dx || 0) - D[0] * 3.5, oy = (e.y - p.y) * K + (A.dy || 0) + 11 - D[1] * 2; let n = 0; // 3.5、2：揮出去時整個人往前踏的那一步
+    for (let i = 0; i < L.length; i += 2) {
+      const u = (L[i] + ox) / 32, v = (L[i + 1] + oy) / 25.6; if (u * u + v * v > 1) continue; // 刀光的外緣，跟 slashArc 一樣大
+      let q = Math.atan2(v, u); while (q < lo) q += Math.PI * 2; if (q <= hi && ++n >= need) return true;
+    }
+    return false;
+  };
   let atkEnd = -9;
   function heroPose(st, p) {
     if (p.pose) return p.pose; // 文件用：直接指定哪個動作的第幾格

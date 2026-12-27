@@ -596,7 +596,7 @@
   // 問問題：choices 是選項（直排，上下選）；沒給就是「是／否」，回呼拿到 true／false，有給就拿到選了第幾個
   function ask(pages, cb, choices, o) { say(pages, cb, Object.assign({ choices: choices || ['是', '否'], yesNo: !choices }, o)); }
   function talkTo(id) { st.talker = id; try { if (!G.quests.talk(id) && TALK[id]) TALK[id](); } finally { st.talker = null; } }
-  G.dev = { say, ask, talkTo, syncEnts, warpTo, canStand: (x, y) => canStand(st.p, x, y), tryInteract, attack, hurt, startEnding, useItem, playerDown, pickFish, loadMap, enterRoom, roomAt, loadSlot, spawn }; // 測試用：直接開對話、抽一條魚、換地圖、進房間
+  G.dev = { say, ask, talkTo, syncEnts, warpTo, canStand: (x, y) => canStand(st.p, x, y), tryInteract, attack, swingAt, hurt, startEnding, useItem, playerDown, pickFish, loadMap, enterRoom, roomAt, loadSlot, spawn }; // 測試用：直接開對話、抽一條魚、換地圖、進房間
   // 鎮民講話時轉向主角（一次轉四分之一圈），講完過一下再轉回正面；講話時遊戲其他東西是停的，只有正在講話的人繼續動
   const RING = [0, 3, 1, 2]; // 下 → 右 → 上 → 左
   function faceNpcs(dt) {
@@ -1252,10 +1252,19 @@
     }
     return true;
   }
+  // ── 揮擊打不打得到：武器前方的方框，或刀光掃到妖怪的身體（G.swingOver）。整段揮動都算，揮到一半才走進來的也打得到；同一下每隻只打一次 ──
+  function swingAt(p, e) { return reach(e, p.x + DIRS[p.dir][0] * 13, p.y - 7 + DIRS[p.dir][1] * 13, 13) || G.swingOver(p, e, st.t); }
+  function swingHit(p) {
+    if (!p.foes || p.atk <= 0.11) return; // 0.11：刀光掃到底了
+    p.foes = p.foes.filter(e => {
+      if (e.dead) return false; if (e.under || e.mist || e.dying || e.corpse || e.flash > 0 || (e.type === 'turret' && !e.up) || !swingAt(p, e)) return true;
+      damage(e, 1, p.x, p.y); return false;
+    });
+  }
   function attack() {
     const p = st.p, D = DIRS[p.dir], cx = p.x + D[0] * 13, cy = p.y - 7 + D[1] * 13;
     p.atk = 0.3; snd(p.hero ? 'sword' : 'staff');
-    for (const e of st.ents) if (e.enemy && reach(e, cx, cy, 13)) damage(e, 1, p.x, p.y);
+    p.foes = st.ents.filter(e => e.enemy); swingHit(p); // 這一下還沒打到的妖怪（揮到一半才冒出來的小泥怪不算）
     for (const [ox, oy] of [[0, 0], [-7, -7], [7, -7], [-7, 7], [7, 7]]) cutAt(cx + ox, cy + oy);
     hitPots(cx, cy, 13); G.quests.hit(cx, cy, 13);
     swingPick(cx, cy, 13);
@@ -3050,7 +3059,7 @@
       p.x = L.x0 + (L.x1 - L.x0) * k; p.y = L.y0 + (L.y1 - L.y0) * k; p.air = Math.sin(k * Math.PI) * 14;
       if (k >= 1) { p.leap = null; p.air = 0; fx_(p.x, p.y - 2, 'puff'); snd('land', 1.4, 0.6); }
     }
-    else if (p.atk > 0) { p.atk -= dt; }
+    else if (p.atk > 0) { swingHit(p); p.atk -= dt; }
     else if (p.whirl > 0) { /* 旋轉斬時站定 */ }
     else if (p.pole) { updatePole(p, dt); } // 伸縮棍伸出去的時候站定
     else {
@@ -3661,6 +3670,7 @@
       }
       if ((e.type === 'turret' && !e.up) || (e.type === 'guard' && e.state === 'statue') || e.type === 'carp' || e.type === 'stormlet' || e.type === 'leech' || (e.type === 'tiangou' && e.shade) || e.under || e.corpse || e.dazed || e.fake || e.mist || p.cloak > 0 || p.dash) continue; // 躲在地下、倒在地上、頭昏、分身、主角穿著隱身衣：碰到不會受傷
       if (!e.dead && guardBody(e)) continue;
+      if (e.flash > 0 && e.kt > 0) continue; // 剛被打中、正往後退：碰到不會受傷，貼身打中也不會同時被反咬一口
       if (!e.dead && Math.abs(e.x - p.x) < 10 && Math.abs(e.y - p.y) < 10) hurt(mobHurt(1), e.x, e.y);
     }
     st.ents = st.ents.filter(e => !e.dead).concat(add);
@@ -4350,7 +4360,7 @@
     if (st.pause) return updatePause();
     if (st.mini) return updateMini(dt);
     if (G.quests.busy()) return G.quests.gameStep(dt, pressed); // 記鼓點、猜碗
-    if (st.hitstop > 0) { st.hitstop -= dt; return; } // 打擊停頓：整個畫面停住幾格
+    if (st.hitstop > 0) { st.hitstop -= dt; froze = true; return; } // 打擊停頓：整個畫面停住幾格
     updatePlay(dt);
   }
   function draw() {
@@ -4380,11 +4390,12 @@
     if (!ahead) { const x = st.p.x / T, y = st.p.y / T; let best = 1e9; for (const e of G.maps[st.map].exits || []) { const d = Math.max(Math.abs(x - e.x - (e.w || 1) / 2), Math.abs(y - e.y - (e.h || 1) / 2)); if (d < best && G.maps[e.to]) { best = d; ahead = e.to; } } }
     if (ahead && G.world.prep(ahead, ms)) ahead = null;
   }
+  let froze = false; // 這一格是不是停在打擊停頓
   let last = 0, gap = 16; // gap：這台螢幕一格畫面多久（毫秒）
   function frame(ts) {
     const t0 = performance.now(), d = ts - last; if (d > 3 && d < 40) gap += (d - gap) * (d < gap ? 0.3 : 0.02);
     const dt = Math.max(0, Math.min(0.05, (ts - last) / 1000 || 0.016)); last = ts; // 時間不會倒退
-    pollPad(); update(dt); if (!G.noDraw) draw(); for (const k in pressed) pressed[k] = false;
+    pollPad(); froze = false; update(dt); if (!G.noDraw) draw(); if (!froze) for (const k in pressed) pressed[k] = false; // 打擊停頓時按的鍵先留著，停完馬上算，不會漏掉
     if (!G.noAhead) bakeAhead(Math.max(1.2, Math.min(6, gap - 2 - (performance.now() - t0)))); // 只用這一格剩下的時間
     requestAnimationFrame(frame);
   }
