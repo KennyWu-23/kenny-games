@@ -21,13 +21,17 @@
     gearcity: { amb: '#ecccaa', sh: '#40304c', k: [0.7, 0.2], beam: [255, 200, 120, 0.22], glow: 1, sl: 0.32 },                        // 爐火和銅管的金屬光
     skyway: { amb: '#fff0dc', sh: '#8c7ab8', k: [-0.7, 0.3], beam: [255, 232, 180, 0.4], glow: 0.4, sl: 0.24, cloud: 0.6, vg: 0.4 }                         // 逆光的金色雲海
   };
+  Object.assign(AREA, { // 小鎮：比野外亮一點，傍晚開始點燈
+    drumvil: Object.assign({}, AREA.mountain, { amb: '#eceefa', glow: 1, sl: 0.24, vg: 0.3 }), hotspring: Object.assign({}, AREA.frost, { amb: '#dce4fa', glow: 1 }),
+    poplar: { amb: '#ffeccc', sh: '#7a4a5c', k: [0.7, 0.2], beam: [255, 214, 140, 0.3], glow: 0.8, sl: 0.3 }, bellwork: Object.assign({}, AREA.gearcity, { amb: '#f2d4b4', glow: 1.1 })
+  });
   const IN = { // 室內：影子只留腳下一圈，靠燈火照亮
-    cellar: '#cdd2bc', palace: '#a8d0dc', lavacave: '#c6a2a6', icepalace: '#c4d6f2', tomb: '#b4c0c0', sandcity: '#ecca9c', tower: '#b4b6dc', bogcave: '#acbca2', gearworks: '#d6b48e', cloudpalace: '#f6ecf4', shop: '#e8c49c', store: '#ecca9e', inn: '#f0c696', rb_soup: '#f2c898', rb_boat: '#ecca9e', rb_home: '#f0c8a0'
+    cellar: '#cdd2bc', palace: '#a8d0dc', lavacave: '#c6a2a6', icepalace: '#c4d6f2', tomb: '#b4c0c0', sandcity: '#ecca9c', tower: '#b4b6dc', bogcave: '#acbca2', gearworks: '#d6b48e', cloudpalace: '#f6ecf4', shop: '#e8c49c', store: '#ecca9e', inn: '#f0c696', dv_herb: '#dcc8b0', dv_mason: '#dcc8b4', dv_home: '#e2c8a8', hs_bath: '#f0dcd0', hs_hunter: '#eac49a', hs_home: '#f0ccaa', pp_inn: '#f2ca94', pp_tea: '#f4c88c', pp_home: '#f0ca98', bw_forge: '#e8ac80', bw_shop: '#e8bc90', bw_home: '#ecc498', rb_soup: '#f2c898', rb_boat: '#ecca9e', rb_home: '#f0c8a0'
   };
   const mix = (a, b, k) => { const o = {}; for (const n in a) { const p = a[n], q = b[n]; o[n] = typeof p === 'number' ? lerp(p, q || 0, k) : Array.isArray(p) ? p.map((v, i) => lerp(v, (q || p)[i], k)) : hex(p).map((v, i) => lerp(v, hex(q)[i], k)); } return o; };
   // 時間看遊玩時間（存檔裡本來就有）。雲來鎮的一天：10 分鐘一輪。白天 5 分、黃昏 1 分半、夜晚 2 分半、清晨 1 分；中間慢慢變。別的地方有自己的主光，晚上只稍微暗一點
   const DAY = 600, KEY = [[0, 'day'], [280, 'day'], [330, 'dusk'], [380, 'dusk'], [420, 'night'], [530, 'night'], [565, 'dawn'], [600, 'day']];
-  const clockOf = st => { return (40 + (st.flags && st.flags.playT || 0)) % DAY;  };
+  const clockOf = st => { if (st.fest) return 465; /* 六鄉燈會：一定是晚上 */ return (40 + (st.flags && st.flags.playT || 0)) % DAY;  };
   const timeMood = c => { let i = 0; while (i < KEY.length - 2 && c >= KEY[i + 1][0]) i++; const [a, m] = KEY[i], [b, n] = KEY[i + 1]; return m === n ? mix(MOOD[m], MOOD[m], 0) : mix(MOOD[m], MOOD[n], (c - a) / (b - a)); };
   const nightness = c => c < 330 ? 0 : c < 420 ? (c - 330) / 90 : c < 530 ? 1 : c < 580 ? 1 - (c - 530) / 50 : 0;
   function moodOf(st) {

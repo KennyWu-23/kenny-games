@@ -8,6 +8,7 @@
     RED = R('#5e1018 #96221f #cc3c2c #ec6a48 #ffa884'), RUST = R('#5a2412 #90441e #c46c30 #ea9850 #ffcc8c'), YEL = R('#80500e #ba7c18 #e8ae2c #fad25c #fff2a4'), BLUE = R('#1c3478 #2f56a8 #4a7ed2 #78aaf0 #b4d8ff'), NAVY = R('#141e4c #22367a #34529e #5078c4 #82a6e6'), GREEN = R('#0e4a24 #1c7436 #34a04c #68cc70 #acf0a0'), CREAM = R('#a08858 #cfb888 #efe0ba #fbf2d8 #ffffff'),
     VIO = R('#26144e #42247c #663cac #8e64d4 #bc9af4'), TEAL = R('#0c4440 #1a6a60 #2e9482 #58bca2 #98e4c8'), PINK = R('#6a2040 #a03c60 #d06488 #ee94ac #ffc8d4'), ROSE = R('#541a34 #7e2c4c #a84668 #cc6c88 #eca0b0'), STRAW = R('#7a5420 #ac8038 #d8b060 #f0d088 #fff0bc'), BROWN = R('#3e2818 #64442a #8a6644 #b08c62 #d6b88c'), SLATE = R('#2c3648 #46546a #687a90 #92a6ba #c0d2e0'),
     WOOD = R('#3a2014 #5e3820 #86562e #ac7a46 #d4a870'), SHOE = R('#140e12 #2a2024 #42343a #62525a #8a7a82'), HBR = R('#2a160e #4a2a1a #6e4428 #96663c #c0905c'), HBK = R('#120c14 #241a24 #3a2c38 #58465a #80708a'), GOURD = R('#8a4410 #c06c1c #e89a34 #fcc468 #ffe8a8'), LEAF = R('#1e5420 #357a2c #5aa840 #8cd060 #c8f090'), POT = R('#7a86a8 #b0bcd4 #e0e6f2 #f8faff #ffffff');
+  const SN0 = SNOW;
   const pulse = (i, a, b) => { const u = clamp((i - a) / (b - a), 0, 1); return sin(u * Math.PI) ** 0.7 || 0; }; // 小動作：a～b 格之間，由 0 到 1 再回到 0
 
   // ───── 共用的身體零件 ─────
@@ -71,13 +72,13 @@
   }
   // 側面的手：far＝遠的那隻（顏色暗一點）；T＝手的位置
   const sarm = (c, C, H, far, T, k = 1.2, r = 2.4, L = 6.7) => limb(c.p, far ? c.F(C) : C, far ? c.F(H) : H, 1, ...c.sh(far), T, L, L - 0.1, r, k, 1);
-  const sideBeard = (c, len) => { const { p, X, Y, S } = c, w = c.wv(1.2) * 0.8; p.begin().poly([[X(0.6), Y(4.6)], [X(5), Y(5)], [X(8.8), Y(4.6)], [X(9.6), Y(7)], [X(8.8) + w * 0.4, Y(5 + len * 0.62)], [X(6.8) + w, Y(5 + len)], [X(4) + w * 0.5, Y(5 + len * 0.66)], [X(1.2), Y(9)]], true).fill(SNOW, { r: S(3.4), b: 0.02 }); for (const q of [3.6, 6.4]) for (let k = 0; k < len * 0.5; k++) p.px(X(q + k * 0.08) + w * k / len, Y(8.4) + k, SNOW[1]);
+  const sideBeard = (c, len, SNOW = SN0) => { const { p, X, Y, S } = c, w = c.wv(1.2) * 0.8; p.begin().poly([[X(0.6), Y(4.6)], [X(5), Y(5)], [X(8.8), Y(4.6)], [X(9.6), Y(7)], [X(8.8) + w * 0.4, Y(5 + len * 0.62)], [X(6.8) + w, Y(5 + len)], [X(4) + w * 0.5, Y(5 + len * 0.66)], [X(1.2), Y(9)]], true).fill(SNOW, { r: S(3.4), b: 0.02 }); for (const q of [3.6, 6.4]) for (let k = 0; k < len * 0.5; k++) p.px(X(q + k * 0.08) + w * k / len, Y(8.4) + k, SNOW[1]);
     p.px(X(7.8), Y(6), '#a04848'); p.px(X(7.8) - 1, Y(6), '#a04848'); p.begin().chain([[X(8.4), Y(4.6)], [X(5.6), Y(5)], [X(3.4), Y(7)]], 1.5, 0.8).fill(SNOW, { r: 1.6, b: 0.1 }); };
   const smile = (c, col = '#a04848', w = 1) => { const { p, cx } = c, y = c.Y(6.6); for (let k = -w; k <= w; k++) p.px(cx + k, y, col); p.px(cx - w - 1, y - 1, col); p.px(cx + w + 1, y - 1, col); };
   // 頭髮：一整片，中間照 face 挖出臉
   function hair(c, C, face, o = {}) { const { p, X, Y, S, cx } = c, cut = new Set(p.begin().poly(face.map(v => [X(v[0]), Y(v[1])])).L.slice()); p.begin().ell(cx, Y(o.y || -1), S(o.rx || 10.4), S(o.ry || 10.4)); p.L = p.L.filter(i => { if (!cut.has(i)) return true; p.m[i] = 0; return false; }); p.fill(C, { r: S(3.4), b: 0.02 }); }
   const lapel = (c, C, w = 1.3) => { const { p, tx, ty } = c; p.begin().chain([[tx - 4.2, ty + 0.8], [tx + 1, ty + 7.4]], w, w * 0.9).fill(C, { r: 1.4, b: 0, edge: 0.8 }); p.begin().chain([[tx + 4.2, ty + 0.8], [tx - 1.2, ty + 7.4]], w, w * 0.9).fill(C, { r: 1.4, b: 0.08, edge: 0.8 }); };
-  const beard = (c, w, len, y0 = 5) => { const { p, X, Y, S, cx } = c, sw = c.wv(1.2) * 0.8 + (c.pull || 0); p.begin().poly([[X(-w), Y(y0 - 1)], [cx, Y(y0 + 0.6)], [X(w), Y(y0 - 1)], [X(w * 0.94), Y(y0 + 3.4)], [X(w * 0.55) + sw * 0.5, Y(y0 + len * 0.7)], [cx + sw, Y(y0 + len)], [X(-w * 0.55) + sw * 0.5, Y(y0 + len * 0.7)], [X(-w * 0.94), Y(y0 + 3.4)]], true).fill(SNOW, { r: S(3.6), b: 0.02 });
+  const beard = (c, w, len, y0 = 5, SNOW = SN0) => { const { p, X, Y, S, cx } = c, sw = c.wv(1.2) * 0.8 + (c.pull || 0); p.begin().poly([[X(-w), Y(y0 - 1)], [cx, Y(y0 + 0.6)], [X(w), Y(y0 - 1)], [X(w * 0.94), Y(y0 + 3.4)], [X(w * 0.55) + sw * 0.5, Y(y0 + len * 0.7)], [cx + sw, Y(y0 + len)], [X(-w * 0.55) + sw * 0.5, Y(y0 + len * 0.7)], [X(-w * 0.94), Y(y0 + 3.4)]], true).fill(SNOW, { r: S(3.6), b: 0.02 });
     for (const q of [-0.45, 0, 0.45]) for (let k = 0; k < len * 0.5; k++) p.px(X(q * w * (1 - k / len * 1.1)) + sw * k / len, Y(y0 + 3.4) + k, SNOW[1]);
     p.px(cx, Y(y0 + 1), '#a04848'); p.px(cx - 1, Y(y0 + 1), '#a04848'); p.px(cx + 1, Y(y0 + 1), '#a04848'); for (const q of [-1, 1]) p.begin().chain([[cx + q * 0.8, Y(y0 - 0.6)], [X(q * w * 0.55), Y(y0 - 0.3)], [X(q * w * 1.08), Y(y0 + 1.6)]], 1.5, 0.8).fill(SNOW, { r: 1.6, b: 0.1 }); };
 
@@ -261,8 +262,10 @@
     }
   };
   // 方向：0 正面、1 背面、2 左、3 右。背面用正面的左右來畫再翻過去，東西才會留在同一隻手
-  const store = {}, KS = Object.keys(NPC), TURN = KS.filter(k => NPC[k].sd), each = (L, D) => L.flatMap(k => D.flatMap(d => Array.from({ length: N }, (_, i) => () => frame(k, i, d))));
+  const store = {}, BASE = Object.keys(NPC), TURN = BASE.filter(k => NPC[k].sd), each = (L, D) => L.flatMap(k => D.flatMap(d => Array.from({ length: N }, (_, i) => () => frame(k, i, d))));
   const frame = (k, i, d) => { const o = NPC[k]; if (!o.sd) d = 0; const S = store[k + d] || (store[k + d] = []); return S[i] || (S[i] = d > 1 ? sideOn(o, i, d === 2).done(d === 2) : person(o, i, d === 1).done(d === 1)); };
-  G.npc = (k, t, d = 0) => frame(k, (Math.floor(t * 8) + KS.indexOf(k) * 7) % N, d); // 每個人錯開幾格，才不會一起動
-  G.npcJobs = each(KS, [0]); G.npcTurnJobs = each(TURN, [2, 3, 1]);
+  const late = k => { let n = 0; for (const q in NPC) { if (q === k) return n * 7; n++; } return 0; }, LATE = {};
+  G.npc = (k, t, d = 0) => frame(k, (Math.floor(t * 8) + (LATE[k] == null ? LATE[k] = late(k) : LATE[k])) % N, d); // 每個人錯開幾格，才不會一起動
+  G.npcJobs = each(BASE, [0]); G.npcTurnJobs = each(TURN, [2, 3, 1]); // 各地小鎮的人（npcs2.js）走進那個鎮才畫
+  G.npcKit = { N, DK, sin, cos, pulse, EYE, limb, sarm, hand, smile, hair, sideHair, lapel, beard, sideBeard, strawHat, rod, basket, bun, NPC, SNOW, C: { FAIR, TAN, OLD, SNOW, GOLD, RED, RUST, YEL, BLUE, NAVY, GREEN, CREAM, VIO, TEAL, PINK, ROSE, STRAW, BROWN, SLATE, WOOD, SHOE, HBR, HBK, GOURD, LEAF, POT } };
 })();

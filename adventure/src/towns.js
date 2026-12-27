@@ -94,6 +94,7 @@
   function bed() { // 木床：藍印花被
     const Q = new Px(144, 92), B = 86; slab(Q, 4, 20, 8, B - 20, WOOD, 0.6); slab(Q, 132, 30, 8, B - 30, WOOD, 0.52); slab(Q, 10, 60, 124, 20, WOOD, 0.5, (i, j) => grain(i, j, 17)); slab(Q, 12, 34, 120, 30, PORC, 0.8); slab(Q, 46, 34, 88, 36, CLOTH, 0.62, (i, j) => { const a = i % 18 - 9, b = j % 14 - 7, d = Math.hypot(a, b); return d < 3.4 && d > 1.4 ? 0.36 : (i > 82 ? -0.1 : 0); }); ball(Q, 29, 43, 14, 8, PORC, 0.86, (x, y) => (y > 4 ? -0.1 : 0)); return Q.edge().cv();
   }
+  G.townKit = { slab, grain, bar, ball, curve, fish, ripple, basket, WOOD, OLDW, BAM, ROPE, NET, FISH, DRY, IRON, CLAY, BRICK, RED, PORC, SOUP, GREEN, CLOTH }; // towns2.js 也用
   const wall = k => [() => plankWall(k), true, 0, -10];
   G.townDecor = {
     awningBoat: [awningBoat, false, 0, -48, null, 1], skiff: [skiff, false, 0, -28, null, 1], netRack: [netRack, false, -2, -50, [36, 21, 34, 3]], fishRack: [fishRack, false, -1, -44, [24, 21, 22, 3]], creels: [creels, false, 5, -29, [22, 21, 17, 3]], slipway: [slipway, false, -6, -52, [48, 21, 46, 4]], bollard: [bollard, false, 2, -21, null],

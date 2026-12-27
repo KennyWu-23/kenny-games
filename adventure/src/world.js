@@ -1469,6 +1469,10 @@
     innWall: [innWall, true, 0, -10], innCounter: [innCounter, false, 0, -32, null], wineJars: [wineJars, false, 0, -44, null], stairs: [innStairs, false, 0, -60, null], diningTable: [diningTable, false, 0, -32, [36, 21, 30, 4]]
   };
   const decorCache = {};
+  function propOf(e) { // 跟 decor 同一套圖和位移，只是放在 ents 裡，任務做完可以換掉
+    if (e.pd) return e.pd; const tx = Math.floor(e.x / G.T), ty = Math.floor(e.y / G.T), [fn, flat, dx, dy, sh, bob] = DECOR[e.k] || G.townDecor[e.k], img = once('decor_' + e.k, fn), x = tx * AT + dx, foot = (ty + 1) * AT - 2;
+    return (e.pd = flat ? { flat, img, x, y: ty * AT + dy } : { img, x, yy: foot + dy, y: foot - 1, bob, sh: sh ? [tx * AT + sh[0], ty * AT + sh[1], sh[2], sh[3]] : null });
+  }
   function decorOf(map) {
     if (decorCache[map]) return decorCache[map];
     const flat = [], obj = [];
@@ -1720,7 +1724,7 @@
     for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) { const c = at(tx + i, ty + j); if ((c === 'T' || c === 'Y') && ((qx - (tx + i) * AT - 12) / 20) ** 2 + ((qy - (ty + j) * AT - 21) / 6) ** 2 < 1) return true; }
     return false;
   }
-  const CASTS = { npc: 1, sign: 1, chest: 1, pot: 1, block: 1, sentry: 1, board: 1, altar: 1 }, NOCAST = { carp: 1, turret: 1, sandworm: 1, twister: 1, ghosthand: 1, mirage: 1, leech: 1 };
+  const CASTS = { npc: 1, sign: 1, chest: 1, pot: 1, block: 1, sentry: 1, board: 1, altar: 1, lampstand: 1, station: 1, gather: 1, camel: 1, wolfcub: 1, pup: 1, wind: 1, icespring: 1, runlamp: 1 }, NOCAST = { carp: 1, turret: 1, sandworm: 1, twister: 1, ghosthand: 1, mirage: 1, leech: 1 };
   function draw(st, opt) {
     opt = opt || {};
     const M = mapOf(st.map), grid = st.grid, mw = st.mw, mh = st.mh, indoor = !!G.maps[st.map].indoor;
@@ -1756,6 +1760,7 @@
       ctx.fillStyle = '#5a5464'; if (!o(tx - 1, ty)) ctx.fillRect(X, Y, K, AT); if (!o(tx + 1, ty)) ctx.fillRect(X + AT - K, Y, K, AT); if (!o(tx, ty + 1)) { ctx.fillRect(X, Y + AT - K, AT, K); ctx.fillStyle = '#7a7486'; ctx.fillRect(X, Y + AT - K, AT, Math.max(1, K >> 1)); }
     }
     const DEC = decorOf(st.map); for (const f of DEC.flat) ctx.drawImage(f.img, f.x - camX, f.y - camY); // 室內擺設：貼地的
+    for (const e of st.ents) if (e.type === 'prop' && !e.dead) { const q = propOf(e); if (q.flat) ctx.drawImage(q.img, q.x - camX, q.y - camY); } // 看任務做到哪才出現的擺設（貼地的，例如溫泉池）
     if (G.maps[st.map].fishSpot === 'pond') for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) { // 池塘：漂著的荷葉（離岸一格以上才有），隨著水輕輕晃
       if (at(tx, ty) !== '~' || hash2(tx, ty, 57) < 0.42) continue; if (at(tx - 1, ty) !== '~' && at(tx + 1, ty) !== '~') continue; const im = once('lily' + (hash2(tx, ty, 58) * 3 | 0), () => lily(hash2(tx, ty, 58) * 3 | 0)), up = at(tx, ty - 1) !== '~' ? 9 : 2, dn = at(tx, ty + 1) !== '~' ? 6 : 1, lf = at(tx - 1, ty) !== '~' ? 6 : 0;
       ctx.drawImage(im, tx * AT - camX + lf + Math.round((hash2(tx, ty, 59) * (AT - 18 - lf) + Math.sin(st.t * 0.8 + tx) * 0.8) * R) / R, ty * AT - camY + up + Math.round((hash2(tx, ty, 60) * (AT - 12 - up - dn)) * R) / R);
@@ -1834,9 +1839,10 @@
     }
     for (const e of st.ents) {
       if (e.hidden) continue; // 還沒出現的寶箱（清房後才出現）
+      if (e.type === 'prop') { const q = propOf(e); if (!q.flat) list.push({ y: q.y, img: q.img, x: q.x, yy: q.yy + (q.bob ? Math.round(Math.sin(st.t * 1.5 + q.x) * 0.8 * R) / R : 0), sh: q.sh }); continue; }
       const F = e.enemy || MOVER.has(e.type) ? AP : A, ex = F(e.x), ey = F(e.y); // 會動的東西跟主角一樣細，慢慢移動時才不會一頓一頓
       if (ex < camX - 40 || ex > camX + VW + 40 || ey < camY - 20 || ey > camY + VH + 60) continue;
-      list.push({ y: e.type === 'fx' ? 1e9 : e.type === 'stormlet' ? ey + 60 : e.type === 'leech' && e.state === 'latched' ? ey + 4 : e.type === 'puddle' || e.type === 'wave' || e.type === 'trap' || e.type === 'plate' ? ey - 1e6 : ey, e, ex, ey }); // 毒水窪、震波、地刺機關貼在地上：最先畫
+      list.push({ y: e.type === 'fx' ? 1e9 : e.type === 'steam' ? ey + 72 : e.type === 'stormlet' ? ey + 60 : e.type === 'leech' && e.state === 'latched' ? ey + 4 : e.type === 'puddle' || e.type === 'wave' || e.type === 'trap' || e.type === 'plate' ? ey - 1e6 : ey, e, ex, ey }); // 毒水窪、震波、地刺機關貼在地上：最先畫；熱氣浮在池子上面
     }
     if (st.p && !opt.noPlayer) list.push({ y: A(st.p.y), e: st.p, player: true, ex: AP(st.p.x), ey: AP(st.p.y) });
     list.sort((a, b) => a.y - b.y);
@@ -1887,7 +1893,7 @@
     for (const hs of M.houses) for (const [wx, wy, w, h] of hs.img.lit || []) LT(hs.x0 * AT - G.paint.EAVE + wx, (hs.y1 + 1) * AT - G.ih(hs.img) + wy, 52, [255, 176, 92], 0.75, w, h);
     if (indoor && !G.maps[st.map].dungeon) for (const [a, b] of [[0.25, 0.3], [0.75, 0.3], [0.5, 0.7]]) LT(mw * AT * a, mh * AT * b, 130, [255, 190, 120], 0.35); // 店裡：天花板的燈
     for (const e of st.ents) {
-      if (e.dead || e.hidden) continue; const X = A(e.x), Y = A(e.y), k = e.type === 'shot' ? SHOTGLOW[e.kind] : ENTGLOW[e.type] || (e.boss && lavaMap ? [60, [255, 130, 60], 0.5] : null); if (k) LT(X, Y - (e.type === 'shot' ? 0 : 14), k[0], e.kind === 'crescent' && e.hero ? CYANGLOW : k[1], k[2], 0, 0, e.type === 'shot');
+      if (e.dead || e.hidden) continue; const X = A(e.x), Y = A(e.y), ql = G.quests && G.quests.lightOf(st, e), k = ql || (e.type === 'shot' ? SHOTGLOW[e.kind] : ENTGLOW[e.type] || (e.boss && lavaMap ? [60, [255, 130, 60], 0.5] : null)); if (k) LT(X, Y - (e.type === 'shot' ? 0 : 14), k[0], e.kind === 'crescent' && e.hero ? CYANGLOW : k[1], k[2], 0, 0, e.type === 'shot');
       if (e.type === 'fx' && (e.kind === 'hitspark' || e.kind === 'hitring')) LT(X, Y, 80, [255, 214, 150], 1 - e.t / e.life, 0, 0, true);
       if (e.type === 'fx' && (e.kind === 'boom' || e.kind === 'flare')) LT(X, Y, 170, [255, 180, 96], Math.max(0, 1 - e.t / 0.45), 0, 0, true);
     }
@@ -2289,7 +2295,7 @@
     const S = G.spr;
     const put = (im, ax, ay) => ctx.drawImage(im, x - ax, y - ay);
     switch (e.type) {
-      case 'npc': { const F = G.npc(e.spr, e.t, e.face); put(F.im, F.at[0], F.at[1]); break; }
+      case 'npc': { const F = G.npc(e.spr, e.t, e.face); put(F.im, F.at[0], F.at[1]); if (G.quests && G.quests.mark(e.id)) bang(x, y - F.at[1] - 5 + Math.round(Math.sin(st.t * 4) * 1.4 * R) / R, 1); break; } // 有事情要說的人：頭上一個「！」
       case 'sign': put(once('sign', sign), 13, 29); break;
       case 'chest': { const im = S.chest[e.open ? 1 : 0]; put(im, G.iw(im) >> 1, G.ih(im) - 2); break; }
       case 'pot': { const im = S.pot[e.grey ? 1 : 0]; put(im, 10, G.ih(im) - 2); break; }
@@ -2501,6 +2507,7 @@
       }
       case 'pick': if (e.life > 2 || Math.floor(e.t * 10) % 2) { const im = S[e.kind], z = e.t < 0.34 ? Math.sin(e.t / 0.34 * Math.PI) * 17 : e.t < 0.54 ? Math.sin((e.t - 0.34) / 0.2 * Math.PI) * 6 : Math.abs(Math.sin((e.t - 0.54) * 5)) * 3; put(im, G.iw(im) >> 1, G.ih(im) + Math.round(z)); } break; // 剛掉出來先彈高兩下
       case 'fx': drawFx(e, x, y); break;
+      default: if (G.quests) G.quests.drawEnt(ctx, st, e, x, y); // 小鎮和支線的東西（quests.js）
     }
   }
   // 鯰魚大王：潛水時只看得到水面下的黑影；浮出來時畫露出水面的頭（vis = 露出的比例）；被炸暈時翻肚躺在岸上
@@ -2725,10 +2732,11 @@
     else { r(-18, -2.5, L + 18, 5, '#2a1418'); r(-16, -1.5, L + 14, 3, '#c03a2c'); r(-16, -1.5, L + 14, 1, '#f0805a'); r(L - 12, -2.5, 12, 4, '#ffd860'); r(-18, -2.5, 8, 4, '#ffd860'); }
     g.restore();
   }
-  function slashArc(h, p, x, y) {
+  function slashArc(h, p, x, y, hot) { // hot：兵器淬過火，刀光寬一圈、更亮，末端帶幾顆火星
     const [a, end] = arcOf(p), s = Math.sign(ARC[p.dir][1] - a), fade = cl01(p.atk / 0.1), W = h ? ['120,220,255', '236,252,255'] : ['255,168,50', '255,246,200'], g = ctx; if (Math.abs(end - a) < 0.02) return;
     g.save(); g.globalCompositeOperation = 'lighter'; g.translate(x, y - 11); g.scale(0.5, 0.4);
-    for (const [r0, r1, col, al] of [[64, 34, W[0], 0.55], [62, 48, W[1], 0.9]]) { const st0 = end - s * Math.min(Math.abs(end - a), 2.3); g.beginPath(); for (let i = 0; i <= 22; i++) { const an = st0 + (end - st0) * i / 22; g.lineTo(Math.cos(an) * r0, Math.sin(an) * r0); } for (let i = 22; i >= 0; i--) { const q = i / 22, an = st0 + (end - st0) * q, r = r0 + (r1 - r0) * Math.pow(q, 1.5); g.lineTo(Math.cos(an) * r, Math.sin(an) * r); } g.fillStyle = `rgba(${col},${al * fade})`; g.fill(); }
+    for (const [r0, r1, col, al] of (hot ? [[72, 26, W[0], 0.42]] : []).concat([[64, 34, W[0], 0.55], [62, 48, W[1], 0.9]])) { const st0 = end - s * Math.min(Math.abs(end - a), 2.3); g.beginPath(); for (let i = 0; i <= 22; i++) { const an = st0 + (end - st0) * i / 22; g.lineTo(Math.cos(an) * r0, Math.sin(an) * r0); } for (let i = 22; i >= 0; i--) { const q = i / 22, an = st0 + (end - st0) * q, r = r0 + (r1 - r0) * Math.pow(q, 1.5); g.lineTo(Math.cos(an) * r, Math.sin(an) * r); } g.fillStyle = `rgba(${col},${al * fade})`; g.fill(); }
+    if (hot) for (let k = 0; k < 5; k++) { const an = end - s * k * 0.3, r = 66 + (k * 7) % 12, z = 5 - k * 0.7; g.fillStyle = `rgba(${W[1]},${fade * (1 - k * 0.16)})`; g.fillRect(Math.cos(an) * r - z / 2, Math.sin(an) * r - z / 2, z, z); }
     g.restore();
   }
   // 主角現在該用哪一個動作的第幾格
@@ -2786,7 +2794,7 @@
       ctx.globalAlpha = 0.35; ctx.drawImage(C[prev], x - 32, y - 14 - 32); ctx.globalAlpha = 1;
       ctx.drawImage(C[idx], x - 32, y - 14 - 32);
     }
-    if (p.atk > 0) slashArc(p.hero, p, x, y); // 弧形刀光
+    if (p.atk > 0) slashArc(p.hero, p, x, y, st.flags && st.flags.tforge); // 弧形刀光
     if (p.spin > 0) { const d = Math.floor(p.spin * 25) % 4, o = [0, 3, 1, 2]; for (let i = 0; i < 2; i++) { const dd = o[(d + i * 2) % 4], E = DIRS[dd]; ctx.drawImage(SLASH[dd], x + E[0] * 25 - 20, y - 11 + E[1] * 25 - 20); } }
     if (st.hold && G.spr[st.hold]) { // 打開寶箱：把拿到的東西高高舉過頭頂，後面一圈光
       const im = G.spr[st.hold], hx = x - (G.iw(im) >> 1), hy = y - 40 - G.ih(im), r = 13 + Math.sin(st.t * 6) * 1.5;

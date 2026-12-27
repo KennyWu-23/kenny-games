@@ -1,8 +1,9 @@
 'use strict';
-// 配樂：看遊戲現在的情況，決定該放哪一首、哪一種狀態（樂團在 orch.js，曲譜在 scores.js、scores_world.js）。
+// 配樂：看遊戲現在的情況，決定該放哪一首、哪一種狀態（樂團在 orch.js，曲譜在 scores.js、scores_world.js、scores_town.js）。
 //   地區：白天／晚上、附近有沒有妖怪。迷宮：附近有沒有妖怪。魔王：平常／發怒（血剩一半）／大招（ults.js 的異境）。打倒魔王先安靜，再放一小段勝利的曲子
 (function () {
-  const BGM = { hub: 'town', shop: 'town', store: 'town', inn: 'town', reedbay: 'town', rb_soup: 'town', rb_boat: 'town', rb_home: 'town' }; // 其他地圖的曲名就是地圖代號
+  const BGM = { hub: 'town', shop: 'town', store: 'town', inn: 'town' };
+  for (const [k, L] of [['reedbay', 'rb_soup rb_boat rb_home'], ['drumvil', 'dv_herb dv_mason dv_home'], ['hotspring', 'hs_bath hs_hunter hs_home'], ['poplar', 'pp_inn pp_tea pp_home'], ['bellwork', 'bw_forge bw_shop bw_home']]) for (const m of L.split(' ')) BGM[m] = k; // 進屋子還是那個鎮的曲子 // 其他地圖的曲名就是地圖代號
   const BOSS = { cellar: 'bamboo', palace: 'catfish', lavacave: 'crow', icepalace: 'wolf', tomb: 'general', sandcity: 'queen', tower: 'drum', bogcave: 'toad', gearworks: 'mecha', cloudpalace: 'demon' };
   let vol = 1, loud = 1, want = null, mode = null, jing = null, asked = '', warmed = '', foe = 0, near = 0, ult = 0, night = false, nt = 0, map = '';
 
@@ -16,6 +17,7 @@
   function scene(st, dt) {
     if (st.mode === 'ending') return ['ending'];
     if (st.mode !== 'play' || !st.map) return ['title'];
+    if (st.fest) return ['festival'];
     if (map !== st.map) { map = st.map; foe = near = 0; } // 換地圖：重新算
     const B = st.ents.filter(e => e.boss && !e.dead && !e.fake), b = B.find(e => !e.dying); foe = B.length ? 0 : foe;
     if (B.length) { if (!b) return [null]; ult = G.ult && G.ult.on() > 0 ? 2.5 : Math.max(0, ult - dt); return ['b_' + (b.kind || 'bamboo'), b.phase >= 2 ? ult > 0 ? ['大招'] : ['發怒'] : []]; }

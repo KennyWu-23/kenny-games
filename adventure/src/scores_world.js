@@ -283,4 +283,5 @@
   bossOf('b_demon', '幻天魔君', { gain: 0.9, bpm: 132, key: 60, beat: 'war', ost: 'run', from: '雲來鎮', lead: [['sn', 1], ['eh', 0.8]], T: THEME_DARK, CT: 'vi I/vi ii III vi I/Vs vi/III vi', lead2: [['eh', 1.1], ['dz', 0.7]], c8: 0,
     A: "6*8 _1'*8 | 7*6 _6*2 #5*8 | 6*4 1'*4 3'*4 2'*4 | /3'*12 r*4 | 4'*8 _2'*4 1'*4 | 3'*6 _2'*2 1'*4 6*4 | 2'*4 1' _7 #5*4 7*4 | >/6*12 r*4", CA: 'vi III vi vi ii vi ii/III vi',
     more: [['最後：雲來主題對抗', 8, 'vi I/vi I vi ii/vi Vs ii/IV III', { sn: { m: THEME_B.replace('/5*12 r*4', '/3\'*12 r*4').replace("6*6 1'*2 2'*4 3'*4", "6*6 1'*2 2'*4 3'*4") }, eh: { m: THEME_B.replace('/5*12 r*4', '/3\'*12 r*4'), v: 0.9 }, dz: { m: THEME_B.replace('/5*12 r*4', '/3\'*12 r*4'), v: 0.8 }, pp: { a: OST.run, lo: -15, v: 0.64, cut: 1.7 }, gh: { b: GB.run, bow: 0.95 }, rn: { b: 'r..r..r.r...r.o.' }, sg: { p: 2 }, bl: { a: ['4.......5.......'], lo: 0, v: 0.7 }, pc: [{ k: BEAT.war[1] }, { h: [[0, 0, 'luo', 0.6], [0, 0, 'bo', 0.45], [4, 0, 'bo', 0.45]] }] }]] });
+  Object.assign(G.scoreKit, { make, night }); // 小鎮的曲子（scores_town.js）也用同一套寫法
 })();

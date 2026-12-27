@@ -39,6 +39,8 @@
   p, ul { margin:6px 0 0; font-size:14px; color:#d6d0ea; } ul { padding-left:20px; }
   .tag { display:inline-block; font-size:12px; padding:0 7px; margin:1px 3px 1px 0; border-radius:10px; background:#3a6a4a; color:#e8fff0; }
   .tag.dun { background:var(--dun); color:#f0f6ff; }
+  table.t.q td:first-child { color:var(--gold); width:9em; } table.t.q td:nth-child(2) { width:7.5em; } table.t.q td:nth-child(3) { width:11em; color:var(--dim); } table.t.q td:last-child { width:14em; } #towns .grid.wide { grid-template-columns:repeat(auto-fill,minmax(min(100%,480px),1fr)); }
+  @media (max-width:700px) { table.q thead { display:none; } table.q tr { display:block; padding:6px 0; border-bottom:1px solid var(--line); } table.q td, table.q td:nth-child(n) { display:block; width:auto; border:0; padding:2px 10px; } }
   .legend { font-size:13px; color:var(--dim); margin:4px 0 0; }
   .noimg { color:var(--dim); font-size:13px; }
   #npcs .pic { height:206px; gap:14px; }
@@ -65,10 +67,10 @@
 <body>
 <header>
   <h1>雲來奇譚：遊戲設定集</h1>
-  <p class="sub">主角 2 位、鎮上人物 6 位、其他角色 2 個、妖怪 47 種（圖鑑收 45 種，另外 2 種是召喚或分裂出來的）、地形 43 種、十座迷宮（配置圖和流程）、魔王 10 隻，釣魚圖鑑的 16 種魚，道具 33 種（怎麼拿、有什麼用），以及音樂 34 首（可以直接試聽）。圖片都是直接從遊戲的繪圖程式匯出的（2026-12-27 的版本，跟遊戲裡一樣打過光），放大顯示；會動的就是遊戲裡的動作。</p>
+  <p class="sub">主角 2 位、鎮上人物 22 位、六座小鎮和支線任務、其他角色 2 個、妖怪 47 種（圖鑑收 45 種，另外 2 種是召喚或分裂出來的）、地形 43 種、十座迷宮（配置圖和流程）、魔王 10 隻，釣魚圖鑑的 16 種魚，道具 36 種（怎麼拿、有什麼用），以及音樂 40 首（可以直接試聽）。圖片都是直接從遊戲的繪圖程式匯出的（2026-12-27 的版本，跟遊戲裡一樣打過光），放大顯示；會動的就是遊戲裡的動作。</p>
 </header>
 <nav><div>
-  <a href="#heroes">主角</a><a href="#npcs">鎮上人物</a><a href="#others">其他角色</a><a href="#enemies">妖怪</a>
+  <a href="#heroes">主角</a><a href="#npcs">鎮上人物</a><a href="#towns">六座小鎮</a><a href="#quests">支線</a><a href="#others">其他角色</a><a href="#enemies">妖怪</a>
   <a class="r" href="#r-迷霧竹林">迷霧竹林</a><a class="r" href="#r-赤沙河">赤沙河</a><a class="r" href="#r-赤焰谷">赤焰谷</a><a class="r" href="#r-寒霜嶺">寒霜嶺</a><a class="r" href="#r-荒墳坡">荒墳坡</a><a class="r" href="#r-蜃氣沙漠">蜃氣沙漠</a><a class="r" href="#r-鳴雷山">鳴雷山</a><a class="r" href="#r-幽影沼澤">幽影沼澤</a><a class="r" href="#r-千機城">千機城</a><a class="r" href="#r-雲海天路">雲海天路</a><a class="r" href="#r-魔王召喚／分裂出來的">魔王召喚／分裂出來的</a>
   <a href="#terrain">地形</a><a href="#dungeons">迷宮</a><a href="#bosses">魔王</a><a href="#fish">釣魚圖鑑</a><a href="#music">音樂</a><a href="#sounds">音效</a><a href="#items">道具</a><a class="r" href="#i-main">主道具</a><a class="r" href="#i-treasure">寶物</a><a class="r" href="#i-dungeon">迷宮裡用的</a><a class="r" href="#i-consume">回復和消耗品</a><a class="r" href="#i-peach">蟠桃一覽</a>
 </div></nav>
@@ -94,7 +96,8 @@
     <dl><dt>武器</dt><dd>長劍</dd><dt>出現</dt><dd>開場選角，可選其中一位當主角</dd></dl>
     <ul><li>外觀：藍色雙丸子頭綁粉紅髮帶、一對分岔小龍角，白衣藍交領、寬袖、粉紅腰帶、藍裙，身形修長；平時把劍斜背在背上，攻擊和集氣時拔出來，背上只剩劍鞘。</li><li>個性：沉穩、有禮貌，會替被碎片迷了心的妖怪說句話（「我明白了。土地公公，九片碎片，我會一片一片找回來。」）。鎮上的人叫她「姑娘」，土地公一眼就看出她一身龍氣。</li><li>按 Z 揮劍：跟悟空一樣用右手從身體內側往外側揮，從起手、打出去到收勢共 9 格，寬袖跟著手伸出去，劍跟著刀光一起掃過去；集氣時右手把劍往前指、光點在劍尖，比悟空快（約 0.62 秒集滿），放開一樣轉一圈「集氣旋轉斬」，劍跟著刀光繞身一圈，範圍比悟空小一點、轉得比較快。</li><li>紅燈籠亮著時（體力上限 7 顆心以上、血最多少 1 顆心）：揮劍時往前射出一顆直飛的「青色光點」。</li><li>打倒 5 隻魔王後多一盞青燈籠，血全滿時亮：集氣放開時往上下左右各射一顆「四方光點」。</li></ul>
   </article></div></section>
-  <section id="npcs"><h2>鎮上人物<small>雲來鎮和鎮上的店家</small></h2><div class="grid">
+  <section id="npcs"><h2>鎮上人物<small>六座小鎮，共 22 位；燈會前後，其他鎮的客人也會來雲來鎮走動</small></h2>
+  <h3 class="group" id="n-雲來鎮">雲來鎮<small>6 位</small></h3><div class="grid">
   <article class="card">
     <div class="pic"><img loading="lazy" src="img/npcs-74c7fa111d.png" width="146" height="171" alt="土地公的對話頭像"><span class="an" style="--n:32;--w:64.5px;--h:91.5px;--d:4s"><img loading="lazy" src="img/npcs-3a6187d00e.png" alt="土地公"></span></div>
     <h3>土地公<code>elder</code></h3>
@@ -116,7 +119,7 @@
   <article class="card">
     <div class="pic"><img loading="lazy" src="img/npcs-2d39c7ced1.png" width="150" height="173" alt="雜貨鋪掌櫃的對話頭像"><span class="an" style="--n:32;--w:51px;--h:106.5px;--d:4s"><img loading="lazy" src="img/npcs-50567e286a.png" alt="雜貨鋪掌櫃"></span></div>
     <h3>雜貨鋪掌櫃<code>merchant</code></h3>
-    <dl><dt>出現</dt><dd>雜貨鋪（雲來鎮東北）</dd></dl>
+    <dl><dt>出現</dt><dd>雜貨鋪（雲來鎮大街東邊）</dd></dl>
     <p>外觀：紫色瓜皮帽、細長八字鬍和小山羊鬍，青綠長袍，捧著算盤。賣紅色泉水 80 兩、藍色泉水 50 兩（裝進空的葫蘆瓶）、蟠桃碎片 200 兩（只賣一片）。</p>
   </article>
   <article class="card">
@@ -130,7 +133,191 @@
     <h3>老漁翁<code>fisher</code></h3>
     <dl><dt>出現</dt><dd>雲來鎮東南的池塘邊</dd></dl>
     <p>外觀：大斗笠、白眉白鬍，褐色短衫配藍腰帶、捲起的褲管，肩上扛著釣竿。送你「竹釣竿」，教你釣魚；釣魚圖鑑集滿會再送「金魚鉤」。</p>
+  </article></div>
+  <h3 class="group" id="n-蘆灣村">蘆灣村<small>4 位</small></h3><div class="grid">
+  <article class="card">
+    <div class="pic"><img loading="lazy" src="img/npcs-020553321f.png" width="146" height="161" alt="灣嬸的對話頭像"><span class="an" style="--n:32;--w:55.5px;--h:93px;--d:4s"><img loading="lazy" src="img/npcs-e0702d931c.png" alt="灣嬸"></span></div>
+    <h3>灣嬸<code>soupaunt</code></h3>
+    <dl><dt>出現</dt><dd>蘆灣村的魚湯鋪</dd></dl>
+    <p>外觀：圓圓胖胖，藍印花頭巾、橘褐短衫配米色圍裙，一手端熱湯、一手拿湯勺。雲來鎮客棧老闆娘的姊姊，嘴上不認輸，其實很想妹妹。魚湯一碗 5 兩，或拿一尾魚來換，喝完體力全滿；幫她找回老薑之後，魚湯免費。</p>
+  </article>
+  <article class="card">
+    <div class="pic"><img loading="lazy" src="img/npcs-70319c4f7a.png" width="156" height="194" alt="船匠的對話頭像"><span class="an" style="--n:32;--w:63px;--h:111px;--d:4s"><img loading="lazy" src="img/npcs-cc7c647a6a.png" alt="船匠"></span></div>
+    <h3>船匠<code>boatwright</code></h3>
+    <dl><dt>出現</dt><dd>蘆灣村的船台旁邊</dd></dl>
+    <p>外觀：高高壯壯的年輕人，額頭綁白布條，肩上扛著木槌。半夜翻牆離開銅鈴坊打鐵鋪的那個徒弟，一直不敢回去見師父。</p>
+  </article>
+  <article class="card">
+    <div class="pic"><img loading="lazy" src="img/npcs-16fd543863.png" width="132" height="184" alt="小漁童的對話頭像"><span class="an" style="--n:32;--w:46.5px;--h:88.5px;--d:4s"><img loading="lazy" src="img/npcs-1cb92bcaa3.png" alt="小漁童"></span></div>
+    <h3>小漁童<code>fishkid</code></h3>
+    <dl><dt>出現</dt><dd>蘆灣村的碼頭</dd></dl>
+    <p>外觀：頭頂一撮沖天辮，紅肚兜外面一件黃背心，手上拎著一尾魚。阿爺被大鯰魚吞掉之後，一個人守著家。</p>
+  </article>
+  <article class="card">
+    <div class="pic"><img loading="lazy" src="img/npcs-c23eb89c69.png" width="154" height="161" alt="阿爺的對話頭像"><span class="an" style="--n:32;--w:76.5px;--h:112.5px;--d:4s"><img loading="lazy" src="img/npcs-38aa42109e.png" alt="阿爺"></span></div>
+    <h3>阿爺<code>grandpa</code></h3>
+    <dl><dt>出現</dt><dd>蘆灣村的碼頭；賭約結束後常到雲來鎮的池塘邊</dd></dl>
+    <p>外觀：青布頭巾、白短鬍、曬黑的臉，肩上扛著釣竿。小漁童的爺爺，打倒鯰魚大王之後才回得了家；跟老漁翁比釣魚比了三十年，還沒分出勝負。</p>
+  </article></div>
+  <h3 class="group" id="n-聽雷村">聽雷村<small>3 位</small></h3><div class="grid">
+  <article class="card">
+    <div class="pic"><img loading="lazy" src="img/npcs-935dc87276.png" width="153" height="183" alt="藥婆的對話頭像"><span class="an" style="--n:32;--w:49.5px;--h:91.5px;--d:4s"><img loading="lazy" src="img/npcs-fdf20f6d6b.png" alt="藥婆"></span></div>
+    <h3>藥婆<code>herbgran</code></h3>
+    <dl><dt>出現</dt><dd>聽雷村的藥鋪</dd></dl>
+    <p>外觀：駝背、灰白髮髻插木簪，墨綠長袍，手上一把草藥。脾氣大、心很軟。藥鋪賣紅色和藍色泉水；幫她找齊三味藥之後，紅的降到 60 兩、藍的降到 35 兩。</p>
+  </article>
+  <article class="card">
+    <div class="pic"><img loading="lazy" src="img/npcs-90591d34c9.png" width="156" height="145" alt="石匠的對話頭像"><span class="an" style="--n:32;--w:64.5px;--h:85.5px;--d:4s"><img loading="lazy" src="img/npcs-028ab55408.png" alt="石匠"></span></div>
+    <h3>石匠<code>mason</code></h3>
+    <dl><dt>出現</dt><dd>聽雷村的廣場邊</dd></dl>
+    <p>外觀：矮壯、短黑鬍，皮圍裙露出粗手臂，肩上扛鐵鎚。一個人在修上山的石階。</p>
+  </article>
+  <article class="card">
+    <div class="pic"><img loading="lazy" src="img/npcs-e8eb395d63.png" width="158" height="161" alt="小鼓的對話頭像"><span class="an" style="--n:32;--w:42px;--h:72px;--d:4s"><img loading="lazy" src="img/npcs-b875963558.png" alt="小鼓"></span></div>
+    <h3>小鼓<code>drumkid</code></h3>
+    <dl><dt>出現</dt><dd>聽雷村的廣場</dd></dl>
+    <p>外觀：石匠的孩子。紅頭巾、短褂，腰前掛一面小鼓。本來很怕打雷，學會把雷聲打成鼓點之後就不怕了。</p>
+  </article></div>
+  <h3 class="group" id="n-暖泉村">暖泉村<small>3 位</small></h3><div class="grid">
+  <article class="card">
+    <div class="pic"><img loading="lazy" src="img/npcs-a5778d77ee.png" width="146" height="161" alt="泉娘的對話頭像"><span class="an" style="--n:32;--w:54px;--h:96px;--d:4s"><img loading="lazy" src="img/npcs-8da05d2ca7.png" alt="泉娘"></span></div>
+    <h3>泉娘<code>bathaunt</code></h3>
+    <dl><dt>出現</dt><dd>暖泉村的澡堂</dd></dl>
+    <p>外觀：白巾包頭插一朵梅花，水藍短衫配白長裙，提著冒煙的木桶。泉眼融開之後澡堂重新開張：泡一次 8 兩，體力和法力全滿。</p>
+  </article>
+  <article class="card">
+    <div class="pic"><img loading="lazy" src="img/npcs-96b791792f.png" width="150" height="165" alt="獵戶的對話頭像"><span class="an" style="--n:32;--w:54px;--h:100.5px;--d:4s"><img loading="lazy" src="img/npcs-1ea5a99474.png" alt="獵戶"></span></div>
+    <h3>獵戶<code>hunter</code></h3>
+    <dl><dt>出現</dt><dd>暖泉村，獵戶家門口</dd></dl>
+    <p>外觀：毛皮帽、皮毛背心，背一張弓、手拄短矛，臉上一道淡淡的疤。話很少，一直記得那年冬天沒射出去的那一箭。</p>
+  </article>
+  <article class="card">
+    <div class="pic"><img loading="lazy" src="img/npcs-b8f5c67935.png" width="146" height="163" alt="雪妞的對話頭像"><span class="an" style="--n:32;--w:42px;--h:78px;--d:4s"><img loading="lazy" src="img/npcs-498cf00953.png" alt="雪妞"></span></div>
+    <h3>雪妞<code>snowkid</code></h3>
+    <dl><dt>出現</dt><dd>暖泉村的雪人旁邊</dd></dl>
+    <p>外觀：紅斗篷鑲白毛邊，頭上兩個小髮包，兩手捧著雪球。幫雪人取名叫阿白。</p>
+  </article></div>
+  <h3 class="group" id="n-胡楊驛">胡楊驛<small>3 位</small></h3><div class="grid">
+  <article class="card">
+    <div class="pic"><img loading="lazy" src="img/npcs-ec84b16885.png" width="148" height="169" alt="駝隊長的對話頭像"><span class="an" style="--n:32;--w:55.5px;--h:100.5px;--d:4s"><img loading="lazy" src="img/npcs-411ecb7a02.png" alt="駝隊長"></span></div>
+    <h3>駝隊長<code>camelman</code></h3>
+    <dl><dt>出現</dt><dd>胡楊驛的駝隊客棧前</dd></dl>
+    <p>外觀：纏頭巾、深色短鬍，藍白條紋長袍，手上一串駝鈴。帶了二十年的駝隊，沙暴那天弄丟了三隻駱駝。</p>
+  </article>
+  <article class="card">
+    <div class="pic"><img loading="lazy" src="img/npcs-45f7e06323.png" width="154" height="173" alt="碗攤老闆的對話頭像"><span class="an" style="--n:32;--w:58.5px;--h:93px;--d:4s"><img loading="lazy" src="img/npcs-fe02d27a05.png" alt="碗攤老闆"></span></div>
+    <h3>碗攤老闆<code>bowlman</code></h3>
+    <dl><dt>出現</dt><dd>胡楊驛的碗攤</dd></dl>
+    <p>外觀：圓滾滾、小圓帽、八字鬍，手上轉著一個碗。以前跟彈弓屋老闆一起在燈會擺攤，攤子就叫「老搭檔」。</p>
+  </article>
+  <article class="card">
+    <div class="pic"><img loading="lazy" src="img/npcs-c78ec13e5a.png" width="153" height="175" alt="說書先生的對話頭像"><span class="an" style="--n:32;--w:57px;--h:106.5px;--d:4s"><img loading="lazy" src="img/npcs-65ae4bf753.png" alt="說書先生"></span></div>
+    <h3>說書先生<code>teller</code></h3>
+    <dl><dt>出現</dt><dd>胡楊驛的茶館</dd></dl>
+    <p>外觀：方巾、山羊鬍、青灰長衫，一把摺扇唰地打開。愛聽你打過的妖怪，聽完就編進書裡；平常會講每個地方的傳說。</p>
+  </article></div>
+  <h3 class="group" id="n-銅鈴坊">銅鈴坊<small>3 位</small></h3><div class="grid">
+  <article class="card">
+    <div class="pic"><img loading="lazy" src="img/npcs-48ddd84a66.png" width="162" height="161" alt="老鐵匠的對話頭像"><span class="an" style="--n:32;--w:69px;--h:88.5px;--d:4s"><img loading="lazy" src="img/npcs-6e50ff728d.png" alt="老鐵匠"></span></div>
+    <h3>老鐵匠<code>smith</code></h3>
+    <dl><dt>出現</dt><dd>銅鈴坊的打鐵鋪</dd></dl>
+    <p>外觀：光頭、大把白鬍子、粗手臂，右手一把大鐵鎚。嘴硬得很，爐子熄了好幾年，心裡一直惦記翻牆跑掉的徒弟。</p>
+  </article>
+  <article class="card">
+    <div class="pic"><img loading="lazy" src="img/npcs-45ec60dfa6.png" width="142" height="156" alt="巧姐的對話頭像"><span class="an" style="--n:31;--w:48px;--h:97.5px;--d:3.875s"><img loading="lazy" src="img/npcs-ff75ce8b11.png" alt="巧姐"></span></div>
+    <h3>巧姐<code>gearmaid</code></h3>
+    <dl><dt>出現</dt><dd>銅鈴坊的機關鋪</dd></dl>
+    <p>外觀：黑髮編成一條側辮、齒輪髮飾，穿工作裝，手拿曲尺。修了三年的走馬燈，就差三個齒輪。</p>
+  </article>
+  <article class="card">
+    <div class="pic"><img loading="lazy" src="img/npcs-f36a2a5a38.png" width="146" height="186" alt="阿齒的對話頭像"><span class="an" style="--n:32;--w:49.5px;--h:82.5px;--d:4s"><img loading="lazy" src="img/npcs-3fdc25e976.png" alt="阿齒"></span></div>
+    <h3>阿齒<code>cogboy</code></h3>
+    <dl><dt>出現</dt><dd>銅鈴坊的自己家門口</dd></dl>
+    <p>外觀：巧姐做的小木人，會走路會說話：木頭臉、方下巴、銅眼框、紅圍巾，背上一支發條慢慢轉。想要一隻安靜的寵物。</p>
   </article></div></section>
+  <section id="towns"><h2>六座小鎮<small>每一座的地形和房子擺法都不一樣，也有自己的居民、曲子和一盞花燈</small></h2>
+    <p>很久以前，六個鎮每年會各帶一盞花燈，到雲來鎮的廣場一起過燈會。鎮雲珠碎掉以後，路上都是妖怪，燈會停了，親人、師徒、老朋友也斷了消息。每幫一個鎮解決麻煩，就會多亮一盞燈，那個鎮的人也會說出一段往事。</p>
+    <p>花燈點亮的鎮會通<b>驛站</b>：在路邊的驛站牌子付 10 兩，坐船、搭駝車或馬車，直接到其他通了的鎮。</p>
+    <div class="grid wide" style="margin-top:12px">
+    <article class="card">
+      <img loading="lazy" src="img/town-hub.webp" width="860" height="645" alt="雲來鎮的全景" style="width:100%;height:auto;border-radius:8px;image-rendering:auto">
+      <h3>雲來鎮<code>hub</code></h3>
+      <dl><dt>怎麼去</dt><dd>大地圖的中央</dd><dt>房子</dt><dd>雜貨鋪、彈弓屋、客棧</dd><dt>花燈</dt><dd>雲燈</dd></dl>
+      <p>故事開始的地方，六鎮裡唯一有十字大街的。廣場上供過鎮雲珠，雜貨鋪開在大街邊，最大的一間是西南的客棧，北邊有登雲台，東南的池塘可以釣魚。六座空燈架原本就立在這座廣場上。</p>
+    </article>
+    <article class="card">
+      <img loading="lazy" src="img/town-reedbay.webp" width="860" height="547" alt="蘆灣村的全景" style="width:100%;height:auto;border-radius:8px;image-rendering:auto">
+      <h3>蘆灣村<code>reedbay</code></h3>
+      <dl><dt>怎麼去</dt><dd>赤沙河一路往南</dd><dt>房子</dt><dd>魚湯鋪、船作坊、漁家</dd><dt>花燈</dt><dd>魚燈</dd></dl>
+      <p>紅土河灣邊的漁村，路沿著水邊彎一圈。漁家蓋在水上，走一條長棧道過去，盡頭就是碼頭，可以釣魚。</p>
+    </article>
+    <article class="card">
+      <img loading="lazy" src="img/town-drumvil.webp" width="600" height="706" alt="聽雷村的全景" style="display:block;margin:0 auto;width:auto;max-width:100%;height:auto;max-height:620px;border-radius:8px;image-rendering:auto">
+      <h3>聽雷村<code>drumvil</code></h3>
+      <dl><dt>怎麼去</dt><dd>鳴雷山的山口往東（不用走過狂風）</dd><dt>房子</dt><dd>藥鋪、石匠家、民家</dd><dt>花燈</dt><dd>鼓燈</dd></dl>
+      <p>直直一長條的山村，分成三層台地，用石階接起來：村口是石匠家，中間是鼓架廣場，最上面是梯田和藥鋪。以前靠一面大鼓把雷引到山頂，鼓被搶走之後，雷就直接打進田裡。</p>
+    </article>
+    <article class="card">
+      <img loading="lazy" src="img/town-hotspring.webp" width="860" height="614" alt="暖泉村的全景" style="width:100%;height:auto;border-radius:8px;image-rendering:auto">
+      <h3>暖泉村<code>hotspring</code></h3>
+      <dl><dt>怎麼去</dt><dd>寒霜嶺往南</dd><dt>房子</dt><dd>澡堂、獵戶家、雪妞家</dd><dt>花燈</dt><dd>梅燈</dd></dl>
+      <p>房子圍著三池溫泉，熱水流成一條小溪往南，獵戶家躲在西邊的松林裡。溫泉現在結了冰，泉眼融開之後會變回冒著熱氣的水。</p>
+    </article>
+    <article class="card">
+      <img loading="lazy" src="img/town-poplar.webp" width="860" height="486" alt="胡楊驛的全景" style="width:100%;height:auto;border-radius:8px;image-rendering:auto">
+      <h3>胡楊驛<code>poplar</code></h3>
+      <dl><dt>怎麼去</dt><dd>蜃氣沙漠的東南，穿過岩壁的缺口</dd><dt>房子</dt><dd>駝隊客棧、茶館、民家</dd><dt>花燈</dt><dd>駝鈴燈</dd></dl>
+      <p>西邊是月牙形的湖，抱著一間小屋，要走木橋過去；東邊茶館和客棧連成一條市集街，有碗攤和掛毯，街尾圍著駱駝。</p>
+    </article>
+    <article class="card">
+      <img loading="lazy" src="img/town-bellwork.webp" width="860" height="655" alt="銅鈴坊的全景" style="width:100%;height:auto;border-radius:8px;image-rendering:auto">
+      <h3>銅鈴坊<code>bellwork</code></h3>
+      <dl><dt>怎麼去</dt><dd>千機城往南</dd><dt>房子</dt><dd>打鐵鋪、機關鋪、阿齒家</dd><dt>花燈</dt><dd>走馬燈</dd></dl>
+      <p>工匠的鎮，房子最多。一條會轉彎的水渠把鎮切成三塊，用橋連起來，街上走著上發條的小銅雞。廣場的大走馬燈三年前就不轉了。水渠可以釣魚。</p>
+    </article>
+    </div></section>
+  <section id="quests"><h2>支線：六鄉燈會<small>20 個任務，全部可以不做；進度在 Esc 選單的「任務」</small></h2>
+    <p>粗體是花燈和三個小寶物。撿到的任務物品不佔道具欄，任務也不會過期。</p>
+    <h3 class="group">雲來鎮</h3>
+    <table class="t q"><thead><tr><th>任務</th><th>誰</th><th>什麼時候</th><th>做什麼</th><th>獎勵</th></tr></thead><tbody>
+      <tr><td>廣場上的空燈架</td><td>土地公</td><td>打倒 1 隻魔王後</td><td>在迷霧竹林砍下 3 根發光的青竹，再跟雜貨鋪掌櫃買一疊燈紙（30 兩）</td><td><b>雲燈</b>、驛站</td></tr>
+      <tr><td>給姊姊的信</td><td>客棧老闆娘</td><td>打倒 1 隻魔王後</td><td>把信送到蘆灣村給灣嬸，再把回信帶回來</td><td>客棧以後免費</td></tr>
+      <tr><td>老搭檔</td><td>碗攤老闆</td><td>猜碗贏到 100 兩後</td><td>把半塊舊招牌帶回彈弓屋</td><td>40 兩、招牌掛回彈弓屋的牆上</td></tr>
+    </tbody></table>
+    <h3 class="group">蘆灣村</h3>
+    <table class="t q"><thead><tr><th>任務</th><th>誰</th><th>什麼時候</th><th>做什麼</th><th>獎勵</th></tr></thead><tbody>
+      <tr><td>新船下水</td><td>船匠</td><td>打倒 1 隻魔王後</td><td>3 塊船板漂在赤沙河的河中間，用伸縮棍或乾坤圈勾回來</td><td><b>魚燈</b>、驛站</td></tr>
+      <tr><td>想看大鯰魚</td><td>小漁童</td><td>隨時</td><td>釣一尾大鯰魚給他</td><td>40 兩</td></tr>
+      <tr><td>湯裡少一味</td><td>灣嬸</td><td>喝過一次魚湯後</td><td>到聽雷村找藥婆拿老薑</td><td>魚湯以後免費</td></tr>
+      <tr><td>三十年的賭約</td><td>老漁翁和阿爺</td><td>打倒鯰魚大王後</td><td>釣魚賽：一炷香的時間，比誰釣的魚加起來長</td><td>60 兩</td></tr>
+    </tbody></table>
+    <h3 class="group">聽雷村</h3>
+    <table class="t q"><thead><tr><th>任務</th><th>誰</th><th>什麼時候</th><th>做什麼</th><th>獎勵</th></tr></thead><tbody>
+      <tr><td>山頂的大鼓</td><td>石匠</td><td>打倒 6 隻魔王後</td><td>打倒雷鼓獸搶回大鼓，再找齊鳴雷山上的 3 根鼓釘</td><td><b>鼓燈</b>、驛站</td></tr>
+      <tr><td>跟著打鼓</td><td>小鼓</td><td>隨時</td><td>記鼓點：記住他打的順序，照著打一遍，越來越長</td><td>30 兩</td></tr>
+      <tr><td>三味藥</td><td>藥婆</td><td>打倒 3 隻魔王後</td><td>寒霜嶺的雪蓮、胡楊驛的沙棗、幽影沼澤的毒菇</td><td>藥鋪的泉水變便宜</td></tr>
+    </tbody></table>
+    <h3 class="group">暖泉村</h3>
+    <table class="t q"><thead><tr><th>任務</th><th>誰</th><th>什麼時候</th><th>做什麼</th><th>獎勵</th></tr></thead><tbody>
+      <tr><td>結冰的泉眼</td><td>泉娘</td><td>打倒 3 隻魔王後</td><td>用火葫蘆融開寒霜嶺上 3 口結冰的泉眼</td><td><b>梅燈</b>、澡堂開張、驛站</td></tr>
+      <tr><td>雪人的行頭</td><td>雪妞</td><td>打倒 3 隻魔王後</td><td>跟雲來鎮的老漁翁借斗笠、村民借紅蘿蔔、老闆娘借圍巾</td><td>30 兩、村口多一個打扮好的雪人</td></tr>
+      <tr><td>落單的狼崽</td><td>獵戶</td><td>打倒霜狼後</td><td>在寒霜嶺找到小狼，牠會跟在你後面，一路帶回村子</td><td><b>聚寶鈴</b></td></tr>
+    </tbody></table>
+    <h3 class="group">胡楊驛</h3>
+    <table class="t q"><thead><tr><th>任務</th><th>誰</th><th>什麼時候</th><th>做什麼</th><th>獎勵</th></tr></thead><tbody>
+      <tr><td>迷路的駝隊</td><td>駝隊長</td><td>打倒 5 隻魔王後</td><td>找到蜃氣沙漠裡的 3 隻駱駝：石頭圈、流沙中間、小廟旁</td><td><b>駝鈴燈</b>、驛站</td></tr>
+      <tr><td>猜碗</td><td>碗攤老闆</td><td>隨時</td><td>盯住蓋著豆子的那個碗。一局押 10 兩，猜中拿回 20 兩</td><td>最多贏 100 兩</td></tr>
+      <tr><td>妖怪誌</td><td>說書先生</td><td>隨時</td><td>打倒過 15、30、45 種妖怪，各來說一次</td><td><b>尋寶圖</b>、50 兩、「降妖大師」稱號</td></tr>
+    </tbody></table>
+    <h3 class="group">銅鈴坊</h3>
+    <table class="t q"><thead><tr><th>任務</th><th>誰</th><th>什麼時候</th><th>做什麼</th><th>獎勵</th></tr></thead><tbody>
+      <tr><td>不轉的走馬燈</td><td>巧姐</td><td>打倒 8 隻魔王後</td><td>打倒木甲將軍，再找齊千機城的 3 個齒輪</td><td><b>走馬燈</b>、驛站</td></tr>
+      <tr><td>阿齒的寵物</td><td>阿齒</td><td>打倒 8 隻魔王後</td><td>釣一尾銅機關魚送他</td><td>120 兩</td></tr>
+      <tr><td>最後一爐火</td><td>老鐵匠</td><td>打倒 8 隻魔王後</td><td>敲下赤焰谷的火銅、寒霜嶺的寒鐵、鳴雷山的雷石；再替他把新槌子交給船匠</td><td><b>兵器淬火</b></td></tr>
+    </tbody></table>
+    <h3 class="group">最後一個任務</h3>
+    <article class="card"><h3>六鄉燈會</h3><p>六盞花燈都掛上廣場、木甲將軍也打倒之後，找土地公。入夜，六個鎮的人都來到雲來鎮，花燈一盞一盞亮起來，大家把天燈放上天。</p>
+    <p>辦過燈會再去打幻天魔君，體力耗盡的那一刻，六盞花燈的光會把你扶起來一次，體力回復一半（每次挑戰一次）。結局也會多出燈會的畫面，還有每個人後來怎麼樣了。</p></article></section>
   <section id="others"><h2>其他角色<small>擋路的守衛，不是妖怪，打不壞</small></h2><div class="grid">
   <article class="card">
     <div class="pic"><img loading="lazy" src="img/others-d2c321e6e1.png" width="87" height="108" alt="守門石獸"></div>
@@ -1085,10 +1272,10 @@
   </article>
 </div>
   </section>
-  <section id="music"><h2>音樂<small>34 首，國樂冒險風格，全部原創；點曲名就能聽</small></h2>
-    <p>每一區的三首是一家：迷宮用該區旋律的陰暗版，魔王戰中間會唱回那一區的旋律。「雲來主題」貫穿標題、雲來鎮、天外雲宮、幻天魔君和結局。</p>
+  <section id="music"><h2>音樂<small>40 首，國樂冒險風格，全部原創；點曲名就能聽</small></h2>
+    <p>每一區的三首是一家：迷宮用該區旋律的陰暗版，魔王戰中間會唱回那一區的旋律。「雲來主題」貫穿標題、雲來鎮、天外雲宮、幻天魔君和結局。五座小鎮各有自己的旋律，到了燈會那一晚會接在一起唱。</p>
     <table class="t" style="margin:12px 0 14px"><thead><tr><th>狀態</th><th>什麼時候</th><th>音樂怎麼變</th></tr></thead><tbody>
-      <tr><td style="width:7em">晚上</td><td>雲來鎮和野外入夜之後（迷霧竹林沒有分）</td><td>打擊休息，換成編鐘；雲來鎮改由洞簫主奏，速度也慢下來</td></tr>
+      <tr><td style="width:7em">晚上</td><td>小鎮和野外入夜之後（迷霧竹林沒有分）</td><td>打擊休息，換成編鐘；雲來鎮改由洞簫主奏，速度也慢下來</td></tr>
       <tr><td>遇到妖怪</td><td>野外和迷宮裡，妖怪靠近或被打到；離開約 5 秒後恢復</td><td>加進低鼓、琵琶和低音胡琴</td></tr>
       <tr><td>發怒</td><td>魔王進入第 2 階段（多半是血剩一半）</td><td>變快，調子升高</td></tr>
       <tr><td>大招</td><td>魔王放大招，房間變成牠的異境時</td><td>再加上大鑼、連續的鼓和編鐘</td></tr>
@@ -1101,7 +1288,7 @@
     <p>聲音照東西實際怎麼發聲算出來：揮武器是風聲、打中是木頭和鼓皮、銅錢和劍是金屬、小曲用揚琴、琵琶和古箏，魔王出場和發怒用大鼓和大鑼。常出現的音效有兩三個版本輪流放，連續打的時候不會每一下都一樣。</p>
     <div id="sfx"></div>
   </section>
-  <section id="items"><h2>道具<small>主道具 13 種、寶物 7 種、迷宮裡用的 4 種、回復和消耗品 9 種</small></h2>
+  <section id="items"><h2>道具<small>主道具 13 種、寶物 10 種、迷宮裡用的 4 種、回復和消耗品 9 種</small></h2>
     <p class="legend">「怎麼拿」的綠色標籤是野外地區、藍色是迷宮。每座迷宮有兩樣大獎：半路的「寶物房」（房裡的妖怪全部打倒後出現寶箱）和最深處的魔王房（打倒魔王後出現寶箱）。主道具按 X 使用，在 Esc 選單的「道具」頁切換要裝哪一樣（左邊用方向鍵選圖示、按 Z 裝備，下方看說明，右邊是目前所在地的地圖）；寶物帶在身上就有效果，不用裝（風火輪按 C 衝刺）。</p>
     <h3 class="group" id="i-main">主道具<small>按 X 使用，依拿到的順序排</small></h3>
     <div class="grid">
@@ -1240,6 +1427,24 @@
       <dl><dt>怎麼拿</dt><dd>池塘和赤沙河平常就有的 8 種魚全部釣到後，老漁翁送的</dd></dl>
       <p>裝上之後魚比較好上鉤：稀有魚的機會變成 1.8 倍，可以拉竿的時間變成 1.5 倍，線也比較不容易斷。</p>
     </article>
+    <article class="card item">
+      <div class="pic"><img loading="lazy" src="img/items-08707533a4.png" width="60" height="60" alt="尋寶圖"></div>
+      <h3>尋寶圖<code>tmap</code></h3>
+      <dl><dt>怎麼拿</dt><dd><span class="tag">胡楊驛</span>把打倒過的 15 種妖怪說給說書先生聽</dd><dt>用法</dt><dd>在野外打開選單的「地圖」，按 ← →</dd></dl>
+      <p>看得到這一帶的地圖，還沒打開的寶箱會標上 ◆。只有野外和鎮上看得到，迷宮裡還是要找迷宮地圖。</p>
+    </article>
+    <article class="card item">
+      <div class="pic"><img loading="lazy" src="img/items-30fc22c70e.png" width="60" height="60" alt="聚寶鈴"></div>
+      <h3>聚寶鈴<code>tbell</code></h3>
+      <dl><dt>怎麼拿</dt><dd><span class="tag">暖泉村</span>把落單的小狼帶回去給獵戶</dd><dt>用法</dt><dd>自動</dd></dl>
+      <p>掉在附近的銅錢、紅心、法力珠會自己滾過來。</p>
+    </article>
+    <article class="card item">
+      <div class="pic"><img loading="lazy" src="img/items-9131abe4f9.png" width="60" height="60" alt="兵器淬火"></div>
+      <h3>兵器淬火<code>tforge</code></h3>
+      <dl><dt>怎麼拿</dt><dd><span class="tag">銅鈴坊</span>找齊火銅、寒鐵、雷石，請老鐵匠打最後一爐</dd><dt>用法</dt><dd>自動</dd></dl>
+      <p>集氣快 15%，刀光也變得更亮。打人的力道不變。</p>
+    </article>
     </div>
     <h3 class="group" id="i-dungeon">迷宮裡用的<small>每座迷宮各自一套，帶不出那座迷宮</small></h3>
     <div class="grid">
@@ -1354,7 +1559,7 @@
 <footer>圖和數字是從遊戲程式匯出的快照。之後改了角色、地形或迷宮，要重跑 adventure/tools 的 char_docs.sh、terrain_docs.sh、dun_docs.sh 才會更新；音樂直接讀遊戲的曲譜，會自動跟著變。</footer>
 <div id="player" hidden><div><b id="pn"></b><div class="st" id="ps"></div><span class="now" id="pt" aria-live="off"></span><label>音量 <input id="pv" type="range" min="0" max="100" value="80"></label><button class="mb" id="px">停止</button><div class="bar"><i id="pb"></i></div></div></div>
 <script>window.G = {};</script>
-<script src="../adventure/src/orch.js"></script><script src="../adventure/src/scores.js"></script><script src="../adventure/src/scores_world.js"></script>
+<script src="../adventure/src/orch.js"></script><script src="../adventure/src/scores.js"></script><script src="../adventure/src/scores_world.js"></script><script src="../adventure/src/scores_town.js"></script>
 <script>G.audio = () => null;</script><script src="../adventure/src/sounds.js"></script>
 <script>
 // 音樂試聽：曲名、長度、樂器都直接讀遊戲的曲譜（adventure/src/scores*.js），播放用遊戲的樂團（orch.js）
@@ -1379,6 +1584,7 @@
   }
   const card = t => { const c = el('article', id('songs'), { className: 'card' }); el('h3', c, { textContent: t }); return c; };
   for (const [n, ...L] of REG) { const c = card(n); L.forEach((k, i) => song(c, ['區域', '迷宮', '魔王'][i], k)); }
+  { const c = card('小鎮'); [['蘆灣村', 'reedbay'], ['聽雷村', 'drumvil'], ['暖泉村', 'hotspring'], ['胡楊驛', 'poplar'], ['銅鈴坊', 'bellwork'], ['燈會', 'festival']].forEach(q => song(c, ...q)); }
   { const c = card('其他'); song(c, '開場', 'title'); song(c, '勝利', 'victory'); song(c, '結局', 'ending'); }
   // 音效：[分類, { 名字: 說明 }]，名字跟 adventure/src/sounds.js 一樣
   const SFX = [

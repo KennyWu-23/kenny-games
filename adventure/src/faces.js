@@ -396,7 +396,8 @@
   // G.face(誰, { blink, talk })：畫好的圖會留著，第二次直接拿。hd = 3：一個遊戲單位 3 點
   const store = {}, big = {};
   G.face = function (key, S) { S = S || {}; const k = key + (S.blink ? 1 : 0) + (S.talk ? 1 : 0); if (!store[k]) { const E = new Easel(); F[key](E, S); store[k] = G.hd(E.done(), 3); } return store[k]; };
-  G.faceKeys = Object.keys(F); G.FACE = { W, H, FRAME };
+  G.faceKeys = Object.keys(F); G.FACE = { W, H, FRAME }; const BASE = G.faceKeys;
+  G.faceKit = { F, C, ramp, lock, el, st, eye, happy, nose, mouth, head, blush, strands, lash, mouthC }; // faces2.js 接著加各地小鎮的人
   // 照螢幕的倍率先放大成整數倍（一點還是方方的），再縮到剛好的大小，點才不會忽大忽小；s 是畫布上一個遊戲單位幾個像素
   function scaled(key, S, s) {
     const n = Math.max(1, Math.ceil(s / 3 - 0.01)); if (n === 1) return G.face(key, S); const k = key + (S.blink ? 1 : 0) + (S.talk ? 1 : 0), b = big[k]; if (b && b.n === n) return b;
@@ -417,5 +418,5 @@
     frame(x2, x, y, a); x2.save(); x2.imageSmoothingEnabled = true; x2.imageSmoothingQuality = 'high'; x2.drawImage(scaled(key, {}, s), 3 / 3, 8 / 3, 164 / 3, 164 / 3, x + 0.5, y + 0.5, a - 1, a - 1); x2.restore(); border(x2, x, y, a);
   };
   // 開場時趁空檔一張一張先畫好，第一次講話才不會頓一下
-  G.warmFaces = function () { const L = []; for (const S of [{}, { talk: 1 }, { blink: 1 }]) for (const k in F) L.push([k, S]); const idle = window.requestIdleCallback || (f => setTimeout(f, 60)), go = () => { const q = L.shift(); if (!q) return; G.face(...q); setTimeout(() => idle(go), 120); }; setTimeout(() => idle(go), 600); };
+  G.warmFaces = function (keys) { const L = []; for (const S of [{}, { talk: 1 }, { blink: 1 }]) for (const k of keys || BASE) if (F[k] && !store[k + (S.blink ? 1 : 0) + (S.talk ? 1 : 0)]) L.push([k, S]); const idle = window.requestIdleCallback || (f => setTimeout(f, 60)), go = () => { const q = L.shift(); if (!q) return; G.face(...q); setTimeout(() => idle(go), 120); }; setTimeout(() => idle(go), 600); };
 })();

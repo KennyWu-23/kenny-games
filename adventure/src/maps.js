@@ -57,8 +57,8 @@
   // 幽影沼澤的妖怪（一樣在建地圖時把格子清空；遊魂飄在毒沼上也沒關係）
   const SWAMP_FOES = [['frog', 5, 9], ['leech', 20, 8], ['frog', 27, 11], ['frog', 35, 16], ['mud', 6, 20], ['leech', 19, 22], ['mud', 36, 12], ['mud', 33, 27], ['shroom', 3, 5], ['shroom', 25, 9], ['shroom', 16, 4], ['shroom', 37, 17], ['ghost', 30, 17], ['leech', 11, 20]];
   // 千機城的妖怪（一樣在建地圖時把格子清空）：木人、機關弩、滾輪（第 4 個值是滾的方向：h 左右、v 上下）
-  const MECH_FOES = [['puppet', 27, 11], ['puppet', 16, 17], ['puppet', 6, 17], ['puppet', 33, 20], ['puppet', 30, 25], ['xbow', 14, 7], ['xbow', 27, 22], ['marionette', 4, 10], ['marionette', 36, 17],
-    ['roller', 18, 11, 'h'], ['roller', 31, 13, 'v'], ['marionette', 11, 22], ['roller', 34, 27, 'h']];
+  const MECH_FOES = [['puppet', 27, 11], ['puppet', 16, 17], ['puppet', 6, 17], ['puppet', 33, 20], ['puppet', 13, 20], ['xbow', 14, 7], ['xbow', 27, 22], ['marionette', 4, 10], ['marionette', 36, 17],
+    ['roller', 18, 11, 'h'], ['roller', 31, 13, 'v'], ['marionette', 11, 22], ['roller', 34, 26, 'v']];
 
   // ── 魚種（釣魚系統）──
   // spot：在哪種水域出現（地圖的 fishSpot）；w：出現權重；val：賣價（0 = 賣不掉）；size：長度範圍（公分）
@@ -84,6 +84,19 @@
   };
   G.fishSpots = { pond: '雲來鎮池塘', river: '赤沙河', frost: '寒霜嶺的寒潭', canal: '千機城的水道' };
 
+  // 小鎮用的：keep 先佔住不長樹的地方，grow 灑樹再換回草地，room 蓋一間室內（20×12，門口固定在 (10,10)）
+  const keep = (m, L) => L.forEach(([x, y, w, h]) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if (m.g[j] && m.g[j][i] === '.') m.put(i, j, ','); });
+  const grow = (m, L) => { L.forEach(q => m.scatter(...q)); m.g.forEach(r => r.forEach((c, i) => { if (c === ',') r[i] = '.'; })); return m; };
+  // path：沿著幾個點畫一條 w 格寬的路（斜的也行，只蓋在空地上）；blob：邊緣彎彎的一塊（湖、廣場）；house：nR 排屋頂＋2 排牆，door 是門在第幾格（不寫就是不開門的倉房）
+  const path = (m, c, w, L) => { for (let k = 1; k < L.length; k++) { const [x0, y0] = L[k - 1], [x1, y1] = L[k], n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1); for (let i = 0; i <= n; i++) { const X = Math.round(x0 + (x1 - x0) * i / n), Y = Math.round(y0 + (y1 - y0) * i / n), pY = i ? Math.round(y0 + (y1 - y0) * (i - 1) / n) : Y; if (w === 1 && pY !== Y && x0 !== x1 && '.,'.includes(m.g[pY][X])) m.put(X, pY, c); for (let b = 0; b < w; b++) for (let a = 0; a < w; a++) if (m.g[Y + b] && '.,TE#bo'.includes(m.g[Y + b][X + a]) && (X + a > 0 && X + a < m.w - 1 && Y + b > 0 && Y + b < m.h - 1 || k === 1 && i === 0 || k === L.length - 1 && i === n)) m.put(X + a, Y + b, c); } } return m; };
+  const blob = (m, c, cx, cy, rx, ry, s = 0) => { for (let y = 1; y < m.h - 1; y++) for (let x = 1; x < m.w - 1; x++) { const u = (x + 0.5 - cx) / rx, v = (y + 0.5 - cy) / ry, a = Math.atan2(v, u); if (Math.hypot(u, v) < 1 + 0.06 * Math.sin(a * 3 + s) + 0.04 * Math.sin(a * 5 + s * 2)) m.put(x, y, c); } return m; };
+  const house = (m, x, y, w, nR, door) => { m.rect(x, y, w, nR, 'R').rect(x, y + nR, w, 2, 'H'); if (door != null) m.put(x + door, y + nR + 1, 'D'); return m; };
+  const room = (name, to, tx, ty, fn, decor, ents) => ({ name, theme: 'shop', indoor: true, build() { const m = M(20, 12, 'F').frame('W').rect(1, 1, 18, 2, 'W'); fn(m); return m.put(10, 10, '^'); }, decor, ents, exits: [{ x: 10, y: 10, w: 1, h: 1, to, tx, ty, dir: 0 }] });
+  // 支線「六鄉燈會」：東西出不出現看任務做到哪（quests.js 記在 flags：s_代號 1＝進行中、2＝完成）
+  const on = id => f => f['s_' + id] === 1, done = id => f => f['s_' + id] === 2, not = fn => f => !fn(f), and = (...a) => f => a.every(q => q(f)), flag = k => f => !!f[k];
+  // 物品：武器打得到的（gather）和撿得到的（qpick）；拿到就記在 flags
+  const gather = (k, id, x, y, q, when) => ({ type: 'gather', k, id, x, y, q, when });
+
   G.maps = {
     // ── 樞紐：雲來鎮 ──
     hub: {
@@ -93,34 +106,40 @@
         m.rect(1, 14, 39, 2, '_').rect(19, 6, 2, 24, '_').rect(18, 2, 4, 4, '_');            // 北邊的盡頭：登雲台
         m.rect(15, 11, 10, 8, 'P').put(16, 12, 'Y').put(23, 12, 'Y').put(16, 17, 'Y').put(23, 17, 'Y');
         m.put(14, 13, 'L').put(25, 13, 'L').put(14, 16, 'L').put(25, 16, 'L');
-        // 彈弓屋（左上）與民宅（右上）
-        m.rect(4, 3, 7, 3, 'R').rect(4, 6, 7, 2, 'H').put(7, 7, 'D').rect(7, 8, 1, 6, '_');
-        m.rect(28, 3, 7, 3, 'R').rect(28, 6, 7, 2, 'H').rect(27, 8, 9, 1, 'f');
-        m.rect(28, 19, 6, 4, '~');
+        house(m, 8, 3, 6, 2, 2); path(m, '_', 1, [[10, 7], [10, 9], [8, 11], [8, 13]]);                  // 彈弓屋：小小一間，縮在廣場後面的坡上
+        house(m, 31, 2, 5, 2); m.rect(30, 6, 7, 1, 'f');                                             // 民宅（不開門）
+        house(m, 29, 8, 7, 2, 3); m.rect(32, 12, 1, 2, '_');                                         // 雜貨鋪：就開在大街邊
+        blob(m, '~', 30.5, 21, 4.6, 2.9, 1);                                                          // 池塘
+        house(m, 2, 17, 10, 3, 6);                                                               // 客棧：全鎮最大的一間
         // 南邊的崖壁與石獅
         m.rect(1, 25, 38, 2, '#').put(19, 25, '_').put(20, 25, '_').put(19, 26, 'X').put(20, 26, 'X');
         m.scatter('T', 26, 101).scatter('b', 30, 202).scatter('o', 6, 303);
-        m.put(0, 14, '_').put(0, 15, '_');                                          // 往西到蜃氣沙漠的路口
-        m.put(31, 7, 'D').rect(31, 8, 1, 6, '_');                                    // 東北的民宅改成雜貨鋪：開一扇門、鋪一條小路到大路
-        m.rect(3, 18, 7, 3, 'R').rect(3, 21, 7, 2, 'H').put(6, 22, 'D').rect(2, 17, 9, 1, '.').rect(6, 23, 13, 1, '_'); // 西南的客棧
+        m.put(28, 13, '.').put(0, 14, '_').put(0, 15, '_');                         // 往西到蜃氣沙漠的路口
+        m.rect(12, 9, 7, 2, '.').rect(21, 9, 6, 2, '.').rect(21, 20, 5, 3, '.').rect(12, 16, 2, 6, '.').rect(3, 22, 9, 2, '.').rect(12, 11, 3, 2, '.').rect(25, 11, 3, 2, '.').rect(29, 12, 3, 1, '.').rect(33, 12, 3, 1, '.'); path(m, '_', 1, [[8, 22], [11, 23], [18, 23]]); // 廣場北邊六座花燈架、南邊的驛站、池塘邊，客棧和雜貨鋪門口；客棧的小路接到南邊的大路
         return m;
       },
       ents: [
         { type: 'npc', id: 'tudi', spr: 'elder', x: 21, y: 13 },
         { type: 'altar', x: 17.5, y: 13 },
         { type: 'board', x: 21, y: 16 },                                    // 任務告示牌：懸賞打倒各地的妖怪                                  // 鎮雲珠的供台：拿回幾片碎片，珠子就亮幾瓣
-        { type: 'npc', id: 'villager', spr: 'villager', x: 11, y: 16 },
-        { type: 'npc', id: 'fisher', spr: 'fisher', x: 27, y: 20 },
-        { type: 'sign', x: 18, y: 16, text: ['【雲來鎮方位圖】', '東：迷霧竹林　　南：赤沙河　　西：蜃氣沙漠', '北：登雲台　　西北：彈弓屋　　東南：釣魚池', '東北：雜貨鋪（紅色、綠色泉水）　　西南：客棧（住一晚、記錄進度）'] },
-        { type: 'cloudpad', x: 19.5, y: 4, to: 'skyway', tx: 19, ty: 25, dir: 1 }
+        { type: 'npc', id: 'villager', spr: 'villager', x: 13, y: 17 },
+        { type: 'npc', id: 'fisher', spr: 'fisher', x: 25, y: 20 },
+        { type: 'sign', x: 18, y: 16, text: ['【雲來鎮方位圖】', '東：迷霧竹林　　南：赤沙河　　西：蜃氣沙漠', '北：登雲台　　西北：彈弓屋　　東南：釣魚池', '大街東邊：雜貨鋪（紅色、綠色泉水）', '西南：客棧（住一晚、記錄進度）'] },
+        { type: 'cloudpad', x: 19.5, y: 4, to: 'skyway', tx: 19, ty: 25, dir: 1 },
+        ...[13, 15, 17, 22, 24, 26].map((x, i) => ({ type: 'lampstand', x, y: 10, n: i })),                      // 廣場北邊的六座花燈架
+        { type: 'station', x: 22, y: 21 },
+        { type: 'npc', id: 'grandpa', spr: 'grandpa', x: 25, y: 22, when: done('wager') },                          // 賭約了結之後，兩個老人家天天一起釣魚
+        { type: 'npc', id: 'guestreed', spr: 'guestreed', x: 16, y: 14, when: done('lampReed') }, { type: 'npc', id: 'guestthunder', spr: 'guestthunder', x: 23, y: 14, when: done('lampThunder') },
+        { type: 'npc', id: 'guestspring', spr: 'guestspring', x: 17, y: 18, when: done('lampSpring') }, { type: 'npc', id: 'guestpoplar', spr: 'guestpoplar', x: 24, y: 18, when: done('lampPoplar') },
+        { type: 'npc', id: 'guestbell', spr: 'guestbell', x: 28, y: 13, when: done('lampBell') }
       ],
       exits: [
         { x: 39, y: 14, w: 1, h: 2, to: 'forest', tx: 1, ty: 13, dir: 3 },
         { x: 0, y: 14, w: 1, h: 2, to: 'desert', tx: 38, ty: 14, dir: 2 },
         { x: 19, y: 29, w: 2, h: 1, to: 'river', tx: 19, ty: 1, dir: 0 },
-        { x: 7, y: 7, w: 1, h: 1, to: 'shop', tx: 10, ty: 9, dir: 1 },
-        { x: 31, y: 7, w: 1, h: 1, to: 'store', tx: 10, ty: 9, dir: 1 },
-        { x: 6, y: 22, w: 1, h: 1, to: 'inn', tx: 10, ty: 9, dir: 1 }
+        { x: 10, y: 6, w: 1, h: 1, to: 'shop', tx: 10, ty: 9, dir: 1 },
+        { x: 32, y: 11, w: 1, h: 1, to: 'store', tx: 10, ty: 9, dir: 1 },
+        { x: 8, y: 21, w: 1, h: 1, to: 'inn', tx: 10, ty: 9, dir: 1 }
       ]
     },
 
@@ -135,6 +154,7 @@
         m.rect(30, 18, 8, 4, 'b').rect(29, 22, 10, 1, '_').rect(29, 15, 2, 7, '_');
         m.rect(30, 13, 14, 2, '_').put(41, 12, '.');                                     // 往東到幽影沼澤的路
         m.rect(37, 1, 1, 6, 'B').rect(37, 6, 6, 1, 'B').rect(38, 1, 5, 5, '.').put(40, 6, 'M').rect(38, 7, 4, 1, '.'); // 東北：竹叢圍住的小空地，入口被陰氣擋住（後期：長明燈）
+        for (const [x, y] of [[16, 9], [6, 19], [35, 25]]) m.rect(x - 1, y, 3, 2, '.'); m.rect(16, 11, 1, 2, '.').rect(6, 15, 1, 4, '.').rect(35, 23, 1, 2, '.'); // 會發光的青竹長在這三個地方，留一條小路走得到
         return m;
       },
       hidden: [{ x: 34, y: 21, to: 'S' }],
@@ -149,7 +169,8 @@
         { type: 'ghost', x: 26, y: 20 }, { type: 'bee', x: 40, y: 16 }, { type: 'bee', x: 14, y: 6 },
         { type: 'hopper', x: 8, y: 9 }, { type: 'hopper', x: 16, y: 22 }, { type: 'mole', x: 23, y: 17 }, { type: 'mole', x: 11, y: 17 },
         { type: 'archer', x: 20, y: 21 }, { type: 'archer', x: 41, y: 23 },
-        { type: 'mistghost', x: 10, y: 21 }, { type: 'mistghost', x: 31, y: 5 }   // 霧鬼：藏在霧裡
+        { type: 'mistghost', x: 10, y: 21 }, { type: 'mistghost', x: 31, y: 5 },  // 霧鬼：藏在霧裡
+        ...[[16, 9], [6, 19], [35, 25]].map(([x, y], i) => gather('glowBamboo', 'g_bam' + i, x, y, 'lampHub', on('lampHub')))
       ],
       exits: [
         { x: 0, y: 13, w: 1, h: 2, to: 'hub', tx: 38, ty: 14, dir: 2 },
@@ -320,8 +341,8 @@
       // 後牆是靶場（燈籠靶在銅桿上左右跑），紅繩欄杆隔開射擊區；左邊彈弓架、彈丸桶、長椅，右邊老闆的櫃台、賞品櫃、價目牌
       build() { return M(20, 12, 'F').frame('W').rect(1, 1, 18, 2, 'W').rect(1, 4, 18, 1, '+').rect(1, 5, 2, 1, '+').rect(17, 5, 2, 1, '+').rect(15, 6, 3, 1, 'c').put(14, 7, '+').put(1, 7, '+').rect(2, 8, 2, 1, '+').put(1, 9, '+').put(18, 9, '+').put(10, 10, '^'); },
       decor: [['gallery', 1, 1], ['runner', 9, 5], ['railing', 3, 4], ['slingRack', 1, 5], ['prizeCab', 17, 5], ['priceBoard', 14, 7], ['barrel', 1, 7], ['bench', 2, 8], ['plant', 1, 9], ['plant', 18, 9]],
-      ents: [{ type: 'npc', id: 'owner', spr: 'owner', x: 16, y: 7 }],
-      exits: [{ x: 10, y: 10, w: 1, h: 1, to: 'hub', tx: 7, ty: 8, dir: 0 }]
+      ents: [{ type: 'npc', id: 'owner', spr: 'owner', x: 16, y: 7 }, { type: 'prop', k: 'oldSign', x: 11, y: 2, when: done('oldpal') }], // 「老搭檔」的招牌掛回來了
+      exits: [{ x: 10, y: 10, w: 1, h: 1, to: 'hub', tx: 10, ty: 7, dir: 0 }]
     },
 
     store: {
@@ -330,7 +351,7 @@
       build() { return M(20, 12, 'F').frame('W').rect(1, 1, 18, 2, 'W').rect(1, 3, 5, 2, '+').rect(15, 3, 4, 2, '+').rect(6, 4, 9, 1, ')').rect(2, 7, 2, 1, '+').put(17, 7, '+').put(1, 9, '+').put(18, 9, '+').put(10, 10, '^'); },
       decor: [['storeWall', 1, 1], ['storeRug', 7, 6], ['herbCabinet', 1, 4], ['sacks', 4, 4], ['clothRack', 15, 4], ['jarShelf', 17, 4], ['storeCounter', 6, 4], ['basketTable', 2, 7], ['umbrellaJar', 17, 7], ['plant', 1, 9], ['plant', 18, 9]],
       ents: [{ type: 'npc', id: 'merchant', spr: 'merchant', x: 10, y: 3 }, { type: 'pot', x: 5, y: 8 }, { type: 'pot', x: 14, y: 8 }],
-      exits: [{ x: 10, y: 10, w: 1, h: 1, to: 'hub', tx: 31, ty: 8, dir: 0 }]
+      exits: [{ x: 10, y: 10, w: 1, h: 1, to: 'hub', tx: 32, ty: 12, dir: 0 }]
     },
     inn: {
       name: '客棧', theme: 'shop', indoor: true,
@@ -338,7 +359,7 @@
       build() { return M(20, 12, 'F').frame('W').rect(1, 1, 18, 2, 'W').rect(1, 3, 6, 2, '+').rect(14, 3, 5, 2, '+').rect(7, 4, 7, 1, ')').rect(2, 7, 3, 1, '+').rect(15, 7, 3, 1, '+').put(1, 9, '+').put(18, 9, '+').put(10, 10, '^'); },
       decor: [['innWall', 1, 1], ['innRug', 9, 5], ['wineJars', 1, 4], ['wineJars', 4, 4], ['stairs', 14, 4], ['innCounter', 7, 4], ['diningTable', 2, 7], ['diningTable', 15, 7], ['plant', 1, 9], ['plant', 18, 9]],
       ents: [{ type: 'npc', id: 'innkeeper', spr: 'innkeeper', x: 10, y: 3 }],
-      exits: [{ x: 10, y: 10, w: 1, h: 1, to: 'hub', tx: 6, ty: 23, dir: 0 }]
+      exits: [{ x: 10, y: 10, w: 1, h: 1, to: 'hub', tx: 8, ty: 22, dir: 0 }]
     },
 
     // ── 南：赤沙河 ──
@@ -380,46 +401,49 @@
         { type: 'bargate', x: 30, y: 12, from: 's', msg: '從島上拉開了木橋的門閂！以後從北岸就能直接走上小島了。' },
         { type: 'sign', x: 17, y: 26, text: ['【赤沙河】　往南：蘆灣村', '河心的小島底下，據說有一座河伯的水府。', '最近水府裡的鯰魚大王作怪，連河水都染紅了。'] },
         { type: 'sign', x: 4, y: 20, text: ['【往西：赤焰谷】', '谷裡到處是熔岩，小心別踩進去。'] },
+        ...[[4, 14], [16, 14], [37, 14]].map(([x, y], i) => ({ type: 'plank', id: 'g_plank' + i, x, y, q: 'lampReed', when: on('lampReed') })), // 漂在河中間的船板：伸縮棍才勾得到
         { type: 'sign', x: 34, y: 19, text: ['【往東：荒墳坡】', '路被幾顆石頭堵住了……', '這幾顆石頭陰森森的，好像在發著微光。'] }
       ],
       exits: [
         { x: 19, y: 0, w: 2, h: 1, to: 'hub', tx: 19, ty: 28, dir: 1 },
         { x: 39, y: 20, w: 1, h: 2, to: 'grave', tx: 1, ty: 14, dir: 3 },
         { x: 0, y: 21, w: 1, h: 2, to: 'valley', tx: 38, ty: 21, dir: 2 },
-        { x: 18, y: 29, w: 2, h: 1, to: 'reedbay', tx: 19, ty: 1, dir: 0 },
+        { x: 18, y: 29, w: 2, h: 1, to: 'reedbay', tx: 9, ty: 1, dir: 0 },
         { x: 32, y: 13, w: 1, h: 1, to: 'palace', tx: 30, ty: 32, dir: 1, tile: 'S' }
       ]
     },
 
     // ── 小鎮：蘆灣村（赤沙河南邊的漁村）──
-    // 一條街三間藍瓦房：魚湯鋪、船作坊、漁家；南邊是河灣，碼頭旁停著烏篷船。沒有妖怪，碼頭上可以釣魚
+    // 路沿著河灣彎一圈：魚湯鋪在灣頂、船作坊在西岸，漁家蓋在水上，一條長棧道走過去，盡頭是碼頭。沒有妖怪，碼頭上可以釣魚
     reedbay: {
       name: '蘆灣村', theme: 'redriver', town: true, roof: 'sea', fishSpot: 'river',
       build() {
-        const m = M(40, 27, '.').frame('T');
-        m.rect(19, 0, 2, 19, '_').rect(4, 10, 32, 2, '_');                                    // 北邊進村的路、村裡的街
-        m.rect(5, 4, 7, 2, 'R').rect(5, 6, 7, 2, 'H').put(8, 7, 'D').rect(8, 8, 1, 2, '_');     // 魚湯鋪
-        m.rect(27, 4, 8, 2, 'R').rect(27, 6, 8, 2, 'H').put(30, 7, 'D').rect(30, 8, 1, 2, '_'); // 船作坊
-        m.rect(5, 13, 5, 2, 'R').rect(5, 15, 5, 2, 'H').put(7, 16, 'D').rect(7, 17, 13, 1, '_'); // 漁家
-        m.rect(1, 19, 38, 8, '~').rect(1, 18, 5, 1, '~').rect(26, 18, 13, 1, '~').rect(31, 17, 8, 1, '~').rect(35, 16, 4, 1, '~'); // 河灣
-        m.rect(19, 19, 2, 5, '=').rect(17, 23, 6, 1, '=');                                     // 碼頭
-        m.put(17, 9, 'L').put(22, 9, 'L').put(17, 17, 'L').put(22, 17, 'L');
-        m.rect(12, 14, 3, 1, '"').rect(24, 13, 4, 1, '"').rect(14, 7, 2, 1, '"').rect(30, 13, 2, 1, '"').put(23, 17, '"').put(4, 8, '"').put(12, 8, '"'); // 曬網架、船台、曬魚架、魚簍底下
-        const keep = [[13, 6, 5, 4], [11, 12, 5, 6], [22, 12, 7, 5], [29, 12, 4, 4], [4, 8, 9, 2], [26, 8, 10, 2], [15, 12, 9, 7], [15, 7, 10, 3], [21, 2, 4, 5]]; keep.forEach(([x, y, w, h]) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if (m.g[j][i] === '.') m.put(i, j, ','); }); // 房子和擺設前面先佔住，不長樹
-        m.scatter('T', 13, 1207).scatter('b', 12, 1308).scatter('o', 3, 1409); m.g.forEach(r => r.forEach((c, i) => { if (c === ',') r[i] = '.'; }));
-        return m;
+        const m = M(44, 28, '.').frame('T');
+        blob(m, '~', 28, 21, 15, 9.4, 2); m.rect(16, 24, 28, 4, '~').rect(37, 16, 7, 12, '~').rect(37, 14, 7, 2, '~').rect(14, 26, 2, 2, '~');   // 河灣
+        house(m, 17, 3, 8, 2, 3); house(m, 3, 11, 7, 3, 4);                                            // 魚湯鋪、船作坊（屋頂特別深）
+        m.rect(25, 10, 2, 13, '=').rect(27, 12, 7, 7, '=').rect(23, 22, 6, 2, '='); house(m, 28, 13, 5, 2, 2); // 棧道、水上的漁家、盡頭的碼頭
+        path(m, '_', 2, [[9, 0], [9, 4], [11, 8], [18, 8], [27, 8], [34, 9], [38, 11]]); path(m, '_', 1, [[20, 7], [20, 8]]); // 進村的路，沿著河灣往東
+        path(m, '_', 2, [[11, 8], [12, 12], [11, 17], [13, 20]]); path(m, '_', 1, [[7, 16], [11, 17]]);     // 往西岸的小路
+        m.put(24, 10, 'L').put(27, 10, 'L').put(9, 17, 'L').put(14, 7, 'L').put(35, 8, 'L');
+        m.rect(7, 21, 4, 1, '"').rect(29, 6, 3, 1, '"').rect(34, 6, 2, 1, '"').rect(14, 13, 2, 1, '"').put(26, 6, '"').put(28, 10, '"').rect(3, 19, 2, 1, '"'); // 船台、曬網架、曬魚架、魚簍底下
+        keep(m, [[2, 16, 12, 9], [15, 7, 24, 4], [26, 4, 12, 5], [10, 9, 6, 9], [8, 1, 6, 8], [20, 10, 6, 3], [13, 4, 4, 4]]);
+        return grow(m, [['T', 15, 1207], ['b', 12, 1308], ['o', 4, 1409]]);
       },
-      decor: [['netRack', 12, 14], ['slipway', 24, 13], ['fishRack', 14, 7], ['creels', 12, 8], ['fishRack', 30, 13], ['creels', 23, 17], ['awningBoat', 22, 21], ['skiff', 12, 21], ['skiff', 31, 20], ['bollard', 17, 23], ['bollard', 22, 23]],
+      decor: [['lumber', 3, 19], ['netRack', 29, 6], ['fishRack', 34, 6], ['creels', 26, 6], ['fishRack', 14, 13], ['creels', 28, 10], ['awningBoat', 30, 21], ['skiff', 18, 19], ['skiff', 36, 18], ['bollard', 23, 23], ['bollard', 28, 23]],
       ents: [
-        { type: 'npc', id: 'boatwright', spr: 'boatwright', x: 27, y: 15 },
-        { type: 'npc', id: 'fishkid', spr: 'fishkid', x: 18, y: 18 },
-        { type: 'sign', x: 22, y: 3, text: ['【蘆灣村】', '村裡：魚湯鋪（西）　船作坊（東）　碼頭（南）', '往北：赤沙河、雲來鎮'] }
+        { type: 'npc', id: 'boatwright', spr: 'boatwright', x: 11, y: 22 },
+        { type: 'npc', id: 'fishkid', spr: 'fishkid', x: 22, y: 10 },
+        { type: 'npc', id: 'grandpa', spr: 'grandpa', x: 24, y: 22, when: and(flag('boss_palace'), not(done('wager'))) },     // 阿爺：河裡太平了才回村
+        { type: 'prop', k: 'slipway', x: 7, y: 21, when: not(done('lampReed')) }, { type: 'prop', k: 'lumber', x: 7, y: 21, when: done('lampReed') }, { type: 'prop', k: 'lumber', x: 9, y: 21, when: done('lampReed') },
+        { type: 'prop', k: 'newBoat', x: 20, y: 23, when: done('lampReed') },                                                  // 新船下了水，停在碼頭邊
+        { type: 'station', x: 13, y: 7 },
+        { type: 'sign', x: 12, y: 3, text: ['【蘆灣村】', '沿著河灣往東：魚湯鋪、水上的漁家、碼頭', '往西岸：船作坊　　往北：赤沙河、雲來鎮'] }
       ],
       exits: [
-        { x: 19, y: 0, w: 2, h: 1, to: 'river', tx: 18, ty: 28, dir: 1 },
-        { x: 8, y: 7, w: 1, h: 1, to: 'rb_soup', tx: 10, ty: 9, dir: 1 },
-        { x: 30, y: 7, w: 1, h: 1, to: 'rb_boat', tx: 10, ty: 9, dir: 1 },
-        { x: 7, y: 16, w: 1, h: 1, to: 'rb_home', tx: 10, ty: 9, dir: 1 }
+        { x: 9, y: 0, w: 2, h: 1, to: 'river', tx: 18, ty: 28, dir: 1 },
+        { x: 20, y: 6, w: 1, h: 1, to: 'rb_soup', tx: 10, ty: 9, dir: 1 },
+        { x: 7, y: 15, w: 1, h: 1, to: 'rb_boat', tx: 10, ty: 9, dir: 1 },
+        { x: 30, y: 16, w: 1, h: 1, to: 'rb_home', tx: 10, ty: 9, dir: 1 }
       ]
     },
     rb_soup: {
@@ -428,22 +452,185 @@
       build() { return M(20, 12, 'F').frame('W').rect(1, 1, 18, 2, 'W').rect(1, 3, 6, 2, '+').rect(7, 4, 6, 1, ')').rect(15, 3, 4, 2, '+').rect(2, 7, 3, 1, '+').rect(15, 7, 3, 1, '+').put(1, 9, '+').put(18, 9, '+').put(10, 10, '^'); },
       decor: [['soupWall', 1, 1], ['stove', 1, 4], ['sacks', 5, 4], ['soupCounter', 7, 4], ['jarShelf', 15, 4], ['jarShelf', 17, 4], ['diningTable', 2, 7], ['diningTable', 15, 7], ['plant', 1, 9], ['plant', 18, 9]],
       ents: [{ type: 'npc', id: 'soupaunt', spr: 'soupaunt', x: 9, y: 3 }],
-      exits: [{ x: 10, y: 10, w: 1, h: 1, to: 'reedbay', tx: 8, ty: 8, dir: 0 }]
+      exits: [{ x: 10, y: 10, w: 1, h: 1, to: 'reedbay', tx: 20, ty: 7, dir: 0 }]
     },
     rb_boat: {
       name: '船作坊', theme: 'shop', indoor: true,
       build() { return M(20, 12, 'F').frame('W').rect(1, 1, 18, 2, 'W').rect(1, 4, 4, 1, '+').rect(15, 4, 4, 1, '+').rect(3, 7, 3, 1, '+').rect(13, 7, 4, 1, '+').put(10, 10, '^'); },
       decor: [['boatWall', 1, 1], ['lumber', 1, 4], ['lumber', 3, 4], ['lumber', 15, 4], ['lumber', 17, 4], ['workbench', 3, 7], ['slipway', 13, 7]],
       ents: [{ type: 'pot', x: 18, y: 9 }, { type: 'pot', x: 1, y: 9 }],
-      exits: [{ x: 10, y: 10, w: 1, h: 1, to: 'reedbay', tx: 30, ty: 8, dir: 0 }]
+      exits: [{ x: 10, y: 10, w: 1, h: 1, to: 'reedbay', tx: 7, ty: 16, dir: 0 }]
     },
     rb_home: {
       name: '漁家', theme: 'shop', indoor: true,
       build() { return M(20, 12, 'F').frame('W').rect(1, 1, 18, 2, 'W').rect(1, 4, 3, 1, '+').rect(5, 4, 3, 1, '+').rect(15, 4, 4, 1, '+').rect(8, 7, 3, 1, '+').put(18, 9, '+').put(10, 10, '^'); },
       decor: [['homeWall', 1, 1], ['bed', 1, 4], ['bed', 5, 4], ['jarShelf', 15, 4], ['sacks', 17, 4], ['diningTable', 8, 7], ['plant', 18, 9]],
-      ents: [{ type: 'pot', x: 17, y: 9 }, { type: 'pot', x: 1, y: 9 }, { type: 'sign', x: 12, y: 3, text: ['（牆邊的木牌上寫著幾行字）', '「阿爺出船了，天黑前回來。灶上有飯，記得吃。別一個人跑到碼頭邊！」'] }],
-      exits: [{ x: 10, y: 10, w: 1, h: 1, to: 'reedbay', tx: 7, ty: 17, dir: 0 }]
+      ents: [{ type: 'pot', x: 17, y: 9 }, { type: 'pot', x: 1, y: 9 }, { type: 'sign', x: 12, y: 3, text: ['（牆邊的木牌上寫著幾行字）', '「阿爺出船了，天黑前回來。灶上有飯，記得吃。別一個人跑到碼頭邊！」'] },
+        { type: 'prop', k: 'basin0', x: 4, y: 7, when: not(flag('kidFish')) }, { type: 'prop', k: 'basin1', x: 4, y: 7, when: flag('kidFish') }], // 小漁童養大鯰魚的水盆
+      exits: [{ x: 10, y: 10, w: 1, h: 1, to: 'reedbay', tx: 30, ty: 17, dir: 0 }]
     },
+
+    // ═════════ 四個小鎮（支線「六鄉燈會」，任務在 quests.js）═════════
+    // 每個鎮的長法都不一樣（不要兩間並排在上面、一間在下面）：聽雷村爬三層台地、暖泉村圍著溫泉、胡楊驛是月牙湖和市集街、銅鈴坊被水渠切成三塊
+    // 蓋法跟蘆灣村一樣：先用「,」佔住不長樹的地方，灑完樹再換回草地；擺設底下的格子放「"」（擋路、照樣是地面）
+    // ── 聽雷村（鳴雷山的山口往東）：直直一長條的山村，三層台地用石階接起來；最下面石匠家、中間鼓架廣場、最上面梯田和藥鋪 ──
+    drumvil: {
+      name: '聽雷村', theme: 'storm', town: true, roof: 'thunder',
+      build() {
+        const m = M(34, 40, '.').frame('T'); m.rect(0, 0, 34, 3, '#').rect(1, 13, 32, 2, '#').rect(1, 26, 32, 2, '#');  // 三層台地
+        m.rect(6, 18, 12, 5, 'P').rect(8, 17, 8, 1, 'P').rect(8, 23, 8, 1, 'P');                             // 中間一層的廣場
+        house(m, 20, 5, 8, 2, 3); house(m, 25, 17, 5, 2, 2); house(m, 5, 29, 7, 2, 4);                     // 藥鋪（最上面）、民家、石匠家（村口）
+        m.rect(14, 13, 3, 2, '_').rect(23, 26, 3, 2, '_');                                               // 兩道石階
+        path(m, '_', 2, [[0, 34], [14, 34], [20, 32], [23, 28]]); path(m, '_', 1, [[25, 28], [25, 29]]); path(m, '_', 1, [[9, 33], [9, 34]]);
+        path(m, '_', 2, [[24, 25], [21, 22], [17, 21]]); path(m, '_', 1, [[27, 21], [22, 22]]); path(m, '_', 2, [[15, 17], [15, 15]]);
+        path(m, '_', 2, [[15, 12], [17, 10], [23, 10]]); path(m, '_', 1, [[23, 9], [23, 10]]);
+        for (const [x, y] of [[4, 5], [3, 7], [4, 9], [3, 11]]) m.rect(x, y, 9, 1, '"');                      // 梯田
+        m.rect(10, 16, 3, 1, '"').put(3, 33, '"').put(3, 36, '"').rect(13, 31, 2, 1, '"').rect(16, 30, 2, 1, '"').put(20, 19, '"').rect(29, 8, 2, 1, '"').put(6, 18, 'L').put(18, 18, 'L').put(12, 24, 'L').put(22, 29, 'L').put(18, 12, 'L'); // 鼓架、石獅、石料、水井、曬藥架
+        keep(m, [[2, 4, 12, 9], [14, 8, 17, 5], [4, 15, 28, 11], [2, 32, 17, 6], [12, 28, 16, 6]]);
+        return grow(m, [['T', 15, 2207], ['b', 14, 2308], ['o', 7, 2409]]);
+      },
+      heights: { tiers: [[1, 13, 13, 2, 1], [17, 13, 16, 2, 1], [1, 26, 22, 2, 1], [26, 26, 7, 2, 1]], steps: [[14, 13, 3, 5, 17], [23, 26, 3, 5, 17]] }, // 台地和石階的畫法（cliffs.js）
+      decor: [['stoneLion', 3, 33], ['stoneLion', 3, 36], ...[[4, 5], [3, 7], [4, 9], [3, 11]].flatMap(([x, y]) => [0, 3, 6].map(i => ['terrace', x + i, y])), ['stonePile', 13, 31], ['stonePile', 16, 30], ['well', 20, 19], ['herbRack', 29, 8]],
+      ents: [
+        { type: 'prop', k: 'drumEmpty', x: 10, y: 16, when: not(done('lampThunder')) }, { type: 'prop', k: 'drumOn', x: 10, y: 16, when: done('lampThunder') },
+        { type: 'npc', id: 'mason', spr: 'mason', x: 14, y: 33 }, { type: 'npc', id: 'drumkid', spr: 'drumkid', x: 14, y: 19 },
+        { type: 'station', x: 18, y: 31 },
+        { type: 'sign', x: 5, y: 33, text: ['【聽雷村】', '村口：石匠家　　上一層：鼓架廣場', '最上面：梯田、藥鋪　　往西：鳴雷山的山口、迷霧竹林'] }
+      ],
+      exits: [
+        { x: 0, y: 34, w: 1, h: 2, to: 'mountain', tx: 38, ty: 27, dir: 2 },
+        { x: 23, y: 8, w: 1, h: 1, to: 'dv_herb', tx: 10, ty: 9, dir: 1 }, { x: 9, y: 32, w: 1, h: 1, to: 'dv_mason', tx: 10, ty: 9, dir: 1 }, { x: 27, y: 20, w: 1, h: 1, to: 'dv_home', tx: 10, ty: 9, dir: 1 }
+      ]
+    },
+    dv_herb: room('藥鋪', 'drumvil', 23, 9, m => m.rect(7, 4, 6, 1, ')').rect(1, 4, 4, 1, '+').rect(15, 4, 4, 1, '+').rect(15, 7, 3, 1, '+').put(1, 9, '+').put(18, 9, '+'),
+      [['herbWall', 1, 1], ['herbCounter', 7, 4], ['herbCabinet', 1, 4], ['herbCabinet', 3, 4], ['jarShelf', 15, 4], ['sacks', 17, 4], ['diningTable', 15, 7], ['plant', 1, 9], ['plant', 18, 9]],
+      [{ type: 'npc', id: 'herbgran', spr: 'herbgran', x: 9, y: 3 }]),
+    dv_mason: room('石匠家', 'drumvil', 9, 33, m => m.rect(1, 4, 6, 1, '+').rect(15, 4, 4, 1, '+').rect(13, 7, 3, 1, '+').put(1, 9, '+'),
+      [['stoneWall', 1, 1], ['bed', 1, 4], ['bed', 4, 4], ['stonePile', 15, 4], ['stonePile', 17, 4], ['diningTable', 13, 7], ['plant', 1, 9]],
+      [{ type: 'pot', x: 18, y: 9 }, { type: 'sign', x: 11, y: 3, text: ['（牆上刻著一行一行的記號，最上面寫著「石階」）', '「第一千零八階，風大，扶手要再加一根。」', '最底下是小孩子的字：「阿爹今天也去修樓梯了。」'] }]),
+    dv_home: room('民家', 'drumvil', 27, 21, m => m.rect(1, 4, 3, 1, '+').rect(5, 4, 3, 1, '+').rect(15, 4, 4, 1, '+').rect(8, 7, 3, 1, '+').put(18, 9, '+'),
+      [['stoneWall', 1, 1], ['bed', 1, 4], ['bed', 5, 4], ['jarShelf', 15, 4], ['sacks', 17, 4], ['diningTable', 8, 7], ['plant', 18, 9]],
+      [{ type: 'pot', x: 1, y: 9 }, { type: 'pot', x: 17, y: 9 }, { type: 'sign', x: 12, y: 3, text: ['（一本攤開的舊帳本）', '「今年收成的老薑，留三斤給蘆灣村。」', '後面幾頁都是空的，好幾年沒有人寫了。'] }]),
+
+    // ── 暖泉村（寒霜嶺往南）：三池溫泉在村子中間，路繞著池子一圈；熱水流成一條小溪往南，獵戶家躲在西邊的松林裡 ──
+    hotspring: {
+      name: '暖泉村', theme: 'snow', town: true, roof: 'snow',
+      build() {
+        const m = M(42, 30, '.').frame('E'), pools = [[15, 13], [21, 12], [18, 17]];
+        house(m, 15, 4, 9, 3, 4); house(m, 4, 19, 6, 2, 2); house(m, 33, 13, 5, 2, 2);                      // 澡堂（最大，正對著溫泉）、獵戶家、雪妞家
+        for (const [x, y] of pools) m.rect(x, y, 5, 3, '"');
+        path(m, '~', 2, [[21, 20], [24, 21], [25, 24], [24, 26], [26, 28]]); m.put(26, 29, '~').put(27, 29, '~');         // 熱水流成的小溪
+        path(m, '_', 2, [[30, 0], [30, 3], [27, 7], [26, 10]]); path(m, '_', 2, [[26, 10], [13, 10], [12, 15], [15, 20]]); path(m, '_', 1, [[19, 9], [19, 10]]); // 進村的路、繞著池子的路
+        path(m, '_', 2, [[26, 10], [27, 15], [30, 18], [35, 18]]); path(m, '_', 1, [[35, 17], [35, 18]]);
+        path(m, '_', 1, [[15, 21], [11, 23], [6, 23]]); path(m, '_', 2, [[15, 20], [20, 22], [23, 23]]); path(m, '_', 2, [[27, 22], [31, 19]]);
+        m.rect(24, 22, 3, 2, '=');                                                                        // 溪上的小木橋
+        const plum = [[10, 12], [9, 17], [17, 24], [29, 13], [23, 16], [31, 22], [21, 26], [12, 7]]; for (const [x, y] of plum) m.put(x, y, '"'); // 梅花樹
+        m.put(31, 16, '"').rect(24, 8, 2, 1, '"').rect(11, 21, 2, 1, '"').put(29, 8, '"').put(14, 9, 'L').put(25, 13, '.').put(28, 11, 'L').put(17, 20, 'L').put(33, 20, 'L'); // 雪人、木桶、木柴、水井
+        keep(m, [[10, 8, 20, 14], [3, 22, 13, 4], [28, 11, 11, 10], [14, 20, 17, 5], [26, 1, 8, 10]]);
+        return grow(m, [['E', 34, 3207], ['b', 6, 3308], ['o', 7, 3409]]);
+      },
+      decor: [...[[10, 12], [9, 17], [17, 24], [29, 13], [23, 16], [31, 22], [21, 26], [12, 7]].map(([x, y]) => ['plumTree', x, y]), ['tubs', 24, 8], ['snowLogs', 11, 21], ['wellSnow', 29, 8], ['furMat', 8, 24]],
+      ents: [
+        ...[[15, 13], [21, 12], [18, 17]].flatMap(([x, y]) => [{ type: 'prop', k: 'poolDry', x, y, when: not(done('lampSpring')) }, { type: 'prop', k: 'poolHot', x, y, when: done('lampSpring') }]),
+        ...[[16, 13, 1], [18, 15, 1], [22, 12, 1], [24, 14, 0.8], [19, 17, 1], [21, 19, 0.8], [21, 5, 0.6], [25, 21, 0.6]].map(([x, y, big]) => ({ type: 'steam', x, y, big, when: done('lampSpring') })),
+        { type: 'prop', k: 'snowGuy0', x: 31, y: 16, when: not(done('snowman')) }, { type: 'prop', k: 'snowGuy1', x: 31, y: 16, when: done('snowman') },
+        { type: 'npc', id: 'snowkid', spr: 'snowkid', x: 32, y: 17 }, { type: 'npc', id: 'hunter', spr: 'hunter', x: 9, y: 24 },
+        { type: 'wolfcub', x: 5, y: 24, when: done('wolf') },                                                   // 小狼住下來了，趴在獵戶家門口
+        { type: 'station', x: 31, y: 5 },
+        { type: 'sign', x: 28, y: 3, text: ['【暖泉村】', '溫泉旁邊：澡堂　　東邊：雪妞家', '西南的松林裡：獵戶家　　往北：寒霜嶺'] }
+      ],
+      exits: [
+        { x: 30, y: 0, w: 2, h: 1, to: 'frost', tx: 19, ty: 28, dir: 1 },
+        { x: 19, y: 8, w: 1, h: 1, to: 'hs_bath', tx: 10, ty: 9, dir: 1 }, { x: 6, y: 22, w: 1, h: 1, to: 'hs_hunter', tx: 10, ty: 9, dir: 1 }, { x: 35, y: 16, w: 1, h: 1, to: 'hs_home', tx: 10, ty: 9, dir: 1 }
+      ]
+    },
+    hs_bath: room('澡堂', 'hotspring', 19, 9, m => m.rect(7, 4, 6, 1, ')').rect(2, 7, 3, 1, '+').rect(15, 7, 3, 1, '+').rect(1, 4, 2, 1, '+').rect(17, 4, 2, 1, '+').put(1, 9, '+').put(18, 9, '+'),
+      [['bathWall', 1, 1], ['bathCounter', 7, 4], ['bathtub', 2, 7], ['bathtub', 15, 7], ['tubs', 1, 4], ['tubs', 17, 4], ['plant', 1, 9], ['plant', 18, 9]],
+      [{ type: 'npc', id: 'bathaunt', spr: 'bathaunt', x: 9, y: 3 }, ...[[3, 7], [16, 7]].map(([x, y]) => ({ type: 'steam', x, y, big: 0.7, when: done('lampSpring') }))]),
+    hs_hunter: room('獵戶家', 'hotspring', 6, 23, m => m.rect(1, 4, 3, 1, '+').rect(15, 4, 4, 1, '+').rect(13, 7, 3, 1, '+').put(1, 9, '+'),
+      [['furWall', 1, 1], ['bed', 1, 4], ['snowLogs', 15, 4], ['snowLogs', 17, 4], ['diningTable', 13, 7], ['furMat', 7, 6], ['plant', 1, 9]],
+      [{ type: 'pot', x: 18, y: 9 }, { type: 'sign', x: 6, y: 3, text: ['（牆上掛著一把弓，弓弦早就鬆了）', '旁邊用炭筆寫著：「山上的狼群最近不下來了。是在怕什麼？」'] }]),
+    hs_home: room('雪妞家', 'hotspring', 35, 17, m => m.rect(1, 4, 6, 1, '+').rect(15, 4, 4, 1, '+').rect(8, 7, 3, 1, '+').put(18, 9, '+'),
+      [['snowWall', 1, 1], ['bed', 1, 4], ['bed', 4, 4], ['jarShelf', 15, 4], ['sacks', 17, 4], ['diningTable', 8, 7], ['plant', 18, 9]],
+      [{ type: 'pot', x: 1, y: 9 }, { type: 'pot', x: 17, y: 9 }]),
+
+    // ── 胡楊驛（蜃氣沙漠的東南，穿過岩壁的缺口）：西邊月牙形的湖抱著一間小屋，走木橋過去；東邊茶館、客棧連成一條市集街，街尾圍著駱駝 ──
+    poplar: {
+      name: '胡楊驛', theme: 'desert', town: true, roof: 'mud',
+      build() {
+        const m = M(46, 26, '.').frame('#'), trees = [[4, 15], [9, 16], [18, 15], [22, 11], [22, 20], [43, 14], [11, 22], [26, 22], [18, 4]];
+        blob(m, '~', 13, 8.6, 9.6, 6.2, 1); blob(m, '.', 13, 5, 6.6, 5, 0);                                // 月牙湖
+        house(m, 10, 3, 5, 2, 3); m.rect(13, 8, 2, 8, '='); for (let y = 8; y < 16; y++) for (const x of [13, 14]) if (y < 10 || y > 14) m.put(x, y, '_'); // 湖心的民家、木橋
+        house(m, 24, 6, 7, 2, 3); house(m, 32, 4, 10, 3, 4); house(m, 39, 18, 5, 2);                      // 茶館、駝隊客棧（一長排）、放貨的土屋（不開門）
+        path(m, '_', 2, [[0, 17], [8, 17], [17, 17], [22, 14], [26, 11], [43, 11]]); path(m, '_', 1, [[27, 10], [27, 11]]); path(m, '_', 1, [[36, 9], [36, 11]]); path(m, '_', 2, [[13, 15], [13, 17]]); // 進來的路，轉上去就是市集街
+        path(m, '_', 2, [[35, 12], [34, 16]]);
+        for (const [x, y] of trees) m.put(x, y, '"');                                                     // 胡楊
+        m.rect(28, 14, 3, 1, '"').rect(37, 14, 2, 1, '"').rect(40, 14, 2, 1, '"').rect(42, 8, 2, 1, '"').rect(36, 21, 2, 1, '"').put(31, 10, 'L').put(25, 14, 'L').put(12, 16, 'L').rect(28, 17, 6, 1, 'f').rect(36, 17, 3, 1, 'f'); // 碗攤、毯子、水缸、趴著的駱駝、駱駝圍欄
+        keep(m, [[1, 15, 24, 5], [21, 9, 24, 8], [27, 16, 18, 8], [8, 3, 12, 6], [1, 13, 4, 4]]);
+        return grow(m, [['C', 7, 4207], ['o', 7, 4308], ['K', 3, 4409]]);
+      },
+      decor: [...[[4, 15], [9, 16], [18, 15], [22, 11], [22, 20], [43, 14], [11, 22], [26, 22], [18, 4]].map(([x, y], i) => ['poplar' + (1 + i % 2), x, y]), ['rugs', 37, 14], ['rugs', 40, 14], ['waterJars', 42, 8], ['camelLie', 36, 21]],
+      ents: [
+        { type: 'prop', k: 'stall1', x: 28, y: 14, when: not(done('bowls')) }, { type: 'prop', k: 'stall0', x: 28, y: 14, when: done('bowls') },
+        { type: 'npc', id: 'bowlman', spr: 'bowlman', x: 31, y: 14 }, { type: 'npc', id: 'camelman', spr: 'camelman', x: 33, y: 19 },
+        ...[[29, 19], [31, 22], [34, 22]].map(([x, y], i) => ({ type: 'camel', id: 'home' + i, x, y, when: flag('g_camel' + i) })),              // 找回來的駱駝
+        { type: 'qpick', k: 'qdate', id: 'g_date', x: 19, y: 16, q: 'herbs', when: on('herbs') },                                    // 沙棗：掉在湖邊的樹下
+        { type: 'station', x: 20, y: 14 },
+        { type: 'sign', x: 5, y: 16, text: ['【胡楊驛】', '往東：市集街（茶館、駝隊客棧、碗攤）', '月牙湖中間：民家　　往西：蜃氣沙漠'] }
+      ],
+      exits: [
+        { x: 0, y: 17, w: 1, h: 2, to: 'desert', tx: 38, ty: 25, dir: 2 },
+        { x: 36, y: 8, w: 1, h: 1, to: 'pp_inn', tx: 10, ty: 9, dir: 1 }, { x: 27, y: 9, w: 1, h: 1, to: 'pp_tea', tx: 10, ty: 9, dir: 1 }, { x: 13, y: 6, w: 1, h: 1, to: 'pp_home', tx: 10, ty: 9, dir: 1 }
+      ]
+    },
+    pp_inn: room('駝隊客棧', 'poplar', 36, 9, m => m.rect(1, 4, 6, 1, '+').rect(13, 4, 6, 1, '+').rect(3, 7, 3, 1, '+').rect(14, 7, 3, 1, '+').put(18, 9, '+'),
+      [['camelWall', 1, 1], ['bed', 1, 4], ['bed', 4, 4], ['bed', 13, 4], ['bed', 16, 4], ['diningTable', 3, 7], ['diningTable', 14, 7], ['plant', 18, 9]],
+      [{ type: 'pot', x: 1, y: 9 }, { type: 'sign', x: 9, y: 3, text: ['（牆上貼著一張路線圖，畫滿了線）', '「胡楊驛 → 雲來鎮，三天。」', '「雲來鎮 → 蘆灣村，半天。」每一條線都被人用紅筆打了叉。'] }]),
+    pp_tea: room('茶館', 'poplar', 27, 10, m => m.rect(8, 4, 4, 1, ')').rect(1, 4, 4, 1, '+').rect(15, 4, 4, 1, '+').rect(2, 7, 3, 1, '+').rect(15, 7, 3, 1, '+').put(1, 9, '+').put(18, 9, '+'),
+      [['teaWall', 1, 1], ['teaCounter', 8, 4], ['storyMat', 8, 6], ['jarShelf', 1, 4], ['jarShelf', 3, 4], ['wineJars', 15, 4], ['wineJars', 17, 4], ['diningTable', 2, 7], ['diningTable', 15, 7], ['plant', 1, 9], ['plant', 18, 9]],
+      [{ type: 'npc', id: 'teller', spr: 'teller', x: 9, y: 3 }]),
+    pp_home: room('民家', 'poplar', 13, 7, m => m.rect(1, 4, 3, 1, '+').rect(5, 4, 2, 1, '+').rect(15, 4, 4, 1, '+').rect(8, 7, 3, 1, '+').put(18, 9, '+'),
+      [['mudWall', 1, 1], ['bed', 1, 4], ['waterJars', 5, 4], ['jarShelf', 15, 4], ['sacks', 17, 4], ['diningTable', 8, 7], ['plant', 18, 9]],
+      [{ type: 'pot', x: 1, y: 9 }, { type: 'pot', x: 17, y: 9 }]),
+
+    // ── 銅鈴坊（千機城往南）：一條會轉彎的水渠把鎮切成三塊，用橋連起來；房子最多最擠，街上走著上發條的小銅雞 ──
+    bellwork: {
+      name: '銅鈴坊', theme: 'mech', town: true, roof: 'bell', fishSpot: 'canal',
+      build() {
+        const m = M(42, 32, '.').frame('#');
+        m.rect(18, 1, 3, 21, '~').rect(1, 19, 19, 3, '~');                                                // 水渠：從北邊下來，轉彎往西流
+        house(m, 4, 5, 9, 2, 3); house(m, 3, 13, 6, 2); house(m, 22, 4, 7, 3, 3); house(m, 35, 8, 6, 2); house(m, 6, 24, 5, 2, 3); house(m, 31, 25, 7, 2); // 打鐵鋪、放煤的倉房、機關鋪、銅料倉、阿齒家、放成品的倉房
+        m.rect(24, 16, 12, 7, 'P');                                                                    // 水渠東邊的廣場
+        path(m, '_', 2, [[31, 0], [31, 11], [5, 11]]); m.rect(18, 11, 3, 2, '=').rect(13, 19, 2, 3, '=');           // 進來的大街、兩座橋
+        path(m, '_', 2, [[31, 13], [31, 15]]); path(m, '_', 1, [[7, 9], [7, 10]]); path(m, '_', 1, [[25, 9], [25, 10]]); path(m, '_', 2, [[13, 13], [13, 18]]);
+        path(m, '_', 2, [[13, 22], [13, 28], [24, 28], [28, 23]]); path(m, '_', 1, [[9, 28], [12, 28]]);              // 南邊的巷子，繞回廣場
+        m.rect(29, 18, 2, 1, '"').rect(10, 14, 2, 1, '"').rect(15, 8, 2, 1, '"').rect(37, 15, 2, 1, '"').put(33, 9, '"').put(29, 27, '"').rect(17, 25, 2, 1, '"').put(24, 15, 'L').put(35, 15, 'L').put(24, 23, 'L').put(35, 23, 'L').put(16, 10, 'L').put(22, 13, 'L').put(16, 23, 'L'); // 走馬燈、礦車、大銅鈴、齒輪堆、水盆
+        keep(m, [[3, 9, 15, 4], [9, 12, 9, 7], [21, 9, 13, 6], [22, 14, 19, 11], [5, 22, 25, 8], [29, 1, 6, 12]]);
+        return grow(m, [['$', 8, 5207], ['|', 5, 5308], ['x', 4, 5409]]);
+      },
+      decor: [['oreCart', 10, 14], ['bigBell', 37, 15], ['gearPile', 33, 9], ['gearPile', 29, 27], ['oreCart', 15, 8]],
+      ents: [
+        { type: 'prop', k: 'lampBroken', x: 29, y: 18, when: not(done('lampBell')) }, { type: 'runlamp', x: 29, y: 18, when: done('lampBell') },
+        { type: 'prop', k: 'basin0', x: 17, y: 25, when: not(done('gearpet')) }, { type: 'prop', k: 'basin1', x: 17, y: 25, when: done('gearpet') },
+        { type: 'npc', id: 'cogboy', spr: 'cogboy', x: 16, y: 26 },
+        { type: 'wind', x: 26, y: 14, r: 2 }, { type: 'wind', x: 33, y: 21, r: 2 }, { type: 'wind', x: 20, y: 27, r: 1.5 },
+        { type: 'station', x: 33, y: 13 },
+        { type: 'sign', x: 30, y: 3, text: ['【銅鈴坊】', '大街上：機關鋪　　過橋往西：打鐵鋪', '南邊的巷子：阿齒家　　往北：千機城'] }
+      ],
+      exits: [
+        { x: 31, y: 0, w: 2, h: 1, to: 'gearcity', tx: 28, ty: 28, dir: 1 },
+        { x: 7, y: 8, w: 1, h: 1, to: 'bw_forge', tx: 10, ty: 9, dir: 1 }, { x: 25, y: 8, w: 1, h: 1, to: 'bw_shop', tx: 10, ty: 9, dir: 1 }, { x: 9, y: 27, w: 1, h: 1, to: 'bw_home', tx: 10, ty: 9, dir: 1 }
+      ]
+    },
+    bw_forge: room('打鐵鋪', 'bellwork', 7, 9, m => m.rect(8, 4, 4, 1, ')').rect(2, 4, 3, 1, '+').put(6, 6, '+').rect(15, 4, 2, 1, '+').put(18, 4, '+').rect(14, 7, 2, 1, '+'),
+      [['forgeWall', 1, 1], ['forgeCounter', 8, 4], ['furnace', 2, 4], ['anvil', 6, 6], ['oreCart', 15, 4], ['gearPile', 18, 4], ['lumber', 14, 7]],
+      [{ type: 'npc', id: 'smith', spr: 'smith', x: 9, y: 3 }, { type: 'pot', x: 18, y: 9 }]),
+    bw_shop: room('機關鋪', 'bellwork', 25, 9, m => m.rect(7, 4, 6, 1, ')').rect(1, 4, 3, 1, '+').put(16, 4, '+').put(18, 4, '+').put(2, 7, '+').rect(14, 7, 3, 1, '+'),
+      [['gearWall', 1, 1], ['gearCounter', 7, 4], ['workbench', 1, 4], ['gearPile', 16, 4], ['gearPile', 18, 4], ['gearPile', 2, 7], ['workbench', 14, 7]],
+      [{ type: 'npc', id: 'gearmaid', spr: 'gearmaid', x: 9, y: 3 }]),
+    bw_home: room('阿齒家', 'bellwork', 9, 28, m => m.rect(1, 4, 3, 1, '+').rect(15, 4, 4, 1, '+').rect(8, 7, 3, 1, '+').put(5, 4, '+').put(18, 9, '+'),
+      [['bellWall', 1, 1], ['bed', 1, 4], ['gearPile', 5, 4], ['jarShelf', 15, 4], ['sacks', 17, 4], ['diningTable', 8, 7], ['plant', 18, 9]],
+      [{ type: 'pot', x: 1, y: 9 }, { type: 'sign', x: 12, y: 3, text: ['（一張舊圖紙，畫著一具高大的木人）', '「守門的將軍，第七版。胸口的齒輪改大，跑起來才穩。」', '「有牠在，大家晚上就能安心睡了。」'] }]),
 
     // ── 第 2 座迷宮：河底水府（3x3 的房間格，9 間全用）──
     //   (0,0) 大鑰匙房   (1,0) 魔王房（鯰魚大王）  (2,0) 寶物房（水龍珠）
@@ -614,6 +801,7 @@
         m.rect(12, 25, 3, 3, '.');                                                  // 湖中的小島（最後才放，免得長出枯樹）
         // 往西到寒霜嶺：一道兩格寬的熔岩溝擋在路口，要有飛雲履才跳得過去
         m.rect(1, 9, 3, 8, 'l').rect(4, 12, 3, 2, '_').rect(0, 12, 2, 2, '_');
+        m.rect(36, 13, 3, 3, '.');                                                  // 東邊：火銅的礦脈
         m.rect(34, 1, 3, 2, '.');                                                   // 東北角：從蜃氣沙漠的陡沙坡滑下來的地方（爬不回去）
         return m;
       },
@@ -628,6 +816,7 @@
         { type: 'wisp', x: 9, y: 14 }, { type: 'wisp', x: 18, y: 6 }, { type: 'magma', x: 13, y: 18 }, { type: 'magma', x: 8, y: 16 },
         { type: 'sign', x: 6, y: 11, text: ['【往西：寒霜嶺】', '熔岩溝的對面就是上山的路。', '要是能一躍而過就好了……'] },
         { type: 'salamander', x: 19, y: 18 }, { type: 'salamander', x: 9, y: 4 }, { type: 'firebat', x: 15, y: 4 }, { type: 'firebat', x: 20, y: 25 },
+        gather('ore', 'g_fire', 37, 14, 'forge', on('forge')),                                                                          // 火銅
         { type: 'chest', id: 'c_valley_heart', item: 'peachbit', x: 13, y: 26 },
         { type: 'chest', id: 'c_valley_gold', item: 'money', amount: 80, x: 37, y: 3 },
         { type: 'sign', x: 34, y: 1, text: ['上面是蜃氣沙漠的陡沙坡。', '沙子一直往下滑，爬不上去。'] }
@@ -812,25 +1001,31 @@
         m.rect(30, 20, 7, 6, 'o').put(33, 25, 'Q');                                 // 東南：一圈石頭（下面中間那顆是假的）
         m.scatter('E', 30, 1401).scatter('o', 8, 1402);
         m.put(35, 6, '_').put(35, 7, '_');                                          // 山崖東邊的窄縫（木閂門從北邊才拉得開）
-        m.rect(5, 21, 3, 3, '.').rect(4, 17, 5, 2, '_').rect(31, 21, 5, 4, '.').rect(30, 26, 7, 2, '.'); // 池塘中的小島、池邊的空地、石圈裡面和前面（最後才放，免得長出樹）
+        m.rect(5, 21, 3, 3, '.').rect(4, 17, 5, 2, '_').rect(31, 21, 5, 4, '.').rect(30, 26, 7, 2, '.').rect(18, 19, 4, 1, '.').rect(19, 20, 2, 10, '_').rect(21, 25, 1, 2, '.'); // 往南到暖泉村的路；池塘中的小島、池邊的空地、石圈裡面和前面（最後才放，免得長出樹）
         return m;
       },
-      heights: { abyss: [[0, 1, 1, 29], [39, 1, 1, 29], [0, 29, 40, 1]], tiers: [[1, 6, 17, 2, 1], [20, 6, 15, 2, 1], [36, 6, 3, 2, 1]], cliff: [[17, 1, 5, 2]], steps: [[18, 4, 2, 3, 17], [35, 6, 1, 3, 28]], pines: [[17.7, 1.2], [21.4, 1.1]] }, // 高低落差的畫法（cliffs.js）
+      heights: { abyss: [[0, 1, 1, 29], [39, 1, 1, 29], [0, 29, 19, 1], [21, 29, 19, 1]], tiers: [[1, 6, 17, 2, 1], [20, 6, 15, 2, 1], [36, 6, 3, 2, 1]], cliff: [[17, 1, 5, 2]], steps: [[18, 4, 2, 3, 17], [35, 6, 1, 3, 28]], pines: [[17.7, 1.2], [21.4, 1.1]] }, // 高低落差的畫法（cliffs.js）
       ents: [
         { type: 'sign', x: 35, y: 11, text: ['【寒霜嶺】', '湖面結了冰，走上去會一直滑。想停下來，要提早放開方向鍵。', '北邊山崖底下有一座冰晶宮。'] },
         { type: 'sign', x: 21, y: 8, text: ['山崖的缺口被大冰塊堵住了。', '冰塊……用火烤得化嗎？'] },
         { type: 'sign', x: 3, y: 17, text: ['池塘中間的小島上好像有東西。', '水這麼冷，要是能整片凍起來就好了……'] },
         { type: 'sign', x: 31, y: 27, text: ['這圈石頭排得好整齊……', '像是有人故意擺在這裡的。'] },
         { type: 'bargate', x: 35, y: 7, from: 'n', msg: '從山崖上拉開了門閂！以後從東邊的入口就能直接上山了。' },
-        { type: 'snowman', x: 9, y: 13 }, { type: 'snowman', x: 30, y: 16 }, { type: 'snowman', x: 22, y: 24 },
+        { type: 'snowman', x: 9, y: 13 }, { type: 'snowman', x: 30, y: 16 }, { type: 'snowman', x: 25, y: 21 },
         { type: 'icebat', x: 30, y: 4 }, { type: 'icebat', x: 8, y: 3 }, { type: 'icebat', x: 19, y: 13 },
         { type: 'snowwolf', x: 14, y: 22 }, { type: 'snowwolf', x: 34, y: 9 }, { type: 'snowwolf', x: 26, y: 26 },
         { type: 'icecrystal', x: 5, y: 10 }, { type: 'icecrystal', x: 37, y: 18 }, { type: 'icecrystal', x: 11, y: 4 },
+        { type: 'sign', x: 21, y: 26, text: ['【往南：暖泉村】', '村裡的泉水終年都是熱的，走累了去泡一泡。', '（下面有一行新寫的小字：泉眼結冰，澡堂暫停。）'] },
+        ...[[4, 13], [27, 19], [36, 14]].map(([x, y], i) => ({ type: 'icespring', id: 'g_ice' + i, x, y, when: f => f.s_lampSpring >= 1 })),   // 結冰的泉眼：火葫蘆融得開
+        { type: 'qpick', k: 'qlotus', id: 'g_lotus', x: 25, y: 4, q: 'herbs', when: on('herbs') },                                      // 雪蓮：長在北邊的山崖上
+        gather('ore', 'g_cold', 6, 4, 'forge', on('forge')),                                                                           // 寒鐵
+        { type: 'pup', x: 16, y: 25, when: f => f.s_wolf === 1 && f.boss_icepalace && !f.pup },                                          // 落單的小狼
         { type: 'chest', id: 'c_frost_gold', item: 'money', amount: 100, x: 6, y: 22 },
         { type: 'chest', id: 'c_frost_heart', item: 'peachbit', x: 33, y: 22 }
       ],
       exits: [
         { x: 39, y: 12, w: 1, h: 2, to: 'valley', tx: 1, ty: 12, dir: 3 },
+        { x: 19, y: 29, w: 2, h: 1, to: 'hotspring', tx: 30, ty: 1, dir: 0 },
         { x: 19, y: 2, w: 1, h: 1, to: 'icepalace', tx: 49, ty: 55, dir: 1, tile: 'S' }
       ]
     },
@@ -1241,6 +1436,8 @@
         m.rect(29, 12, 10, 6, '.').rect(29, 14, 11, 2, '_');                                      // 峽谷（最後才放，免得長出仙人掌）
         m.rect(0, 11, 9, 1, '#').rect(0, 18, 9, 1, '#').rect(1, 12, 7, 6, '&').rect(8, 12, 1, 6, '.').rect(0, 14, 1, 2, '_').rect(8, 14, 1, 2, '_'); // 西邊：千機城流出來的毒水溝（帶著避毒珠才走得過去）
         m.rect(31, 4, 7, 5, '.').rect(36, 9, 2, 2, '.').put(36, 11, '%').put(37, 11, '%');            // 峽谷北邊的崖壁裡：古代的藏寶室，入口被刀輪閘擋住（後期：乾坤圈）
+        m.rect(27, 25, 13, 2, '_').rect(27, 23, 2, 2, '.').rect(26, 27, 3, 2, '.');                   // 東南的岩壁中間有一道缺口：通到胡楊驛
+        m.rect(15, 5, 4, 4, '.').rect(15, 5, 3, 3, 'o').put(16, 6, '.').put(16, 7, 'Q'); // 北邊一小圈石頭，下面那顆是障眼法
         for (const [, x, y] of DESERT_FOES) m.put(x, y, '.');
         for (const [x, y] of [[37, 12], [11, 11], [21, 9], [12, 19], [15, 27], [8, 12]]) m.put(x, y, '.');  // 告示牌的位置
         return m;
@@ -1256,13 +1453,16 @@
         { type: 'sign', x: 12, y: 19, text: ['流沙中間的小沙洲上有個寶箱。', '用走的一定會陷下去……要是能一躍而過就好了。'] },
         { type: 'sign', x: 8, y: 12, text: ['往西：千機城', '千機城流出來的毒水又深又濃，一般人走進去就沒命了。', '……要是帶著辟毒的寶物，說不定走得過去。'] },
         { type: 'sign', x: 15, y: 27, text: ['往南是一道陡沙坡，滑下去就是赤焰谷。', '可是滑下去，就爬不回來了。'] },
+        { type: 'sign', x: 28, y: 24, text: ['【往東：胡楊驛】', '穿過岩壁的缺口，有湖水、有樹蔭，駱駝商隊都在那裡歇腳。'] },
         ...DESERT_FOES.map(([type, x, y]) => ({ type, x, y })),
+        ...[[16, 6], [5, 23], [24, 6]].map(([x, y], i) => ({ type: 'camel', id: 'g_camel' + i, x, y, lost: true, when: f => f.s_lampPoplar === 1 && !f['g_camel' + i] })), // 走丟的三隻駱駝
         { type: 'chest', id: 'c_desert_gold', item: 'money', amount: 100, x: 6, y: 22 },
         { type: 'chest', id: 'c_desert_heart', item: 'peachbit', x: 24, y: 4 }
       ],
       exits: [
         { x: 39, y: 14, w: 1, h: 2, to: 'hub', tx: 1, ty: 14, dir: 3 },
         { x: 13, y: 29, w: 2, h: 1, to: 'valley', tx: 35, ty: 2, dir: 0 },
+        { x: 39, y: 25, w: 1, h: 2, to: 'poplar', tx: 1, ty: 17, dir: 3 },
         { x: 0, y: 14, w: 1, h: 2, to: 'gearcity', tx: 38, ty: 14, dir: 2 }
       ]
     },
@@ -1473,12 +1673,14 @@
         m.rect(29, 1, 9, 8, '.').rect(30, 2, 7, 6, 'o').rect(31, 3, 5, 4, '.').put(33, 7, 'm').put(34, 7, 'm'); // 東北：雷神祠（石頭圍起來，門口一道雷門）
         m.rect(27, 9, 11, 7, '.').put(28, 10, 'e').put(36, 11, 'e').put(31, 14, 'e');              // 雷神祠外面的三根雷樁
         m.rect(1, 1, 10, 9, '.').rect(2, 2, 7, 5, '#').rect(3, 3, 5, 3, '.').put(5, 6, 'v');      // 西北：裂石堵住的山洞
+        m.rect(1, 16, 5, 5, '.').rect(2, 17, 3, 3, 'o').put(3, 18, '.').put(3, 19, 'Q');          // 西南角：一小圈石頭，下面那顆是障眼法
+        m.rect(22, 27, 18, 2, '_');                                                                // 山口底下往東：聽雷村（狂風吹不到這條路）
         for (const [, x, y] of MOUNT_FOES) m.put(x, y, '.');
         for (const [x, y] of [[18, 28], [21, 8], [29, 9], [7, 8]]) m.put(x, y, '.');             // 告示牌的位置
         return m;
       },
       heights: { // 高低落差的畫法（cliffs.js）；碰撞還是照上面的格子
-        abyss: [[0, 1, 1, 29], [39, 1, 1, 29], [1, 21, 17, 9], [22, 21, 17, 9]], tiers: [[1, 11, 10], [27, 17, 11]],
+        abyss: [[0, 1, 1, 29], [39, 1, 1, 26], [1, 21, 17, 9], [22, 21, 17, 6], [22, 29, 18, 1]], tiers: [[1, 11, 10], [27, 17, 11]],
         steps: [[18, 21, 4, 5, 78], [19, 10, 2, 3, 17], [19, 17, 2, 3, 17]], pines: [[15.8, 1.5], [17.2, 0.9], [22.9, 0.9], [24.1, 1.6]]
       },
       gale: { x0: 18, x1: 21, y0: 21, y1: 27 },
@@ -1492,12 +1694,16 @@
         { type: 'sign', x: 21, y: 8, text: ['【雷音塔】', '塔門被雷門鎖住了。兩旁的雷樁吸飽了雷，門就會開。', '雷會往人身上打……站在雷樁旁邊，雷就會被雷樁吸過去。'] },
         { type: 'sign', x: 29, y: 9, text: ['【雷神祠】', '祠外的三根雷樁全部充飽電，祠門就會打開。'] },
         { type: 'sign', x: 7, y: 8, text: ['山壁上有個山洞，洞口被一塊裂開的大石頭堵住了。'] },
+        { type: 'sign', x: 23, y: 27, text: ['【往東：聽雷村】', '石板路一直通到村口，風吹不到這裡，放心走。'] },
         ...MOUNT_FOES.map(([type, x, y]) => ({ type, x, y })),
+        ...[[4, 5], [3, 18], [32, 5]].map(([x, y], i) => ({ type: 'qpick', k: 'qpeg', id: 'g_peg' + i, x, y, q: 'lampThunder', when: on('lampThunder') })), // 三根鼓釘
+        gather('ore', 'g_bolt', 12, 3, 'forge', on('forge')),                                                                                       // 雷石
         { type: 'chest', id: 'c_mount_gold', item: 'money', amount: 100, x: 5, y: 4 },
         { type: 'chest', id: 'c_mount_heart', item: 'peachbit', x: 33, y: 4 }
       ],
       exits: [
         { x: 18, y: 29, w: 4, h: 1, to: 'forest', tx: 20, ty: 1, dir: 0 },
+        { x: 39, y: 27, w: 1, h: 2, to: 'drumvil', tx: 1, ty: 34, dir: 3 },
         { x: 19, y: 4, w: 2, h: 1, to: 'tower', tx: 30, ty: 56, dir: 1 }
       ]
     },
@@ -1733,7 +1939,7 @@
         m.rect(0, 14, 9, 2, '_').rect(14, 14, 4, 2, '_').rect(23, 14, 9, 2, '_').rect(30, 9, 2, 5, '_');   // 從竹林過來的小路、小島上的路、往洞口的路
         m.rect(9, 1, 5, 28, 'p').rect(18, 1, 5, 28, 'p');                                                    // 兩道寬寬的毒沼帶
         m.rect(26, 1, 12, 5, '#').put(31, 5, 'u').put(32, 5, 'u').rect(27, 6, 10, 3, 'p');                  // 東北：毒瘴洞的洞口，前面一圈毒沼
-        m.rect(24, 18, 6, 10, 'p').rect(26, 21, 2, 2, '.');                                                  // 西南：毒沼裡的小島
+        m.rect(24, 18, 6, 10, 'p').rect(26, 21, 2, 2, '.').rect(15, 24, 3, 3, '.').rect(16, 16, 1, 8, '.');                                                  // 西南：毒沼裡的小島
         m.rect(30, 19, 8, 8, '.').rect(31, 20, 6, 6, 'a').rect(32, 21, 4, 4, '.');                           // 東南：一圈毒瘴圍住的寶箱
         for (const [t, x, y] of SWAMP_FOES) if (t !== 'leech') m.put(x, y, '.'); // 水蛭精要躲在毒沼裡，不清掉
         for (const [x, y] of [[6, 12], [33, 10], [30, 22]]) m.put(x, y, '.');                               // 告示牌的位置
@@ -1744,6 +1950,7 @@
         { type: 'sign', x: 33, y: 10, text: ['【毒瘴洞】', '洞口被一圈毒沼圍住了。', '洞裡的蟾蜍王一張大嘴，就吐出滿天的毒泡泡……'] },
         { type: 'sign', x: 30, y: 22, text: ['一圈毒瘴圍住了什麼東西。', '刀棍揮不散……要是有乾淨的水化得掉它就好了。'] },
         ...SWAMP_FOES.map(([type, x, y]) => ({ type, x, y })),
+        { type: 'qpick', k: 'qshroom', id: 'g_shroom', x: 16, y: 25, q: 'herbs', when: on('herbs') },                                  // 毒菇：長在兩道毒沼中間的島上
         { type: 'chest', id: 'c_swamp_gold', item: 'money', amount: 100, x: 26, y: 21 },
         { type: 'chest', id: 'c_swamp_heart', item: 'peachbit', x: 33, y: 22 }
       ],
@@ -1990,6 +2197,7 @@
         m.rect(2, 20, 9, 8, '.');                                                                          // 西南：地刺圍住的寶箱
         m.rect(13, 9, 2, 3, '>').rect(28, 18, 2, 3, '<');                                                   // 路邊兩小段輸送帶
         m.put(22, 1, 'j').put(20, 23, 'j');
+        m.rect(28, 21, 2, 9, '_').rect(27, 26, 1, 2, '.');                                                     // 往南到銅鈴坊的路
         for (const [, x, y] of MECH_FOES) m.put(x, y, '.');
         for (const [x, y] of [[36, 12], [11, 12], [21, 13], [17, 18], [32, 11], [7, 19]]) m.put(x, y, '.');  // 告示牌的位置
         return m;
@@ -2005,7 +2213,9 @@
         { type: 'sign', x: 17, y: 18, text: ['水池中間的小島上有個開關。', '游不過去……隔著水打得到嗎？'] },
         { type: 'sign', x: 32, y: 11, text: ['刀輪閘轉個不停，刀棍伸進去只會被彈開。', '要是有什麼東西卡得住刀輪就好了。'] },
         { type: 'sign', x: 7, y: 19, text: ['一圈地刺圍著一個寶箱。', '看準尖刺縮回去的時候再走過去。'] },
+        { type: 'sign', x: 27, y: 26, text: ['【往南：銅鈴坊】', '修東西、打東西，找銅鈴坊。', '（底下刻著一行小字：城裡的機關不是我們關不掉，是牠不讓我們靠近。）'] },
         ...MECH_FOES.map(([type, x, y, axis]) => ({ type, x, y, axis })),
+        ...[[31, 7], [23, 1], [21, 24]].map(([x, y], i) => ({ type: 'qpick', k: 'qcog', id: 'g_cog' + i, x, y, q: 'lampBell', when: on('lampBell') })), // 三個齒輪
         ...[[4, 23], [5, 23], [6, 23], [4, 25], [6, 25], [4, 27], [5, 27], [6, 27], [3, 24], [7, 24], [3, 26], [7, 26]].map(([x, y], i) => ({ type: 'trap', x, y, per: 2.2, off: (i % 4) * 0.55 })),
         ...[[14, 14], [16, 15], [18, 14], [27, 15], [29, 14]].map(([x, y], i) => ({ type: 'trap', x, y, per: 2.6, off: i * 0.5 })),
         { type: 'chest', id: 'c_gear_gold', item: 'money', amount: 100, x: 5, y: 26 },
@@ -2013,6 +2223,7 @@
       ],
       exits: [
         { x: 39, y: 14, w: 1, h: 2, to: 'desert', tx: 1, ty: 14, dir: 2 },
+        { x: 28, y: 29, w: 2, h: 1, to: 'bellwork', tx: 31, ty: 1, dir: 0 },
         { x: 8, y: 6, w: 2, h: 1, to: 'gearworks', tx: 50, ty: 44, dir: 1 }
       ]
     },
