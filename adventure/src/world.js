@@ -727,15 +727,6 @@
     if (cap & 2) { a.slab(AT - 3, 0, 3, AT, PAL.beam, { gx: 0.6, gy: 0 }); a.rect(AT - 3, 0, 0.5, AT, PAL.beam[3]); a.rect(AT - 0.5, 0, 0.5, AT, PAL.beam[0]); }
     return a.canvas();
   }
-  function stairs(up) {
-    const a = new HArt(AT, AT); a.rect(0, 0, AT, AT, PAL.stone[0]);
-    for (let i = 0; i < 4; i++) {
-      const y = up ? 16 - i * 5 : 3 + i * 5, w2 = AT - 4 - i * 3, x0 = 2 + i * 1.5 | 0;
-      a.slab(x0, y, w2, 4, PAL.stone, { lift: up ? 0.2 - i * 0.12 : 0.1 - i * 0.15, noise: 0.06, seed: i + 1 });
-      a.rect(x0, y, w2, 0.5, PAL.stone[4]); a.rect(x0, y + 3.5, w2, 0.5, PAL.stone[0]); a.rect(x0 + w2 - 0.5, y, 0.5, 4, PAL.stone[1]);
-    }
-    return a.canvas();
-  }
   // 升降台：一塊銅板，四角鉚釘、中間刻著一圈雷紋（充飽電時雷紋發藍光）
   function liftTile(on) {
     const a = new HArt(AT, AT), B = ramp('#a07a44', 5, 0.3), L = on ? '#8fe0ff' : '#4a3a2a';
@@ -1073,6 +1064,7 @@
     Object.assign(PAL, keepH);
     yield; const ground = G.hd(yield* canvasG(g.art), g.D), M = { ground, mat: g.matA, foam, houses, mw, mh };
     yield; if (foam) M.shore = G.water.shoreMap(d.base, mw, mh, c => '~=rt4'.includes(c)); // 水的深淺（water.js）
+    M.beds = yield* G.water.shoals(d, d.base); // 走得過去的淺灘：看得到河床
     yield; if (!d.indoor) M.depth = G.light.depthMap(d.heights ? G.heights.mask(d.base, d.heights) : d.base, mw, mh, c => { const q = G.tiles[c]; return q && q.solid && !q.deep && !'RHDLVU"'.includes(c); }); // 樹林、崖壁深處的暗部（light.js）
     if (d.sky) for (let i = 0; i < 4; i++) yield* skyCloudG(i); if (d.heights && d.heights.abyss) yield* G.heights.backG(name, d, TH); // 天空的雲、懸崖底下的山峰
     mapLRU.push(key); while (mapLRU.length > 4) delete maps[mapLRU.shift()];
@@ -1548,8 +1540,8 @@
   function flatAt(c, tx, ty, at) {
     switch (c) {
       case '=': { const cap = (at(tx, ty - 1) === '=' ? 0 : 0) | (at(tx - 1, ty) === '=' ? 0 : 1) | (at(tx + 1, ty) === '=' ? 0 : 2); return once('bridge' + cap, () => bridgeTile(cap)); }
-      case 'S': return once('stairsDown', () => stairs(false));
-      case 'u': return once('stairsUp', () => stairs(true));
+      case 'S': case 'u': return G.stairArt(MAPD, c, tx, ty, at);                                     // 入口、出口、樓梯（stairs.js）
+      case 'Z': { const e = (MAPD.exits || []).find(q => q.x === tx && q.y === ty && q.tile === 'S'); return e ? G.stairArt(MAPD, 'S', tx, ty, at) : null; } // 石板還蓋著：門框先畫，石板疊在上面
       case 's': return once('stump', stump);
       case '[': case ']': return once('lift' + c, () => liftTile(c === ']'));
       case '2': return G.spr.shootCut;                                                                // 割掉的竹筍
@@ -1751,7 +1743,7 @@
     // 2. 地面、浪花、貼地的東西（橋、樓梯、樹樁、地毯）
     ctx.drawImage(M.ground, -camX, -camY);
     if (M.foam) { const F = (i, a) => { if (a > 0.02) { ctx.globalAlpha = a; ctx.drawImage(M.foam.imgs[i], M.foam.x - camX, M.foam.y - camY); } }; F(0, 0.85); F(1, 0.8 * Math.max(0, Math.sin(st.t * 1.5))); F(2, 0.55 * Math.max(0, Math.sin(st.t * 1.5 - 1))); ctx.globalAlpha = 1; } // 岸邊：貼著岸的白線一直都在，外面兩圈一波波推出去
-    for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) { const f = flatAt(at(tx, ty), tx, ty, at); if (f) ctx.drawImage(f, tx * AT - camX + ((AT - G.iw(f)) >> 1), ty * AT - camY + ((AT - G.ih(f)) >> 1)); }
+    for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) { const f = flatAt(at(tx, ty), tx, ty, at); if (f) ctx.drawImage(f, tx * AT - camX + (f.ax !== undefined ? -f.ax : (AT - G.iw(f)) >> 1), ty * AT - camY + (f.ay !== undefined ? -f.ay : (AT - G.ih(f)) >> 1)); }
     // 迷宮地上的洞（0）：黑漆漆的，上緣看得到洞壁（往下一層的落差），左右、下緣一圈石頭的邊
     for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) {
       if (at(tx, ty) !== '0') continue; const X = tx * AT - camX, Y = ty * AT - camY, o = (a, b) => at(a, b) === '0';
@@ -1768,7 +1760,7 @@
     if (theme === 'water') caustics(st.t, camX, camY); // 河底水府：地上晃動的水波光紋
     const wet = st.rain || 0; if (wet > 0.02) rainSplash(st, wet, at, camX, camY); // 下雨：地上濺起的水花、水面的漣漪
     if (G.maps[st.map].gallery && !st.mini && G.spr.lantern) { const im = G.spr.lantern; for (const lx of [60, 160, 250]) ctx.drawImage(im, A(lx - 6) - camX, A(32) - camY, G.iw(im) * K, G.ih(im) * K); } // 彈弓屋：沒在玩的時候，三盞燈籠靶掛在銅桿上
-    G.water.rapids(ctx, at, WV, G.flowAt); if (theme === 'water' || theme === 'ruin') G.water.falls(ctx, M.falls || (M.falls = G.water.fallSpots(md1.base, mw, mh)), WV); if (!opt.noPlayer) G.water.wake(ctx, st, at, WV); // 急流、牆上的出水口、踩水的水痕
+    G.water.rapids(ctx, at, WV, G.flowAt, M.beds); if (theme === 'water' || theme === 'ruin') G.water.falls(ctx, M.falls || (M.falls = G.water.fallSpots(md1.base, mw, mh)), WV); if (!opt.noPlayer) G.water.wake(ctx, st, at, WV); // 急流、牆上的出水口、踩水的水痕
     if (st.quick) drawQuick(st, at, camX, camY, wf); // 流沙、海市蜃樓的綠洲
     // 浮雲：凝成雲的時候是一塊軟綿綿的雲（快散的時候一閃一閃），散開的時候只剩一圈淡淡的虛線
     for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) {
@@ -2501,7 +2493,7 @@
         break;
       }
       case 'bomb': { // 霹靂彈：引信冒火花；快爆炸時變紅閃爍、越閃越快
-        const left = e.fuse - e.t, im = S.bombObj[Math.floor(e.t * 10) % 2]; put(im, 8, 16);
+        const left = e.fuse - e.t, im = S.bombObj[Math.floor(e.t * 10) % 2]; if (e.afloat) { const q = (e.t * 0.9) % 1; G.water.ring(ctx, x, y - 1, 7 + q * 7, 0.7 * (1 - q)); G.water.ring(ctx, x, y - 1, 7, 0.7); } put(im, 8, 16 - (e.afloat ? Math.round(1.5 + Math.sin(e.t * 5)) : 0)); // 浮在水上：上下晃、一圈圈水痕
         if (left < 1.2 && Math.floor(e.t * (left < 0.5 ? 24 : 12)) % 2) { ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = 'rgba(255,60,30,0.7)'; ctx.beginPath(); ctx.arc(x, y - 6, 9, 0, Math.PI * 2); ctx.fill(); ctx.globalCompositeOperation = 'source-over'; }
         break;
       }

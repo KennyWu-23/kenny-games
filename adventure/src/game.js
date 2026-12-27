@@ -10,7 +10,7 @@
     { name: '孫悟空', speed: 72, desc: '金箍棒橫掃，按住集氣放開迴旋斬，範圍大' },
     { name: '小龍女', speed: 84, desc: '身手輕快，集氣快、迴旋斬出招快' }
   ];
-  const SAVE_KEY = 'kenny_games_adventure_slot';
+  const SAVE_KEY = 'kenny_games_adventure_slot', SLOTS = 10; // 存檔格數
   // 觸控裝置（或網址加 ?touch=1）顯示虛擬搖桿與按鈕
   const TOUCH = new URLSearchParams(location.search).get('touch') === '1' || (matchMedia('(pointer: coarse)').matches && navigator.maxTouchPoints > 0);
   const PAD_H = 230; // 直立拿手機時，畫面下方留給按鈕的高度
@@ -730,23 +730,43 @@
       hold(c ? 'gourdG' : 'gourdR', [`得到了一瓶「${c ? '藍色' : '紅色'}泉水」！`, `按 {${c ? 'green' : 'red'}} 喝下去，${c ? '法力' : '體力'}一口氣全部補滿。`]);
     }, ['紅色泉水（補體力）', '藍色泉水（補法力）'], { who: 'tudi' });
   }
+  // 土地公指路：剛打完一隻魔王，第一次只說下一站在哪裡（想自己探索的人不會被一次講完）；之後再找他，想知道什麼自己選——路怎麼走、那裡的魔王、漏掉的寶箱
+  // [這個旗標還沒有就是這一段, 第一次說的話, 下一站（再問時的開頭）, 路, 魔王]
+  const GUIDE = [
+    ['token', ['令牌藏在東邊迷霧竹林底下的地窖深處。'], '令牌在迷霧竹林底下的地窖裡。', ['地窖的入口在竹林的草叢底下，用你的兵器把草叢劈開找找看。', '地窖裡的門大多上了鎖，鑰匙說不定就在妖怪身邊或罐子裡。'], ['聽說地窖最深處住著一隻竹子成精的妖怪，令牌多半就在牠那裡。', '竹子冒出來之前，地上會先裂開。看清楚地上再躲，等牠停下來再打。']],
+    ['gateOpen', ['找到令牌了！快拿去給南邊的石獅看吧。'], '把令牌拿給雲來鎮南邊的石獅看。', ['石獅就在大街往南走到底，擋著往赤沙河的路。'], null],
+    ['boss_palace', ['石獅讓路了吧？赤沙河的河心小島底下有座河伯的水府，鯰魚大王佔了那裡作怪。'], '下一站是赤沙河底下的水府。', ['從南岸踩著淺灘就上得了河心小島。', '島上的石階被裂開的大石頭擋住了，你的霹靂彈應該派得上用場。', '不過河水會把東西沖走，要放在哪裡，得動動腦筋。'], ['那條鯰魚嘴巴一張就什麼都吞，皮又厚又滑……', '說不定能讓牠吞點「不好消化」的東西。']],
+    ['boss_lavacave', ['連鯰魚大王都打倒了！河水總算恢復清澈了。', '下一片碎片，在赤沙河往西的赤焰谷。那裡到處是熔岩，千萬小心。'], '下一站是赤焰谷的熔岩窟。', ['谷中間有條熔岩河，聽說對岸有一根機關柱。', '你的伸縮棍隔著熔岩也打得到吧？'], ['熔岩窟深處住著火鴉王，牠全身是火，刀棍都打不進去……', '水龍珠的水，或許澆得熄牠的火。']],
+    ['boss_icepalace', ['連火鴉王都打倒了！', '赤焰谷再往西是寒霜嶺，山上的冰晶宮也有妖氣。'], '下一站是寒霜嶺的冰晶宮。', ['赤焰谷西邊有一道熔岩溝，溝的對面就是上山的路。', '穿著飛雲履，跳得過去。'], ['冰晶宮裡住著霜狼，聽說牠披著一身冰甲……', '火葫蘆的火，或許融得掉。']],
+    ['boss_tomb', ['連霜狼都打倒了！', '接下來是赤沙河東邊的荒墳坡。那裡入夜就黑漆漆的，坡上有一座古墓。'], '下一站是荒墳坡的古墓。', ['往荒墳坡的路被幾顆陰森森的石頭堵住了。那是妖怪設下的障眼法，用照妖鏡照照看。', '古墓的門封著石板。兩旁的燭台，用火葫蘆點得亮。'], ['殭屍將軍會颳起陰風吹熄燭火、躲進黑暗裡。', '只有被光照到的時候，才打得到牠。']],
+    ['boss_sandcity', ['連殭屍將軍都打倒了！', '雲來鎮往西是蜃氣沙漠，傳說有一座古城沉在沙底下。'], '下一站是蜃氣沙漠底下的古城。', ['峽谷口蹲著兩隻守門石獸，誰被看見就會被狂沙吹回來。披上隱身衣，牠們就看不見你了。', '古城在沙漠西北邊那個最大的流沙漩渦底下。陷下去，就到了。'], ['沙蠍女王全身硬殼，又愛鑽進沙裡……', '要是有什麼能把沙吹開就好了。']],
+    ['boss_tower', ['連沙蠍女王都打倒了！', '迷霧竹林再往北是鳴雷山，山頂的雷音塔整天打雷，八成有古怪。'], '下一站是鳴雷山頂的雷音塔。', ['山口颳著狂風，帶著定風珠就不怕了。', '塔門被雷門鎖住了。雷樁吸飽了雷，門就會開……站在雷樁旁邊，雷就會被雷樁吸過去。'], ['雷鼓獸一打背上的鼓，雷就跟著打下來。', '要是那些雷，打在牠自己背上的鼓……']],
+    ['boss_bogcave', ['連雷鼓獸都打倒了！', '迷霧竹林再往東是幽影沼澤，那裡終年起霧、到處是毒沼。'], '下一站是幽影沼澤的毒瘴洞。', ['入口那兩道毒沼又寬又長，用走的過不去。踩著風火輪，一口氣衝過去吧。', '霧太濃看不清楚的話，用芭蕉扇搧一搧就散了。'], ['蟾蜍王一身黏答答的厚皮，刀槍不入。', '聽說牠張大嘴巴的時候，喉嚨深處就是牠的罩門。']],
+    ['boss_gearworks', ['連蟾蜍王都打倒了！', '蜃氣沙漠再往西是千機城，城裡的機關到現在還在自己動。'], '下一站是千機城的機關樓。', ['路上有一道毒水溝，帶著避毒珠就走得過去。', '城裡的輸送帶跑得比人還快，踩著風火輪才衝得上去。', '機關樓的大門要兩個開關都打開：一個在北邊的通道盡頭，一個在南邊水池的小島上。'], ['木甲將軍全身木甲、刀棍不入。', '聽說牠胸口的大齒輪一被卡住，整具機關人就會倒下……']],
+    ['boss_cloudpalace', ['連木甲將軍都打倒了！', '奪走鎮雲珠的，就是住在天外雲宮裡的幻天魔君。這一帶的妖怪作亂，全是牠在暗中作祟。', '雲宮就在天上。做好準備再去吧！'], '最後一站，是天上的天外雲宮。', ['雲來鎮北邊的盡頭有一座「登雲台」。帶著筋斗雲站上去，就能飛上去。', '雲海上到處是缺口，一腳踩空可會掉下去！', '宮門要兩盞天燈都點亮才會開，東邊、西邊的雲島上各有一盞。'], ['牠會變換各種結界護身，還會變出分身、聚起一團巨大的黑氣……', '你一路上拿到的法寶，全都會派上用場。']]
+  ];
+  // 野外漏掉的寶箱：[打倒這隻之後才拿得到, 寶箱, 提示]；只提還沒開過的，一次最多兩個，再問就換下兩個
+  const MISSED = [
+    ['boss_cellar', 'c_heart', '赤沙河東南角有一圈大石頭，其中一顆有裂縫。'], ['boss_palace', 'c_river_gold', '赤沙河西邊的小島上有個機關，從北岸用伸縮棍打得到。'],
+    ['boss_lavacave', 'c_valley_heart', '赤焰谷的熔岩湖中間有座小島，穿著飛雲履去看看吧。'], ['boss_icepalace', 'c_frost_heart', '寒霜嶺東南邊有一圈石頭，排得太整齊了。'], ['boss_icepalace', 'c_frost_gold', '寒霜嶺西南邊，池塘中間的小島上有東西。'], ['boss_icepalace', 'c_river_isle', '赤沙河中間有個小沙洲。河水要是結了冰……'], ['boss_icepalace', 'c_grave_gold', '荒墳坡西南角有間小石室，門口的石頭有裂縫。'],
+    ['boss_tomb', 'c_grave_heart', '荒墳坡東南角有一團黑漆漆的陰氣，長明燈照得散。'], ['boss_tomb', 'c_forest_gold', '迷霧竹林東北角也有一團陰氣，長明燈照得散。'],
+    ['boss_sandcity', 'c_desert_heart', '沙漠北邊有座被沙埋住一半的小廟，用芭蕉扇把沙堆吹開看看。'], ['boss_sandcity', 'c_desert_gold', '沙漠西南邊，流沙中間有個小沙洲。'], ['boss_sandcity', 'c_mount_gold', '鳴雷山西北邊的山洞，被一塊裂開的大石頭堵住了。'],
+    ['boss_tower', 'c_mount_heart', '鳴雷山東北邊有座雷神祠，外面三根雷樁都要充飽電。'], ['boss_bogcave', 'c_swamp_heart', '幽影沼澤東南邊那圈毒瘴，用淨瓶的水化得掉。'], ['boss_bogcave', 'c_grave_toxic', '荒墳坡南邊也有一團毒瘴，用淨瓶的水化得掉。'],
+    ['boss_gearworks', 'c_gear_heart', '千機城東北角的小院子被刀輪閘關著，乾坤圈卡得住刀輪。'], ['boss_gearworks', 'c_gear_gold', '千機城西南邊，一圈地刺圍著一個寶箱。'], ['boss_gearworks', 'c_sky_heart', '雲海天路西南邊的小雲島上有個寶箱。']
+  ];
+  function tudiGuide() {
+    const f = st.flags, g = GUIDE.find(q => !f[q[0]]); if (!g) return;
+    if (f.tudiSaid !== g[0]) { f.tudiSaid = g[0]; const pearl = g[0] === 'boss_cloudpalace' && shardCount() >= 9 ? ['九片碎片都回來了！你看，鎮雲珠又合成一顆了。', '珠子的光直直照向天上——黑雲的源頭就在那裡！'] : []; return say([...pearl, ...g[1], '元氣已經替你補滿了。要是找不到路，再回來問老夫。'], healAll); }
+    const all = MISSED.filter(q => f[q[0]] && !f[q[1]]), k = all.length > 2 ? (st.missI || 0) % all.length : 0, miss = all.concat(all).slice(k, k + Math.min(2, all.length)), opt = [['補滿元氣就好', null], ['路怎麼走？', g[3]]]; if (g[4]) opt.push(['那裡有什麼妖怪？', g[4]]); if (miss.length) opt.push(['我漏掉了什麼？', ['老夫想想……', ...miss.map(q => q[2])]]);
+    ask([g[2] + '有什麼想知道的嗎？'], i => { healAll(); if (opt[i][0] === '我漏掉了什麼？') st.missI = k + 2; if (opt[i][1]) say(opt[i][1]); else say(['元氣已經替你補滿了。路上小心啊！']); }, opt.map(q => q[0]));
+  }
   const TALK = {
     tudi() {
       const f = st.flags, stage = BOSSES.filter(([b]) => f[b]).length;
       if (stage > (f.tudiGift || 0) && st.p.gourds.includes('e')) st.talkThen = () => tudiGift(stage); // 每打倒一隻魔王，有空瓶就送一瓶仙泉（講完話之後才問）
-      if (!f.met) { f.met = true; say([byHero('你來得正好！老夫是此地的土地公。瞧你頭上這只金箍，想必身手不凡。你也看見天上那團黑雲了吧？', '你來得正好！老夫是此地的土地公。姑娘一身龍氣，想必不是凡人。你也看見天上那團黑雲了吧？'), '前些日子，供在廣場上、保佑雲來鎮的寶物「鎮雲珠」，被黑雲裡的妖魔奪走，碎成了九片。', '碎片落到各地，被當地的妖怪撿了去，牠們一個個變得兇暴起來。打倒那些妖怪，碎片就會自己飛回廣場的供台上。', byHero('＠嘿，原來是一群撿了碎片就逞威風的小妖。老爺爺放心，九片我全拿回來！', '＠我明白了。土地公公，九片碎片，我會一片一片找回來。'), '南邊赤沙河有水妖作亂，通往河岸的路已經被石獅封住了。', '要讓石獅讓路，得出示我的令牌——可惜令牌被遊魂偷走，藏進了東邊迷霧竹林底下的地窖深處。', '地窖的入口就在竹林茂密的草叢底下，用你的兵器把草叢劈開找找看。來，老夫先替你補滿元氣！'], healAll); }
-      else if (!f.token) say(['令牌藏在迷霧竹林底下的地窖深處。地窖的入口在竹林的草叢底下，把草叢劈開找找看。', '地窖裡的門大多上了鎖，鑰匙說不定就在妖怪身邊或罐子裡。', '聽說地窖最深處住著一隻竹子成精的妖怪，令牌多半就在牠那裡。', '元氣已經替你補滿了。'], healAll);
-      else if (!f.gateOpen) say(['找到令牌了！快拿去給南邊的石獅看吧。', '元氣已經替你補滿了。'], healAll);
-      else if (!f.boss_palace) say(['赤沙河的河心小島底下有座河伯的水府，鯰魚大王佔了那裡作怪。', '島上的石階被裂開的大石頭擋住了，你的霹靂彈應該派得上用場。', '那條鯰魚嘴巴一張就什麼都吞，皮又厚又滑……說不定能讓牠吞點「不好消化」的東西。', '元氣已經替你補滿了。'], healAll);
-      else if (!f.boss_lavacave) say(['連鯰魚大王都打倒了！河水總算恢復清澈了。', '赤沙河往西走是赤焰谷，谷裡到處是熔岩，一踩進去可會燙傷的。谷中間有條熔岩河，聽說對岸有一根機關柱——你的伸縮棍隔著熔岩也打得到吧？', '熔岩窟深處住著火鴉王，牠全身是火，刀棍都打不進去……水龍珠的水，或許澆得熄牠的火。', '元氣已經替你補滿了。'], healAll);
-      else if (!f.boss_icepalace) say(['連火鴉王都打倒了！你拿到的飛雲履，一躍就能飛過熔岩和水面。', '赤焰谷的熔岩湖中間有座小島，島上好像有個寶箱，去看看吧。', '赤焰谷西邊有一道熔岩溝，溝的對面就是上寒霜嶺的山路——穿著飛雲履跳過去吧。', '寒霜嶺的冰晶宮裡住著霜狼，聽說牠披著一身冰甲……火葫蘆的火，或許融得掉。', '元氣已經替你補滿了。'], healAll);
-      else if (!f.boss_tomb) say(['連霜狼都打倒了！你拿到的照妖鏡，照得出妖怪設下的障眼法。', '赤沙河東邊往荒墳坡的路，被幾顆陰森森的石頭堵住了——那是荒墳坡的妖怪設下的障眼法，用照妖鏡照照看。', '荒墳坡一入夜就黑漆漆的，坡上的古墓更是伸手不見五指。用火葫蘆把燭台點亮吧。', '古墓深處的殭屍將軍會颳起陰風吹熄燭火、躲進黑暗裡，只有被光照到時才打得到牠。', '對了，寒霜嶺東南邊那圈排得太整齊的石頭、西南邊池塘的小島，也別忘了去看看。', '元氣已經替你補滿了。'], healAll);
-      else if (!f.boss_sandcity) say(['連殭屍將軍都打倒了！你拿到的隱身衣，披上之後妖怪就看不見你了。', '雲來鎮往西是蜃氣沙漠。進沙漠的峽谷口蹲著兩隻守門石獸，誰被牠們看見，就會被一陣狂沙吹回來……披上隱身衣，牠們就看不見你了。', '沙漠裡到處是流沙，一腳踩深了可會被吞下去。西北邊那個最大的流沙漩渦，聽說底下沉著一座古城。', '古城深處的沙蠍女王全身硬殼，又愛鑽進沙裡……要是有什麼能把沙吹開就好了。', '對了，荒墳坡東南角那團黑漆漆的陰氣，古墓裡拿到的長明燈照得散。', '元氣已經替你補滿了。'], healAll);
-      else if (!f.boss_tower) say(['連沙蠍女王都打倒了！你拿到的定風珠，帶在身上再大的風也吹不動你，守門石獸的狂沙也一樣。', '迷霧竹林再往北是鳴雷山。山口終年颳著狂風，一般人根本走不上去——帶著定風珠就不怕了。', '山上雷雨不停，打雷前落點的地上會先亮起一圈光，看到了就快躲開。', '山頂的雷音塔，塔門被雷門鎖住了。雷樁吸飽了雷，雷門就會開……站在雷樁旁邊，雷就會被雷樁吸過去。', '塔頂的雷鼓獸，一打背上的鼓，雷就跟著打下來。要是那些雷，打在牠自己背上的鼓……', '對了，沙漠東北邊那座被沙埋住一半的小廟，用芭蕉扇把沙堆吹開看看。', '元氣已經替你補滿了。'], healAll);
-      else if (!f.boss_bogcave) say(['連雷鼓獸都打倒了！你拿到的風火輪是件寶物，不用裝備，隨時按 {dash} 就能往前猛衝，衝的時候妖怪碰不到你，熔岩、流沙也衝得過去。', '迷霧竹林再往東是幽影沼澤。那裡終年起霧、到處是毒沼——泡在毒沼裡會一直扣血，泡久了還會被毒氣嗆回岸上。', '入口那兩道毒沼又寬又長，用走的絕對過不去……踩著風火輪，一口氣衝過去吧。', '霧太濃看不清楚的話，用芭蕉扇搧一搧就散了。', '沼澤深處的毒瘴洞裡住著蟾蜍王，一身黏答答的厚皮刀槍不入。聽說牠張大嘴巴的時候，喉嚨深處就是牠的罩門。', '對了，鳴雷山西北邊的山洞被一塊裂開的大石頭堵住了，用霹靂彈炸開看看。', '元氣已經替你補滿了。'], healAll);
-      else if (!f.boss_gearworks) say(['連蟾蜍王都打倒了！你拿到的避毒珠，帶在身上，毒沼、毒水就再也傷不了你。', '幽影沼澤東南邊那圈毒瘴，用淨瓶的水化得掉。', '蜃氣沙漠再往西有一道毒水溝，又深又濃，一般人走進去就沒命——帶著避毒珠就走得過去。溝的對面是千機城。', '千機城到處是機關：輸送帶跑得比人還快，逆著走是走不上去的，踩著風火輪衝上去吧。鐵板上的小洞一發紅光，尖刺就要冒出來了。', '城裡的機關樓住著木甲將軍，全身木甲、刀棍不入。聽說牠胸口的大齒輪一被卡住，整具機關人就會倒下……', '元氣已經替你補滿了。'], healAll);
-      else if (!f.boss_cloudpalace) say([...(shardCount() >= 9 ? ['九片碎片都回來了！你看，鎮雲珠又合成一顆了。', '珠子的光直直照向天上——黑雲的源頭就在那裡！'] : []), '連木甲將軍都打倒了！你拿到的筋斗雲，一個翻身就能駕雲飛上天。', '千機城東北角那座刀輪閘關住的小院子，用乾坤圈卡住刀輪就進得去。', '雲來鎮北邊的盡頭有一座「登雲台」。帶著筋斗雲站上去，就能飛上天外雲宮。', '奪走鎮雲珠的，就是住在雲宮裡的幻天魔君。這一帶的妖怪作亂，全是牠在暗中作祟。', '牠會變換各種結界護身，還會變出分身、聚起一團巨大的黑氣……你一路上拿到的法寶，全都會派上用場。', '雲海上到處是缺口，一腳踩空可會掉下去！', '元氣已經替你補滿了。'], healAll);
-      else say(['你打倒了幻天魔君！天上的黑雲散開了，鎮雲珠又在廣場上發光，雲來鎮總算恢復太平了。', '老夫代雲來鎮的百姓謝謝你。有空常回來走走啊！', byHero('＠嘿嘿，小事一樁！以後再有妖怪作亂，叫我一聲就行！', '＠能幫上大家的忙，我就安心了。土地公公，您也要保重。'), '元氣已經替你補滿了。'], healAll);
+      if (!f.met) { f.met = true; say([byHero('你來得正好！老夫是此地的土地公。瞧你頭上這只金箍，想必身手不凡。你也看見天上那團黑雲了吧？', '你來得正好！老夫是此地的土地公。姑娘一身龍氣，想必不是凡人。你也看見天上那團黑雲了吧？'), '前些日子，供在廣場上、保佑雲來鎮的寶物「鎮雲珠」，被黑雲裡的妖魔奪走，碎成了九片。', '碎片落到各地，被當地的妖怪撿了去，牠們一個個變得兇暴起來。打倒那些妖怪，碎片就會自己飛回廣場的供台上。', byHero('＠嘿，原來是一群撿了碎片就逞威風的小妖。老爺爺放心，九片我全拿回來！', '＠我明白了。土地公公，九片碎片，我會一片一片找回來。'), '南邊赤沙河有水妖作亂，通往河岸的路已經被石獅封住了。', '要讓石獅讓路，得出示我的令牌——可惜令牌被遊魂偷走，藏進了東邊迷霧竹林底下的地窖深處。', '地窖的入口，聽說被竹林裡茂密的草叢蓋住了。來，老夫先替你補滿元氣！要是找不到路，再回來問老夫。'], healAll); f.tudiSaid = 'token'; }
+      else if (f.boss_cloudpalace) say(['你打倒了幻天魔君！天上的黑雲散開了，鎮雲珠又在廣場上發光，雲來鎮總算恢復太平了。', '老夫代雲來鎮的百姓謝謝你。有空常回來走走啊！', byHero('＠嘿嘿，小事一樁！以後再有妖怪作亂，叫我一聲就行！', '＠能幫上大家的忙，我就安心了。土地公公，您也要保重。'), '元氣已經替你補滿了。'], healAll);
+      else tudiGuide();
     },
     merchant() {
       const f = st.flags; if (!f.metShop) { f.metShop = true; say(['歡迎光臨雲來鎮雜貨鋪！出遠門要用的東西，小店都有。', '看中什麼儘管挑，銀兩不夠就先去鎮上的告示牌接幾張懸賞吧。'], openShop); } else openShop();
@@ -755,9 +775,9 @@
       const p = st.p, free = st.flags.s_letter === 2, fee = free ? 0 : 10; // 替她送過信：以後住店不收錢
       ask([free ? '你來啦！房間替你留著呢，被子剛曬過。體力和法力都替你補滿，還能把冒險的進度記下來。要住嗎？' : '客倌一路辛苦了！住一晚 10 兩，體力和法力都替你補滿，還能把冒險的進度記下來。要住嗎？'], c => {
         if (c === 2) { say(['好的，需要時再來啊！']); return; }
-        if (c === 1) { say(['好，替客倌把進度記下來。選一個存檔的位置吧。'], () => { st.slots = { mode: 'save', sel: 0 }; }); return; } // 只存檔，不收錢也不補血
+        if (c === 1) { say(['好，替客倌把進度記下來。選一個存檔的位置吧。'], () => { openSlots('save'); }); return; } // 只存檔，不收錢也不補血
         if (p.money < fee) { say(['哎呀，客倌的銀兩好像不夠……']); return; }
-        p.money -= fee; startFade(() => { healAll(); say(['（一覺睡到天亮，精神飽滿！）', '要把進度記下來嗎？選一個存檔的位置吧。'], () => { st.slots = { mode: 'save', sel: 0 }; }, { who: 'innkeeper' }); });
+        p.money -= fee; startFade(() => { healAll(); say(['（一覺睡到天亮，精神飽滿！）', '要把進度記下來嗎？選一個存檔的位置吧。'], () => { openSlots('save'); }, { who: 'innkeeper' }); });
       }, [free ? '住一晚（免費）' : '住一晚（10 兩）', '只記下進度', '不用了']);
     },
     villager() {
@@ -1736,6 +1756,12 @@
     return round ? Math.hypot(e.x - cx, e.y - 7 - cy) < r : Math.abs(e.x - cx) < r && Math.abs(e.y - 7 - cy) < r;
   }
   // 霹靂彈爆炸：傷到範圍內的妖怪（4 點）和主角自己，打破所有罐子（灰罐也一樣），炸開裂石，劈開草叢
+  // 放在水上的霹靂彈會跟著水慢慢漂走（水流一半的速度），碰到岸邊、石頭就停住。淺灘、急流照每一格的水流，野外的深水照整條河的方向
+  function bombDrift(e, dt) {
+    const tx = Math.floor(e.x / T), ty = Math.floor((e.y - 2) / T), c = tileAt(tx, ty), d = G.maps[st.map]; e.afloat = c === 'r' || c === '~'; if (c !== 'r' && !(c === '~' && !d.indoor && d.flow)) return;
+    const f = flowAt(tx, ty), k = f[2] * 0.5 * dt, nx = e.x + f[0] * k, ny = e.y + f[1] * k, ok = (x, y) => { const q = tiles[tileAt(Math.floor((x + f[0] * 5) / T), Math.floor((y - 2 + f[1] * 4) / T))]; return q && (!q.solid || q.water); };
+    if (ok(nx, ny)) { e.x = nx; e.y = ny; }
+  }
   function explode(x, y) {
     const p = st.p; fx_(x, y, 'boom'); st.quake = 0.3;
     snd('boom');
@@ -3281,7 +3307,7 @@
         if (e.t > e.warn + 0.6) e.dead = true;
         continue;
       }
-      if (e.type === 'bomb') { if (e.t >= e.fuse) { e.dead = true; explode(e.x, e.y - 5); } continue; }
+      if (e.type === 'bomb') { bombDrift(e, dt); if (e.t >= e.fuse) { e.dead = true; explode(e.x, e.y - 5); } continue; }
       if (e.type === 'thunder') { if (!e.hit && e.t >= e.warn) strike(e); if (e.t > e.warn + 1.2) e.dead = true; continue; } // 打雷：預兆光圈 → 劈下來 → 焦痕
       if (e.type === 'flag') { if (!e.called && e.t >= 0.7) { e.called = true; addThunder(e.x, e.y, 0, 0.45); } if (e.t > 3) e.dead = true; continue; } // 雷令旗：把雷叫下來
       if (e.type === 'puddle') { // 蟾蜍王的毒水窪：踩在上面會一直扣血（有避毒珠、正在跳或衝的時候不會），過一陣子就乾了
@@ -3672,14 +3698,14 @@
   function readSlot(i) { try { return JSON.parse(localStorage.getItem(SAVE_KEY + i)); } catch (e) { return null; } }
   function writeSlot(i) {
     const p = st.p;
-    try { localStorage.setItem(SAVE_KEY + i, JSON.stringify({ hero: p.hero, map: st.map, x: p.x, y: p.y, dir: p.dir, hp: p.hp, maxHp: p.maxHp, mp: p.mp, money: p.money, gourds: p.gourds, item: p.item, items: p.items, basket: p.basket, flags: st.flags })); return true; } catch (e) { return false; }
+    try { localStorage.setItem(SAVE_KEY + i, JSON.stringify({ hero: p.hero, map: st.map, x: p.x, y: p.y, dir: p.dir, hp: p.hp, maxHp: p.maxHp, mp: p.mp, money: p.money, gourds: p.gourds, item: p.item, items: p.items, basket: p.basket, flags: st.flags, at: Date.now() })); return true; } catch (e) { return false; }
   }
   // 自動存檔（設定裡可以關）：走到別張地圖時存，只在野外和鎮上存、迷宮裡不存。存到這次遊戲用的那格（讀取的那格、或最後一次手動存的那格）；
-  // 新開的遊戲還沒有自己的格子，就用第一個空的格子；三格都滿了就先不自動存，提醒玩家手動存一次
+  // 新開的遊戲還沒有自己的格子，就用第一個空的格子；全部都滿了就先不自動存，提醒玩家手動存一次
   function autoSave() {
     if (!CFG.autosave || st.mode !== 'play' || !st.p || dun()) return;
     let i = st.slotI;
-    if (i == null) { i = [0, 1, 2].find(k => !readSlot(k)); if (i == null) { if (!st.asFull) { st.asFull = true; st.asNote = { s: '存檔位置都滿了，先不自動存（手動存一次就會接著自動存）', t: 4 }; } return; } }
+    if (i == null) { i = Array.from({ length: SLOTS }, (_, k) => k).find(k => !readSlot(k)); if (i == null) { if (!st.asFull) { st.asFull = true; st.asNote = { s: '存檔位置都滿了，先不自動存（手動存一次就會接著自動存）', t: 4 }; } return; } }
     if (writeSlot(i)) { st.slotI = i; st.asNote = { s: `已自動存檔（進度 ${i + 1}）`, t: 2.2 }; }
   }
   function loadSlot(i) {
@@ -3700,9 +3726,17 @@
     }
     camTarget(true); st.mode = 'play'; return true;
   }
+  // 打開存檔畫面：存檔先停在這次遊戲用的那格（還沒有就停在第一個空的），讀檔先停在最近存的那格
+  function openSlots(mode) {
+    const L = Array.from({ length: SLOTS }, (_, i) => readSlot(i)); let sel = mode === 'save' && st.slotI != null ? st.slotI : -1;
+    if (sel < 0 && mode === 'save') sel = L.findIndex(s => !s); if (sel < 0) { sel = Math.max(0, L.findIndex(s => s)); L.forEach((s, i) => { if (s && (s.at || 0) > ((L[sel] || {}).at || 0)) sel = i; }); }
+    st.slots = { mode, sel, top: 0 };
+  }
+  const SLOT_N = 4; // 一次看得到幾格
   function updateSlots() {
-    const sl = st.slots;
-    if (pressed.up) { sl.sel = (sl.sel + 2) % 3; snd('move'); } if (pressed.down) { sl.sel = (sl.sel + 1) % 3; snd('move'); }
+    const sl = st.slots, go = pressed.up ? SLOTS - 1 : pressed.down ? 1 : 0;
+    if (go) { sl.sel = (sl.sel + go) % SLOTS; sl.msg = null; snd('move'); }
+    else if (pressed.left || pressed.right) { sl.sel = Math.max(0, Math.min(SLOTS - 1, sl.sel + (pressed.left ? -SLOT_N : SLOT_N))); sl.msg = null; snd('move'); } // 左右：一次翻一頁
     if (pressed.esc) { st.slots = null; return; }
     if (pressed.act) {
       if (sl.mode === 'save') { const ok = writeSlot(sl.sel); if (ok) st.slotI = sl.sel; sl.msg = ok ? '已儲存！之後自動存檔也會存在這一格' : '儲存失敗（瀏覽器不允許儲存）'; snd('ok'); }
@@ -3714,21 +3748,23 @@
   function drawSlots() {
     const sl = st.slots; bx.fillStyle = 'rgba(8,6,20,0.85)'; bx.fillRect(0, 0, W, H);
     text(sl.mode === 'save' ? '請選擇要儲存的位置' : '請選擇要讀取的進度', 160, 8, { size: 12, align: 'center', color: '#ffe066' });
-    for (let i = 0; i < 3; i++) {
-      const y = 27 + i * 52, s = readSlot(i), on = sl.sel === i; box(18, y, 284, 48);
-      if (on) { bx.fillStyle = 'rgba(255,210,58,0.12)'; bx.fillRect(21, y + 3, 278, 42); bx.fillStyle = '#ffd23a'; bx.fillRect(22, y + 6, 3, 36); }
-      text('進度 ' + (i + 1) + (st.mode === 'play' && st.slotI === i ? '（目前這一格）' : ''), 294, y + 5, { size: 8, align: 'right', color: on ? '#ffe066' : '#a8a8c0' });
+    sl.top = Math.max(0, Math.min(SLOTS - SLOT_N, Math.max(sl.sel - SLOT_N + 1, Math.min(sl.top || 0, sl.sel))));
+    for (let k = 0; k < SLOT_N; k++) {
+      const i = sl.top + k, y = 25 + k * 40, s = readSlot(i), on = sl.sel === i; box(18, y, 280, 38);
+      if (on) { bx.fillStyle = 'rgba(255,210,58,0.12)'; bx.fillRect(21, y + 3, 274, 32); bx.fillStyle = '#ffd23a'; bx.fillRect(22, y + 5, 3, 28); }
+      text('進度 ' + (i + 1) + (st.mode === 'play' && st.slotI === i ? '（目前這一格）' : ''), 290, y + 4, { size: 8, align: 'right', color: on ? '#ffe066' : '#a8a8c0' });
       if (s) {
-        G.drawFaceIn(bx, 'hero' + s.hero, 30, y + 6, 36, S);
+        G.drawFaceIn(bx, 'hero' + s.hero, 29, y + 4, 30, S);
         const f = s.flags || {}, shards = BOSSES.slice(0, 9).filter(([k]) => f[k]).length;
-        text(HERO[s.hero].name, 74, y + 5, { size: 10, color: '#ffe8a0' }); text((G.maps[s.map] || {}).name || '？', 112, y + 5, { size: 10 });
-        for (let h = 0; h < s.maxHp / 2; h++) heart(s.hp >= (h + 1) * 2 ? 2 : s.hp === h * 2 + 1 ? 1 : 0, 74 + h * 10, y + 19);
-        text('遊玩時間 ' + playTime(f.playT), 74, y + 32, { size: 8, color: '#c9e8ff' });
-        text(`鎮雲珠 ${shards}／9`, 168, y + 32, { size: 8, color: '#c9e8ff' });
-        icon('coin', 226, y + 32); text('×' + s.money, 236, y + 31, { size: 8 });
-      } else text('（空）', 74, y + 18, { size: 10, color: '#8f8fa8' });
+        text(HERO[s.hero].name, 66, y + 3, { size: 9.5, color: '#ffe8a0' }); text((G.maps[s.map] || {}).name || '？', 102, y + 3, { size: 9.5 });
+        for (let h = 0; h < s.maxHp / 2; h++) heart(s.hp >= (h + 1) * 2 ? 2 : s.hp === h * 2 + 1 ? 1 : 0, 66 + h * 10, y + 15);
+        text('遊玩時間 ' + playTime(f.playT), 66, y + 26, { size: 7.5, color: '#c9e8ff' });
+        text(`鎮雲珠 ${shards}／9`, 160, y + 26, { size: 7.5, color: '#c9e8ff' });
+        icon('coin', 222, y + 25); text('×' + s.money, 232, y + 25, { size: 7.5 });
+      } else text('（空）', 66, y + 13, { size: 9.5, color: '#8f8fa8' });
     }
-    text(sl.msg || '↑↓ 選擇　{act} 確定　{esc} 返回', 160, 186, { size: 9, align: 'center', color: sl.msg ? '#8dff9a' : '#c9c9d8' });
+    { const h = SLOT_N * 40 - 2, bh = h * SLOT_N / SLOTS; bx.fillStyle = 'rgba(255,255,255,0.12)'; bx.fillRect(303, 25, 3, h); bx.fillStyle = '#c8a860'; bx.fillRect(303, 25 + (h - bh) * sl.top / (SLOTS - SLOT_N), 3, bh); } // 右邊的捲軸
+    text(sl.msg || '↑↓ 選擇　←→ 翻頁　{act} 確定　{esc} 返回', 160, 186, { size: 9, align: 'center', color: sl.msg ? '#8dff9a' : '#c9c9d8' });
   }
 
   // ───────────── 妖怪圖鑑 ─────────────
@@ -3821,7 +3857,7 @@
       else if (s === '妖怪圖鑑') { st.ebook = { sel: 0 }; snd('move'); }
       else if (s === '釣魚圖鑑') { st.book = true; st.bookPg = 0; }
       else if (s === '設定') { st.cfgUI = { sel: 0 }; snd('move'); }
-      else if (s === '儲存進度') { if (dun()) { pz.msg = '在此無法存檔！'; snd('no'); } else st.slots = { mode: 'save', sel: 0 }; } // 迷宮裡不能存檔（原作規則）
+      else if (s === '儲存進度') { if (dun()) { pz.msg = '在此無法存檔！'; snd('no'); } else openSlots('save'); } // 迷宮裡不能存檔（原作規則）
       else { st.pause = null; startFade(() => { st.mode = 'title'; st.menu = 0; }); }
     }
   }
@@ -4149,7 +4185,7 @@
   function updateTitle() {
     if (st.help) { if (pressed.act || pressed.esc) st.help = false; return; }
     const n = MENU.length; if (pressed.up) { st.menu = (st.menu + n - 1) % n; snd('move'); } if (pressed.down) { st.menu = (st.menu + 1) % n; snd('move'); }
-    if (pressed.act) { snd('ok'); if (st.menu === 0) st.mode = 'select'; else if (st.menu === 1) st.slots = { mode: 'load', sel: 0 }; else if (st.menu === 2) st.cfgUI = { sel: 0 }; else st.help = true; }
+    if (pressed.act) { snd('ok'); if (st.menu === 0) st.mode = 'select'; else if (st.menu === 1) openSlots('load'); else if (st.menu === 2) st.cfgUI = { sel: 0 }; else st.help = true; }
   }
   // 標題和選角畫面的背景：雲來鎮廣場一帶，鏡頭緩緩平移
   let endL = null;

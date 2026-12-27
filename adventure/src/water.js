@@ -44,12 +44,35 @@
     done(ctx);
   }
 
+  // 淺灘：走得過去的水。看得到河床——沙底、小石子，還有幾塊露出水面的平石；邊緣不規則，往深水慢慢暗下去。一格一張，畫地圖的時候先畫好
+  const BEDS = {}, SH = G.paint.ramp, TEALC = [74, 150, 156], bedOf = th => BEDS[th] || (BEDS[th] = th === 'redriver' ? { S: SH(['#6a4a3c', '#a8745a', '#d0a07c', '#eccca4', '#fcecd0'], 8), R: SH(['#2c2a36', '#565260', '#8a8488', '#bcb4ac', '#ece4d4'], 8) } : { S: SH(['#2c5a60', '#4e847e', '#86ac94', '#bccca4', '#e8ecc8'], 8), R: SH(['#0c3246', '#22586a', '#4a8c94', '#8cc4b4', '#dcf4dc'], 8) });
+  function shoal(grid, tx, ty, th, weak) {
+    const vn = G.vnoise, B = bedOf(th), c = G.mk(48, 48), g = c.getContext('2d'), I = g.createImageData(48, 48), D = I.data, f = (x, y) => { const q = (grid[y] || [])[x]; return q === '~' || (q === 'r' && !weak(x, y)) ? 0 : 1; }, F = []; for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) F.push(f(tx + i, ty + j));
+    const at = (a, b) => F[(b + 1) * 3 + a + 1], depth = (X, Y) => { const u = (X - 24) / 48, v = (Y - 24) / 48, a = Math.floor(u), b = Math.floor(v), p = u - a, q = v - b; return (at(a, b) * (1 - p) + at(a + 1, b) * p) * (1 - q) + (at(a, b + 1) * (1 - p) + at(a + 1, b + 1) * p) * q; };
+    // 石頭：水底的小石子，和露出水面的平石（每兩格左右一塊，只在淺灘中間）
+    const L = []; for (let j = -1; j < 5; j++) for (let i = -1; i < 5; i++) { const gx = tx * 4 + i, gy = ty * 4 + j, r = h2(gx, gy, 541); if (r > 0.42) continue; L.push([(gx - tx * 4) * 12 + h2(gx, gy, 542) * 12, (gy - ty * 4) * 12 + h2(gx, gy, 543) * 12, 2.2 + h2(gx, gy, 544) * 3.4, 1.6 + h2(gx, gy, 545) * 2, 0, h2(gx, gy, 546)]); }
+    for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) { const x = tx + i, y = ty + j; if ((grid[y] || [])[x] !== 'r' || !weak(x, y) || h2(x, y, 551) > ((x + y) & 1 ? 0.25 : 0.62)) continue; L.push([i * 48 + 24 + (h2(x, y, 552) - 0.5) * 14, j * 48 + 24 + (h2(x, y, 553) - 0.5) * 18, 10 + h2(x, y, 554) * 4, 6 + h2(x, y, 555) * 2, 1, h2(x, y, 556)]); }
+    for (let y = 0; y < 48; y++) for (let x = 0; x < 48; x++) {
+      const X = tx * 48 + x, Y = ty * 48 + y, s = depth(x, y) + (vn(X / 17, Y / 14, 561) - 0.62) * 0.62 + (vn(X / 5, Y / 4, 562) - 0.5) * 0.12, k = Math.max(0, Math.min(1, (s - 0.46) / 0.44)); if (k <= 0) continue; const i = (y * 48 + x) * 4;
+      let v = 0.54 + (vn(X / 22, Y / 12, 563) - 0.5) * 0.36 + Math.sin(Y * 0.5 + vn(X / 16, Y / 20, 564) * 11) * 0.06 + (h2(X, Y, 565) - 0.5) * 0.08, q = G.pick(B.S, v, X, Y), wet = 0.66 - k * 0.3, foam = 0;
+      for (const o of L) { const dx = (x - o[0]) / o[2], dy = (y - o[1]) / o[3], r = Math.hypot(dx, dy) + (vn(X / 4, Y / 4, 566) - 0.5) * 0.2; if (!o[4]) { if (r < 1) { q = G.pick(B.R, 0.52 - dx * 0.16 - dy * 0.24 + (o[5] - 0.5) * 0.3, X, Y); wet = 0.46; } else if (r < 1.35 && dy > 0) q = q.map(z => z * 0.8); } }
+      for (const o of L) if (o[4]) { const dx = (x - o[0]) / o[2], dy = (y - o[1]) / o[3], n = (vn(X / 5, Y / 4, 567) - 0.5) * 0.22, r = Math.hypot(dx, dy) + n, rb = Math.hypot(dx, (y - o[1] - 3) / o[3]) + n; if (r < 1) { q = G.pick(B.R, 0.68 - dx * 0.1 - dy * 0.12 + (vn(X / 6, Y / 5, 568) - 0.5) * 0.24 + (r > 0.84 && dy < 0 ? 0.16 : 0), X, Y); wet = 0; foam = 0; } else if (rb < 1) { q = G.pick(B.R, 0.2, X, Y); wet = 0.12; foam = 0; } else if (rb < 1.22) foam = 0.75; }
+      q = q.map((z, n) => z + (TEALC[n] - z) * wet); if (foam) q = q.map((z, n) => z + ([226, 246, 248][n] - z) * foam); else if (k < 0.24 && k > 0.1) q = q.map((z, n) => z + ([200, 236, 232][n] - z) * 0.4);
+      D[i] = q[0]; D[i + 1] = q[1]; D[i + 2] = q[2]; D[i + 3] = 225 * Math.min(1, k * 1.5);
+    }
+    g.putImageData(I, 0, 0); c.hd = 2; return c;
+  }
+  // 這張地圖的每一格淺灘先畫好（世界畫地圖時一點一點做，不會頓）；特別急的（逆著走不過去）不是淺灘
+  const strong = (d, x, y) => { for (const c of d.currents || []) if (x >= c[0] && y >= c[1] && x < c[0] + c[2] && y < c[1] + c[3]) return (c[6] || 32) > 80; return false; };
+  function* shoals(d, grid) { const S = {}; for (let y = 0; y < d.h; y++) for (let x = 0; x < d.w; x++) if (grid[y][x] === 'r' && !strong(d, x, y)) { S[x + ',' + y] = shoal(grid, x, y, d.theme, (a, b) => !strong(d, a, b)); yield; } return S; }
+
   // 急流：比深水淺，邊緣一圈圈淡掉；白色水紋順著每一格自己的方向流。特別急的（逆著走不過去）又快又白，流到盡頭翻起白沫
-  function rapids(ctx, at, v, flowAt) {
+  function rapids(ctx, at, v, flowAt, beds) {
     const B = {}; for (let ty = v.y0 - 1; ty <= v.y1 + 1; ty++) for (let tx = v.x0 - 1; tx <= v.x1 + 1; tx++) if (at(tx, ty) === 'r') { const f = flowAt ? flowAt(tx, ty) : [1, 0, 32], k = Math.sign(f[0]) + ',' + Math.sign(f[1]) + ',' + (f[2] > 80 ? 1 : 0); (B[k] || (B[k] = [])).push([tx, ty]); }
     for (const k in B) {
       const [dx, dy, st] = k.split(',').map(Number), L = B[k], X = -v.camX, Y = -v.camY, sp = st ? 118 : 46, deep = (x, y) => at(x, y) === '~';
       const cells = m => { const O = []; let q = null, lx = 0, ly = 0, lk = 0; for (const [tx, ty] of L) { const l = deep(tx - 1, ty) ? m : 0, r = deep(tx + 1, ty) ? m : 0, u = deep(tx, ty - 1) ? m : 0, d = deep(tx, ty + 1) ? m : 0; if (q && ty === ly && tx === lx + 1 && lk === u * 9 + d && !l) q[2] += AT - r; else O.push(q = [tx * AT - v.camX + l, ty * AT - v.camY + u, AT - l - r, AT - u - d]); lx = tx; ly = ty; lk = u * 9 + d; } return O; };
+      if (!st && beds) { ctx.globalAlpha = 1; for (const [tx, ty] of L) { const b = beds[tx + ',' + ty]; if (b) ctx.drawImage(b, tx * AT - v.camX, ty * AT - v.camY); } const S = cells(1.5), i = dx ? 0 : 1; layer(ctx, NET(), X + v.t * dx * 14, Y + v.t * dy * 14, 0.42, S); layer(ctx, RAPID[i](), X + v.t * dx * 34, Y + v.t * dy * 34, 0.34, S); layer(ctx, FLOW[i](), X + 31 + v.t * dx * 24, Y + 17 + v.t * dy * 24, 0.5, S); done(ctx); continue; } // 淺灘：河床上面一層薄薄的、慢慢流的水
       ctx.globalAlpha = 1; ctx.fillStyle = st ? 'rgba(176,222,230,0.19)' : 'rgba(150,204,196,0.15)'; for (const m of [0, 2.5, 5]) for (const q of cells(m)) ctx.fillRect(snap(q[0]), snap(q[1]), snap(q[0] + q[2]) - snap(q[0]), snap(q[1] + q[3]) - snap(q[1]));
       const S = cells(1.5), i = dx ? 0 : 1; layer(ctx, RAPID[i](), X + v.t * dx * sp, Y + v.t * dy * sp, st ? 1 : 0.7, S); layer(ctx, RAPID[i](), X + 53 + v.t * dx * sp * 0.68, Y + 37 + v.t * dy * sp * 0.68, st ? 0.75 : 0.4, S); done(ctx);
       if (st) for (const [tx, ty] of L) { const f = at(tx + dx, ty + dy); if (f === 'r' && flowAt) { const q = flowAt(tx + dx, ty + dy); if (q[2] > 80 && Math.sign(q[0]) === dx && Math.sign(q[1]) === dy) continue; } boil(ctx, (tx + 0.5 + dx * 0.2) * AT - v.camX, (ty + 0.5 + dy * 0.2) * AT - v.camY, dx ? 4 : 11, dx ? 11 : 4, v.t, tx * 7 + ty); }
@@ -92,5 +115,5 @@
     WK.L = WK.L.filter(w => t - w[2] < 0.9);
     for (const [x, y, t0, m] of WK.L) { const k = (t - t0) / 0.9; ring(ctx, x - v.camX, y - v.camY, 5 + k * (m ? 13 : 10), 0.75 * (1 - k)); }
   }
-  G.water = { surface, rapids, falls, fallSpots, wake, shoreMap, ring };
+  G.water = { surface, rapids, shoals, falls, fallSpots, wake, shoreMap, ring };
 })();
