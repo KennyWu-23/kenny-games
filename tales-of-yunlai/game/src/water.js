@@ -45,7 +45,7 @@
   }
 
   // 淺灘：走得過去的水。看得到河床——沙底、小石子，還有幾塊露出水面的平石；邊緣不規則，往深水慢慢暗下去。一格一張，畫地圖的時候先畫好
-  const BEDS = {}, SH = G.paint.ramp, TEALC = [74, 150, 156], bedOf = th => BEDS[th] || (BEDS[th] = th === 'redriver' ? { S: SH(['#6a4a3c', '#a8745a', '#d0a07c', '#eccca4', '#fcecd0'], 8), R: SH(['#2c2a36', '#565260', '#8a8488', '#bcb4ac', '#ece4d4'], 8) } : { S: SH(['#2c5a60', '#4e847e', '#86ac94', '#bccca4', '#e8ecc8'], 8), R: SH(['#0c3246', '#22586a', '#4a8c94', '#8cc4b4', '#dcf4dc'], 8) });
+  const BEDS = {}, SH = G.paint.ramp, TEALC = [74, 150, 156], bedOf = th => BEDS[th] || th === 'clean' && (BEDS.clean = { S: SH(['#234238', '#3f6853', '#6f946c', '#a2b684', '#d6dcae'], 8), R: SH(['#142c2a', '#2b4e47', '#4f7768', '#86a98e', '#c6dab8'], 8) }) || (BEDS[th] = th === 'redriver' ? { S: SH(['#6a4a3c', '#a8745a', '#d0a07c', '#eccca4', '#fcecd0'], 8), R: SH(['#2c2a36', '#565260', '#8a8488', '#bcb4ac', '#ece4d4'], 8) } : { S: SH(['#2c5a60', '#4e847e', '#86ac94', '#bccca4', '#e8ecc8'], 8), R: SH(['#0c3246', '#22586a', '#4a8c94', '#8cc4b4', '#dcf4dc'], 8) });
   function shoal(grid, tx, ty, th, weak) {
     const vn = G.vnoise, B = bedOf(th), c = G.mk(48, 48), g = c.getContext('2d'), I = g.createImageData(48, 48), D = I.data, f = (x, y) => { const q = (grid[y] || [])[x]; return q === '~' || (q === 'r' && !weak(x, y)) ? 0 : 1; }, F = []; for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) F.push(f(tx + i, ty + j));
     const at = (a, b) => F[(b + 1) * 3 + a + 1], depth = (X, Y) => { const u = (X - 24) / 48, v = (Y - 24) / 48, a = Math.floor(u), b = Math.floor(v), p = u - a, q = v - b; return (at(a, b) * (1 - p) + at(a + 1, b) * p) * (1 - q) + (at(a, b + 1) * (1 - p) + at(a + 1, b + 1) * p) * q; };
@@ -115,5 +115,36 @@
     WK.L = WK.L.filter(w => t - w[2] < 0.9);
     for (const [x, y, t0, m] of WK.L) { const k = (t - t0) / 0.9; ring(ctx, x - v.camX, y - v.camY, 5 + k * (m ? 13 : 10), 0.75 * (1 - k)); }
   }
-  G.water = { surface, rapids, shoals, falls, fallSpots, wake, shoreMap, ring };
+  // 淨瓶淨化過的毒沼（t）：看得到水底沙石的清水。跟毒水（p、&）的交界是一條彎彎的、混濁慢慢散開的邊；剛淨化的那一格毒色慢慢退掉。畫在地面底下，岸邊自然被地面的邊緣蓋住
+  const CLN = { map: '', grid: null, beds: {}, edge: {}, t0: {}, seen: false }, foul = c => c === 'p' || c === '&';
+  function clean(ctx, at, v, map, grid, poison, wf) {
+    if (CLN.map !== map) { CLN.map = map; CLN.beds = {}; CLN.edge = {}; }
+    if (CLN.grid !== grid) { CLN.grid = grid; CLN.t0 = {}; CLN.seen = false; } // 地圖重新載入：本來就淨化好的不用再退一次毒色
+    const L = [], S = []; const ms = performance.now() + (CLN.seen ? 5 : 80); // 剛進地圖（畫面還黑著）一次補齊，之後每格畫面最多花 5 毫秒
+    for (let ty = v.y0; ty <= v.y1; ty++) for (let tx = v.x0, run = null; tx <= v.x1; tx++) { if (at(tx, ty) !== 't') { run = null; continue; } L.push([tx, ty]); if (run) run[2] += AT; else S.push(run = [tx * AT - v.camX, ty * AT - v.camY, AT, AT]); }
+    if (!L.length) { CLN.seen = true; return; }
+    for (const [tx, ty] of L) { const k = tx + ',' + ty; if (CLN.t0[k] == null) CLN.t0[k] = CLN.seen ? v.t : -99; let b = CLN.beds[k]; if (!b) { if (performance.now() > ms) continue; b = CLN.beds[k] = shoal([], tx, ty, 'clean', () => true); } ctx.drawImage(b, tx * AT - v.camX, ty * AT - v.camY); } // 水底：一格一張，一格畫面只花幾毫秒慢慢補
+    CLN.seen = true; const X = -v.camX, Y = -v.camY; layer(ctx, NET(), X + v.t * 2.4 + Math.sin(v.t * 0.7) * 2, Y + v.t * 1.2, 0.3, S); layer(ctx, NET(), X + 40 - v.t * 1.9, Y + 23 + Math.sin(v.t * 0.9) * 1.5, 0.16, S); layer(ctx, GLINT(), X + Math.sin(v.t * 0.55) * 5, Y + Math.sin(v.t * 0.4) * 1.5, 0.4, S); done(ctx);
+    for (const [tx, ty] of L) {
+      const x = tx * AT - v.camX, y = ty * AT - v.camY, a = 1 - (v.t - CLN.t0[tx + ',' + ty]) / 0.8; let n = 0; for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) n = n * 2 + (foul(at(tx + i, ty + j)) ? 1 : 0);
+      if (n) { const k = tx + ',' + ty + ',' + n, E = CLN.edge[k] || (performance.now() < ms ? CLN.edge[k] = edge(tx, ty, n, poison) : null); if (E) ctx.drawImage(E[wf], x, y); }
+      if (a > 0) { ctx.globalAlpha = Math.min(1, a); ctx.drawImage(poison[wf], (tx * AT) % 96, (ty * AT) % 96, AT, AT, x, y, AT, AT); ctx.globalAlpha = 1; }
+    }
+  }
+  // 交界：毒水往清水這邊伸進去一點，邊緣彎彎的，外面一圈混濁、再一條淡淡的白沫；四格動畫各一張
+  function edge(tx, ty, n, poison) {
+    const f = (i, j) => (n >> (8 - (j + 1) * 3 - (i + 1))) & 1, vn = G.vnoise, N = 48, M = [], rim = G.mk(N, N), g = rim.getContext('2d'), I = g.createImageData(N, N), mask = G.mk(N, N), mg = mask.getContext('2d'), J = mg.createImageData(N, N);
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const u = (x + 0.5 - 24) / N, w = (y + 0.5 - 24) / N, a = Math.floor(u), b = Math.floor(w), p = u - a, q = w - b, s = (f(a, b) * (1 - p) + f(a + 1, b) * p) * (1 - q) + (f(a, b + 1) * (1 - p) + f(a + 1, b + 1) * p) * q;
+      const X = tx * N + x, Y = ty * N + y, th = 0.2 + vn(X / 19, Y / 19, 571) * 0.24 + (vn(X / 6, Y / 6, 572) - 0.5) * 0.06, d = s - th, i = (y * N + x) * 4;
+      if (d > 0) { J.data[i + 3] = 255; if (d < 0.05) { I.data[i] = 24; I.data[i + 1] = 40; I.data[i + 2] = 20; I.data[i + 3] = 110 * (1 - d / 0.05); } }
+      else if (d > -0.035) { I.data[i] = 206; I.data[i + 1] = 232; I.data[i + 2] = 176; I.data[i + 3] = 150; }
+      else if (d > -0.24 && s > 0.02) { const k = 1 + d / 0.24, m = Math.floor((k * 0.62 + (h2(X >> 1, Y >> 1, 573) - 0.5) * 0.1) * 6) / 6; I.data[i] = 74; I.data[i + 1] = 108; I.data[i + 2] = 50; I.data[i + 3] = Math.max(0, m) * 235; } // 混濁：一階一階淡掉
+    }
+    g.putImageData(I, 0, 0); mg.putImageData(J, 0, 0);
+    return poison.map(P => { const c = G.mk(N, N), o = c.getContext('2d'); o.imageSmoothingEnabled = false; o.drawImage(mask, 0, 0); o.globalCompositeOperation = 'source-in'; o.setTransform(2, 0, 0, 2, 0, 0); o.drawImage(P, (tx * AT) % 96, (ty * AT) % 96, AT, AT, 0, 0, AT, AT); o.setTransform(1, 0, 0, 1, 0, 0); o.globalCompositeOperation = 'source-over'; o.drawImage(rim, 0, 0); c.hd = 2; return c; });
+  }
+  // 清水上的荷葉：離毒水、離岸一格以上才有；淨化一會兒之後才浮出來。age(x, y)：淨化多久了
+  const age = (x, y, t) => t - (CLN.t0[x + ',' + y] == null ? t : CLN.t0[x + ',' + y]);
+  G.water = { clean, age, surface, rapids, shoals, falls, fallSpots, wake, shoreMap, ring };
 })();

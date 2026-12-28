@@ -948,6 +948,32 @@
     const [key] = mapKey(name); if (!maps[key]) prep(name, 1e9);
     if (mapLRU[mapLRU.length - 1] !== key) { mapLRU.splice(mapLRU.indexOf(key), 1); mapLRU.push(key); } return maps[key];
   }
+  // 站在地圖上的時候機關改了地形（毒水退掉、水閘放水）：重畫整張地面要好幾秒，不能停下來等。
+  // 先繼續用舊的地面、原本的水也留著，背景畫好新的（game.js 的 bakeAhead）再讓水慢慢淡掉、露出底下的地板
+  let LIVE = null; const DRAIN = 1.4, WETC = '~rt4p&l=6';
+  function liveMap(st) {
+    const name = st.map, [key, bk] = mapKey(name), Q = LIVE;
+    if (!Q || Q.grid !== st.grid || Q.name !== name || (Q.key !== key && (G.noAhead || !maps[Q.key]))) LIVE = { name, grid: st.grid, key, bk };
+    else if (Q.key !== key) {
+      const dr = {}, was = {}, d = G.maps[name]; let any = false; for (const i of Q.bk) for (const [x, y, c] of d.mechs[i].set) was[x + ',' + y] = c;
+      for (const i of bk) if (!Q.bk.includes(i)) for (const [x, y, c] of d.mechs[i].set) { const k = x + ',' + y, o = was[k] || d.base[y][x]; if (WETC.includes(o) && !WETC.includes(c)) { dr[k] = o; any = true; } }
+      if (!maps[key]) { Q.wait = key; Q.dr = dr; return maps[Q.key]; }
+      LIVE = { name, grid: st.grid, key, bk, old: any ? maps[Q.key] : null, dr, t0: st.t };
+    }
+    if (LIVE.old && st.t - LIVE.t0 > DRAIN) LIVE.old = LIVE.dr = null;
+    return mapOf(name);
+  }
+  const pending = () => !!(LIVE && LIVE.wait && G.st && LIVE.grid === G.st.grid && !maps[mapKey(LIVE.name)[0]]);
+  let OFF = null; // 水退掉的過渡：舊的水和舊的地面疊在新地面上，慢慢淡掉
+  function drainFade(st, M, camX, camY, x0, y0, x1, y1, wf) {
+    const Q = LIVE; if (!Q || !Q.old || Q.old === M) return; const a = 1 - (st.t - Q.t0) / DRAIN, W = bctx.canvas.width, H = bctx.canvas.height; if (a <= 0) return;
+    if (!OFF || OFF.width !== W || OFF.height !== H) OFF = G.mk(W, H); const o = OFF.getContext('2d'); o.setTransform(1, 0, 0, 1, 0, 0); o.clearRect(0, 0, W, H); o.setTransform(R, 0, 0, R, 0, 0); o.imageSmoothingEnabled = false; let n = 0;
+    const was = (x, y) => Q.dr[x + ',' + y]; for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) if ('p&'.includes(was(tx, ty) || '-')) { foulTile(o, was(tx, ty), tx, ty, camX, camY, wf); n++; } else if (was(tx, ty)) n++;
+    if (!n) return; G.water.surface(o, was, { x0, y0, x1, y1, camX, camY, t: st.t }, c => !!c && '~rt4'.includes(c), null, Q.old.shore); o.drawImage(Q.old.ground, -camX, -camY);
+    bctx.save(); bctx.setTransform(1, 0, 0, 1, 0, 0); bctx.globalAlpha = Math.min(1, a); bctx.drawImage(OFF, 0, 0); bctx.restore();
+  }
+  // 一格毒水：毒沼（p）；毒水溝（&）更深更暗
+  function foulTile(g, c, tx, ty, camX, camY, wf) { const X = tx * AT - camX, Y = ty * AT - camY; g.drawImage(POISON[wf], (tx * AT) % 96, (ty * AT) % 96, AT, AT, X, Y, AT, AT); if (c === '&') { g.fillStyle = 'rgba(20,8,28,0.5)'; g.fillRect(X, Y, AT, AT); } }
   // 很大的圖一段一段放進畫布，才不會一次卡太久
   function* canvasG(a) { const c = G.mk(a.w, a.h), g = c.getContext('2d'), I = new ImageData(a.d, a.w, a.h), n = Math.max(16, 1e6 / a.w | 0); for (let y = 0; y < a.h; y += n) { g.putImageData(I, 0, 0, 0, y, a.w, Math.min(n, a.h - y)); yield; } return c; }
   function* bakeMap(name, key, bk) {
@@ -1725,7 +1751,7 @@
   const CASTS = { npc: 1, pet: 1, stall: 1, sign: 1, chest: 1, pot: 1, block: 1, sentry: 1, board: 1, altar: 1, lampstand: 1, station: 1, gather: 1, camel: 1, wolfcub: 1, pup: 1, wind: 1, icespring: 1, runlamp: 1 }, NOCAST = { carp: 1, turret: 1, sandworm: 1, twister: 1, ghosthand: 1, mirage: 1, leech: 1 };
   function draw(st, opt) {
     opt = opt || {};
-    const M = mapOf(st.map), grid = st.grid, mw = st.mw, mh = st.mh, indoor = !!G.maps[st.map].indoor;
+    const M = liveMap(st), grid = st.grid, mw = st.mw, mh = st.mh, indoor = !!G.maps[st.map].indoor;
     MAPD = G.maps[st.map]; const theme = MAPD.theme; SNOWMAP = theme === 'snow'; NOW = st.t;
     const at = (x, y) => x >= 0 && y >= 0 && x < mw && y < mh ? grid[y][x] : null;
     // 鏡頭對齊到畫面緩衝區的像素（R 倍解析度）：只對齊到 1 倍像素的話，走路時背景一格動 2、一格動 1，看起來一頓一頓的
@@ -1736,18 +1762,19 @@
     if (G.maps[st.map].heights && G.maps[st.map].heights.abyss) G.heights.back(ctx, st, camX, camY, G.maps[st.map], G.terra[theme]); // 懸崖底下的山峰和雲霧
     const x0 = Math.floor(camX / AT), y0 = Math.floor(camY / AT), x1 = x0 + Math.ceil(VW / AT), y1 = y0 + Math.ceil(VH / AT);
     // 1. 水（在地面底下，地面在水的位置是透明的）
+    const dry = LIVE.wait && LIVE.dr, wat = dry ? (x, y) => dry[x + ',' + y] || at(x, y) : at; // 剛退掉的水：新地面畫好之前先留著
     const wf = Math.floor(st.t * 3) % 4, lavaMap = !!G.maps[st.map].lava, lf = Math.floor(st.t * 1.6) % 4;
     for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) {
-      const c = at(tx, ty);
+      const c = wat(tx, ty);
       if (c === 'l' || (c === '=' && lavaMap)) { ctx.drawImage(LAVA[lf], (tx * AT) % 96, (ty * AT) % 96, AT, AT, tx * AT - camX, ty * AT - camY, AT, AT); continue; } // 熔岩（熔岩地圖的橋底下也是熔岩）
       if (c === '6') { coolRock(tx, ty, tx * AT - camX, ty * AT - camY); continue; } // 被水澆熄的熔岩
-      if (c === 'p') { ctx.drawImage(POISON[wf], (tx * AT) % 96, (ty * AT) % 96, AT, AT, tx * AT - camX, ty * AT - camY, AT, AT); continue; } // 毒沼
-      if (c === '&') { ctx.drawImage(POISON[wf], (tx * AT) % 96, (ty * AT) % 96, AT, AT, tx * AT - camX, ty * AT - camY, AT, AT); ctx.fillStyle = 'rgba(20,8,28,0.5)'; ctx.fillRect(tx * AT - camX, ty * AT - camY, AT, AT); continue; } // 毒水溝：比毒沼更深更暗
+      if (c === 'p' || c === '&') foulTile(ctx, c, tx, ty, camX, camY, wf); // 毒沼、毒水溝
     }
     const WV = { x0, y0, x1, y1, camX, camY, t: st.t }, md1 = G.maps[st.map]; // 水（water.js）
-    G.water.surface(ctx, at, WV, c => c && '~rt4'.includes(c) || (c === '=' && !lavaMap), indoor ? null : md1.flow, M.shore);
+    G.water.surface(ctx, wat, WV, c => c && '~rt4'.includes(c) || (c === '=' && !lavaMap), indoor ? null : md1.flow, M.shore);
+    G.water.clean(ctx, at, WV, st.map, st.grid, POISON, wf); // 淨化過的毒沼：看得到水底的清水、跟毒水的交界
     // 2. 地面、浪花、貼地的東西（橋、樓梯、樹樁、地毯）
-    ctx.drawImage(M.ground, -camX, -camY);
+    ctx.drawImage(M.ground, -camX, -camY); drainFade(st, M, camX, camY, x0, y0, x1, y1, wf);
     if (M.foam) { const F = (i, a) => { if (a > 0.02) { ctx.globalAlpha = a; ctx.drawImage(M.foam.imgs[i], M.foam.x - camX, M.foam.y - camY); } }; F(0, 0.85); F(1, 0.8 * Math.max(0, Math.sin(st.t * 1.5))); F(2, 0.55 * Math.max(0, Math.sin(st.t * 1.5 - 1))); ctx.globalAlpha = 1; } // 岸邊：貼著岸的白線一直都在，外面兩圈一波波推出去
     for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) { const f = flatAt(at(tx, ty), tx, ty, at); if (f) ctx.drawImage(f, tx * AT - camX + (f.ax !== undefined ? -f.ax : (AT - G.iw(f)) >> 1), ty * AT - camY + (f.ay !== undefined ? -f.ay : (AT - G.ih(f)) >> 1)); }
     // 迷宮地上的洞（0）：黑漆漆的，上緣看得到洞壁（往下一層的落差），左右、下緣一圈石頭的邊
@@ -1813,10 +1840,13 @@
         for (let j = 0; j < 5; j++) { const a = j - 2, b = 2 - Math.abs(a); if (hz) ctx.fillRect(cx + bl[0] * b - (bl[0] < 0 ? 1 : 0), cy + a * 2 - 1, 2, 2); else ctx.fillRect(cx + a * 2 - 1, cy + bl[1] * b - (bl[1] < 0 ? 1 : 0), 2, 2); }
       }
     }
-    // 毒沼：一直冒出黃綠色的泡泡、啵一聲破掉；淨化過的清水：亮一點、透出一點水底，偶爾漂著一片小荷葉
+    // 毒沼：一直冒出黃綠色的泡泡、啵一聲破掉；淨化過的清水（water.js 的 clean）：中間漂著幾片荷葉
     for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) {
       const c = at(tx, ty); if (c !== 'p' && c !== 't') continue; const X = tx * AT - camX, Y = ty * AT - camY;
-      if (c === 't') { ctx.fillStyle = 'rgba(170,236,224,0.3)'; ctx.fillRect(X, Y, AT, AT); if (hash2(tx, ty, 5) < 0.18) { ctx.fillStyle = '#4a9a4a'; ctx.beginPath(); ctx.ellipse(X + 12, Y + 12, 5, 3, 0, 0.4, Math.PI * 2); ctx.fill(); } continue; }
+      if (c === 't') {
+        const r = hash2(tx, ty, 5), al = (G.water.age(tx, ty, st.t) - 1) / 1.2; if (r > 0.26 || al <= 0) continue; let ok = true; for (let j = -1; j < 2 && ok; j++) for (let i = -1; i < 2; i++) if (at(tx + i, ty + j) !== 't') { ok = false; break; } if (!ok) continue;
+        const n = r < 0.07 ? 0 : r < 0.18 ? 1 : 2, im = once('lily' + n, () => lily(n)); ctx.globalAlpha = Math.min(1, al); ctx.drawImage(im, X + Math.round((hash2(tx, ty, 59) * 6 + Math.sin(st.t * 0.8 + tx) * 0.8) * R) / R, Y + Math.round((4 + hash2(tx, ty, 60) * 6) * R) / R); ctx.globalAlpha = 1; continue;
+      }
       for (let i = 0; i < 2; i++) {
         const ph = (st.t * (0.5 + hash2(tx, ty, i) * 0.5) + hash2(tx, ty, i + 4)) % 1, bx = X + 4 + (hash2(tx, ty, i + 9) * 16 | 0), by = Y + 5 + (hash2(tx, ty, i + 13) * 14 | 0);
         if (ph < 0.7) { ctx.strokeStyle = 'rgba(200,240,110,0.65)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(bx, by, 1 + ph * 2.5, 0, Math.PI * 2); ctx.stroke(); }
@@ -2878,5 +2908,5 @@
     try { fn(); } finally { ctx = old; } return c;
   }
   const figEnt = (st, e, w, h, px, py) => figure(w, h, () => drawEnt(st, e, px, py)), figHero = (st, w, h, px, py) => figure(w, h, () => drawPlayer0(st, px, py, 0, 0));
-  G.world = { prep, mapOf, draw, buf, drawPearl, icon, figEnt, figHero };
+  G.world = { prep, pending, mapOf, draw, buf, drawPearl, icon, figEnt, figHero };
 })();

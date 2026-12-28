@@ -51,6 +51,7 @@
     const r = { c, m, x, y, where, img: [shot(m, x, y)] };
     if (after) {
       for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (G.st.grid[y + j][x + i] === c) G.st.grid[y + j][x + i] = after;
+      if (after === 't') { shot(m, x, y); G.st.t += 4; } // 剛淨化的毒色會慢慢退掉：等退完再拍
       r.img.push(shot(m, x, y));
     }
     res.push(r);

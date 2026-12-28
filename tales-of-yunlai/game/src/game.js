@@ -631,7 +631,7 @@
   // 問問題：choices 是選項（直排，上下選）；沒給就是「是／否」，回呼拿到 true／false，有給就拿到選了第幾個
   function ask(pages, cb, choices, o) { say(pages, cb, Object.assign({ choices: choices || ['是', '否'], yesNo: !choices }, o)); }
   function talkTo(id) { st.talker = id; try { if (!G.quests.talk(id) && !G.folk.talk(id) && TALK[id]) TALK[id](); } finally { st.talker = null; } }
-  G.dev = { say, ask, talkTo, syncEnts, warpTo, canStand: (x, y) => canStand(st.p, x, y), tryInteract, attack, swingAt, hurt, startEnding, useItem, playerDown, pickFish, loadMap, enterRoom, roomAt, loadSlot, spawn }; // 測試用：直接開對話、抽一條魚、換地圖、進房間
+  G.dev = { say, ask, talkTo, syncEnts, warpTo, canStand: (x, y) => canStand(st.p, x, y), tryInteract, attack, swingAt, hurt, startEnding, useItem, playerDown, pickFish, startFishing, loadMap, enterRoom, roomAt, loadSlot, spawn }; // 測試用：直接開對話、抽一條魚、換地圖、進房間
   // 鎮民講話時轉向主角（一次轉四分之一圈），講完過一下再轉回正面；講話時遊戲其他東西是停的，只有正在講話的人繼續動
   const RING = [0, 3, 1, 2]; // 下 → 右 → 上 → 左
   function faceNpcs(dt) {
@@ -1716,7 +1716,7 @@
       if (done && !was) {
         st.flags[id] = true;
         if (!load) {
-          const r = st.room; for (const [x, y] of mc.set) if (r && Math.floor(x / RW) === r.rx && Math.floor(y / RH) === r.ry) fx_(x * T + 8, y * T + 8, 'puff');
+          const r = st.room; for (const [x, y] of mc.set) if (r && Math.floor(x / RW) === r.rx && Math.floor(y / RH) === r.ry) { if (d.base[y][x] !== '&') fx_(x * T + 8, y * T + 8, 'puff'); else if (Math.random() < 0.3) fx_(x * T + 4 + Math.random() * 8, y * T + 4 + Math.random() * 8, 'bubble'); } // 毒水溝退掉：零星冒幾個泡泡
           for (const e of st.ents) if (e.type === 'chest' && e.hidden && e.mech === i) { e.hidden = false; unstick(); fx_(e.x, e.y - 8, 'puff'); fx_(e.x, e.y - 8, 'spark'); }
           st.quake = 0.3; snd('gears'); snd('solve', 1, 1, 0.3);
           toast(mc.msg || '遠處傳來一陣機關轉動的聲音……', 2.8); if (mc.set.some(s => 'yO'.includes(s[2]))) buildQuick();
@@ -3268,14 +3268,26 @@
   // 流程：cast（拋竿）→ wait（等浮標下沉，偶爾輕抖是假動作）→ bite（上鉤，限時按 {act}）→ reel（按住 {act} 收線、看張力）→ caught（展示漁獲）
   // f.vx / f.vy：浮標所在的地面位置（像素）；f.vh：浮標離水面的高度（像素，負的代表沉下去）。2D、3D 畫面都讀這三個值。
   function toast(s, t) { st.toast = { s: keyfy(s), t: t || 1.8 }; }
+  // 浮標四周都要是水，才不會壓在岸上：a 左右、b 上面（岸邊的土坡會蓋下來）、c 下面各留幾點
+  const FLOAT = [[7, 8, 5], [6, 6, 4], [4, 5, 3], [2, 3, 1]];
+  function afloat(x, y, m) { const [a, b, c] = FLOAT[m]; for (const X of [x - a, x, x + a]) for (const Y of [y - b, y, y + c]) if (tileAt(Math.floor(X / T), Math.floor(Y / T)) !== '~') return false; return true; }
+  // 拋竿的落點：先找離岸最遠的一檔，同一檔裡挑最接近正前方 36 點的（可以往旁邊偏一點點）
+  function castSpot(x0, y0, D) {
+    for (let m = 0; m < FLOAT.length; m++) {
+      let best = null, bs = 1e9;
+      for (let d = 8; d <= 54; d++) for (let s = -9; s <= 9; s++) { const q = Math.abs(d - 36) + Math.abs(s) * 2; if (q >= bs) continue; const x = x0 + D[0] * d + D[1] * s, y = y0 + D[1] * d + D[0] * s; if (afloat(x, y, m)) { bs = q; best = [x, y, m]; } }
+      if (best) return best;
+    }
+    return null;
+  }
   function startFishing() {
     const p = st.p, spot = G.maps[st.map].fishSpot, D = DIRS[p.dir];
     if (!st.flags.rod) { toast('還沒有釣竿。雲來鎮池塘邊的老漁翁好像有多的。', 2.4); snd('no'); return; }
     if (!spot) { toast('這裡沒有能釣魚的地方。'); snd('no'); return; }
-    for (const d of [36, 28, 44, 20, 52]) {
+    for (const d of [36, 28, 44, 20, 52, 14, 9]) {
       const x = p.x + D[0] * d, y = p.y - 6 + D[1] * d;
-      if (tileAt(Math.floor(x / T), Math.floor(y / T)) !== '~') continue;
-      st.fishing = { phase: 'cast', t: 0, bx: x, by: y, nib: 0, vx: p.x, vy: p.y, vh: 12 };
+      if (tileAt(Math.floor(x / T), Math.floor(y / T)) !== '~' && (D[1] || tileAt(Math.floor(x / T), Math.floor(p.y / T)) !== '~')) continue; // 面向左右時，腳對著水也算
+      const c = castSpot(p.x, p.y - 6, D) || [x, y, -1]; st.fishing = { phase: 'cast', t: 0, bx: c[0], by: c[1], m: c[2], nib: 0, vx: p.x, vy: p.y, vh: 12 };
       snd('cast'); return;
     }
     toast('要面向水邊才能拋竿。'); snd('no');
@@ -3361,7 +3373,7 @@
       else if (f.phase === 'bite') f.vh = -4.5 + Math.sin(f.t * 40) * 0.8;
       else f.vh = -1 + (Math.random() - 0.5) * (f.strug ? 3 : 1.2);
       // 收線時浮標不能被拉上岸：停在最後一格水面上
-      if (tileAt(Math.floor(f.vx / T), Math.floor(f.vy / T)) !== '~') { f.vx = f.lx == null ? f.bx : f.lx; f.vy = f.ly == null ? f.by : f.ly; } else { f.lx = f.vx; f.ly = f.vy; }
+      if (f.m < 0 ? tileAt(Math.floor(f.vx / T), Math.floor(f.vy / T)) !== '~' : !afloat(f.vx, f.vy, f.m)) { f.vx = f.lx == null ? f.bx : f.lx; f.vy = f.ly == null ? f.by : f.ly; } else { f.lx = f.vx; f.ly = f.vy; }
     }
   }
 
@@ -4512,6 +4524,7 @@
   let ahead = null;
   function bakeAhead(ms) {
     G.beasts.pump(ms / 2);
+    if (G.world.pending()) { ahead = null; G.world.prep(st.map, Math.max(ms, 5)); return; } // 機關剛改了這張地圖的地形：先把新的地面畫好
     if (st.mode !== 'play' || !st.p || st.fade) { ahead = null; return; }
     if (!ahead) { const x = st.p.x / T, y = st.p.y / T; let best = 1e9; for (const e of G.maps[st.map].exits || []) { const d = Math.max(Math.abs(x - e.x - (e.w || 1) / 2), Math.abs(y - e.y - (e.h || 1) / 2)); if (d < best && G.maps[e.to]) { best = d; ahead = e.to; } } }
     if (ahead && G.world.prep(ahead, ms)) ahead = null;
