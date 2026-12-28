@@ -80,7 +80,7 @@ for (const [g, sub, list] of GROUPS) {
 }
 h.push(`  </section>`);
 if (miss.length) { console.log('這些地形沒有圖或說明：' + miss.join(' ')); process.exit(1); }
-const f = path.join(__dirname, '..', '..', 'docs', 'game_guide.html'); let doc = fs.readFileSync(f, 'utf8'); const NL = doc.includes('\r\n') ? '\r\n' : '\n';
+const f = path.join(__dirname, '..', 'docs', 'game_guide.html'); let doc = fs.readFileSync(f, 'utf8'); const NL = doc.includes('\r\n') ? '\r\n' : '\n';
 let a = doc.indexOf('  <section id="terrain">'); const b = doc.indexOf('  <section id="dungeons">');
 if (b < 0) { console.log('game_guide.html 裡找不到「迷宮」那一節'); process.exit(1); }
 if (a < 0 || a > b) a = b;

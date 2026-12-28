@@ -1,0 +1,1 @@
+{const s=G.st;s.fest={t:0};for(let i=0;i<6;i++)s.flags['qlamp'+i]=true;s.p.x=19.5*16+8;s.p.y=14.4*16+14;s.ents=s.ents.filter(e=>!['npc','fx','pet','stall','toy'].includes(e.type)).concat(G.quests.crowd())}

@@ -79,7 +79,7 @@ for(const d of L){const I=INFO[d.id];
  h.push(`      <p><b>流程：</b></p><ol>`+I.flow.map(s=>`<li>${s}</li>`).join('')+`</ol>`+(I.also?`<p class="also">${I.also}</p>`:''));
  h.push(`    </article>`);}
 h.push(`    </div>`);h.push(`  </section>`);
-const f=path.join(__dirname,'..','..','docs','game_guide.html');let doc=fs.readFileSync(f,'utf8');const NL=doc.includes('\r\n')?'\r\n':'\n';
+const f=path.join(__dirname, '..', 'docs','game_guide.html');let doc=fs.readFileSync(f,'utf8');const NL=doc.includes('\r\n')?'\r\n':'\n';
 const a=doc.indexOf('  <section id="dungeons">'),b=doc.indexOf('  <section id="bosses">');
 if(a<0||b<0||b<a){console.log('game_guide.html 裡找不到「迷宮」或「魔王」那一節');process.exit(1);}
 doc=doc.slice(0,a)+h.join('\n').replace(/\r?\n/g,NL)+NL+doc.slice(b);fs.writeFileSync(f,doc);console.log('已更新 docs/game_guide.html 的迷宮一節（'+L.length+' 座）');

@@ -1,5 +1,5 @@
 // sound_check.js [輸出資料夾]：不開瀏覽器，把 src/sounds.js 的每個音效算出來，印長度、最大值、聽起來多大聲（人耳加權）、聲音偏高還偏低、算多久；有問題的（壞點、太大聲、太小聲、game.js 用到卻沒有、沒人用、設定集漏列）列在最後。給資料夾就另外輸出 wav
-global.G = {}; const fs = require('fs'), path = require('path'), src = f => fs.readFileSync(path.join(__dirname, '../src', f), 'utf8'); for (const f of ['orch.js', 'sounds.js']) (0, eval)(src(f));
+global.G = {}; const fs = require('fs'), path = require('path'), src = f => fs.readFileSync(path.join(__dirname, '../game/src', f), 'utf8'); for (const f of ['orch.js', 'sounds.js']) (0, eval)(src(f));
 const C = G.sound.core, sr = C.SR, dir = process.argv[2], db = x => 20 * Math.log10(Math.max(1e-6, x)), bad = []; let all = 0, bytes = 0;
 function mid(x) { let a = 0, b = 0; for (let i = 1; i < x.length; i++) { a += (x[i] - x[i - 1]) ** 2; b += x[i] ** 2; } return Math.asin(Math.min(1, Math.sqrt(a / b) / 2)) * sr / Math.PI; }
 for (const n in C.LIST) for (let k = 0; k < C.LIST[n][0]; k++) {

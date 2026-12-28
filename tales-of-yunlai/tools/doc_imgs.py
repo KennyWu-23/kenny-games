@@ -7,7 +7,7 @@ import base64, hashlib, io, os, re
 from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DOCS = os.path.join(HERE, '..', '..', 'docs')
+DOCS = os.path.join(HERE, '..', 'docs')
 HTML = os.path.join(DOCS, 'game_guide.html')
 IMG = os.path.join(DOCS, 'img')
 os.makedirs(IMG, exist_ok=True)

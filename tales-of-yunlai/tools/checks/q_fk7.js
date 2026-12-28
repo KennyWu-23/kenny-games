@@ -1,0 +1,4 @@
+G.noDraw=G.noAhead=true;const N=[['reedbay',22,8,['netmender','fishmaid','fishmonger','bigwave','smallwave']],['rb_home',10,8,['fishgran']],['drumvil',16,17,['gingerman','herbboy','bigdrum','loudboy','thundersage']],['dv_home',10,8,['weavergran']],['hotspring',20,10,['footone','foottwo','shoveler','snowball','yamman']],['hs_home',10,8,['snowdad']]];
+for(const ST of [0,1]){if(ST)for(const k of ['s_lampReed','s_lampThunder','s_lampSpring','s_ginger','s_snowman','s_herbs','s_wager'])st.flags[k]=2;if(ST){st.flags.boss_palace=st.flags.boss_tower=true;st.flags.cleared=true}
+for(const [m,x,y,ids] of N){await go(m,x,y);st.p.money=50;st.p.hp=st.p.maxHp-4;for(const id of ids){const h=st.p.hp,g=st.p.money;const s=await talk(id);A(m+' '+id+' '+npc(id).spr+(g!==st.p.money?' 錢'+g+'>'+st.p.money+' 血'+h+'>'+st.p.hp:'')+' '+String(s).slice(0,46),s.length>5&&!/undefined|\[object/.test(s)&&st.mode==='play')}}}
+return L.join('\n');

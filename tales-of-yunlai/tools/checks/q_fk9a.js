@@ -1,0 +1,5 @@
+G.noDraw=G.noAhead=true;const N=[['poplar',30,12,['breadaunt','gemman','oldchess','porter','fiddler','camelman','jargirl','bowlman']],['pp_inn',10,8,['innhost']],['pp_tea',9,8,['teller']],['bellwork',22,12,['belltuner','nailkid','rivetkid','washgear','coalboy','wheelbot','cogboy']],['drumvil',14,20,['mason','drumkid']]];
+for(const ST of [0,1]){if(ST){for(const k of ['s_lampPoplar','s_lampBell','s_lampThunder','s_forge','s_bowls'])st.flags[k]=2;st.flags.mb15=st.flags.mb30=true;st.flags.cleared=true}
+for(const [m,x,y,ids0] of N){await go(m,x,y);const ids=ids0.concat(ST&&m==='pp_inn'?['inngirl','innelder']:ST&&m==='pp_tea'?['teaman','teaelder','teagirl']:[]);if(!ST&&/^pp_/.test(m))A(m+' 還沒有客人',!npc('inngirl')&&!npc('teaman'));
+for(const id of ids){st.p.money=50;st.p.hp=st.p.maxHp-4;const h=st.p.hp;const s=await talk(id);A(m+ST+' '+id+(st.p.money!==50?' 錢50>'+st.p.money+' 血'+h+'>'+st.p.hp:'')+' '+String(s).slice(0,40),s.length>5&&!/undefined|\[object/.test(s)&&st.mode==='play')}}}
+return L.join('\n');

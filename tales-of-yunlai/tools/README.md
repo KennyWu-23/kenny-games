@@ -16,7 +16,7 @@ Chrome 每用一個**全新的**設定檔，就會用空白密碼試登入一次
 
 | 檔案 | 做什麼 |
 |---|---|
-| `play_t.html` | 測試用的遊戲頁：不靠畫面更新，改成固定 1/60 秒一格推動，依「遊戲時間」送出按鍵、執行程式，時間到就停住並印出狀態。載入 `../src/` 的遊戲程式，加上 `tp.js`、`testmaps.js` |
+| `play_t.html` | 測試用的遊戲頁：不靠畫面更新，改成固定 1/60 秒一格推動，依「遊戲時間」送出按鍵、執行程式，時間到就停住並印出狀態。載入 `../game/src/` 的遊戲程式，加上 `tp.js`、`testmaps.js` |
 | `tp.js` | 網址參數 `ev`（在指定時間執行程式）、`evf`（在指定時間載入一支腳本）、`tp`（觸控）、`out()`（印東西） |
 | `testmaps.js` | 測試用迷宮 `ztest`（兩層、洞、樓梯、急流、輸送帶、風、方向切換、機關組合），只在 `play_t.html` 載入 |
 | `r.sh` | 開 `play_t.html` 跑一次，印出錯誤、`out()` 和結束時的狀態；可以順便截圖 |
@@ -37,6 +37,27 @@ Chrome 每用一個**全新的**設定檔，就會用空白密碼試登入一次
 | `sheet.py` | 把好幾張截圖拼成一張（每排 3 張） |
 | `doc_imgs.py` | 把 `docs/game_guide.html` 裡內嵌的圖搬到 `docs/img/`（無損重新壓縮、捲到才載入、刪掉沒用到的舊圖） |
 | `chrome_guard.sh` | Chrome 設定檔的保護（見上面的規則） |
+
+## 專項檢查（checks/）
+
+在真的遊戲裡（`game/index.html`）跑的檢查。截圖和暫存輸出一樣放 `shots/`。設定檔名稱用固定的 `r_review`、`r_review2`、`r_review3`，同一個名稱不要同時跑兩份，也不要跟 `ps.sh`、`title_check.sh`、`map_shot.sh` 同時跑。
+
+| 檔案 | 做什麼 |
+|---|---|
+| `q_run.sh <測試檔> <設定檔名稱>` | 跑一支檢查，例如 `bash checks/q_run.sh q_twin.js r_review`；`NG` 是沒過。先找 `checks/`，沒有再找 `shots/`（臨時寫的測試） |
+| `q_twin.js`、`q_twin2.js` | 門的兩側一致：從另一側擋得住、打得開、重新載入還是開著 |
+| `q_stuck.js` | 突然出現的寶箱會不會把主角卡住 |
+| `q_reach.js`、`q_swing.js` | 刀光畫到哪裡就打到哪裡 |
+| `q_st2.js` | 列出機關打開後才露出來的樓梯 |
+| `q_fk*.js`、`q_fest3.js` | 小鎮居民講話、走動、任務，和整場燈會 |
+| `fest.sh <名稱>` | 拍燈會的廣場 |
+| `b10.sh <0 悟空／1 小龍女> [次數]` | 自動打十隻魔王，量難度 |
+| `wake.sh` | 拍魔王的紅圈反擊和金光防備 |
+| `boss_try.html` | 試打頁：直接選一隻魔王打，不動存檔 |
+| `maphash.sh <file:///…/game/> <名稱>` | 每張地圖的指紋，改畫圖程式前後比對 |
+| `retry_t.js` | 故意讓檔案載入失敗，看網頁會不會自己好 |
+
+`logo/`：標題 logo 和圖示的產生程式，在該資料夾跑 `uv run --with pillow --with numpy --with scipy python make.py`。重畫字要的字型（`fonts/`，都是 OFL 授權）太大，不進版控，檔名在 `eng.py`。
 
 ## 用法
 

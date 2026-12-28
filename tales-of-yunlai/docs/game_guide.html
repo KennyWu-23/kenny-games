@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>雲來奇譚：遊戲設定集</title>
-<link rel="icon" href="../adventure/icon.ico" sizes="16x16 24x24 32x32 48x48 64x64 128x128 256x256">
-<link rel="apple-touch-icon" href="../adventure/icon-180.png">
+<link rel="icon" href="../game/icon.ico" sizes="16x16 24x24 32x32 48x48 64x64 128x128 256x256">
+<link rel="apple-touch-icon" href="../game/icon-180.png">
 <style>
   :root { --bg:#17132a; --card:#231d3e; --line:#3b3364; --gold:#f2c23a; --text:#ece8f6; --dim:#a69fc4; --dun:#5a8fd8; }
   * { box-sizing:border-box; }
@@ -1816,13 +1816,13 @@
     </tbody></table>
   </section>
 </main>
-<footer>圖和數字是從遊戲程式匯出的快照。之後改了角色、地形或迷宮，要重跑 adventure/tools 的 char_docs.sh、terrain_docs.sh、dun_docs.sh 才會更新；音樂直接讀遊戲的曲譜，會自動跟著變。</footer>
+<footer>圖和數字是從遊戲程式匯出的快照。之後改了角色、地形或迷宮，要重跑 tools 的 char_docs.sh、terrain_docs.sh、dun_docs.sh 才會更新；音樂直接讀遊戲的曲譜，會自動跟著變。</footer>
 <div id="player" hidden><div><b id="pn"></b><div class="st" id="ps"></div><span class="now" id="pt" aria-live="off"></span><label>音量 <input id="pv" type="range" min="0" max="100" value="80"></label><button class="mb" id="px">停止</button><div class="bar"><i id="pb"></i></div></div></div>
 <script>window.G = {};</script>
-<script src="../adventure/src/orch.js"></script><script src="../adventure/src/scores.js"></script><script src="../adventure/src/scores_world.js"></script><script src="../adventure/src/scores_town.js"></script>
-<script>G.audio = () => null;</script><script src="../adventure/src/sounds.js"></script>
+<script src="../game/src/orch.js"></script><script src="../game/src/scores.js"></script><script src="../game/src/scores_world.js"></script><script src="../game/src/scores_town.js"></script>
+<script>G.audio = () => null;</script><script src="../game/src/sounds.js"></script>
 <script>
-// 音樂試聽：曲名、長度、樂器都直接讀遊戲的曲譜（adventure/src/scores*.js），播放用遊戲的樂團（orch.js）
+// 音樂試聽：曲名、長度、樂器都直接讀遊戲的曲譜（game/src/scores*.js），播放用遊戲的樂團（orch.js）
 (function () {
   const id = s => document.getElementById(s), el = (t, p, a) => p.appendChild(Object.assign(document.createElement(t), a));
   const INST = { dizi: '笛子', xiao: '洞簫', erhu: '二胡', suona: '嗩吶', sheng: '笙', gehu: '低音胡琴', zheng: '古箏', pipa: '琵琶', yangqin: '揚琴', ruan: '大阮', qin: '古琴', bell: '編鐘', perc: '打擊' };
@@ -1846,7 +1846,7 @@
   for (const [n, ...L] of REG) { const c = card(n); L.forEach((k, i) => song(c, ['區域', '迷宮', '魔王'][i], k)); }
   { const c = card('小鎮'); [['蘆灣村', 'reedbay'], ['聽雷村', 'drumvil'], ['暖泉村', 'hotspring'], ['胡楊驛', 'poplar'], ['銅鈴坊', 'bellwork'], ['燈會', 'festival']].forEach(q => song(c, ...q)); }
   { const c = card('其他'); song(c, '開場', 'title'); song(c, '勝利', 'victory'); song(c, '結局', 'ending'); }
-  // 音效：[分類, { 名字: 說明 }]，名字跟 adventure/src/sounds.js 一樣
+  // 音效：[分類, { 名字: 說明 }]，名字跟 game/src/sounds.js 一樣
   const SFX = [
     ['主角', { staff: '揮棍', sword: '揮劍', hitStaff: '棍子打中', hitSword: '劍砍中', defeat: '打倒妖怪', hurt: '自己受傷', clang: '被盾牌擋下', full: '集氣滿了', whirlStaff: '旋轉斬（悟空）', whirlSword: '旋轉斬（小龍女）', moon: '飛行月牙（悟空）', spark: '光點（小龍女）', land: '落地', jump: '翻身跳', slide: '冰上滑', fallDown: '掉下去', poison: '中毒' }],
     ['選單、撿東西', { move: '選單移動', ok: '選單確定', back: '選單關掉', no: '不行', talk: '對話出字', coin: '撿到錢', buy: '付錢、收錢', heart: '撿到紅心', orb: '撿到法力珠', key: '小鑰匙', get: '得到小東西', solve: '解開機關、寶箱出現', great: '大收穫', heal: '體力補滿', drink: '喝葫蘆瓶', chest: '打開寶箱' }],

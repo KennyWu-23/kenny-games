@@ -2,7 +2,7 @@
 //   只換每張卡片的圖和這些數字，其他說明文字是手寫的，留著不動（要改說明直接改 game_guide.html）
 // 用法：node char_docs.js <char.js 印出的 JSON 檔>（char_docs.sh 會自動跑）
 const fs = require('fs'), path = require('path');
-const D = JSON.parse(fs.readFileSync(process.argv[2], 'utf8')), F = path.join(__dirname, '..', '..', 'docs', 'game_guide.html');
+const D = JSON.parse(fs.readFileSync(process.argv[2], 'utf8')), F = path.join(__dirname, '..', 'docs', 'game_guide.html');
 let doc = fs.readFileSync(F, 'utf8'); const NL = doc.includes('\r\n') ? '\r\n' : '\n'; doc = doc.replace(/\r\n/g, '\n');
 const bad = [], r1 = v => Math.round(v * 10) / 10;
 // 一張圖：只有一格就是普通的 <img>；很多格就排成一排，用 CSS 一格一格播

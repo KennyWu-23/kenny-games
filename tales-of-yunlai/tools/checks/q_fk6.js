@@ -1,0 +1,5 @@
+G.noDraw=G.noAhead=true;await go('hub',19,14);for(const b of G.folk.BOSS)f()['boss_'+b]=true;f().bowl={paid:{},best:{},free:1};
+const all=()=>JSON.stringify(Object.keys(localStorage).sort().map(k=>k+localStorage[k]));await W(1500);
+await talk('beggar');st.list.pick(3);await read();for(let k=0;k<200&&!(st.dream&&!st.fade);k++)await S(15);const a=all();for(let k=0;k<2;k++){st.p.inv=99;st.p.money=999;await W(3000)}A('夢裡 18 秒存檔沒變 '+st.map+' t'+st.dream.t.toFixed(1)+' 同'+(a===all())+' 夢'+!!st.dream+' 錢'+a.includes('"money":999'),a===all()&&st.dream&&!a.includes('"money":999'));
+D.playerDown();for(let k=0;k<400&&(st.dream||st.fade);k++)await S(15);await read();await go('inn',8,8);{const x=G.maps.inn.exits[0];st.p.x=x.x*16+8;st.p.y=x.y*16+10;st.p.dir=0;await key('ArrowDown',900)}for(let k=0;k<100&&(st.fade||st.map==='inn');k++)await S(20);await W(300);A('走出客棧 '+st.map,st.map==='hub');const b=all();A('醒來換地圖有存檔、夢裡的錢沒帶出來 $'+st.p.money,!b.includes('"money":999'));A('破碗爺的紀錄有存進去',b.includes('bowl'));
+return L.join('\n');

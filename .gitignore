@@ -5,5 +5,9 @@ Thumbs.db
 *.log
 .env
 *.mp4
-adventure/tools/shots/
+tales-of-yunlai/tools/shots/
 reference/
+tales-of-yunlai/tools/logo/fonts/
+tales-of-yunlai/tools/logo/out/*
+!tales-of-yunlai/tools/logo/out/02.png
+__pycache__/
