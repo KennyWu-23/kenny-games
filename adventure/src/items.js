@@ -497,22 +497,30 @@
     };
   }
 
-  // ═════ 狀態列的兩盞燈籠：遠距攻擊的指示燈 ═════
-  // 燈籠一（紅、金色月牙）＝揮擊會不會射出飛行月牙／光點；燈籠二（青、金色四角星）＝集氣放開會不會往四方射。亮著才射得出去，暗的表示血量不夠
-  function hudLamp(body, mark, lit) {
-    return sprite(20, 28, { body: [lit ? body : '#5c5058', 5, lit ? 0.44 : 0.22], gold: [lit ? '#e8b028' : '#8a7a5a', 4, 0.4], glow: ['#fff4b0', 2, 0.18] }, (g, M) => {
-      set(g, 9, 0, M.gold[1]); set(g, 10, 0, M.gold[2]); set(g, 9, 1, M.gold[1]); set(g, 10, 1, M.gold[2]);
-      for (let y = 2; y <= 4; y++) for (let x = 6; x <= 13; x++) set(g, x, y, M.gold[y === 2 ? 3 : y === 4 ? 1 : 2]);
-      ell(g, 10, 14, 8.6, 9.2, '@'); tone(g, '@', M.body, 2, { shine: (x, y) => Math.hypot(x - 6, y - 9) < 1.8 });
-      for (const k of [-0.6, 0, 0.6]) for (let y = 6; y <= 22; y++) { const v = (y + 0.5 - 14) / 9.2; if (Math.abs(v) < 1) set(g, Math.round(10 + k * 8.6 * Math.sqrt(1 - v * v) - 0.5), y, M.body[1]); } // 竹骨
-      if (lit) for (let y = 9; y <= 19; y++) for (let x = 6; x <= 13; x++) if (inE(x, y, 10, 14, 3.6, 5)) set(g, x, y, inE(x, y, 10, 14, 2, 3) ? M.glow[1] : M.glow[0]); // 透出來的燈光
-      const c = M.gold[lit ? 3 : 2], d = M.gold[1];
-      if (mark === 'moon') { for (let y = 10; y <= 18; y++) { const v = (y + 0.5 - 14) / 4.5, w = Math.sqrt(Math.max(0, 1 - v * v)); set(g, Math.round(8 + w * 3.4), y, c); set(g, Math.round(9 + w * 3.4), y, d); } } // 月牙
-      else { for (let i = -4; i <= 4; i++) { set(g, 10 + i, 14, Math.abs(i) < 2 ? c : d); set(g, 10, 14 + i, Math.abs(i) < 2 ? c : d); } set(g, 9, 13, c); set(g, 11, 13, c); set(g, 9, 15, d); set(g, 11, 15, d); } // 四角星
-      for (let y = 23; y <= 24; y++) for (let x = 6; x <= 13; x++) set(g, x, y, M.gold[y === 23 ? 2 : 1]);
-      for (let y = 25; y <= 27; y++) { set(g, 9, y, M.body[1]); set(g, 10, y, M.body[2]); }
-    });
+  // ═════ 狀態列的兩盞燈籠：打倒魔王得到的力量 ═════
+  // 金燈籠（圓圈）＝揮擊的傷害加倍；綠燈籠（往前的箭頭）＝揮擊射出月牙／光點。第三階段圖案會變：雙圈、四方箭頭（集氣放開往四方射）。亮著才有用，暗的表示血量不夠
+  const rgb3 = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), mix3 = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
+  const LMARK = { // 圖案（中心 0,0、半徑約 1）
+    ring: (u, v) => { const r = Math.hypot(u, v); return r > 0.62 && r < 1; }, ring2: (u, v) => { const r = Math.hypot(u, v); return r < 0.36 || (r > 0.72 && r < 1.08); },
+    arrow: (u, v) => v < 0 ? v > -1.05 && Math.abs(u) < (v + 1.05) * 0.85 : v < 0.95 && Math.abs(u) < 0.32,
+    arrow4: (u, v) => { const f = (a, b) => b < -0.55 ? b > -1.15 && Math.abs(a) < (b + 1.15) * 0.85 : b <= 0 && Math.abs(a) < 0.17; return f(u, v) || f(u, -v) || f(v, u) || f(v, -u); }
+  };
+  function hudLamp(body, mark, lit, ink) {
+    const w = 44, h = 57, c = G.mk(w, h), x2 = c.getContext('2d'), A = [], gold = lit ? [232, 178, 58] : [120, 108, 96], b0 = rgb3(lit ? body : '#57505a'), cx = (w - 1) / 2, cap = 6, top = 9, bot = 44, cy = (top + bot) / 2, rx = w / 2 - 1.2, ry = (bot - top) / 2 + 1, R = w * 0.29;
+    const at = (x, y) => {
+      const dx = Math.abs(x - cx); if (y > 0 && y < top - cap && dx < 1.2) return gold; // 掛繩
+      if (y >= top - cap && y < top && dx < w * 0.27) return y === top - cap ? mix3(gold, [255, 240, 180], 0.45) : mix3(gold, [90, 50, 10], y === top - 1 ? 0.4 : 0);
+      if (y >= bot && y < bot + cap && dx < w * 0.27) return mix3(gold, [90, 50, 10], y === bot ? 0 : 0.4);
+      if (y >= bot + cap && y < h - 1 && dx < (y % 2 ? 1.3 : 2.2)) return mix3(b0, [0, 0, 0], 0.15); // 流蘇
+      const u = (x - cx) / rx, v = (y - cy) / ry, mu = (x - cx) / R, mv = (y - cy) / R; if (u * u + v * v >= 1 || y < top || y >= bot) return null;
+      if (LMARK[mark](mu, mv)) return rgb3(lit ? ink : '#a59ca0');
+      let b = 0.62 - u * 0.34 - v * 0.3; const s = u / Math.sqrt(Math.max(0.02, 1 - v * v)); if ([-0.62, 0, 0.62].some(k => Math.abs(s - k) < 0.8 / rx)) b -= 0.2; b = Math.round(b * 6) / 6; // 竹骨、分段的明暗
+      const q = b < 0.5 ? mix3(mix3(b0, [30, 8, 30], 0.62), b0, b * 2) : mix3(b0, [255, 246, 200], (b - 0.5) * 1.1); return lit ? mix3(q, [255, 244, 180], Math.exp(-(mu * mu + mv * mv) * 1.1) * 0.5) : q; // 亮著：中間透出光
+    };
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const v = at(x, y); A.push(v); if (v) { x2.fillStyle = `rgb(${v.map(q => Math.round(q)).join()})`; x2.fillRect(x, y, 1, 1); } }
+    x2.fillStyle = '#1a0c14'; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (!A[y * w + x] && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => x + a >= 0 && x + a < w && y + b >= 0 && y + b < h && A[(y + b) * w + x + a])) x2.fillRect(x, y, 1, 1);
+    c.hd = 2; return c;
   }
-  S.lampA = [hudLamp('#d8382c', 'moon', false), hudLamp('#d8382c', 'moon', true)];
-  S.lampB = [hudLamp('#2ea89a', 'star', false), hudLamp('#2ea89a', 'star', true)];
+  const lamps = (body, ink, a, b) => [hudLamp(body, a, false, ink), hudLamp(body, a, true, ink), hudLamp(body, b, false, ink), hudLamp(body, b, true, ink)]; // 暗、亮；第三階段的暗、亮
+  S.lampA = lamps('#eda21a', '#6e1608', 'ring', 'ring2'); S.lampB = lamps('#25914a', '#f4ffc0', 'arrow', 'arrow4');
 })();

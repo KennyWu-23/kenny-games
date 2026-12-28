@@ -188,7 +188,7 @@
       // 2026-12-25 重新規劃：竹根一節一節往地底鑽的蛇形地窖——入口在左上、魔王在最深的右下。
       // 前半段只有一條路（入口 → 竹筍迴廊 → 遊魂房 → 石墩房 → 寶物房），拿到霹靂彈後把相鄰房間之間的裂牆炸開，整座地窖從一條線變成一張網。
       // 房間長相：竹根叢（3）把房間隔成彎彎曲曲的走道，竹筍（1）割得掉、過一陣子又長回來
-      name: '竹林地窖', theme: 'cellar', indoor: true, dungeon: true, tier: 0, bossHp: 16, ver: 2, spring: [0, 0, 3, 9],
+      name: '竹林地窖', theme: 'cellar', indoor: true, dungeon: true, tier: 0, bossHp: 24, ver: 2, spring: [0, 0, 3, 9],
       build() {
         const m = Dungeon(3, 3);
         // 每間房間的地板（房間內 x 1～18、y 2～10）：. 地板、3 竹根叢、1 竹筍、u 往上的樓梯
@@ -636,7 +636,7 @@
       // 2026-12-25 重新規劃：一圈繞著中央魔王池的環形水道。一進門正對著魔王大門，但大門鎖著；
       // 水一直順時針流（入口 → 西南 → 西 → 西北 → 北 → 東北 → 東），有兩段急到逆著走不過去：河童房往北（上去就回不來）、水車房往南（下不去）。
       // 繞大半圈拿到水龍珠，打對岸的水車讓整圈水流倒轉，才下得去、回得來。螃蟹房也有一座水車，倒轉之後還能再轉回來，不會卡死
-      name: '河底水府', indoor: true, dungeon: true, tier: 0, bossHp: 18, theme: 'water', flow: [1, 0], ver: 2, spring: [1, 2, 14, 9],
+      name: '河底水府', indoor: true, dungeon: true, tier: 0, bossHp: 20, theme: 'water', flow: [1, 0], ver: 2, spring: [1, 2, 14, 9],
       wheelOn: '水車換了個方向轉——整圈水流倒過來了！往南的急流變成往下沖。', wheelOff: '水車又轉回原本的方向，整圈水流也跟著轉回來了。',
       build() {
         const m = Dungeon(3, 3);
@@ -824,7 +824,7 @@
     //   (0,2) E 燭台房     (1,2) F 寶物房（火葫蘆）  (2,2) G 木柵後的岩洞（小鑰匙②、羅盤）
     //   (0,3) A 山腳入口   (1,3) B 熔岩潮走廊        (2,3) C 火蝠房（小鑰匙①）  (3,3) D 熔岩池（地圖，用水龍珠）
     lavacave: {
-      name: '熔岩窟', indoor: true, dungeon: true, tier: 1, bossHp: 20, theme: 'lava', lava: true, cool: true, ver: 2, spring: [1, 1, 16, 9],
+      name: '熔岩窟', indoor: true, dungeon: true, tier: 1, bossHp: 48, theme: 'lava', lava: true, cool: true, ver: 2, spring: [1, 1, 16, 9],
       // 熔岩潮的節奏：[一輪幾秒, 漲潮幾秒, 'x' 從西往東一波波推過去／'y' 從北邊的火山口往下漫, 預兆幾秒]
       tide: { '1,3': [5.2, 2, 'x', 1], '1,1': [4, 1.6, 'y', 0.8] },
       build() {
@@ -1019,7 +1019,7 @@
     //                    (2,3) B 鏡冰滑道（小鑰匙①）
     //                    (2,4) A 入口                                  地下一層 (5,4) J 霜狼
     icepalace: {
-      name: '冰晶宮', indoor: true, dungeon: true, tier: 1, bossHp: 22, theme: 'ice', ver: 2, spring: [2, 2, 17, 9], freezeFlow: true,
+      name: '冰晶宮', indoor: true, dungeon: true, tier: 1, bossHp: 32, theme: 'ice', ver: 2, spring: [2, 2, 17, 9], freezeFlow: true,
       floors: [{ name: '地面層', tag: '上', x: 0, y: 0, w: 5, h: 5 }, { name: '地下一層', tag: '下', x: 5, y: 4, w: 1, h: 1 }],
       stairs: [[49, 29, 110, 58, 2]],                 // 圓廳中間的冰階（兩格寬：第 5 個數字是前一頭幾格寬）（三座冰晶都亮才露出來）↔ 霜狼的房間
       stands: [[45, 30], [47, 27], [54, 30]],         // 圓廳的三座冰晶台（西、北、東）：跟著冰晶亮，自己打不亮
@@ -1205,7 +1205,7 @@
     //   下層（墓室）  (0,2) G 骸骨房（樓梯回入口）  (1,2) H 寶物房（長明燈）  (2,2) I 落坑房
     //                 (0,3) J 黑暗迷宮（小鑰匙②、羅盤）  (1,3) K 陰氣墓室（大鑰匙）  (2,3) L 陷阱房（樓梯回大廳）
     tomb: {
-      name: '古墓', indoor: true, dungeon: true, tier: 1, bossHp: 24, theme: 'tomb', dark: 0.9, ver: 2, spring: [1, 1, 10, 3],
+      name: '古墓', indoor: true, dungeon: true, tier: 1, bossHp: 50, theme: 'tomb', dark: 0.9, ver: 2, spring: [1, 1, 10, 3],
       floors: [{ name: '上層（墓道）', tag: '上', x: 0, y: 0, w: 3, h: 2, dark: 0.82 }, { name: '下層（墓室）', tag: '下', x: 0, y: 2, w: 3, h: 2, dark: 0.96 }],
       stairs: [[15, 9, 15, 33], [30, 21, 50, 45], [57, 3, 57, 27]],   // 入口 ↔ 骸骨房、墓室大廳 ↔ 陷阱房、陪葬坑 ↔ 落坑房
       holes: [[24, 17, 2, 2, '0,3'], [35, 17, 2, 2, '2,3']], // 大廳西邊的洞掉到黑暗迷宮、東邊的洞掉到陷阱房（陪葬坑的大洞照預設掉到正下方的落坑房）
@@ -1438,7 +1438,7 @@
     //                                    (2,2) C 地下水道（地圖，一片漆黑）            (4,2) E 市集（小鑰匙②、羅盤）  (5,2) L 王宮前院（大鑰匙）
     //   沙暴：大街一一陣一陣往西吹，躲在石柱的背風處、趁風停往前跑；大街四東半邊的「風口」狂風不停，用芭蕉扇搧風車塔的大風車，風口才停（大街一的沙暴同時轉向）
     sandcity: {
-      name: '流沙古城', indoor: true, dungeon: true, tier: 2, bossHp: 26, theme: 'ruin', ver: 2, spring: [4, 1, 5, 9],
+      name: '流沙古城', indoor: true, dungeon: true, tier: 2, bossHp: 46, theme: 'ruin', ver: 2, spring: [4, 1, 5, 9],
       darkRooms: { '2,2': 0.94 },
       wind: [{ v: [-1, 0], rooms: ['1,1'], str: 110, beat: [3.6, 2.2] },                          // 大街一：一陣一陣的沙暴
         { v: [-1, 0], rooms: ['4,1'], rect: [92, 14, 7, 9], str: 150, revOff: true }],              // 大街四的風口：狂風不停，風車轉向後才停
@@ -1673,7 +1673,7 @@
     //   2F  (3,2) D 雷樁房（窗外打雷）  (4,2) E 樓梯間（地圖）  /  (4,3) F 塌樓板（掉下去回 1F）
     //   1F  (0,4) A 守衛房（小鑰匙①）  (1,4) B 塔門  (2,4) C 升降台下端（靈泉）
     tower: {
-      name: '雷音塔', indoor: true, dungeon: true, tier: 2, bossHp: 28, theme: 'tower', ver: 2, spring: [2, 4, 6, 4],
+      name: '雷音塔', indoor: true, dungeon: true, tier: 2, bossHp: 60, theme: 'tower', ver: 2, spring: [2, 4, 6, 4],
       floors: [{ name: '5F 塔頂', tag: '5F', x: 3, y: 0, w: 2, h: 1 }, { name: '4F', tag: '4F', x: 0, y: 0, w: 2, h: 2 }, { name: '3F', tag: '3F', x: 5, y: 0, w: 1, h: 3 },
         { name: '2F', tag: '2F', x: 3, y: 2, w: 2, h: 2 }, { name: '1F', tag: '1F', x: 0, y: 4, w: 3, h: 1 }],
       stairs: [[4, 57, 69, 31], [94, 45, 105, 9], [110, 33, 8, 9], [36, 9, 65, 9]],   // 1F 守衛房 ↔ 2F 雷樁房、2F 塌樓板 ↔ 3F 雷鳥房、3F 大窗台 ↔ 4F 雷門、4F 大鑰匙房 ↔ 5F 塔頂前廳
@@ -2068,7 +2068,7 @@
       const STAGE = { 1: [], 2: [], 3: [] }; // 每一截要退掉的毒水溝（全地圖座標）
       for (const [k, rows] of Object.entries(ROOMS)) { const [rx, ry] = k.split(',').map(Number); rows.forEach((row, j) => [...row].forEach((c, i) => { if (STAGE[c]) STAGE[c].push([rx * RW + i + 1, ry * RH + j + 2, 'k']); })); }
       return {
-        name: '毒瘴洞', indoor: true, dungeon: true, tier: 2, bossHp: 30, theme: 'bog', ver: 2, spring: [2, 1, 5, 4], freezeDeep: ['1,4'],   // 寒冰珠只凍得住源頭③那間的毒水溝（別的毒水溝要淨化毒泉才退，不然沒拿淨瓶就凍出路溜進西支流，小鑰匙會用錯門）
+        name: '毒瘴洞', indoor: true, dungeon: true, tier: 2, bossHp: 54, theme: 'bog', ver: 2, spring: [2, 1, 5, 4], freezeDeep: ['1,4'],   // 寒冰珠只凍得住源頭③那間的毒水溝（別的毒水溝要淨化毒泉才退，不然沒拿淨瓶就凍出路溜進西支流，小鑰匙會用錯門）
         build() {
           const m = Dungeon(5, 5);
           for (const [k, rows] of Object.entries(ROOMS)) { const [rx, ry] = k.split(',').map(Number); m.room(rx, ry); rows.forEach((row, j) => [...row].forEach((c, i) => { if (c !== '.') m.at(rx, ry, i + 1, j + 2, STAGE[c] ? '&' : c); })); }
@@ -2179,7 +2179,8 @@
     //       → 左軸 G 轉一下（B→C 打開）→ 乾坤圈卡住 F 的刀輪閘 → A 拿地圖 → 開鎖門到 B → C 清房（往南回中樞的柵門打開）
     //       → 右軸轉回來（C→D 打開）→ D 清房拿大鑰匙 → C 往北的魔王大門
     gearworks: {
-      name: '機關樓', indoor: true, dungeon: true, tier: 3, bossHp: 32, theme: 'works', ver: 2, spring: [2, 2, 6, 8],
+      name: '機關樓', indoor: true, dungeon: true, tier: 3, bossHp: 60, theme: 'works', ver: 2, spring: [2, 2, 6, 8],
+      mobHp: 2, waveMsg: ['地板打開，又一批機關動起來了！', '喀啦喀啦……最後一批機關動起來了！'], // 妖怪的血比同一段的迷宮再多一點；清房的房間分兩波（2026-12-28：月牙變成 2 點之後太好打）
       build() {
         const m = Dungeon(5, 4);
         // 每間房間的地板（房間內 x 1～18、y 2～10）：. 地板、w 牆、< > { } 輸送帶、% 刀輪閘、0 機關坑、j 機關開關、` 大搖桿、u 往上的樓梯
@@ -2352,34 +2353,44 @@
       ents: [
         // M 入口
         R(2, 3, 7, 9, { type: 'sign', text: ['【機關樓】', '整座樓是兩個咬在一起的齒輪環，各有一根大搖桿。', '紅色的閘門歸左環管，藍色的閘門歸右環管。'] }),
-        R(2, 3, 2, 9, { type: 'pot' }), R(2, 3, 17, 9, { type: 'pot' }), R(2, 3, 16, 3, { type: 'puppet' }),
+        R(2, 3, 2, 9, { type: 'pot' }), R(2, 3, 17, 9, { type: 'pot' }), R(2, 3, 16, 3, { type: 'puppet' }), R(2, 3, 3, 3, { type: 'puppet' }),
         // L 輸送帶房
         R(1, 3, 9, 3, { type: 'roller', axis: 'h' }), R(1, 3, 9, 10, { type: 'roller', axis: 'h' }), R(1, 3, 8, 5, { type: 'puppet' }), R(1, 3, 12, 8, { type: 'puppet' }),
-        // K 弩手房：清房拿小鑰匙①
+        R(1, 3, 4, 5, { type: 'xbow' }), R(1, 3, 15, 8, { type: 'xbow' }), // 弩箭會橫過輸送帶
+        // K 弩手房：清房拿小鑰匙①（兩波）
         R(0, 3, 3, 3, { type: 'xbow' }), R(0, 3, 3, 9, { type: 'xbow' }), R(0, 3, 12, 4, { type: 'puppet' }), R(0, 3, 7, 8, { type: 'marionette' }),
+        R(0, 3, 6, 3, { type: 'puppet', wave: 2 }), R(0, 3, 6, 9, { type: 'puppet', wave: 2 }), R(0, 3, 13, 3, { type: 'xbow', wave: 2 }),
         R(0, 3, 10, 9, { type: 'chest', id: 'c_gw_k1', item: 'key', clear: true }),
         // F 刀輪閘迴廊
         R(0, 2, 8, 5, { type: 'trap', per: 2.4, off: 0 }), R(0, 2, 11, 7, { type: 'trap', per: 2.4, off: 1.2 }), R(0, 2, 11, 3, { type: 'pot' }),
         // A 滾輪房：地圖（DUN_ITEMS）在東北角
-        R(0, 1, 10, 6, { type: 'roller', axis: 'h' }), R(0, 1, 5, 5, { type: 'roller', axis: 'v' }), R(0, 1, 14, 8, { type: 'puppet' }),
+        R(0, 1, 10, 6, { type: 'roller', axis: 'h' }), R(0, 1, 5, 5, { type: 'roller', axis: 'v' }), R(0, 1, 14, 8, { type: 'puppet' }), R(0, 1, 13, 3, { type: 'xbow' }),
+        R(0, 1, 16, 3, { type: 'trap', per: 2.4, off: 0 }), R(0, 1, 17, 4, { type: 'trap', per: 2.4, off: 1.2 }), // 地圖前面的兩塊地刺輪流冒
         // B 木人房
         R(1, 1, 5, 4, { type: 'puppet' }), R(1, 1, 14, 4, { type: 'puppet' }), R(1, 1, 5, 9, { type: 'puppet' }), R(1, 1, 14, 9, { type: 'puppet' }), R(1, 1, 10, 6, { type: 'marionette' }),
-        // C 頂層樓梯口：清房後往南的柵門打開（回中樞的捷徑）
-        R(2, 1, 3, 3, { type: 'xbow' }), R(2, 1, 16, 3, { type: 'xbow' }), R(2, 1, 10, 8, { type: 'puppet' }),
-        // D 傀儡房：清房拿大鑰匙
+        R(1, 1, 7, 6, { type: 'trap', per: 2.4, off: 0 }), R(1, 1, 7, 7, { type: 'trap', per: 2.4, off: 1.2 }), R(1, 1, 12, 6, { type: 'trap', per: 2.4, off: 1.2 }), R(1, 1, 12, 7, { type: 'trap', per: 2.4, off: 0 }),
+        // C 頂層樓梯口：清房（兩波）後往南的柵門打開（回中樞的捷徑）
+        R(2, 1, 3, 3, { type: 'xbow' }), R(2, 1, 16, 3, { type: 'xbow' }), R(2, 1, 10, 8, { type: 'puppet' }), R(2, 1, 10, 4, { type: 'marionette' }),
+        R(2, 1, 6, 8, { type: 'puppet', wave: 2 }), R(2, 1, 13, 8, { type: 'puppet', wave: 2 }), R(2, 1, 9, 3, { type: 'roller', axis: 'h', wave: 2 }),
+        // D 傀儡房：清房（兩波）拿大鑰匙
         R(3, 1, 6, 4, { type: 'puppet' }), R(3, 1, 14, 4, { type: 'puppet' }), R(3, 1, 13, 8, { type: 'marionette' }), R(3, 1, 3, 9, { type: 'xbow' }),
+        R(3, 1, 9, 3, { type: 'roller', axis: 'h', wave: 2 }), R(3, 1, 9, 9, { type: 'roller', axis: 'h', wave: 2 }), R(3, 1, 5, 6, { type: 'puppet', wave: 2 }), R(3, 1, 14, 7, { type: 'marionette', wave: 2 }), R(3, 1, 16, 3, { type: 'xbow', wave: 2 }), R(3, 1, 12, 5, { type: 'puppet', wave: 2 }),
         R(3, 1, 10, 6, { type: 'chest', id: 'c_gw_bk', item: 'bigkey', clear: true }),
         // E 開關房：羅盤（DUN_ITEMS）在西北角的小凹洞裡
-        R(4, 1, 5, 6, { type: 'puppet' }), R(4, 1, 8, 3, { type: 'xbow' }),
-        // G 左軸、I 右軸、H 中樞
+        R(4, 1, 5, 6, { type: 'puppet' }), R(4, 1, 8, 3, { type: 'xbow' }), R(4, 1, 10, 4, { type: 'puppet' }), R(4, 1, 8, 6, { type: 'marionette' }), R(4, 1, 3, 9, { type: 'xbow' }), R(4, 1, 7, 9, { type: 'trap', per: 2.4, off: 0 }), R(4, 1, 10, 7, { type: 'trap', per: 2.4, off: 1.2 }),
+        // G 左軸、I 右軸（大搖桿兩邊各一個上下滾的滾輪）、H 中樞
+        R(1, 2, 7, 5, { type: 'roller', axis: 'v' }), R(1, 2, 12, 7, { type: 'roller', axis: 'v' }), R(3, 2, 7, 5, { type: 'roller', axis: 'v' }), R(3, 2, 12, 7, { type: 'roller', axis: 'v' }),
         R(2, 2, 3, 9, { type: 'pot' }), R(2, 2, 16, 9, { type: 'pot' }),
         // J 逆向輸送帶：西邊小室有小鑰匙②
         R(4, 2, 3, 6, { type: 'chest', id: 'c_gw_k2', item: 'key' }),
-        R(4, 2, 16, 4, { type: 'xbow' }), R(4, 2, 14, 7, { type: 'puppet' }), R(4, 2, 5, 8, { type: 'marionette' }),
+        R(4, 2, 16, 4, { type: 'xbow' }), R(4, 2, 14, 7, { type: 'puppet' }), R(4, 2, 5, 8, { type: 'marionette' }), R(4, 2, 5, 4, { type: 'puppet' }),
+        R(4, 2, 7, 6, { type: 'trap', per: 2.4, off: 0 }), R(4, 2, 7, 7, { type: 'trap', per: 2.4, off: 1.2 }),
         // N 滾輪房
-        R(3, 3, 9, 3, { type: 'roller', axis: 'h' }), R(3, 3, 12, 8, { type: 'roller', axis: 'h' }), R(3, 3, 6, 6, { type: 'roller', axis: 'v' }), R(3, 3, 15, 6, { type: 'puppet' }),
-        // O 寶物房：清房拿乾坤圈
+        R(3, 3, 9, 3, { type: 'roller', axis: 'h' }), R(3, 3, 12, 8, { type: 'roller', axis: 'h' }), R(3, 3, 6, 6, { type: 'roller', axis: 'v' }), R(3, 3, 15, 6, { type: 'puppet' }), R(3, 3, 17, 3, { type: 'xbow' }),
+        R(3, 3, 13, 6, { type: 'trap', per: 2.4, off: 0 }), R(3, 3, 13, 7, { type: 'trap', per: 2.4, off: 1.2 }),
+        // O 寶物房：清房（兩波）拿乾坤圈
         R(4, 3, 5, 4, { type: 'puppet' }), R(4, 3, 16, 9, { type: 'puppet' }), R(4, 3, 13, 6, { type: 'marionette' }), R(4, 3, 7, 6, { type: 'roller', axis: 'v' }),
+        R(4, 3, 16, 3, { type: 'xbow', wave: 2 }), R(4, 3, 3, 9, { type: 'xbow', wave: 2 }), R(4, 3, 10, 4, { type: 'puppet', wave: 2 }), R(4, 3, 14, 6, { type: 'puppet', wave: 2 }),
         R(4, 3, 10, 6, { type: 'chest', id: 'c_gw_ring', item: 'ring', clear: true }),
         // P 魔王房：木甲將軍；打倒後掉蟠桃，出現寶箱（筋斗雲）。地上六塊地刺機關由魔王啟動；四個藍罐可以補法力
         R(2, 0, 10, 5, { type: 'boss', kind: 'mecha', name: '木甲將軍' }),
@@ -2435,7 +2446,7 @@
     // 每座外島：登雲台降落的房間用一組舊道具解謎 → 拿島上的小鑰匙 → 開鎖門打倒封印守衛（之前魔王的幻影），封印就破了
     // 四道封印都破了（mechs），大殿北邊的石閘門打開 → 天梯三波妖兵 → 幻天魔君。四座島的順序自己選
     cloudpalace: {
-      name: '天外雲宮', indoor: true, dungeon: true, tier: 3, bossHp: 40, theme: 'heaven', sky: true, ver: 2, spring: [3, 2, 13, 6], cool: true,
+      name: '天外雲宮', indoor: true, dungeon: true, tier: 3, bossHp: 78, theme: 'heaven', sky: true, ver: 2, spring: [3, 2, 13, 6], cool: true,
       storms: ['6,1'], tide: { '1,0': [5.2, 2, 'x', 1] }, darkRooms: { '0,3': 0.9, '0,4': 0.96, '1,4': 0.9 },
       stands: [[64, 28], [75, 28], [64, 33], [75, 33], [14, 15], [134, 15], [34, 51], [114, 51]],
       build() {
@@ -2517,7 +2528,7 @@
         R(1, 0, 16, 6, { type: 'chest', id: 'c_cp_k1', item: 'key' }),
         R(1, 0, 16, 3, { type: 'firebat' }), R(1, 0, 17, 8, { type: 'magma' }),
         // C 封印①：火鴉王的幻影
-        R(0, 1, 10, 7, { type: 'boss', kind: 'crow', name: '火鴉王的幻影', guard: 'sl_cloudpalace_1', hp: 12 }),
+        R(0, 1, 10, 7, { type: 'boss', kind: 'crow', name: '火鴉王的幻影', guard: 'sl_cloudpalace_1', hp: 30 }),
         R(0, 1, 3, 3, { type: 'pot', give: 'orb' }), R(0, 1, 17, 3, { type: 'pot', give: 'orb' }),
         // D 東北島・雷雲台
         { type: 'cloudpad', x: 103, y: 9, warp: [91, 39, 2], msg: '東廂' },
@@ -2525,7 +2536,7 @@
         // E 塌雲道：小鑰匙
         R(6, 0, 16, 3, { type: 'chest', id: 'c_cp_k2', item: 'key' }), R(6, 0, 16, 4, { type: 'tiangou' }),
         // F 封印②：雷鼓獸的幻影
-        R(6, 1, 10, 7, { type: 'boss', kind: 'drum', name: '雷鼓獸的幻影', guard: 'sl_cloudpalace_2', hp: 12 }),
+        R(6, 1, 10, 7, { type: 'boss', kind: 'drum', name: '雷鼓獸的幻影', guard: 'sl_cloudpalace_2', hp: 22 }),
         R(6, 1, 3, 3, { type: 'pot', give: 'orb' }), R(6, 1, 17, 3, { type: 'pot', give: 'orb' }),
         // G 西南島・幻影迴廊
         { type: 'cloudpad', x: 2, y: 39, warp: [48, 45, 3], msg: '西廂' },
@@ -2534,7 +2545,7 @@
         R(0, 4, 4, 7, { type: 'chest', id: 'c_cp_k3', item: 'key' }),
         R(0, 4, 12, 5, { type: 'ghost' }), R(0, 4, 6, 9, { type: 'lanternghost' }),
         // I 封印③：殭屍將軍的幻影
-        R(1, 4, 10, 7, { type: 'boss', kind: 'general', name: '殭屍將軍的幻影', guard: 'sl_cloudpalace_3', hp: 12 }),
+        R(1, 4, 10, 7, { type: 'boss', kind: 'general', name: '殭屍將軍的幻影', guard: 'sl_cloudpalace_3', hp: 22 }),
         R(1, 4, 3, 3, { type: 'pot', give: 'orb' }), R(1, 4, 17, 3, { type: 'pot', give: 'orb' }),
         // J 東南島・機關台
         { type: 'cloudpad', x: 122, y: 39, warp: [91, 45, 2], msg: '東廂' },
@@ -2543,7 +2554,7 @@
         R(6, 4, 17, 6, { type: 'chest', id: 'c_cp_k4', item: 'key' }), R(6, 4, 6, 6, { type: 'chest', id: 'c_cp_heart', item: 'peachbit', pure: true }),
         R(6, 4, 4, 4, { type: 'leech' }), R(6, 4, 8, 8, { type: 'frog' }), R(6, 4, 9, 5, { type: 'mud' }),
         // L 封印④：木甲將軍的幻影（地上六塊地刺由牠啟動）
-        R(5, 4, 10, 7, { type: 'boss', kind: 'mecha', name: '木甲將軍的幻影', guard: 'sl_cloudpalace_4', hp: 12 }),
+        R(5, 4, 10, 7, { type: 'boss', kind: 'mecha', name: '木甲將軍的幻影', guard: 'sl_cloudpalace_4', hp: 22 }),
         ...[[4, 4], [15, 4], [4, 9], [15, 9], [7, 7], [12, 7]].map(([x, y]) => R(5, 4, x, y, { type: 'trap', man: true })),
         R(5, 4, 2, 3, { type: 'pot', give: 'orb' }), R(5, 4, 17, 9, { type: 'pot', give: 'orb' }),
         // Q 天梯：三波妖兵，打完往北的柵門打開、100 兩的寶箱出現

@@ -20,7 +20,7 @@
       if (c === undefined) { add(m, e, '在地圖外面'); continue; }
       const ppl = PEOPLE[e.type];
       if (t.water && !SWIM[e.type] && !FLY[e.type] && !DESIGN(m, e)) add(m, e, '站在水裡');
-      else if (t.solid && !t.water && !INSOLID[e.type] && e.type !== 'turret') add(m, e, '在擋路的格子裡「' + c + '」');
+      else if ((t.solid || t.grass) && !t.water && !INSOLID[e.type] && e.type !== 'turret') add(m, e, '在擋路的格子裡「' + c + '」');
       if ((t.lava || t.poison || t.deep || t.fall || t.quick || t.flow || t.tide || t.phase) && !FLY[e.type] && !SWIM[e.type] && !INSOLID[e.type]) add(m, e, '在危險的地面「' + c + '」');
       if (SWIM[e.type] && e.type !== 'turret' && e.type !== 'leech' && !WET(c) && !DESIGN(m, e)) add(m, e, '水裡的妖怪在岸上「' + c + '」');
       if (seen[k] && !(e.when || seen[k].when || e.hidden || seen[k].hidden || e.flag || seen[k].flag)) add(m, e, '和 ' + seen[k].type + ' 疊在一起'); seen[k] = e;
@@ -29,7 +29,7 @@
         if ('RHD'.includes(at(x, y + 1) || '.') ) add(m, e, '被下面的房子擋住「' + at(x, y + 1) + '」');
       }
     }
-    for (const q of d.exits || []) { const D = M[q.to], t = ex(D.base[q.ty][q.tx]); if (t.solid || t.lava || t.fall || t.poison || t.deep || t.quick) if (!EXIT_OK[m + '>' + q.to]) rows.push(m + ' → ' + q.to + ' 落點 (' + q.tx + ',' + q.ty + ') 在「' + D.base[q.ty][q.tx] + '」'); }
+    for (const q of d.exits || []) { const D = M[q.to], t = ex(D.base[q.ty][q.tx]); if (t.solid || t.grass || t.lava || t.fall || t.poison || t.deep || t.quick) if (!EXIT_OK[m + '>' + q.to]) rows.push(m + ' → ' + q.to + ' 落點 (' + q.tx + ',' + q.ty + ') 在「' + D.base[q.ty][q.tx] + '」'); }
   }
   // 真的進到每一張地圖再看一次：程式放上去的（起始位置以外的人物）腳底在哪一格
   out('掃了 ' + n + ' 個，問題 ' + rows.length + ' 個 ||| ' + rows.join(' ||| '));

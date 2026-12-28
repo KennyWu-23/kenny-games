@@ -150,7 +150,7 @@ G.rng = function (seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 
   t('~', { solid: true, water: true });
   for (const c of '#TYBHRWwGoX$|') t(c, { solid: true, shot: true });
   t('D', { shot: true });
-  t('b', { solid: true, cut: true });
+  t('b', { cut: true, grass: true });          // 草叢：走得進去，但會變慢；武器、火、月牙都割得掉
   t('c', { solid: true }); t('L', { solid: true }); t('f', { solid: true });
   t('+', { solid: true });                    // 室內家具底下的格子：擋路，家具本身由地圖的 decor 畫
   t('"', { solid: true });                    // 戶外擺設底下的格子（曬網架、船台……）：擋路，地面照樣是草地，東西由地圖的 decor 畫

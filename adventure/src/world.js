@@ -1065,7 +1065,7 @@
     yield; const ground = G.hd(yield* canvasG(g.art), g.D), M = { ground, mat: g.matA, foam, houses, mw, mh };
     yield; if (foam) M.shore = G.water.shoreMap(d.base, mw, mh, c => '~=rt4'.includes(c)); // 水的深淺（water.js）
     M.beds = yield* G.water.shoals(d, d.base); // 走得過去的淺灘：看得到河床
-    yield; if (!d.indoor) M.depth = G.light.depthMap(d.heights ? G.heights.mask(d.base, d.heights) : d.base, mw, mh, c => { const q = G.tiles[c]; return q && q.solid && !q.deep && !'RHDLVU"'.includes(c); }); // 樹林、崖壁深處的暗部（light.js）
+    yield; if (!d.indoor) M.depth = G.light.depthMap(d.heights ? G.heights.mask(d.base, d.heights) : d.base, mw, mh, c => { const q = G.tiles[c]; return q && (q.solid || q.grass) && !q.deep && !'RHDLVU"'.includes(c); }); // 樹林、崖壁深處的暗部（light.js）
     if (d.sky) for (let i = 0; i < 4; i++) yield* skyCloudG(i); if (d.heights && d.heights.abyss) yield* G.heights.backG(name, d, TH); // 天空的雲、懸崖底下的山峰
     mapLRU.push(key); while (mapLRU.length > 4) delete maps[mapLRU.shift()];
     return (maps[key] = M);
@@ -1476,6 +1476,13 @@
     return (decorCache[map] = { flat, obj });
   }
 
+  const rustles = (st, it) => { const p = st.p, hit = e => Math.abs(e.x * K - it.bx) < 13 && e.y * K > it.by - 20 && e.y * K < it.by + 6; return !!(p && p.walk && hit(p)); }; // 主角正在這叢草裡走：草晃得比較大
+  const tufts = new Map(); // 草叢圖的下半部，上緣切成參差的葉子、兩邊矮下去
+  function tuftOf(im) {
+    let c = tufts.get(im); if (c) return c; const w = im.width, h = im.height, hd = im.hd || 1; c = G.mk(w, h); const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
+    for (let i = 0; i < w; i += 2) { const u = Math.abs(i / w - 0.5) * 2; if (u > 0.86) continue; const top = Math.round(h * (0.56 + 0.3 * u * u * u + (hash2(i >> 1, 3, 9) - 0.5) * 0.16) / 2) * 2; x.drawImage(im, i / hd, top / hd, 2 / hd, (h - top) / hd, i, top, 2, h - top); x.globalCompositeOperation = 'source-atop'; x.fillStyle = 'rgba(190,226,120,0.3)'; x.fillRect(i, top, 2, 2); x.globalCompositeOperation = 'source-over'; }
+    c.hd = im.hd; tufts.set(im, c); return c;
+  }
   // 圖塊代號 → 要畫的物件 [圖, 錨點x, 錨點y, 影子半徑x, 影子半徑y]
   function objAt(c, tx, ty, at) {
     if ((c === 'K' || c === 'o') && G.heights.hidden(MAPD, tx, ty, c)) return null; // 改畫成岩壁或懸崖的格子（cliffs.js）
@@ -1818,6 +1825,12 @@
     }
     // 3. 收集要排序的東西：地圖物件、房子、角色
     const list = [];
+    const wade = e => { // 走在草叢裡的主角、妖怪：腳前面蓋一層草葉
+      const tx = Math.floor(e.x / G.T), ty = Math.floor((e.y - 3) / G.T); if (at(tx, ty) !== 'b') return;
+      const im = tuftOf(objAt('b', tx, ty, at)[0]); list.push({ y: A(e.y) + 0.01, img: im, tuft: true, x: e.x * K - G.iw(im) / 2 + (e.walk || e.enemy ? Math.sin(st.t * 14 + tx) * 0.7 : 0), yy: A(e.y) - G.ih(im) + 4 });
+    };
+    if (st.p && !opt.noPlayer && !(st.p.air > 0)) wade(st.p);
+    for (const e of st.ents) if (e.enemy && !e.dead && !e.hidden && !e.under && !e.ghost && !e.boss && !(e.air > 0) && !(e.jump > 0)) wade(e);
     for (let ty = y0 - 1; ty <= y1 + 3; ty++) for (let tx = x0 - 2; tx <= x1 + 2; tx++) {
       const o = objAt(at(tx, ty), tx, ty, at); if (!o) continue;
       const bx = tx * AT + 12, by = ty * AT + 21;
@@ -1837,6 +1850,7 @@
     }
     if (st.p && !opt.noPlayer) list.push({ y: A(st.p.y), e: st.p, player: true, ex: AP(st.p.x), ey: AP(st.p.y) });
     list.sort((a, b) => a.y - b.y);
+    if (!opt.noFx) for (const e of st.ents) if (e.boss && !e.dead && !e.dying && !e.under && (e.wake > 0 || e.tough > 0)) bossRing(ctx, e, Math.round(e.x * K) - camX, Math.round(e.y * K) - camY, st.t);
     if (!opt.noFx) G.ult.under(ctx, st, camX, camY); // 魔王大招：地面和牆暫時換成牠的異境（ults.js）
     const MD = G.light.moodOf(st), SH = G.light.shade, lamps = [];
     // 4. 影子先畫（全部在物件底下）
@@ -1859,9 +1873,10 @@
     // 5. 依前後順序畫
     for (const it of list) {
       if (it.img) { // 樹和草叢跟著風輕輕搖；主角走到樹後面時樹變半透明
+        if (it.tuft) { ctx.drawImage(it.img, Math.round((it.x - camX) * R) / R, Math.round((it.yy - camY) * R) / R); continue; }
         const X = it.x - camX, Y = it.yy - camY, p = st.p, big = it.sway === 1; if (big && p && p.y * K < it.by && p.y * K > it.by - 58 && Math.abs(p.x * K - it.bx) < 26) ctx.globalAlpha = 0.6;
         if (!it.sway || opt.noFx) ctx.drawImage(it.img, X, Y);
-        else { const n = big ? 7 : 3, H = G.ih(it.img), W = G.iw(it.img), h = H / n; for (let i = 0; i < n; i++) { const k = 1 - i / n, dx = Math.round((Math.sin(st.t * 1.25 + it.bx * 0.026 + i * 0.4) + Math.sin(st.t * 2.3 + it.bx * 0.04) * 0.4) * k * k * 1.7 * it.sway * R) / R; ctx.drawImage(it.img, 0, i * h, W, h, X + dx, Y + i * h, W, h); } }
+        else { const n = big ? 7 : 3, am = !big && rustles(st, it) ? 3.2 : 1, tw = am > 1 ? st.t * 9 : 0, H = G.ih(it.img), W = G.iw(it.img), h = H / n; for (let i = 0; i < n; i++) { const k = 1 - i / n, dx = Math.round((Math.sin(st.t * 1.25 + tw + it.bx * 0.026 + i * 0.4) + Math.sin(st.t * 2.3 + it.bx * 0.04) * 0.4) * k * k * 1.7 * am * it.sway * R) / R; ctx.drawImage(it.img, 0, i * h, W, h, X + dx, Y + i * h, W, h); } }
         ctx.globalAlpha = 1; continue;
       }
       const e = it.e, x = it.ex - camX, y = it.ey - camY;
@@ -1967,6 +1982,13 @@
       if (e.type === 'lanternghost') { ctx.fillStyle = 'rgba(120,255,200,0.5)'; ctx.fillRect(X - 1, Y - 22 - Math.round(Math.sin(e.t * 3) * 3), 3, 3); }
     }
     ctx.globalCompositeOperation = 'source-over';
+  }
+  // 魔王腳下的圈：紅圈＝起身反擊的預兆（越來越實，圈裡會被炸到）；金光＝有防備，法寶暫時破不了（快退掉時一閃一閃）
+  function bossRing(ctx, e, x, y, t) {
+    ctx.save();
+    if (e.wake > 0) { const R = 33 * K; ctx.fillStyle = `rgba(255,70,50,${0.1 + e.wake * 0.2})`; ctx.beginPath(); ctx.ellipse(x, y, R * e.wake, R * e.wake, 0, 0, 6.2832); ctx.fill(); ctx.strokeStyle = `rgba(255,110,80,${0.45 + e.wake * 0.5})`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(x, y, R, R, 0, 0, 6.2832); ctx.stroke(); }
+    else { const a = (e.tough < 1 ? 0.5 + 0.5 * Math.sin(t * 22) : 1) * (0.75 + 0.25 * Math.sin(t * 5)), rx = 30 * K, ry = 12 * K; ctx.strokeStyle = `rgba(190,112,10,${0.6 * a})`; ctx.lineWidth = 4; ctx.beginPath(); ctx.ellipse(x, y - 1, rx, ry, 0, 0, 6.2832); ctx.stroke(); /* 深金色的底：淺色地板上也看得清楚 */ ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = `rgba(255,205,90,${0.75 * a})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(x, y - 1, rx, ry, 0, 0, 6.2832); ctx.stroke(); ctx.fillStyle = `rgba(255,190,70,${0.16 * a})`; ctx.fill(); for (let i = 0; i < 10; i++) { const q = i * 0.6283 + t * 0.9, h = 3 + ((i * 7 + t * 14) % 9); ctx.fillStyle = `rgba(255,225,130,${0.7 * a * (1 - h / 13)})`; ctx.fillRect(Math.round(x + Math.cos(q) * rx), Math.round(y - 1 + Math.sin(q) * ry - h), 1, 3); } }
+    ctx.restore();
   }
   // ───────────── 濃霧（幽影沼澤、迷霧竹林）─────────────
   // 地圖可以用 fogCol（霧的顏色）、fogR（主角身邊看得清楚的半徑）調整；竹林的霧比較淡、比較白，看得比較遠
@@ -2536,7 +2558,7 @@
       ctx.strokeStyle = 'rgba(255,60,40,0.9)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(mx, my - 2, r, r * 0.45, 0, 0, Math.PI * 2); ctx.stroke();
       ctx.fillStyle = 'rgba(255,60,40,0.9)'; ctx.fillRect(mx - 1, my - 8, 2, 4); ctx.fillRect(mx - 1, my + 2, 2, 3); ctx.fillRect(mx - 14, my - 3, 4, 2); ctx.fillRect(mx + 10, my - 3, 4, 2);
     }
-    const down = e.state === 'stun' || (e.state === 'fall' && e.air < 8) || (e.state === 'reignite' && e.st < 0.7) || e.dying;
+    const down = e.state === 'stun' || (e.state === 'fall' && e.air < 8) || (e.state === 'reignite' && !e.fired) || e.dying;
     if (down) {
       const im = S.crowDown; if (e.dying) ctx.globalAlpha = Math.max(0.2, e.vis);
       ctx.drawImage(im, x - 28 + sh, y - 26);
@@ -2546,7 +2568,7 @@
         ctx.fillStyle = '#ffe066'; for (let i = 0; i < 3; i++) { const a = e.t * 5 + i * 2.1; ctx.fillRect(Math.round(x + Math.cos(a) * 10), Math.round(y - 30 + Math.sin(a) * 3), 2, 2); }
         ctx.fillStyle = 'rgba(220,220,230,0.5)'; for (let i = 0; i < 3; i++) { const u = (e.t * 0.8 + i / 3) % 1; ctx.fillRect(Math.round(x - 8 + i * 8 + Math.sin(u * 6 + i) * 3), Math.round(y - 16 - u * 26), 3, 3); }
       }
-      if (e.state === 'reignite') { const k = e.st / 0.7; ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = `rgba(255,140,40,${0.2 + k * 0.5})`; for (let i = 0; i < 8; i++) { const a = i * 0.785 + e.t * 3, r = 10 + k * 14; ctx.fillRect(Math.round(x + Math.cos(a) * r) - 2, Math.round(y - 12 + Math.sin(a) * r * 0.5) - 4, 4, 6); } ctx.globalCompositeOperation = 'source-over'; }
+      if (e.state === 'reignite') { const k = e.st / 0.6; ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = `rgba(255,140,40,${0.2 + k * 0.5})`; for (let i = 0; i < 8; i++) { const a = i * 0.785 + e.t * 3, r = 10 + k * 14; ctx.fillRect(Math.round(x + Math.cos(a) * r) - 2, Math.round(y - 12 + Math.sin(a) * r * 0.5) - 4, 4, 6); } ctx.globalCompositeOperation = 'source-over'; }
       return;
     }
     const im = S.crow[Math.floor(e.t * (e.state === 'swoop' && e.fired ? 3 : 7)) % 2], bx = x - 30 + sh, by = y - air - G.ih(im) + 8;
