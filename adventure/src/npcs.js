@@ -22,14 +22,16 @@
   const hand = (p, H, a) => p.begin().ell(a[0], a[1], 2.5, 2.4).fill(H, { r: 2.4, b: 0.08 });
 
   // 一個人：o＝造型。hs 頭的大小、tl 身體長、tw 腰、sw 肩、ll 腿長、neck 脖子、hem 裙襬或袍子的寬度和離地高度
-  function person(o, i, back) {
-    const p = new Pen(), a = i / 16 * TAU, up = sin(a) * 0.62 - 0.3, lag = sin(a - 0.7) * 0.62 - 0.3, sway = sin(i / N * TAU) * 0.55, s = o.hs, hy = -o.ll - up, hx = sway * 0.4, tx = sway, ty = hy - o.tl, r = o.tw;
-    const c = { p, i, a, up, sway, hx, hy, tx, ty, r, o, s, sh: q => [tx + q * (o.sw - 1.2), ty + 3.6], blink: i === 12 || i === 27, wv: k => sin(a - k) };
+  // w：走路走到第幾步（0～TAU 一輪兩步；null＝站著）。o.seat：坐著或跪著的人，自己畫腿和坐的東西
+  function person(o, i, back, w) {
+    const p = new Pen(), go = w != null, a = go ? w : i / 16 * TAU, up = go ? Math.abs(sin(w)) * 1.3 - 0.4 : sin(a) * 0.62 - 0.3, lag = sin(a - 0.7) * 0.62 - 0.3, sway = go ? sin(w) * 0.5 : sin(i / N * TAU) * 0.55, s = o.hs, hy = -o.ll - up, hx = sway * 0.4, tx = sway, ty = hy - o.tl, r = o.tw;
+    const c = { p, i, a, up, sway, hx, hy, tx, ty, r, o, s, go, sh: q => [tx + q * (o.sw - 1.2), ty + 3.6], blink: o.shut || i === 12 || i === 27, wv: k => sin(a - k) };
     if (o.back) o.back(c); if (back) o.arms(c); // 背面：手和手上的東西在身體前面，先畫、被身體擋住
-    for (const q of [-1, 1]) { const lx = q * (o.lr + 0.7 + (o.sp || 0)); // 腳
-      p.begin().cap(hx + lx, hy, o.lr, lx * 1.12, -4, o.lr * 0.82).fill(o.leg, { r: o.lr }); if (o.calf) p.begin().cap(lx * 1.1, -8, o.lr * 0.84, lx * 1.12, -3.4, o.lr * 0.76).fill(o.skin, { r: o.lr });
-      const w = o.lr * (o.foot || 1.16), fx = lx * 1.14 + q * 0.3; p.begin().poly([[fx - w, 0], [fx - w, -2], [fx - w * 0.7, -3.8], [fx + w * 0.7, -3.8], [fx + w, -2], [fx + w, 0]]).fill(o.shoe, { r: 2.4, b: 0.06 }); }
-    if (o.hem) { const [w, y1, C] = o.hem, n = 8, Z = [[hx - r * 0.96, hy - 3], [hx + r * 0.96, hy - 3]], Y = x => -y1 - Math.pow(Math.abs(x) / w, 2) * 1.4 + sin(a - x * 0.25) * 0.35; for (let k = 0; k <= n; k++) { const x = lerp(w, -w, k / n); Z.push([x + sway * -0.5, Y(x)]); }
+    if (!o.seat) for (const q of [-1, 1]) { const lx = q * (o.lr + 0.7 + (o.sp || 0)), u = go ? Math.max(0, sin(w) * q) * 3 * (o.gait || 1) : 0; // 腳；走路時輪流抬起來
+      p.begin().cap(hx + lx, hy, o.lr, lx * 1.12, -4 - u, o.lr * 0.82).fill(o.leg, { r: o.lr }); if (o.calf) p.begin().cap(lx * 1.1, -8 - u * 0.8, o.lr * 0.84, lx * 1.12, -3.4 - u, o.lr * 0.76).fill(o.skin, { r: o.lr });
+      const w1 = o.lr * (o.foot || 1.16), fx = lx * 1.14 + q * 0.3; p.begin().poly([[fx - w1, -u], [fx - w1, -2 - u], [fx - w1 * 0.7, -3.8 - u], [fx + w1 * 0.7, -3.8 - u], [fx + w1, -2 - u], [fx + w1, -u]]).fill(o.shoe, { r: 2.4, b: 0.06 }); }
+    if (o.seat) o.seat(c, back ? 1 : 0);
+    else if (o.hem) { const [w, y1, C] = o.hem, n = 8, Z = [[hx - r * 0.96, hy - 3], [hx + r * 0.96, hy - 3]], Y = x => -y1 - Math.pow(Math.abs(x) / w, 2) * 1.4 + sin(a - x * 0.25) * 0.35; for (let k = 0; k <= n; k++) { const x = lerp(w, -w, k / n); Z.push([x + sway * -0.5, Y(x)]); }
       p.begin().poly(Z).fill(C, { r: 5, paint: o.trim ? (x, y) => y > Y(x) - 2.2 ? o.trim : null : null }); if (o.folds) for (const f of o.folds) for (let y = hy + 3; y < -y1 - 3; y++) p.px(lerp(hx, 0, 0.5) + f * lerp(0.7, 1.1, (y - hy) / -hy), y, C[1]); }
     else p.begin().poly([[hx - r * 0.95, hy - 3], [hx + r * 0.95, hy - 3], [hx + r * 1.04, hy + 2.6], [hx + 1.2, hy + 3.4], [hx - 1.2, hy + 3.4], [hx - r * 1.04, hy + 2.6]]).fill(o.leg, { r: 4 });
     if (!o.noNeck) p.begin().cap(tx, ty + 2, 2.6, tx, ty - 5, 2.4).fill(o.skin, { r: 3, b: -0.02 });
@@ -37,7 +39,7 @@
     if (!o.noNeck && !back) p.begin().poly([[tx - 2.7, ty - 1], [tx + 2.7, ty - 1], [tx, ty + 3.6]]).fill(o.skin, { r: 3, b: 0.04, edge: 0 });
     if (back) { if (o.bk.outfit) o.bk.outfit(c); } else if (o.outfit) o.outfit(c); if (o.sash) p.begin().chain([[hx - r * 0.96, hy - (o.sy || 1.8)], [hx + r * 0.96, hy - (o.sy || 1.8)]], 1.6, 1.6).fill(o.sash, { r: 1.7, b: o.sy ? 0.2 : 0.06 }); if (o.armsBack) o.armsBack(c);
     // 頭：中心 (0,0)、半徑約 10，下巴在 10；比身體慢一點起伏
-    const cx = Math.round(tx + sway * 0.3), cy = Math.round(ty - (o.chin || 10) * s - o.neck - (lag - up) * 0.6), X = v => cx + v * s, Y = v => cy + v * s, S = v => v * s; Object.assign(c, { cx, cy, X, Y, S });
+    const cx = Math.round(tx + sway * 0.3), cy = Math.round(ty - (o.chin || 10) * s - o.neck - (lag - up) * 0.6 + (o.nod ? o.nod(i) : 0)), X = v => cx + v * s, Y = v => cy + v * s, S = v => v * s; Object.assign(c, { cx, cy, X, Y, S });
     if (back) { o.bk.head(c); return p; } if (o.hairBack) o.hairBack(c);
     const f = o.fw || 8.8; p.begin().poly([[X(-f), Y(-6)], [X(-f - 0.2), Y(1.6)], [X(-f + 1.8), Y(6.4)], [X(-3.2), Y(9.5)], [cx, Y(10)], [X(3.2), Y(9.5)], [X(f - 1.8), Y(6.4)], [X(f + 0.2), Y(1.6)], [X(f), Y(-6)]]).fill(o.skin, { r: S(4), b: 0.15, k: 0.5, edge: 0.62 });
     if (o.ears) for (const q of [-1, 1]) p.begin().ell(X(q * (f + 0.5)), Y(1.4), S(1.9 * o.ears), S(2.5 * o.ears)).fill(o.skin, { r: 2, b: 0.04 });
@@ -49,14 +51,15 @@
   }
   // 側面（朝右；朝左翻過去）：站直，頭在身體正上方。nl＝靠近畫面的是左手（朝左的時候），手上的東西才不會換手
   const ES = { dot: ['.KK.', 'KKKK', 'KWKK', 'KBBK', '.BG.'], bold: ['KKKK', '.WKK', '.WBK', '.BGK', '..G.'] };
-  function sideOn(o, i, nl) {
-    const p = new Pen(), Q = o.sd, a = i / 16 * TAU, up = sin(a) * 0.62 - 0.3, lag = sin(a - 0.7) * 0.62 - 0.3, s = o.hs, hy = -o.ll - up, hx = 0, tx = 0.2, ty = hy - o.tl, r = o.tw * (Q.dp || 0.8), F = C => dim(C, 0.84), be = Q.be || 0;
-    const c = { p, i, a, up, hx, hy, tx, ty, r, o, s, nl, F, sh: far => [tx + (far ? 1 : -0.9), ty + 3.8], blink: i === 12 || i === 27, wv: k => sin(a - k), sway: 0 };
+  function sideOn(o, i, nl, w) {
+    const p = new Pen(), Q = o.sd, go = w != null, a = go ? w : i / 16 * TAU, up = go ? Math.abs(sin(w)) * 1.3 - 0.4 : sin(a) * 0.62 - 0.3, lag = sin(a - 0.7) * 0.62 - 0.3, s = o.hs, hy = -o.ll - up, hx = 0, tx = 0.2, ty = hy - o.tl, r = o.tw * (Q.dp || 0.8), F = C => dim(C, 0.84), be = Q.be || 0;
+    const c = { p, i, a, up, hx, hy, tx, ty, r, o, s, nl, F, go, swing: far => go ? cos(w) * (far ? 1 : -1) * 3.6 * (o.gait || 1) : 0, sh: far => [tx + (far ? 1 : -0.9), ty + 3.8], blink: o.shut || i === 12 || i === 27, wv: k => sin(a - k), sway: 0 };
     // near(東西在哪隻手)：true＝在靠近畫面的那隻
     c.near = left => left === nl; if (Q.back) Q.back(c); Q.arm(c, true);
-    const leg = (x, C) => { p.begin().cap(hx + x * 0.6, hy, o.lr, x, -4, o.lr * 0.84).fill(C(o.leg), { r: o.lr }); if (o.calf) p.begin().cap(x, -8, o.lr * 0.86, x, -3.4, o.lr * 0.76).fill(C(o.skin), { r: o.lr }); p.begin().poly([[x - o.lr, 0], [x - o.lr, -3.6], [x + o.lr * 0.8, -3.8], [x + o.lr + 2.6, -2.2], [x + o.lr + 2.9, 0]]).fill(C(o.shoe), { r: 2.4, b: 0.06 }); };
-    leg(2, F); leg(-1.4, C => C);
-    if (o.hem) { const [w0, y1, C] = o.hem, w = w0 * (Q.hw || 0.76), n = 8, Z = [[hx - r * 0.98, hy - 3], [hx + r * 0.98 + be, hy - 3]], Y = x => -y1 - Math.pow(Math.abs(x) / w, 2) * 1.2 + sin(a - x * 0.25) * 0.35; for (let k = 0; k <= n; k++) { const x = lerp(w + be * 0.7, -w, k / n); Z.push([x, Y(x)]); }
+    const leg = (x, C, k) => { const u = go ? Math.max(0, -sin(w) * k) * 2.8 * (o.gait || 1) : 0, X = go ? cos(w) * k * 5.2 * (o.gait || 1) - 0.4 : x; if (go) { p.begin().cap(hx, hy, o.lr, X, -4 - u, o.lr * 0.84).fill(C(o.leg), { r: o.lr }); if (o.calf) p.begin().cap(X * 0.8, -8 - u, o.lr * 0.86, X, -3.4 - u, o.lr * 0.76).fill(C(o.skin), { r: o.lr }); p.begin().poly([[X - o.lr, -u], [X - o.lr, -3.6 - u], [X + o.lr * 0.8, -3.8 - u], [X + o.lr + 2.6, -2.2 - u], [X + o.lr + 2.9, -u]]).fill(C(o.shoe), { r: 2.4, b: 0.06 }); return; } p.begin().cap(hx + x * 0.6, hy, o.lr, x, -4, o.lr * 0.84).fill(C(o.leg), { r: o.lr }); if (o.calf) p.begin().cap(x, -8, o.lr * 0.86, x, -3.4, o.lr * 0.76).fill(C(o.skin), { r: o.lr }); p.begin().poly([[x - o.lr, 0], [x - o.lr, -3.6], [x + o.lr * 0.8, -3.8], [x + o.lr + 2.6, -2.2], [x + o.lr + 2.9, 0]]).fill(C(o.shoe), { r: 2.4, b: 0.06 }); };
+    if (!o.seat) { leg(2, F, -1); leg(-1.4, C => C, 1); }
+    if (o.seat) o.seat(c, 2);
+    else if (o.hem) { const [w0, y1, C] = o.hem, w = w0 * (Q.hw || 0.76), n = 8, Z = [[hx - r * 0.98, hy - 3], [hx + r * 0.98 + be, hy - 3]], Y = x => -y1 - Math.pow(Math.abs(x) / w, 2) * 1.2 + sin(a - x * 0.25) * 0.35; for (let k = 0; k <= n; k++) { const x = lerp(w + be * 0.7, -w, k / n); Z.push([x, Y(x)]); }
       p.begin().poly(Z).fill(C, { r: 5, paint: o.trim ? (x, y) => y > Y(x) - 2.2 ? o.trim : null : null }); for (const f of Q.folds || [-3, 2.6]) for (let y = hy + 3; y < -y1 - 3; y++) p.px(f * lerp(0.7, 1.15, (y - hy) / -hy), y, C[1]); }
     else p.begin().poly([[hx - r * 0.98, hy - 3], [hx + r * 0.98, hy - 3], [hx + r * 0.9, hy + 3], [hx - r * 0.98, hy + 3]]).fill(o.leg, { r: 4 });
     p.begin().cap(tx - 0.3, ty + 2, o.noNeck ? 4.4 : 2.5, tx + 0.1, ty - 5, o.noNeck ? 4.4 : 2.3).fill(o.skin, { r: 3, b: o.noNeck ? -0.16 : -0.02 });
@@ -263,9 +266,13 @@
   };
   // 方向：0 正面、1 背面、2 左、3 右。背面用正面的左右來畫再翻過去，東西才會留在同一隻手
   const store = {}, BASE = Object.keys(NPC), TURN = BASE.filter(k => NPC[k].sd), each = (L, D) => L.flatMap(k => D.flatMap(d => Array.from({ length: N }, (_, i) => () => frame(k, i, d))));
-  const frame = (k, i, d) => { const o = NPC[k]; if (!o.sd) d = 0; const S = store[k + d] || (store[k + d] = []); return S[i] || (S[i] = d > 1 ? sideOn(o, i, d === 2).done(d === 2) : person(o, i, d === 1).done(d === 1)); };
+  const STEP = 8; // 走路一輪 8 格
+  const walkFrame = (k, i, d) => { const o = NPC[k], S = store[k + d + 'w'] || (store[k + d + 'w'] = []), w = i / STEP * TAU; return S[i] || (S[i] = d > 1 ? sideOn(o, 0, d === 2, w).done(d === 2) : person(o, 0, d === 1, w).done(d === 1)); };
+  const frame = (k, i, d) => { const o = NPC[k]; if (!o.sd || (o.only && !o.only.includes(d))) d = 0; const S = store[k + d] || (store[k + d] = []); return S[i] || (S[i] = d > 1 ? sideOn(o, i, d === 2).done(d === 2) : person(o, i, d === 1).done(d === 1)); };
   const late = k => { let n = 0; for (const q in NPC) { if (q === k) return n * 7; n++; } return 0; }, LATE = {};
-  G.npc = (k, t, d = 0) => frame(k, (Math.floor(t * 8) + (LATE[k] == null ? LATE[k] = late(k) : LATE[k])) % N, d); // 每個人錯開幾格，才不會一起動
+  G.npc = (k, t, d = 0, step) => step != null && NPC[k].sd ? walkFrame(k, ((Math.floor(step * STEP) % STEP) + STEP) % STEP, d) : frame(k, (Math.floor(t * 8) + (LATE[k] == null ? LATE[k] = late(k) : LATE[k])) % N, d); // 每個人錯開幾格，才不會一起動
+  G.npcDrop = k => { for (const d of [0, 1, 2, 3]) { delete store[k + d]; delete store[k + d + 'w']; } }; // 很久沒回去的鎮：那裡的人的圖先丟掉
+  G.npcWalkJobs = k => NPC[k].walks ? [3, 2, 0, 1].flatMap(d => Array.from({ length: STEP }, (_, i) => () => walkFrame(k, i, d))) : [];
   G.npcJobs = each(BASE, [0]); G.npcTurnJobs = each(TURN, [2, 3, 1]); // 各地小鎮的人（npcs2.js）走進那個鎮才畫
   G.npcKit = { N, DK, sin, cos, pulse, EYE, limb, sarm, hand, smile, hair, sideHair, lapel, beard, sideBeard, strawHat, rod, basket, bun, NPC, SNOW, C: { FAIR, TAN, OLD, SNOW, GOLD, RED, RUST, YEL, BLUE, NAVY, GREEN, CREAM, VIO, TEAL, PINK, ROSE, STRAW, BROWN, SLATE, WOOD, SHOE, HBR, HBK, GOURD, LEAF, POT } };
 })();

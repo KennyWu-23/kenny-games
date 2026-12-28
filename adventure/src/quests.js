@@ -244,7 +244,7 @@
   const crowd = () => FEST.map(([id, spr, x, y], i) => ({ type: 'npc', id, spr, x: x * T + 8, y: y * T + 14, t: i * 1.7, face: 0, fest: true, solid: false })).concat([{ type: 'wolfcub', x: 21.2 * T, y: 11.3 * T, t: 0, up: 0 }, { type: 'wind', x: 19 * T, y: 16 * T, t: 0, v: 1, mv: true, r: 0 }]);
   function festival() {
     K.say(['你看，六座燈架，六盞燈。', '老夫剛才數了三遍，怕自己老眼昏花。……你先別走，今天晚上，哪裡都不許去。', '六個鎮的人，都在路上了。'], () => K.fade(() => {
-      const st = S(); st.fest = { t: 0 }; K.place(19.5, 14.4, 1); st.ents = st.ents.filter(e => e.type !== 'npc' && e.type !== 'fx').concat(crowd()); K.snd('drum3');
+      const st = S(); st.fest = { t: 0 }; K.place(19.5, 14.4, 1); st.ents = st.ents.filter(e => !['npc', 'fx', 'pet', 'stall'].includes(e.type)).concat(crowd()); K.snd('drum3');
       K.say(['各位鄉親！隔了這麼多年，六鄉燈會，今晚，重新開始！'], () => K.say(['姊！', '（灣嬸和老闆娘抱在一起，誰也說不出話來。）', '（老鐵匠板著臉，走到船匠旁邊，把他歪掉的衣領拉正。）', '（彈弓屋老闆和碗攤老闆一邊吵架，一邊把同一張桌子擺好。）', '（小鼓敲起了鼓，雪妞和小漁童追著銅雞跑，小狼趴在燈架底下，打了一個大呵欠。）'], () => K.say(['老夫現在總算明白了。', '六個鎮的人，一個找到了珍珠，一個點了火，一個洗亮了它，一個磨圓了它，一個替它做了底座，還有一個，每年等著大家來。', '保佑大家的，從來就不是那顆珠子。是大家還有來往。', hero('＠嘿嘿，那我跑這麼多趟，也算一份囉？', '＠……所以，只要燈還亮著，黑雲就不可怕了。'), '去吧。上了天，要是覺得黑，就回頭看一看。這裡的燈，今晚開始，不會再暗了。'], () => K.fade(() => { st.fest = null; finish('festival'); K.reload(); hold('qlamp0', ['六個鎮的燈光，都記住你了。', '在天外雲宮和幻天魔君決戰的時候，要是倒下了，六盞花燈的光會把你扶起來一次。']); }), { who: 'tudi' }), { who: null }), { who: 'tudi' });
     }));
   }

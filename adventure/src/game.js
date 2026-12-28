@@ -241,7 +241,7 @@
   // 建好每張地圖的底圖，並確保物件與出口落點不會被隨機散佈的樹擋住
   for (const k in G.maps) {
     const d = G.maps[k], m = d.build(); d.base = m.g; d.w = m.w; d.h = m.h;
-    const clear = (x, y) => { x = Math.floor(x); const c = m.g[y][x]; if ((tiles[c].solid || tiles[c].grass) && !tiles[c].water) m.g[y][x] = d.indoor ? m.g[y][x] : '.'; };
+    const clear = (x, y) => { x = Math.floor(x); y = Math.floor(y); const c = m.g[y][x]; if ((tiles[c].solid || tiles[c].grass) && !tiles[c].water) m.g[y][x] = d.indoor ? m.g[y][x] : '.'; };
     for (const e of d.ents) if (e.type !== 'turret') clear(e.x, e.y);
   }
   for (const k in G.maps) for (const ex of G.maps[k].exits) { const d = G.maps[ex.to], c = d.base[ex.ty][ex.tx]; if (tiles[c].solid || tiles[c].grass) d.base[ex.ty][ex.tx] = '.'; }
@@ -399,9 +399,11 @@
     for (const d of Object.values(G.maps)) for (const q of d.exits || []) if (q.to === st.map) { p.x = q.tx * T + 8; p.y = q.ty * T + 14; if (canStand(p, p.x, p.y)) return; } // 旁邊都站不了（小鎮重新規劃過，舊存檔的位置變成水）：回到入口
   }
   // 新來的鎮民第一次畫會慢一下：小人和頭像先利用空檔畫好
-  const warmed = {};
+  const warmed = {}, seen = []; // seen：最近去過的鎮，太久沒回去的，那裡的人的圖先丟掉，回去再畫
   function warmTown(L) {
-    const k = [...new Set(L.filter(e => e.type === 'npc').map(e => e.spr))].filter(q => !warmed[q] && G.npcTowns.includes(q)); if (!k.length) return; k.forEach(q => { warmed[q] = 1; });
+    const all = [...new Set(L.filter(e => e.type === 'npc').map(e => e.spr))].filter(q => G.npcTowns.includes(q));
+    if (all.length) { const i = seen.findIndex(s => s.map === st.map); if (i >= 0) seen.splice(i, 1); seen.push({ map: st.map, k: all }); while (seen.length > 4) { const o = seen.shift(); for (const q of o.k) if (!seen.some(s => s.k.includes(q))) { G.npcDrop(q); delete warmed[q]; } } }
+    const k = all.filter(q => !warmed[q]); if (!k.length) return; k.forEach(q => { warmed[q] = 1; });
     G.warmFaces(k); const J = G.npcWarm(k), idle = window.requestIdleCallback || (f => setTimeout(f, 30)); const go = () => { const j = J.shift(); if (!j) return; j(); idle(go); }; idle(go);
   }
   // 剛從出入口進來（換地圖、換房間）時，離主角 4 格內的小怪搬到同一種地形、離主角至少 5 格、離原位最近的地方，免得一進來就被打
@@ -612,7 +614,7 @@
     return out;
   }
   // 說話的人：跟 NPC 說話時（st.talker）對話框左邊放頭像、上面放名字；旁白（「得到了…」、括號裡的）不放頭像
-  const SPEAKER = { tudi: ['土地公', 'elder'], villager: ['村民', 'villager'], fisher: ['老漁翁', 'fisher'], owner: ['彈弓屋老闆', 'owner'], merchant: ['雜貨鋪掌櫃', 'merchant'], innkeeper: ['客棧老闆娘', 'innkeeper'], soupaunt: ['灣嬸', 'soupaunt'], boatwright: ['船匠', 'boatwright'], fishkid: ['小漁童', 'fishkid'], grandpa: ['阿爺', 'grandpa'], herbgran: ['藥婆', 'herbgran'], mason: ['石匠', 'mason'], drumkid: ['小鼓', 'drumkid'], bathaunt: ['泉娘', 'bathaunt'], hunter: ['獵戶', 'hunter'], snowkid: ['雪妞', 'snowkid'], camelman: ['駝隊長', 'camelman'], bowlman: ['碗攤老闆', 'bowlman'], teller: ['說書先生', 'teller'], smith: ['老鐵匠', 'smith'], gearmaid: ['巧姐', 'gearmaid'], cogboy: ['阿齒', 'cogboy'], wukong: ['悟空', 'hero0'], girl: ['小龍女', 'hero1'] };
+  const SPEAKER = { tudi: ['土地公', 'elder'], villager: ['菜嬸', 'villager'], fisher: ['老漁翁', 'fisher'], owner: ['彈弓屋老闆', 'owner'], merchant: ['雜貨鋪掌櫃', 'merchant'], innkeeper: ['客棧老闆娘', 'innkeeper'], soupaunt: ['灣嬸', 'soupaunt'], boatwright: ['船匠', 'boatwright'], fishkid: ['小漁童', 'fishkid'], grandpa: ['阿爺', 'grandpa'], herbgran: ['藥婆', 'herbgran'], mason: ['石匠', 'mason'], drumkid: ['小鼓', 'drumkid'], bathaunt: ['泉娘', 'bathaunt'], hunter: ['獵戶', 'hunter'], snowkid: ['雪妞', 'snowkid'], camelman: ['駝隊長', 'camelman'], bowlman: ['碗攤老闆', 'bowlman'], teller: ['說書先生', 'teller'], smith: ['老鐵匠', 'smith'], gearmaid: ['巧姐', 'gearmaid'], cogboy: ['阿齒', 'cogboy'], beggar: ['破碗爺', 'beggar'], sugarman: ['糖人師傅', 'sugarman'], waterboy: ['阿牛', 'waterboy'], washmaid: ['阿桂', 'washmaid'], beanaunt: ['林嬸', 'beanaunt'], fatkid: ['小胖', 'fatkid'], polegirl: ['丫丫', 'polegirl'], watchman: ['更夫', 'watchman'], courier: ['阿快', 'courier'], peddler: ['行商', 'peddler'], wukong: ['悟空', 'hero0'], girl: ['小龍女', 'hero1'] };
   const narr = s => /^(（|得到了|拿到了|領到了|收下了|買到了|借到了)/.test(s);
   // 悟空和小龍女的台詞不一樣：byHero(悟空的, 小龍女的)；對話裡「＠」開頭的那一頁是主角自己說的（放主角的頭像）
   const byHero = (a, b) => st.p && st.p.hero === 1 ? b : a, me = () => byHero('wukong', 'girl');
@@ -628,7 +630,7 @@
   }
   // 問問題：choices 是選項（直排，上下選）；沒給就是「是／否」，回呼拿到 true／false，有給就拿到選了第幾個
   function ask(pages, cb, choices, o) { say(pages, cb, Object.assign({ choices: choices || ['是', '否'], yesNo: !choices }, o)); }
-  function talkTo(id) { st.talker = id; try { if (!G.quests.talk(id) && TALK[id]) TALK[id](); } finally { st.talker = null; } }
+  function talkTo(id) { st.talker = id; try { if (!G.quests.talk(id) && !G.folk.talk(id) && TALK[id]) TALK[id](); } finally { st.talker = null; } }
   G.dev = { say, ask, talkTo, syncEnts, warpTo, canStand: (x, y) => canStand(st.p, x, y), tryInteract, attack, swingAt, hurt, startEnding, useItem, playerDown, pickFish, loadMap, enterRoom, roomAt, loadSlot, spawn }; // 測試用：直接開對話、抽一條魚、換地圖、進房間
   // 鎮民講話時轉向主角（一次轉四分之一圈），講完過一下再轉回正面；講話時遊戲其他東西是停的，只有正在講話的人繼續動
   const RING = [0, 3, 1, 2]; // 下 → 右 → 上 → 左
@@ -637,7 +639,7 @@
     for (const e of st.ents) {
       if (e.type !== 'npc') continue;
       if (d && d.who === e.id) { const dx = p.x - e.x, dy = p.y - e.y; e.want = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 3 : 2) : dy < 0 ? 1 : 0; e.back = 1.2; }
-      else if (!d && !st.list && !st.hold && e.want && (e.back -= dt) <= 0) e.want = 0;
+      else if (!d && !st.list && !st.hold && !e.mov && (e.want || 0) !== (e.home || 0) && (e.back -= dt) <= 0) e.want = e.home || 0; // home：平常面向哪一邊
       if (d || st.list) e.t += dt;
       if ((e.want || 0) === (e.face || 0)) { e.turn = 0; continue; } // 第一格馬上轉，後面每 0.08 秒轉一次
       if ((e.turn = (e.turn || 0) - dt) > 0) continue; e.turn = 0.08;
@@ -816,7 +818,7 @@
     villager() {
       const n = shardCount(), f = st.flags;
       const talk = f.boss_cloudpalace ? '天上的黑雲散了，好久沒看到這麼藍的天了！鎮雲珠又亮了，大家都說要好好謝謝你。' : n >= 9 ? '鎮雲珠合好了！可是天上那團黑雲還沒散……真教人擔心。' : n >= 5 ? `供台上的鎮雲珠一天比一天亮了（${n}／9），大家都說是你的功勞！` : n >= 1 ? `聽說你拿回了鎮雲珠的碎片？供台上的珠子真的亮起來了（${n}／9）！` : '自從鎮雲珠被奪走，天上的黑雲就沒散過，妖怪也越來越兇……';
-      say([talk, ...(n >= 1 && n < 9 ? [byHero('你那根棍子耍起來好威風啊！鎮上的小孩這陣子都拿竹竿學你耍棍呢。', '姑娘的劍法好俊！鎮上的小姑娘這陣子都吵著要學劍呢。')] : []), '廣場上的告示牌畫著附近的方位，迷路時可以去看看。', ...G.quests.news(), '西北邊那間紅屋頂的是彈弓屋，手癢的話可以去試試身手。東南邊池塘旁的老漁翁，最愛拉著人聊釣魚了。']);
+      say([talk, ...(n >= 1 && n < 9 ? [byHero('你那根棍子耍起來好威風啊！鎮上的小孩這陣子都拿竹竿學你耍棍呢。', '姑娘的劍法好俊！鎮上的小姑娘這陣子都吵著要學劍呢。')] : []), '廣場上的告示牌畫著附近的方位，迷路時可以去看看。', ...G.quests.news(), '廣場西北邊的坡上有一間彈弓屋，手癢的話可以去試試身手。東南邊池塘旁的老漁翁，最愛拉著人聊釣魚了。']);
     },
     fisher() {
       const f = st.flags, p = st.p, kinds = Object.keys(G.fish), n = Object.keys(f.book || {}).length;
@@ -2977,6 +2979,7 @@
       if (e.kind === 'general') relightRoom(e); // 殭屍將軍的幻影：跟本尊一樣，打倒後燭台全部重新亮起來
       snd('great'); updateMechs(); return;
     }
+    if (st.dream) { e.dead = true; fx_(e.x, e.y - 20, 'boom'); fx_(e.x, e.y - 10, 'puff'); for (let k = 0; k < 6; k++) fx_(e.x - 20 + k * 8, e.y - 6 - (k % 3) * 8, 'shimmer'); st.dream.won = 1.4; if (G.music) G.music.jingle('victory'); return; } // 夢裡的魔王：不掉東西，過一下就醒來
     e.dead = true; st.flags['boss_' + st.map] = true; fx_(e.x, e.y - 20, 'boom'); fx_(e.x, e.y - 10, 'puff');
     if (e.kind !== 'demon') { st.flags['peachAt_' + st.map] = [e.x, e.y]; st.ents.push(peachPick(e.x, e.y)); } // 最終魔王不掉蟠桃（體力上限最多 16 顆心）
     if (e.kind === 'general') relightRoom(e); // 打倒殭屍將軍：燭台全部重新亮起來
@@ -3091,10 +3094,35 @@
   function bossCheckpoint() { const p = st.p; st.lampUsed = false; /* 花燈的光：每次決戰救一次 */ st.retry = { map: st.map, room: rkey(st.room), x: p.x, y: p.y, dir: p.dir, p: JSON.parse(JSON.stringify(p)) }; }
   function playerDown() {
     if (G.quests.rescue()) return; // 六鄉燈會辦成了：決戰時六盞花燈的光把主角扶起來一次
+    if (st.dream) return dreamEnd(false); // 夢裡輸了：醒過來，什麼都不會少
     const p = st.p, r = st.retry, toTitle = () => startFade(() => { st.mode = 'title'; st.menu = 0; }); p.hp = 0; stopCharge(p);
     const boss = st.ents.some(e => e.boss && !e.dead && !e.dying);
     if (r && boss && r.map === st.map && st.room && rkey(st.room) === r.room) ask(['體力耗盡了……', '要從魔王房門口重新挑戰嗎？'], c => c ? toTitle() : startFade(retryBoss), ['重新挑戰', '回到標題畫面']);
     else say(['體力耗盡了……', '回到標題畫面重新來過吧。'], toTitle);
+  }
+  // ───────────── 碗裡的夢（破碗爺）─────────────
+  // 夢裡重打一次打倒過的魔王：進去前把主角和進度整份記下來，醒來時原封不動還回去，所以輸贏、用掉的道具、開過的門都不會留下
+  function dreamStart(map, done) {
+    const p = st.p, keep = { map: st.map, x: p.x, y: p.y, dir: p.dir, p: JSON.stringify(p), flags: JSON.stringify(st.flags) }, bd = G.maps[map].ents.find(e => e.type === 'boss' && !e.guard); stopCharge(p); snd('warp', 0.8);
+    startFade(() => {
+      for (const k in st.flags) if (k.includes('_' + map) && !k.startsWith('ver_')) delete st.flags[k]; // 那座迷宮變回還沒去過的樣子（魔王房的燭台、柱子要重新來過）
+      p.hp = p.maxHp; p.mp = 100; st.dream = { map, t: 0, won: 0, done, keep }; st.shardT = st.endT = 0; loadMap(map, bd.x, bd.y + 4, 1); st.flags['boss_' + map] = true; // 燈籠階段照現在的算
+      const e = st.ents.find(o => o.boss && !o.guard), b = e.bounds; let best = 1e9, to = null; // 離魔王差不多六格、站得住的地方
+      for (let y = b[1] + 16; y < b[3] - 4; y += 8) for (let x = b[0] + 16; x < b[2] - 16; x += 8) if (canStand(p, x, y) && !lavaOrSolid(x, y)) { const d = Math.abs(Math.hypot(x - e.x, y - e.y) - 92) + Math.abs(x - e.x) * 0.2 + (y < e.y ? 40 : 0); if (d < best) { best = d; to = [x, y]; } }
+      if (to) { p.x = to[0]; p.y = to[1]; p.safe = [p.x, p.y]; p.dir = 1; } p.inv = 1.5; bossCheckpoint(); st.dream.room = rkey(st.room); st.toast = null;
+    });
+  }
+  function dreamStep(dt) {
+    const D = st.dream; if (D.over) return; if (D.won) { D.won -= dt; if (D.won <= 0) dreamEnd(true); return; }
+    const e = st.ents.find(o => o.boss && !o.guard); if (e && e.state !== 'rise' && !e.dying) D.t += dt; // 魔王登場、倒下的時間不算
+    if (st.room && !st.slide && rkey(st.room) !== D.room) dreamEnd(false, 'out');
+  }
+  function dreamEnd(won, why) {
+    const D = st.dream; if (!D || D.over) return; D.over = true; snd('warp', 0.7);
+    startFade(() => {
+      const k = D.keep, p = st.p, played = st.flags.playT; for (const q in p) delete p[q]; Object.assign(p, JSON.parse(k.p)); st.flags = JSON.parse(k.flags); if (played) st.flags.playT = played; st.dream = null; st.retry = null; st.pause = null; st.shardT = st.endT = 0; st.lampUsed = false;
+      loadMap(k.map, Math.floor(k.x / T), Math.floor((k.y - 14) / T), k.dir); p.x = k.x; p.y = k.y; p.safe = [p.x, p.y]; unstick(); camTarget(true); st.toast = null; st.banner = null; D.done(D.map, { won, t: D.t, why });
+    });
   }
   function retryBoss() { // 道具、葫蘆瓶回到走進魔王房時的樣子，體力、法力補滿；魔王也從頭來過
     const r = st.retry, p = Object.assign(st.p, JSON.parse(JSON.stringify(r.p)));
@@ -3122,6 +3150,7 @@
       return;
     }
     G.quests.tick(dt); if (st.dialog || st.fade) return; // 釣魚賽的時間、花燈的光
+    G.folk.tick(dt); if (st.dream) { dreamStep(dt); if (st.fade) return; } // 鎮民走動、聊天；碗裡的夢
     if (st.endT > 0) { st.endT -= dt; if (st.endT <= 0) { st.endT = 0; startEnding(); return; } } // 打倒最後的魔王：過一下進結局
     if (st.shardT > 0 && !st.dialog) { st.shardT -= dt; if (st.shardT <= 0) shardMsg(); }
     lampNotice(); if (st.dialog) return;
@@ -3802,7 +3831,7 @@
   // 自動存檔（設定裡可以關）：走到別張地圖時存，只在野外和鎮上存、迷宮裡不存。存到這次遊戲用的那格（讀取的那格、或最後一次手動存的那格）；
   // 新開的遊戲還沒有自己的格子，就用第一個空的格子；全部都滿了就先不自動存，提醒玩家手動存一次
   function autoSave() {
-    if (!CFG.autosave || st.mode !== 'play' || !st.p || dun()) return;
+    if (!CFG.autosave || st.mode !== 'play' || !st.p || dun() || st.dream) return;
     let i = st.slotI;
     if (i == null) { i = Array.from({ length: SLOTS }, (_, k) => k).find(k => !readSlot(k)); if (i == null) { if (!st.asFull) { st.asFull = true; st.asNote = { s: '存檔位置都滿了，先不自動存（手動存一次就會接著自動存）', t: 4 }; } return; } }
     if (writeSlot(i)) { st.slotI = i; st.asNote = { s: `已自動存檔（進度 ${i + 1}）`, t: 2.2 }; }
@@ -3919,7 +3948,7 @@
   }
 
   // ───────────── 暫停選單 ─────────────
-  const PAUSE = ['繼續遊戲', '道具', '寶物', '任務', '地圖', '妖怪圖鑑', '釣魚圖鑑', '設定', '儲存進度', '回到標題'];
+  const PAUSE = ['繼續遊戲', '道具', '寶物', '任務', '地圖', '妖怪圖鑑', '釣魚圖鑑', '設定', '儲存進度', '回到標題'], pauseRows = () => st.dream ? PAUSE.slice(0, -2).concat(['從夢裡醒來']) : PAUSE; // 夢裡不能存檔，最後一項換成醒來
   function updatePause() {
     const pz = st.pause, p = st.p;
     if (pz.items) { // 道具頁：上下左右選圖示，選到的道具裝到 X 鍵
@@ -3944,7 +3973,7 @@
       if (pressed.esc || pressed.act) { pz.map = null; snd('back'); }
       return;
     }
-    const n = PAUSE.length; if (pressed.up) { pz.sel = (pz.sel + n - 1) % n; pz.msg = null; snd('move'); } if (pressed.down) { pz.sel = (pz.sel + 1) % n; pz.msg = null; snd('move'); }
+    const PAUSE = pauseRows(), n = PAUSE.length; if (pressed.up) { pz.sel = (pz.sel + n - 1) % n; pz.msg = null; snd('move'); } if (pressed.down) { pz.sel = (pz.sel + 1) % n; pz.msg = null; snd('move'); }
     if (pressed.esc) { st.pause = null; return; }
     if (pressed.act) {
       const s = PAUSE[pz.sel];
@@ -3957,6 +3986,7 @@
       else if (s === '釣魚圖鑑') { st.book = true; st.bookPg = 0; }
       else if (s === '設定') { st.cfgUI = { sel: 0 }; snd('move'); }
       else if (s === '儲存進度') { if (dun()) { pz.msg = '在此無法存檔！'; snd('no'); } else openSlots('save'); } // 迷宮裡不能存檔（原作規則）
+      else if (st.dream) { st.pause = null; dreamEnd(false, 'quit'); }
       else { st.pause = null; startFade(() => { st.mode = 'title'; st.menu = 0; }); }
     }
   }
@@ -4200,7 +4230,7 @@
     box(100, 20, 120, 164);
     text('— 暫停 —', 160, 27, { size: 10, align: 'center', color: '#ffe066' });
     pickBar(105, 41.6 + glide(pz, 'bar', pz.sel) * 13.7, 110, 13.6);
-    PAUSE.forEach((s, i) => { const on = pz.sel === i; if (on) text('▶', 120 + Math.sin(st.t * 5) * 0.9, 43 + i * 13.7, { color: '#ffe066' }); text(s, 132, 43 + i * 13.7, { size: 10, color: on ? '#ffe066' : '#fff' }); });
+    pauseRows().forEach((s, i) => { const on = pz.sel === i; if (on) text('▶', 120 + Math.sin(st.t * 5) * 0.9, 43 + i * 13.7, { color: '#ffe066' }); text(s, 132, 43 + i * 13.7, { size: 10, color: on ? '#ffe066' : '#fff' }); });
     if (pz.msg) text(pz.msg, 160, 185, { size: 10, align: 'center', color: '#ff9a8a' });
     });
   }
@@ -4469,7 +4499,7 @@
     else if (st.mode === 'intro') drawIntro();
     else {
       { const c = st.cam, ox = c.x, oy = c.y; if (st.quake > 0 && CFG.shake) { const a = Math.min(3, 1 + st.quake * 8); c.x += Math.round((Math.random() - 0.5) * 2 * a); c.y += Math.round((Math.random() - 0.5) * 2 * a); } present(G.world.draw(st)); c.x = ox; c.y = oy; } // 爆炸時畫面震動
-      if (st.mini) drawMini(); G.quests.overlay(bx, QU); if (!st.fest) drawHud(); if (G.quests.busy()) G.quests.gameDraw(bx, QU); if (st.fishing) drawFishUI(); if (st.dialog) drawDialog(); else if (st.list) drawList(); if (st.pause) drawPause(); if (st.book) { texts.length = 0; drawBook(); } if (st.ebook) { texts.length = 0; drawEBook(); }
+      if (st.mini) drawMini(); G.quests.overlay(bx, QU); G.folk.overlay(bx, QU); if (!st.fest) drawHud(); if (G.quests.busy()) G.quests.gameDraw(bx, QU); if (st.fishing) drawFishUI(); if (st.dialog) drawDialog(); else if (st.list) drawList(); if (st.pause) drawPause(); if (st.book) { texts.length = 0; drawBook(); } if (st.ebook) { texts.length = 0; drawEBook(); }
     }
     if (st.slots) { texts.length = 0; drawSlots(); }
     if (st.cfgUI) { texts.length = 0; drawCfg(); }
@@ -4504,6 +4534,9 @@
     place(x, y, dir) { const p = st.p; p.x = x * T + 8; p.y = y * T + 14; if (dir != null) p.dir = dir; p.walk = 0; p.kt = 0; stopCharge(p); camTarget(true); },
     reload() { const p = st.p, x = p.x, y = p.y; loadMap(st.map, Math.floor(x / T), Math.floor((y - 14) / T), p.dir); p.x = x; p.y = y; unstick(); camTarget(true); st.toast = null; },
     go(map, x, y, dir) { loadMap(map, x, y, dir); unstick(); autoSave(); } });
+
+  G.folk.init({ beat: bossesBeaten, byHero, say, snd, toast, fx: fx_, stand: canStand, dream: dreamStart, list: L => { st.list = L; }, boss: m => (G.maps[m].ents.find(e => e.type === 'boss' && !e.guard) || {}).name,
+    ask: (pages, cb, choices, o) => ask(pages, choices ? c => cb(c === 0) : cb, choices, o) });
 
   // 開發用：index.html?map=forest&hero=1&x=30&y=23 直接進入指定地圖
   const q = new URLSearchParams(location.search);

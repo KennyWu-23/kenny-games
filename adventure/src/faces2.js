@@ -30,6 +30,8 @@
   const flower = (E, x, y, r, R) => { for (let i = 0; i < 5; i++) { const a = i / 5 * 6.283 - 1.57; E.fill(R, el(x + Math.cos(a) * r, y + Math.sin(a) * r, r * 0.86, r * 0.8, a), { k: 0.62, r: 3 }); } E.fill(C.gold, el(x, y, r * 0.42, r * 0.42), { k: 0.7, r: 2 }); };
   const cog = (E, x, y, r, R) => { const L = []; for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283 + 0.2; L.push(el(x + Math.cos(a) * r, y + Math.sin(a) * r, r * 0.3, r * 0.3)); } L.push(el(x, y, r * 0.92, r * 0.92)); E.fill(R, L, { k: 0.58, r: 4 }); E.fill(ink(), el(x, y, r * 0.36, r * 0.36), { k: 0.3, r: 2 }); };
 
+  G.faceKit2 = { once, robe, apron, brows, lines, whiskers, back, cloth, CAP, RIM, fringe, crown, flower, cog, pal: { hazel, apr, rust, indigo, grey, leath, fur, iron, copper, ink, teal, mint, moss, sand, timber, slate } }; // 給 faces3.js 用
+
   // ── 蘆灣村 ──
   // 阿爺：青布頭巾、白短鬍、笑瞇瞇，肩上一支釣竿
   F.grandpa = (E, S) => {

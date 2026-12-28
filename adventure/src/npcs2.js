@@ -26,7 +26,7 @@
       if (o.brow) for (const [q, e] of [[-1, c.el], [1, c.er]]) for (let k = -2; k < 3; k++) for (let v = 0; v < (o.browW || 1); v++) p.px(e + q * k, c.ey - 3 - v + (o.frown ? (k < 0 ? 1 : 0) : (k === 2 ? 1 : 0)), o.brow);
       if (o.beard) beard(c, o.beard[0], o.beard[1], 5, o.bc || K.SNOW); else if (o.lip) smile(c, o.lip); if (headF) headF(c); hat(c, 0); };
     const Q = o.sd = Object.assign({ dp: 0.82 }, o.sd);
-    Q.arm = (c, far) => { const right = c.near(false) !== far, T = right ? at(c, o.Rs, [2.4, o.reach || 15.4]) : at(c, o.Ls, [2.4, o.reach || 15.4]), it = right ? o.itemR : o.itemL, col = far ? c.F : skin0, sh = c.sh(far); if (it && (o.behind || !right && !o.frontL)) it(c, T, col, 2);
+    Q.arm = (c, far) => { const right = c.near(false) !== far, sw = c.swing ? c.swing(far) : 0, rest = [2.4 + sw, (o.reach || 15.4) - Math.abs(sw) * 0.12], T = right ? at(c, o.Rs, rest) : at(c, o.Ls, rest), it = right ? o.itemR : o.itemL, col = far ? c.F : skin0, sh = c.sh(far); if (it && (o.behind || !right && !o.frontL)) it(c, T, col, 2);
       if (o.bare) bareArm(c, col, sh, T, 1); else sarm(c, S0, H, far, T, o.wide || 1.2, th - 0.1, al - 0.1); if (it && (right ? !o.behind : o.frontL)) { it(c, T, col, 2); hand(c.p, col(H), T); } };
     if (o.cut === 'bald' && !Q.hairBack) Q.hairBack = c => { const { p, X, Y, S } = c; p.begin().ell(X(-0.8), Y(-1.8), S(9.2), S(9.4)).fill(H, { r: S(6), b: 0.1 }); };
     if (hc && !Q.hairBack) Q.hairBack = c => { const { p, X, Y, S } = c; p.begin().ell(X(-2.2), Y(-1.2), S(8.2), S(9.2)).fill(hc, { r: S(7), b: -0.05 }); if (o.hairBack2) o.hairBack2(c, 2); };
@@ -208,7 +208,8 @@
   function scarf(c, d) { const { p, tx, ty } = c, w = c.wv(1.2) * 0.8; p.begin().chain([[tx - 4.8, ty + 0.8], [tx, ty + 2.4], [tx + 4.8, ty + 0.8]], 2, 2).fill(C.RED, { r: 2.1, b: 0.08 }); if (d === 2) p.begin().chain([[tx - 4, ty + 1.4], [tx - 9, ty + 3 + w], [tx - 13, ty + 2 + w * 2]], 2, 1.5).fill(C.RED, { r: 2, b: 0.02 }); else p.begin().chain([[tx + 3.4, ty + 2], [tx + 5, ty + 7], [tx + 5.6 + w * 0.4, ty + 11]], 1.9, 1.5).fill(C.RED, { r: 1.9, b: 0.04 }); }
   function bunOf(c, d, col) { const { p, X, Y, S } = c, dx = d === 2 ? -3 : 0; p.begin().ell(X(dx), Y(-12.6), S(4.4), S(4)).fill(col, { r: S(4), b: 0.04 }); p.px(X(dx) - 1, Y(-14.6), col[4]); p.begin().chain([[X(-3 + dx), Y(-9.4)], [X(3 + dx), Y(-9.4)]], 1, 1).fill(C.GOLD, { r: 1.2, b: 0.1 }); }
 
+  K.kit2 = { make, guest, cap, knot, plum, apron, sideApron, crossRobe, sideCollar, line, beat, stick, bowl, bucket, vest, furCollar, turban, tache, goatee, stubble, gear, scarf, bunOf, load, pal: { FUR, HGR, MINT, SAND, COPPER, IRON, CURL, TIMBER, WINE, MOSS, LEATH, INK } }; // 給 npcs3.js 用
   Object.assign(K.NPC, P); G.npcTowns = Object.keys(P);
   // 走進一個鎮之前先畫好那裡的人：轉身的三面放後面，趁空檔畫
-  G.npcWarm = keys => [0, 2, 3, 1].flatMap(d => keys.filter(k => K.NPC[k]).flatMap(k => Array.from({ length: K.N }, (_, i) => () => G.npc(k, i / 8 + 0.01, d))));
+  G.npcWarm = keys => { const L = keys.filter(k => K.NPC[k]), turn = (k, d) => !d || (K.NPC[k].sd && !(K.NPC[k].only && !K.NPC[k].only.includes(d))); return L.flatMap(k => G.npcWalkJobs(k)).concat([0, 2, 3, 1].flatMap(d => L.filter(k => turn(k, d)).flatMap(k => Array.from({ length: K.N }, (_, i) => () => G.npc(k, i / 8 + 0.01, d))))); };
 })();

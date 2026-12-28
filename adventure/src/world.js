@@ -1722,7 +1722,7 @@
     for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) { const c = at(tx + i, ty + j); if ((c === 'T' || c === 'Y') && ((qx - (tx + i) * AT - 12) / 20) ** 2 + ((qy - (ty + j) * AT - 21) / 6) ** 2 < 1) return true; }
     return false;
   }
-  const CASTS = { npc: 1, sign: 1, chest: 1, pot: 1, block: 1, sentry: 1, board: 1, altar: 1, lampstand: 1, station: 1, gather: 1, camel: 1, wolfcub: 1, pup: 1, wind: 1, icespring: 1, runlamp: 1 }, NOCAST = { carp: 1, turret: 1, sandworm: 1, twister: 1, ghosthand: 1, mirage: 1, leech: 1 };
+  const CASTS = { npc: 1, pet: 1, stall: 1, sign: 1, chest: 1, pot: 1, block: 1, sentry: 1, board: 1, altar: 1, lampstand: 1, station: 1, gather: 1, camel: 1, wolfcub: 1, pup: 1, wind: 1, icespring: 1, runlamp: 1 }, NOCAST = { carp: 1, turret: 1, sandworm: 1, twister: 1, ghosthand: 1, mirage: 1, leech: 1 };
   function draw(st, opt) {
     opt = opt || {};
     const M = mapOf(st.map), grid = st.grid, mw = st.mw, mh = st.mh, indoor = !!G.maps[st.map].indoor;
@@ -1844,7 +1844,7 @@
     for (const e of st.ents) {
       if (e.hidden) continue; // 還沒出現的寶箱（清房後才出現）
       if (e.type === 'prop') { const q = propOf(e); if (!q.flat) list.push({ y: q.y, img: q.img, x: q.x, yy: q.yy + (q.bob ? Math.round(Math.sin(st.t * 1.5 + q.x) * 0.8 * R) / R : 0), sh: q.sh }); continue; }
-      const F = e.enemy || MOVER.has(e.type) ? AP : A, ex = F(e.x), ey = F(e.y); // 會動的東西跟主角一樣細，慢慢移動時才不會一頓一頓
+      const F = e.enemy || e.mov || MOVER.has(e.type) ? AP : A, ex = F(e.x), ey = F(e.y); // 會動的東西跟主角一樣細，慢慢移動時才不會一頓一頓
       if (ex < camX - 40 || ex > camX + VW + 40 || ey < camY - 20 || ey > camY + VH + 60) continue;
       list.push({ y: e.type === 'fx' ? 1e9 : e.type === 'steam' ? ey + 72 : e.type === 'stormlet' ? ey + 60 : e.type === 'leech' && e.state === 'latched' ? ey + 4 : e.type === 'puddle' || e.type === 'wave' || e.type === 'trap' || e.type === 'plate' ? ey - 1e6 : ey, e, ex, ey }); // 毒水窪、震波、地刺機關貼在地上：最先畫；熱氣浮在池子上面
     }
@@ -2278,7 +2278,7 @@
   // 妖怪和魔王（G.beasts）：圖自己打好光；倒下的樣子是 fx 的 corpse
   const blanks = new Map(), blank = im => { const k = im.width + 'x' + im.height + 'x' + (im.hd || 1); let r = blanks.get(k); if (!r) { r = G.mk(im.width, im.height); if (im.hd) r.hd = im.hd; blanks.set(k, r); } return r; };
   const WARN = new Set('mud mudlet magma leech hopper shroom hopz ghost jelly lanternghost mistghost wisp ballspark cloudbeast stormlet mirage zombie guard snowwolf archer kappa skeleton puppet tsoldier marionette tiangou mirrorboy snowman mole crab firebat icebat bee vulture tbird salamander scorpion frog xbow turret icecrystal ghosthand'.split(' ')), WIND = { wind: 1, crouch: 1, coil: 1, warn: 1, aim: 1, swell: 1, raise: 1 }; // 出手前頭上會跳驚嘆號的妖怪、狀態
-  const MOVER = new Set('shot fx pick bomb carp wave dclone thunder spring block'.split(' ')); // 妖怪以外會移動的東西
+  const MOVER = new Set('pet shot fx pick bomb carp wave dclone thunder spring block'.split(' ')); // 妖怪以外會移動的東西
   function drawBeast(st, e, x, y, shade) {
     const F = G.beasts.pick(e, st.t), B = F.def, A = B.at ? B.at(e, st.t) : {}, X = x + (A.dx || 0), Y = y + (A.dy || 0), im = !shade && e.flash > (e.boss ? 0.27 : 0.13) ? G.paint.white(F.im) : F.im; e.im0 = F.im;
     const T0 = ctx.getTransform(), GA = ctx.globalAlpha, body = () => {
@@ -2308,7 +2308,8 @@
     const S = G.spr;
     const put = (im, ax, ay) => ctx.drawImage(im, x - ax, y - ay);
     switch (e.type) {
-      case 'npc': { const F = G.npc(e.spr, e.t, e.face); put(F.im, F.at[0], F.at[1]); if (G.quests && !e.fest && G.quests.mark(e.id)) bang(x, y - F.at[1] - 5 + Math.round(Math.sin(st.t * 4) * 1.4 * R) / R, 1); break; } // 有事情要說的人：頭上一個「！」
+      case 'npc': { const F = G.npc(e.spr, e.t, e.face, e.mov ? e.walkN : null); put(F.im, F.at[0], F.at[1]); if (G.quests && !e.fest && G.quests.mark(e.id)) bang(x, y - F.at[1] - 5 + Math.round(Math.sin(st.t * 4) * 1.4 * R) / R, 1); break; } // 有事情要說的人：頭上一個「！」
+      case 'pet': case 'stall': G.folk.drawEnt(ctx, st, e, x, y); break; // 小動物、小攤子（folk.js）
       case 'sign': put(once('sign', sign), 13, 29); break;
       case 'chest': { const im = S.chest[e.open ? 1 : 0]; put(im, G.iw(im) >> 1, G.ih(im) - 2); break; }
       case 'pot': { const im = S.pot[e.grey ? 1 : 0]; put(im, 10, G.ih(im) - 2); break; }

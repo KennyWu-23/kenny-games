@@ -114,7 +114,7 @@
         // 南邊的崖壁與石獅
         m.rect(1, 25, 38, 2, '#').put(19, 25, '_').put(20, 25, '_').put(19, 26, 'X').put(20, 26, 'X');
         m.scatter('T', 26, 101).scatter('b', 30, 202).scatter('o', 6, 303);
-        m.put(28, 13, '.').put(0, 14, '_').put(0, 15, '_');                         // 往西到蜃氣沙漠的路口
+        m.put(28, 13, '.').put(27, 16, '.').put(0, 14, '_').put(0, 15, '_');                         // 往西到蜃氣沙漠的路口
         m.rect(12, 9, 7, 2, '.').rect(21, 9, 6, 2, '.').rect(21, 20, 5, 3, '.').rect(12, 16, 2, 6, '.').rect(3, 22, 9, 2, '.').rect(12, 11, 3, 2, '.').rect(25, 11, 3, 2, '.').rect(29, 12, 3, 1, '.').rect(33, 12, 3, 1, '.'); path(m, '_', 1, [[8, 22], [11, 23], [18, 23]]); // 廣場北邊六座花燈架、南邊的驛站、池塘邊，客棧和雜貨鋪門口；客棧的小路接到南邊的大路
         return m;
       },
@@ -122,8 +122,13 @@
         { type: 'npc', id: 'tudi', spr: 'elder', x: 21, y: 13 },
         { type: 'altar', x: 17.5, y: 13 },
         { type: 'board', x: 21, y: 16 },                                    // 任務告示牌：懸賞打倒各地的妖怪                                  // 鎮雲珠的供台：拿回幾片碎片，珠子就亮幾瓣
-        { type: 'npc', id: 'villager', spr: 'villager', x: 13, y: 17 },
+        { type: 'npc', id: 'villager', spr: 'villager', x: 13.6, y: 17 }, { type: 'stall', k: 'veg', x: 12.5, y: 17, solid: true },
         { type: 'npc', id: 'fisher', spr: 'fisher', x: 25, y: 20 },
+        // 鎮上過日子的人（folk.js）：糖人攤、討飯的、挑水的、洗衣和剝豆子的、兩個小孩、打瞌睡的更夫、信差
+        { type: 'npc', id: 'sugarman', spr: 'sugarman', x: 11, y: 13 }, { type: 'stall', k: 'sugar', x: 12, y: 13, solid: true }, { type: 'npc', id: 'beggar', spr: 'beggar', x: 30, y: 13 }, { type: 'npc', id: 'waterboy', spr: 'waterboy', x: 27, y: 17 },
+        { type: 'npc', id: 'washmaid', spr: 'washmaid', x: 12.6, y: 19.7 }, { type: 'npc', id: 'beanaunt', spr: 'beanaunt', x: 14.3, y: 20, home: 2, face: 2, want: 2 }, { type: 'npc', id: 'fatkid', spr: 'fatkid', x: 11, y: 10 }, { type: 'npc', id: 'polegirl', spr: 'polegirl', x: 13, y: 11 },
+        { type: 'npc', id: 'watchman', spr: 'watchman', x: 21, y: 6 }, { type: 'npc', id: 'courier', spr: 'courier', x: 23, y: 22 },
+        { type: 'pet', k: 'dog', x: 15, y: 23, r: 1.4 }, { type: 'pet', k: 'hen', x: 24, y: 5, r: 1.6 }, ...[0, 1, 2].map(i => ({ type: 'pet', k: 'chick', i, x: 23 + i * 0.5, y: 5.3 })),
         { type: 'sign', x: 18, y: 16, text: ['【雲來鎮方位圖】', '東：迷霧竹林　　南：赤沙河　　西：蜃氣沙漠', '北：登雲台', '雜貨鋪在大街東邊，客棧在西南邊。'] },
         { type: 'cloudpad', x: 19.5, y: 4, to: 'skyway', tx: 19, ty: 25, dir: 1 },
         ...[13, 15, 17, 22, 24, 26].map((x, i) => ({ type: 'lampstand', x, y: 10, n: i })),                      // 廣場北邊的六座花燈架
@@ -353,7 +358,7 @@
       // 老闆娘站在後牆前、隔著櫃台招呼客人；左邊兩組酒罈、右邊往二樓的樓梯；前面兩張飯桌
       build() { return M(20, 12, 'F').frame('W').rect(1, 1, 18, 2, 'W').rect(1, 3, 6, 2, '+').rect(14, 3, 5, 2, '+').rect(7, 4, 7, 1, ')').rect(2, 7, 3, 1, '+').rect(15, 7, 3, 1, '+').put(1, 9, '+').put(18, 9, '+').put(10, 10, '^'); },
       decor: [['innWall', 1, 1], ['innRug', 9, 5], ['wineJars', 1, 4], ['wineJars', 4, 4], ['stairs', 14, 4], ['innCounter', 7, 4], ['diningTable', 2, 7], ['diningTable', 15, 7], ['plant', 1, 9], ['plant', 18, 9]],
-      ents: [{ type: 'npc', id: 'innkeeper', spr: 'innkeeper', x: 10, y: 3 }],
+      ents: [{ type: 'npc', id: 'innkeeper', spr: 'innkeeper', x: 10, y: 3 }, { type: 'npc', id: 'peddler', spr: 'peddler', x: 3, y: 6 }],
       exits: [{ x: 10, y: 10, w: 1, h: 1, to: 'hub', tx: 8, ty: 22, dir: 0 }]
     },
 
