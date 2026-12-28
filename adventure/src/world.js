@@ -1535,8 +1535,8 @@
       case '$': return [G.spr.crate, 12, 23, 11, 3];                                                     // 木箱
       case '|': return [G.spr.chimney, 10, 41, 9, 3];                                                    // 煙囪
       case 'n': case 'N': case 'q': case '!': case '?': case '/': { // 門寬兩格：只在第一格（最左或最上那格）畫整扇門
-        const ring = '?/'.includes(c) ? Math.max(0, (MAPD.gears || []).findIndex(g => [...(g.on || []), ...(g.off || [])].some(q => q[0] === tx && q[1] === ty))) : 0; // 齒輪閘門：哪一環（左環紅、右環藍）
-        if (at(tx - 1, ty) === c || at(tx + 1, ty) === c) { if (at(tx - 1, ty) === c) return null; return [once('door' + c + ring, () => door(c, false, ring)), 12, 25, 0, 0]; }
+        const nx = (a, b) => (!MAPD.dungeon || Math.floor(a / 20) === Math.floor(b / 20)) && at(a, ty) === c; /* 隔壁房間的門是同一扇的另一面，不算並排 */ const [dx, dy] = G.doorOf ? G.doorOf(tx, ty) : [tx, ty]; const ring = '?/'.includes(c) ? Math.max(0, (MAPD.gears || []).findIndex(g => [...(g.on || []), ...(g.off || [])].some(q => q[0] === dx && q[1] === dy))) : 0; // 齒輪閘門：哪一環（左環紅、右環藍）
+        if (nx(tx - 1, tx) || nx(tx + 1, tx)) { if (nx(tx - 1, tx)) return null; return [once('door' + c + ring, () => door(c, false, ring)), 12, 25, 0, 0]; }
         if (at(tx, ty - 1) === c) return null; return [once('doorV' + c + ring, () => door(c, true, ring)), 14, 21, 0, 0];
       }
       case '`': { const gs = MAPD.gears || [], i = Math.max(0, gs.findIndex(g => g.lever[0] === tx && g.lever[1] === ty)); return [G.spr.lever[i % 2][G.gearOn && G.gearOn(i) ? 1 : 0], 16, 37, 13, 4]; } // 大搖桿：往左倒／往右倒

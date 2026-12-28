@@ -377,7 +377,7 @@
     for (let y = 0; y < d.h; y++) for (let x = 0; x < d.w; x++) if (st.grid[y][x] === 'a' && st.flags['az_' + name + '_' + x + '_' + y]) st.grid[y][x] = d.indoor ? 'k' : '_'; // 已經化掉的毒瘴
     for (const s of d.switches || []) if (s.toggle) st.grid[s.y][s.x] = st.flags['rev_' + name] ? 'J' : 'j'; // 來回切換的開關：照存檔的狀態
     updateMechs(true); if (st.flags['rev_' + name]) swapBelts(); // 機關組合、整座迷宮的方向切換（輸送帶反過來）
-    buildQuick(); st.sentryT = 0; st.stairLock = null; st.stormT = 1.5; st.flash = 0; st.galeT = 0; st.galeHint2 = false; st.fogClear = 0;
+    st.copyOf = null; syncDoors(); buildQuick(); st.sentryT = 0; st.stairLock = null; st.stormT = 1.5; st.flash = 0; st.galeT = 0; st.galeHint2 = false; st.fogClear = 0;
     st.match = null; G.quests.stop(); st.ents = d.ents.filter(e => !(d.dungeon && ENEMY[e.type]) && (!e.when || e.when(st.flags))).map(e => { const o = spawn(e); if (e.when) o.def = e; return o; }).filter(e => !e.dead);
     const bd = d.ents.find(e => e.type === 'boss'); if (bd && name !== 'cloudpalace' && st.flags['boss_' + name] && !st.flags['pk_peach_' + name]) { const at = st.flags['peachAt_' + name] || [bd.x * T + 8, bd.y * T + 14]; st.ents.push(peachPick(at[0], at[1])); }
     const p = st.p; p.x = tx * T + 8; p.y = ty * T + 14; if (dir != null) p.dir = dir; p.atk = 0; p.kt = 0; stopCharge(p); p.whirl = 0; p.pole = null; p.leap = null; p.air = 0; p.ivx = 0; p.ivy = 0; p.cloak = 0; p.safe = [p.x, p.y]; p.blow = 0; p.sinkT = 0; p.dash = null; p.psnT = 0; p.psnTick = 0; p.hole = null; p.dropY = 0;
@@ -434,13 +434,42 @@
     for (const b of st.ents) if (b.type === 'block' && !st.flags[b.bid] && rkey(roomAt(b.ox, b.oy)) === k) { b.x = b.ox; b.y = b.oy; b.mv = null; } // 推錯了：走出房間再回來，石墩回到原位
     keepAway();
   }
+  // ── 房間交界的門：兩側永遠看得到同一扇門，從哪一邊開都算 ──
+  // 地圖資料裡門只放在其中一間（左右通道的一格、上下通道三格的一頭），另一間的門口是空的：以前從那邊走過去會撞上看不見的門，或從上面直接穿過關著的門
+  // 一側關著的門會照樣擺到另一側（copy）；兩側任一邊打開，另一側跟著開，開過的旗標記在原本那扇門
+  const TWIN = 'nNq!?/zIQMZAma(%', TWIN_FLAG = { n: 'dr_', N: 'dr_', z: 'bz_', I: 'bz_', '(': 'bz_', Q: 'qz_', M: 'mz_', A: 'sd_', a: 'az_', '%': 'gb_' };
+  for (const k in G.maps) {
+    const d = G.maps[k]; if (!d.dungeon) continue; const g = d.base, L = d.passes = [], ok = c => c != null && (TWIN.includes(c) || !tiles[c].solid);
+    for (let y = 0; y < d.h; y++) for (let x = RW - 1; x < d.w - 1; x += RW) if (ok(g[y][x]) && ok(g[y][x + 1])) L.push([[x, y, x - 1, y], [x + 1, y, x + 2, y]]); // [門口那格, 往房間裡一格]
+    for (let x = 0; x < d.w; x++) for (let y = RH - 1; y < d.h - 2; y += RH) if (ok(g[y][x]) && ok(g[y + 1][x]) && ok(g[y + 2][x])) L.push([[x, y, x, y - 1], [x, y + 2, x, y + 3]]);
+  }
+  function syncDoors() {
+    const L = G.maps[st.map].passes; if (!L) return; const g = st.grid, p = st.p; if (st.copyOf !== g) { st.copyOf = g; st.copies = {}; }
+    const cp = st.copies;
+    for (const S of L) for (const i of [0, 1]) {
+      const [x, y] = S[i], O = S[1 - i], key = x + ',' + y, c = cp[key], from = c ? c.from : TWIN.includes(g[O[1]][O[0]]) && !cp[O[0] + ',' + O[1]] ? [O[0], O[1]] : TWIN.includes(g[O[3]][O[2]]) ? [O[2], O[3]] : null, src = from && g[from[1]][from[0]];
+      const inside = p && Math.abs(p.x - x * T - 8) < 11.9 && p.y > y * T + 1 && p.y < y * T + T + 5.9; // 主角的身體跟這格重疊
+      if (c) {
+        if (g[y][x] === c.c && src === c.c) { if (inside && src !== '/') { g[y][x] = c.was; delete cp[key]; } continue; } // 還關著（讀檔時剛好存在門口：先讓開，走開再關）
+        if (g[y][x] !== c.c && src === c.c && TWIN_FLAG[c.c]) { // 從這一側打開了：原本那扇（相連的一起）也打開
+          const todo = [from], fl = c.c === 'A' ? 'd' : 'k'; while (todo.length) { const [a, b] = todo.pop(); if (tileAt(a, b) !== c.c || cp[a + ',' + b]) continue; g[b][a] = fl; st.flags[TWIN_FLAG[c.c] + st.map + '_' + a + '_' + b] = true; todo.push([a + 1, b], [a - 1, b], [a, b + 1], [a, b - 1]); }
+        }
+        g[y][x] = c.was; delete cp[key]; if (!TWIN.includes(g[from[1]][from[0]])) continue;
+      }
+      const now = from && g[from[1]][from[0]];
+      if (!now || !TWIN.includes(now) || g[y][x] === 'h' || TWIN.includes(g[y][x])) continue;
+      if (now !== '/' && inside) continue; // 主角正站在門口：等走開再關
+      cp[key] = { c: now, was: g[y][x], from }; g[y][x] = now;
+    }
+  }
+  G.doorOf = (x, y) => { const c = st.copies && st.copies[x + ',' + y]; return c ? c.from : [x, y]; }; // 畫齒輪閘門要知道是哪一扇
   // 房間裡的柵門：close = true 關上（h→q），false 打開（q→h）；回傳有沒有柵門
   function setShutters(r, close) {
     let any = false;
     for (let y = r.ry * RH; y < (r.ry + 1) * RH; y++) for (let x = r.rx * RW; x < (r.rx + 1) * RW; x++) {
       const c = tileAt(x, y);
       if (close && c === 'h') { st.grid[y][x] = 'q'; any = true; }
-      if (!close && c === 'q') { st.grid[y][x] = 'h'; fx_(x * T + 8, y * T + 8, 'puff'); any = true; }
+      if (!close && c === 'q' && !(st.copies && st.copies[x + ',' + y])) { st.grid[y][x] = 'h'; fx_(x * T + 8, y * T + 8, 'puff'); any = true; }
     }
     return any;
   }
@@ -3082,7 +3111,7 @@
 
   // ───────────── 更新：遊戲中 ─────────────
   function updatePlay(dt) {
-    const p = st.p, hs = HERO[p.hero];
+    const p = st.p, hs = HERO[p.hero]; syncDoors();
     if (pressed.esc) { st.pause = { sel: 0 }; snd('back'); return; }
     p.inv = Math.max(0, p.inv - dt); p.dashCd = Math.max(0, (p.dashCd || 0) - dt); p.spin = Math.max(0, p.spin - dt); p.whirl = Math.max(0, p.whirl - dt); p.cloak = Math.max(0, (p.cloak || 0) - dt); st.flare = Math.max(0, (st.flare || 0) - dt); st.flash = Math.max(0, (st.flash || 0) - dt); st.fogClear = Math.max(0, (st.fogClear || 0) - dt);
     st.eclipse = Math.max(0, Math.min(1, (st.eclipse || 0) + dt * (st.ents.some(e => e.type === 'tiangou' && e.shade && !e.dead) ? 1.6 : -1.2))); // 天狗吞了光：房間慢慢暗下來；光吐出來或天狗被打倒就慢慢亮回去

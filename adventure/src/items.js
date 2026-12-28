@@ -78,19 +78,23 @@
     if (mode) { set(g, 5, 5, M.wht[0]); set(g, 6, 4, M.wht[0]); set(g, 5, 6, M.pink[0]); set(g, 7, 4, M.pink[0]); set(g, 4, 7, M.pink[0]); }
     else { set(g, 6, 5, M.empty[2]); set(g, 7, 5, M.empty[2]); }
   }));
-  // 掉落的回血藥瓶：小紅水回半顆心、大紅水回一顆心（圓肚玻璃瓶裝紅色的水、木塞封口；大紅水瓶子大一圈、瓶頸多一圈金色束帶）
-  const redVial = big => { const w = big ? 18 : 18, h = big ? 27 : 22, cx = w / 2 - 0.5, rx = big ? 6.2 : 7, ry = big ? 8 : 6.4, by = h - ry - 1.4, n0 = Math.round(cx - (big ? 2.5 : 1.5)), n1 = Math.round(cx + (big ? 2.5 : 1.5)), ny = big ? 5 : 4, cy = Math.round(by - ry + 1);
-    return sprite(w, h, { red: ['#e0283a', 5, 0.44], glass: ['#d4e6f4', 3, 0.22], wood: ['#9a5a26', 2, 0.3], gold: ['#e8b028', 3, 0.4], pink: ['#ffb8c0', 1] }, (g, M) => {
-      for (let y = ny; y <= cy; y++) for (let x = n0; x <= n1; x++) set(g, x, y, '#');
-      ell(g, cx, by, rx, ry, '@');
-      tone(g, '@', M.red, 2, { shine: (x, y) => Math.hypot(x - (cx - rx * 0.45), y - (by - ry * 0.4)) < (big ? 2.4 : 1.8) }); tone(g, '#', M.glass, 1);
-      for (let x = n0; x <= n1; x++) set(g, x, cy, M.red[1]); // 瓶頸底下已經裝到紅水
-      if (big) for (let x = n0 - 1; x <= n1 + 1; x++) { set(g, x, ny + 2, M.gold[1]); set(g, x, ny + 3, M.gold[2]); } // 金色束帶
-      for (let y = 1; y < ny; y++) for (let x = n0 - 1; x <= n1 + 1; x++) set(g, x, y, M.wood[x < cx ? 1 : 0]);
-      const sx = Math.round(cx - rx * 0.62), sy = Math.round(by - ry * 0.2); set(g, sx, sy, M.wht[0]); set(g, sx, sy + 1, M.wht[0]); set(g, sx + 1, sy - 1, M.wht[0]); if (big) { set(g, sx, sy + 2, M.wht[0]); set(g, sx + 1, sy - 2, M.wht[0]); }
-      set(g, Math.round(cx), ny + (big ? 5 : 1), M.wht[0]); set(g, Math.round(cx + rx * 0.5), Math.round(by + ry * 0.55), M.pink[0]);
-    }); };
-  S.hsmall = redVial(false); S.hpick = redVial(true);
+  // 掉落的回血藥瓶：一大一小，看輪廓就分得出來
+  // 大紅水（回一顆心）：扁圓的大肚子、一小截透明的瓶頸、金色束帶，頂上一顆圓瓶塞
+  S.hpick = sprite(26, 29, { red: ['#e0283a', 6, 0.46], glass: ['#cfe2f2', 4, 0.3], cork: ['#d8a868', 4, 0.36], gold: ['#e8b028', 3, 0.4], pink: ['#ffb8c0', 1] }, (g, M) => {
+    spans(g, 6, 12, () => [10, 15], '#'); tone(g, '#', M.glass, 1);
+    for (let y = 7; y <= 9; y++) { set(g, 11, y, M.wht[0]); set(g, 14, y, M.glass[1]); } // 瓶頸是空的，看得到玻璃的反光
+    ell(g, 13, 18.5, 11, 8.6, '@'); tone(g, '@', M.red, 3, { shine: (x, y) => Math.hypot(x - 8, y - 15) < 3.2 });
+    for (let x = 9; x <= 16; x++) { set(g, x, 10, M.gold[0]); set(g, x, 11, M.gold[1]); } set(g, 10, 10, M.wht[0]);
+    spans(g, 1, 6, y => { const q = [2, 3, 3, 3, 3, 2][y - 1]; return [12 - q, 13 + q]; }, '%'); tone(g, '%', M.cork, 2, { shine: (x, y) => Math.hypot(x - 11, y - 3) < 1.5 });
+    for (const [x, y] of [[6, 15], [6, 16], [7, 14], [7, 15], [8, 13], [8, 14], [5, 17]]) set(g, x, y, M.wht[0]);
+    for (const [x, y] of [[18, 23], [19, 22], [20, 21], [17, 24]]) set(g, x, y, M.pink[0]);
+  });
+  // 小紅水（回半顆心）：只有大瓶的一半大，圓圓一小顆、沒有瓶頸，蓋著白色的小蓋子
+  S.hsmall = sprite(15, 19, { red: ['#f0343c', 5, 0.42], cap: ['#eef2f6', 3, 0.26], pink: ['#ffb8c0', 1] }, (g, M) => {
+    ell(g, 7.5, 11.6, 5.7, 5.7, '@'); tone(g, '@', M.red, 2);
+    spans(g, 2, 5, y => y < 3 ? [5, 9] : [4, 10], '#'); tone(g, '#', M.cap, 1);
+    for (const [x, y] of [[4, 9], [4, 10], [5, 8]]) set(g, x, y, M.wht[0]); set(g, 10, 14, M.pink[0]);
+  });
   // 土地公令牌：紅框、金色內板，板上紅色的「令」字紋，上面兩顆金釘
   S.token = sprite(36, 42, { red: ['#c8302a', 5, 0.42], gold: ['#e8b028', 5, 0.42] }, (g, M) => {
     spans(g, 1, 40, y => { const c = y < 4 ? 4 - y : 0, hw = y >= 31 ? 16 - (y - 31) * 1.75 : 16 - c; return [18 - hw, 17 + hw]; }, '@'); tone(g, '@', M.red, 2);
