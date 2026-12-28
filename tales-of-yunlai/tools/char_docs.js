@@ -44,6 +44,7 @@ for (const t in D.mob) if (!doc.includes(`<code>${t}</code>`)) bad.push('文件�
   doc = doc.slice(0, a) + s + doc.slice(b);
 }
 section('bosses', (c, code, name) => { const d = D.dun[code]; if (!d) bad.push('沒有魔王 ' + code); const note = (c.match(/<dt>血量<\/dt><dd>\d+(（[^<]*）)<\/dd>/) || [])[1] || ''; /* 血量後面手寫的說明留著 */ return setDd(setPic(c, pic('boss_' + code, name, 1.5, 226)), '血量', d.hp + note); });
+section('others', (c, code, name) => setPic(c, pic('other_' + code, name, 2, 108)));
 const nFish = section('fish', (c, code, name) => setPic(c, pic('fish_' + code, name, 2)));
 const nItem = section('items', (c, code, name) => setPic(c, pic('item_' + code, name, 2)));
 { // 道具四類各有幾種

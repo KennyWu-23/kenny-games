@@ -76,16 +76,16 @@
   function icon(name, x, y, k) { pxImg(k == null ? spr[name] : spr[name][k], x, y); }
   function heart(mode, x, y) { pxImg(spr.heart[mode], x, y); }
   // 魚的圖示；known === false 時畫成剪影（圖鑑裡還沒釣到的魚）
-  const fishSprCache = {}, silCache = {};
-  function fishImg(id) { return fishSprCache[id] || (fishSprCache[id] = G.fishSprite(id, G.fish[id])); }
+  const silCache = {};
+  function fishImg(id, k, f) { return G.fishFrame(id, k || 2, f || 0).im; } // 畫法在 fishart.js；k＝1 小張（舉在頭上、狀態列）、2 大張（圖鑑），f＝第幾格
   G.fishImg = fishImg;
   function fishIcon(id, x, y, s, known) {
-    let im = fishImg(id);
+    const F0 = G.fishFrame(id, s < 20 ? 1 : 3, s < 20 || known === false ? 0 : Math.floor(st.t * 7 + x * 0.05)); let im = F0.im; // 大張的會游動
     if (known === false) {
       if (!silCache[id]) { const c = G.mk(im.width, im.height), cx = c.getContext('2d'); cx.drawImage(im, 0, 0, im.width, im.height); cx.globalCompositeOperation = 'source-in'; cx.fillStyle = '#0c0a1e'; cx.fillRect(0, 0, c.width, c.height); c.hd = im.hd; silCache[id] = c; }
       im = silCache[id];
     }
-    const sc = Math.max(1, Math.floor(s / 16)) / G.K, w = G.iw(im) * sc, h = G.ih(im) * sc; bx.imageSmoothingEnabled = false; bx.drawImage(im, x + (s - w) / 2, y + (s - h) / 2, w, h);
+    const sc = s < 20 ? 1 / G.K : 2, w = G.iw(im) * sc, h = G.ih(im) * sc; bx.imageSmoothingEnabled = false; bx.drawImage(im, x + s / 2 - F0.at[0] * sc, y + s / 2 - F0.at[1] * sc, w, h); // 對齊身體中心，擺尾巴的時候身體不會跟著跳
   }
   // 世界座標（像素，腳底）＋離地高度（像素）→ 畫面座標（320x200）
   function toScreen(px, py, h) { return { x: px - st.cam.x, y: py - st.cam.y - h }; }
@@ -3238,12 +3238,15 @@
       if (storm) { st.stormT = (st.stormT == null ? 1.5 : st.stormT) - dt; if (st.stormT <= 0) { st.stormT = 2.4 + Math.random() * 0.8; addThunder(p.x + (Math.random() - 0.5) * 16, p.y + (Math.random() - 0.5) * 10, 0, 0.9); } }
       else st.stormT = 1.5; }
     // 風（地圖的 wind：一道或一串 { v: [-1, 0], rooms: ['1,1'], rect, str: 70, beat, revOff }）：在這幾間房間（rect 只吹房間裡的一塊）一直被往下風處推（方向切換時反過來）；
-    // 往上風處看 2 格內有擋路的東西（石柱、牆）就是背風處，不會被吹；有定風珠就不怕。beat：[一輪幾秒, 吹幾秒, 起始偏移] 一陣一陣吹；revOff：方向切換後這道風就停了
-    if (st.room && !st.flags.windpearl && !p.dash && !p.leap && !(p.dropY > 0)) for (const wd of windList(G.maps[st.map])) {
+    // 往上風處看 2 格內有擋路的東西（石柱、牆）就是背風處，不會被吹；有定風珠就不怕（drum 的除外）。beat：[一輪幾秒, 吹幾秒, 起始偏移] 一陣一陣吹；revOff：方向切換後這道風就停了
+    if (st.room && !p.dash && !p.leap && !(p.dropY > 0)) for (const wd of windList(G.maps[st.map])) {
+      if (st.flags.windpearl && !wd.drum) continue;
       const tx = Math.floor(p.x / T), ty = Math.floor((p.y - 3) / T); if (!inWind(wd, st.room, tx, ty)) continue;
       const w = windLive(wd, st.t); if (!w.on) continue; const v = w.v;
       const lee = [1, 2].some(k => { const c = tileAt(tx - v[0] * k, ty - v[1] * k); return c && tiles[c].solid && !tiles[c].door; });
-      if (!lee) { move(p, v[0] * (wd.str || 70) * dt, v[1] * (wd.str || 70) * dt); if (Math.random() < dt * 10) fx_(p.x - v[0] * 10 + (Math.random() - 0.5) * 8, p.y - 4 - Math.random() * 12, 'sand'); }
+      const hs = (wd.str || 70) * dt, nx = Math.floor((p.x + v[0] * hs) / T), ny = Math.floor((p.y - 3 + v[1] * hs) / T);
+      if ((nx !== tx || ny !== ty) && (G.maps[st.map].stairs || []).some(s => (nx >= s[0] && nx < s[0] + (s[4] || 1) && ny === s[1]) || (nx === s[2] && ny === s[3]))) continue; // 風不會把人推上樓梯、吹回樓下
+      if (!lee) { move(p, v[0] * (wd.str || 70) * dt, v[1] * (wd.str || 70) * dt); if (Math.random() < dt * (wd.drum ? 3 : 10)) fx_(p.x - v[0] * (wd.drum ? 16 : 10) + (Math.random() - 0.5) * 8, p.y - 4 - Math.random() * 12, wd.drum ? 'puff' : 'sand'); if (wd.drum && !st.flags.drumwind) { st.flags.drumwind = true; snd('gale'); toast('雷鼓獸敲出來的鼓風！連定風珠也壓不住……', 3); } }
     }
     // 迷宮：走出房門就換房間
     if (dun() && st.room) { const r = roomAt(p.x, p.y); if (r.rx !== st.room.rx || r.ry !== st.room.ry) { startSlide(r); return; } }
@@ -4013,7 +4016,7 @@
     token: { name: '土地公令牌', icon: 'token', has: () => st.flags.token, desc: '土地公的令牌。給雲來鎮南邊的石獅看，石獅就會讓出往赤沙河的路。' },
     rod: { name: '竹釣竿', icon: 'itemRod', has: () => st.flags.rod, desc: '老漁翁送的釣竿。面向水邊按 {fish} 拋竿。' },
     goldHook: { name: '金魚鉤', icon: 'itemHook', has: () => st.flags.goldHook, desc: '把所有的魚都釣過一輪，老漁翁送的魚鉤。魚比較好上鉤、線也不容易斷。' },
-    windpearl: { name: '定風珠', icon: 'itemPearl', has: () => st.flags.windpearl, desc: '打倒沙蠍女王得到的寶珠。帶在身上，再大的狂風也吹不動你，守門石獸的狂沙也一樣。' },
+    windpearl: { name: '定風珠', icon: 'itemPearl', has: () => st.flags.windpearl, desc: '打倒沙蠍女王得到的寶珠。帶在身上，再大的狂風也吹不動你，守門石獸的狂沙也一樣。只有雷鼓獸敲出來的鼓風壓不住。' },
     wheel: { name: '風火輪', icon: 'itemWheel', has: () => st.flags.wheel, desc: '打倒雷鼓獸得到的寶物，不用裝備：隨時按 {dash} 往前猛衝一段，衝的時候妖怪碰不到你，還會被撞開；熔岩、流沙、毒沼也衝得過去（衝不過牆和水）。' },
     poisonpearl: { name: '避毒珠', icon: 'itemPearlG', has: () => st.flags.poisonpearl, desc: '打倒蟾蜍王得到的寶珠。帶在身上，毒沼、毒水都傷不了你，泡在毒沼裡也照樣走得動。' },
     jindou: { name: '筋斗雲', icon: 'itemJindou', has: () => st.flags.jindou, desc: '打倒木甲將軍得到的一朵金邊白雲。站上雲來鎮北邊的登雲台，一個翻身就能駕雲飛上天外雲宮。' },

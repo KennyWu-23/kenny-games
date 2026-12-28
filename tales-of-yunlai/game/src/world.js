@@ -19,7 +19,7 @@
     water: G.paint.ramp(['#0e2848', '#143e62', '#1c587c', '#2c7892', '#66aaac', '#d0f0dc'], 6), cliff: ramp('#94603a', 5, 0.34), wallW: ramp('#5a3820', 5, 0.3), wallS: ramp('#46445a', 5, 0.3), plankW: ramp('#9a6638', 5, 0.34), brickS: ramp('#6a6680', 5, 0.34),
     trunk: ramp('#7a4c2a', 4, 0.3), leaf: ramp('#3e8a3c', 6, 0.46), leafB: ramp('#4c9a48', 6, 0.44), rock: ramp('#8a8c98', 5, 0.42),
     red: ramp('#c8402e', 5, 0.36), gold: ramp('#e8b830', 4, 0.36), plaster: ramp('#e6dcc4', 4, 0.2), beam: ramp('#6e4226', 4, 0.26),
-    roof: ramp('#b8402e', 6, 0.4), paper: ramp('#f0e2b4', 3, 0.16), bamboo: ramp('#7cba4a', 5, 0.4), lion: ramp('#9a9ca8', 5, 0.42)
+    roof: ramp('#b8402e', 6, 0.4), paper: ramp('#f0e2b4', 3, 0.16), bamboo: ramp('#7cba4a', 5, 0.4)
   };
   // 雪地用的色盤（建寒霜嶺的地面時暫時換掉草地、沙路、崖壁的顏色）
   const SNOWPAL = { grass: ramp('#d6e0ee', 6, 0.2), grassTop: ramp('#e4ecf6', 6, 0.18), sand: ramp('#a6b0c6', 5, 0.22), cliff: ramp('#76829e', 5, 0.3) };
@@ -58,13 +58,13 @@
 
   // 不規則的石塊紋理（一塊塊大小不一的石頭，左上亮、縫裡暗）：先算好一張可以無縫拼接的小圖，鋪地時直接查
   function* cellTexG(n, c, sq, seed) { // n：一邊幾塊、c：一塊多大（像素）、sq：壓扁多少
-    const W = n * c, rows = Math.round(n * sq / 2) * 2, H = Math.round(rows * c / sq), v = new Float32Array(W * H), id = new Float32Array(W * H), sy = rows * c / H;
+    const W = n * c, rows = Math.round(n * sq / 2) * 2, H = Math.round(rows * c / sq), v = new Float32Array(W * H), id = new Float32Array(W * H), ox = new Int8Array(W * H), oy = new Int8Array(W * H), sy = rows * c / H; // ox、oy：離這塊石頭的中心多遠
     for (let y = 0; y < H; y++, yield) for (let x = 0; x < W; x++) {
       const Y = y * sy, gx = Math.floor(x / c), gy = Math.floor(Y / c); let a = 1e9, b = 1e9, q = 0, cx = 0, cy = 0;
       for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) { const X = (gx + i + n) % n, Z = (gy + j + rows) % rows, px = (gx + i + 0.2 + hash2(X, Z, seed) * 0.6) * c, py = (gy + j + 0.2 + hash2(X, Z, seed + 1) * 0.6) * c, d = Math.hypot(x - px, Y - py); if (d < a) { b = a; a = d; q = hash2(X, Z, seed + 2); cx = px; cy = py; } else if (d < b) b = d; }
-      const e = b - a; id[y * W + x] = e < 2.4 ? -1 : q; v[y * W + x] = 0.55 + (q - 0.5) * 0.26 - (x - cx) / c * 0.28 - (Y - cy) / c * 0.36 - (e < 2.4 ? 0.42 : e < 4 ? 0.08 : 0);
+      const e = b - a; ox[y * W + x] = Math.round(cx - x); oy[y * W + x] = Math.round((cy - Y) / sy); id[y * W + x] = e < 2.4 ? -1 : q; v[y * W + x] = 0.55 + (q - 0.5) * 0.26 - (x - cx) / c * 0.28 - (Y - cy) / c * 0.36 - (e < 2.4 ? 0.42 : e < 4 ? 0.08 : 0);
     }
-    return { W, H, v, id };
+    return { W, H, v, id, ox, oy };
   }
   const drain = it => { let r; do r = it.next(); while (!r.done); return r.value; }, cellTex = (...a) => drain(cellTexG(...a)); // drain：一口氣做到完
   G.cellTex = cellTex; G.cellTexG = cellTexG; G.drain = drain; G.softEdge = (...a) => softEdge(...a);
@@ -82,6 +82,7 @@
     // 每格的材質；周圍 8 格都一樣的格子，彎曲的邊緣也不會改變它（邊緣最多偏移半格），不用逐點算雜訊
     const tm = new Uint8Array(mw * mh), edgy = new Uint8Array(mw * mh);
     for (let ty = 0; ty < mh; ty++, yield) for (let tx = 0; tx < mw; tx++) tm[ty * mw + tx] = tileMat(tx, ty);
+    if (!indoor) for (let ty = 1; ty < mh - 1; ty++) for (let tx = 1; tx < mw - 1; tx++) if (tm[ty * mw + tx] === 1 && tm[(ty - 1) * mw + tx] === 3 && tm[(ty + 1) * mw + tx] === 3) { let l = tx, r = tx; while (l > 0 && tm[ty * mw + l] === 1) l--; while (r < mw - 1 && tm[ty * mw + r] === 1) r++; if (r - l < 5 && tm[ty * mw + l] === 3 && tm[ty * mw + r] === 3) for (let x = l + 1; x < r; x++) tm[ty * mw + x] = 3; } // 站在廣場中間的大東西（走馬燈），底下也是石板
     for (let ty = 0; ty < mh; ty++, yield) for (let tx = 0; tx < mw; tx++) {
       const m = tm[ty * mw + tx]; if (!NATURAL(m)) continue;
       for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (tileMat(tx + i, ty + j) !== m) edgy[ty * mw + tx] = 1;
@@ -92,14 +93,29 @@
     for (let ty = 0; ty < mh; ty++, yield) for (let tx = 0; tx < mw; tx++) if (!edgy[ty * mw + tx]) { const m0 = tm[ty * mw + tx]; for (let J = 0; J < T; J++) mat.fill(m0, (ty * T + J) * W + tx * T, (ty * T + J) * W + tx * T + T); }
     for (let py = 0; py < h; py++, yield) for (let px = 0; px < w; px++) {
       const t = (py / AT | 0) * mw + (px / AT | 0), m0 = tm[t];
-      if (!edgy[t] || (TH && TH.hard)) { if (edgy[t]) for (let dj = 0; dj < D; dj++) for (let di = 0; di < D; di++) mat[(py * D + dj) * W + px * D + di] = m0; continue; }
-      if (TH) { const own = m0 === 2 ? 1 : 0, f2 = (i, j) => { const m = tm[clamp(j, 0, mh - 1) * mw + clamp(i, 0, mw - 1)]; return m === 2 ? 1 : m === 1 ? 0 : own; }; for (let dj = 0; dj < D; dj++) for (let di = 0; di < D; di++) mat[(py * D + dj) * W + px * D + di] = TH.puff && (m0 === 9 || softEdge(px + di * inv, py + dj * inv, 4, (i, j) => tm[clamp(j, 0, mh - 1) * mw + clamp(i, 0, mw - 1)] === 9 ? 1 : 0) > 0.5) ? 9 : softEdge(px + di * inv, py + dj * inv, TH.puff ? 2 : 11, f2) > 0.5 ? 2 : 1; continue; }
+      if (!edgy[t]) continue;
+      if (TH && TH.hard) { // 鋪好的大石板路：以整塊石板為單位收邊，斜的路就不會一格一格像階梯
+        const f3 = (i, j) => { const m = tm[clamp(j, 0, mh - 1) * mw + clamp(i, 0, mw - 1)]; return m === 2 ? 1 : m === 1 ? 0 : m0 === 2 ? 1 : 0; };
+        for (let dj = 0; dj < D; dj++) for (let di = 0; di < D; di++) { const sx = px * D + di, sy = py * D + dj, [cx, cy] = TH.slab(sx, sy); mat[sy * W + sx] = m0 !== 1 && m0 !== 2 ? m0 : softEdge(cx * inv, cy * inv, 3, f3) > 0.5 ? 2 : 1; } continue;
+      }
+      if (TH) { const own = m0 === 2 ? 1 : 0, f2 = (i, j) => { const m = tm[clamp(j, 0, mh - 1) * mw + clamp(i, 0, mw - 1)]; return m === 2 ? 1 : m === 1 ? 0 : own; }, big1 = TH.puff ? 0 : (vnoise(px / 25, py / 25, 16) - 0.5) * 12, big2 = TH.puff ? 0 : (vnoise(px / 25, py / 25, 17) - 0.5) * 12; for (let dj = 0; dj < D; dj++) for (let di = 0; di < D; di++) mat[(py * D + dj) * W + px * D + di] = TH.puff && (m0 === 9 || softEdge(px + di * inv, py + dj * inv, 4, (i, j) => tm[clamp(j, 0, mh - 1) * mw + clamp(i, 0, mw - 1)] === 9 ? 1 : 0) > 0.5) ? 9 : softEdge(px + di * inv + big1, py + dj * inv + big2, TH.puff ? 2 : 11, f2) > 0.5 ? 2 : 1; continue; }
       for (let dj = 0; dj < D; dj++) for (let di = 0; di < D; di++) {
         const qx = (px + di * inv) / 11, qy = (py + dj * inv) / 11, wx = (vnoise(qx, qy, 11) - 0.5) * 12, wy = (vnoise(qx, qy, 12) - 0.5) * 12; // 每個像素各算一次：共用的話，邊線剛好貼著格線時會出現一條條的鋸齒
         const tx2 = clamp(Math.floor((px + di * inv + wx) / AT), 0, mw - 1), ty2 = clamp(Math.floor((py + dj * inv + wy) / AT), 0, mh - 1), m2 = tm[ty2 * mw + tx2];
         mat[(py * D + dj) * W + px * D + di] = NATURAL(m2) ? m2 : m0;
       }
     }
+    // 廣場的石板跟草地、泥路的交界：以整塊石頭為單位決定要不要鋪，邊上露出一塊塊石頭的外形，偶爾缺一塊、偶爾有一塊散在外面，轉角也跟著變圓
+    const pe = new Uint8Array(mw * mh); if (!indoor && tm.includes(3)) {
+      const Q = tex('cob'), z = 2 / D, near = (tx, ty, f) => { for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (f(tm[clamp(ty + j, 0, mh - 1) * mw + clamp(tx + i, 0, mw - 1)])) return true; return false; }, memo = new Map();
+      const laid = (cx, cy) => { const k = cy * 65536 + cx; let q = memo.get(k); if (q === undefined) { const r = hash2(cx, cy, 91), e = softEdge(cx / 2, cy / 2, 9, (i, j) => { const m = tm[clamp(j, 0, mh - 1) * mw + clamp(i, 0, mw - 1)]; return m === 1 || m === 2 ? 0 : 1; }); q = e > (r < 0.12 ? 0.8 : r > 0.86 ? 0.2 : 0.42 + r * 0.16); memo.set(k, q); } return q; };
+      const wild = (sx, sy, tx, ty) => { let best = 1e9, m = 1; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const q = tm[clamp(ty + j, 0, mh - 1) * mw + clamp(tx + i, 0, mw - 1)]; if (q !== 1 && q !== 2) continue; const dx = Math.max(0, (tx + i) * T - sx, sx - (tx + i + 1) * T), dy = Math.max(0, (ty + j) * T - sy, sy - (ty + j + 1) * T), d = dx * dx + dy * dy + (vnoise(sx / 15, sy / 15, 15 + q) - 0.5) * 60; if (d < best) { best = d; m = q; } } return m; };
+      const tiles = []; for (let ty = 0; ty < mh; ty++) for (let tx = 0; tx < mw; tx++) { const m = tm[ty * mw + tx]; if (m === 3 ? near(tx, ty, q => q === 1 || q === 2) : (m === 1 || m === 2) && near(tx, ty, q => q === 3)) { pe[ty * mw + tx] = 1; tiles.push([tx, ty]); } }
+      const each = function* (f) { for (const [tx, ty] of tiles) for (let J = 0; J < T; J++) { if (!(J & 7)) yield; for (let I = 0; I < T; I++) { const sx = tx * T + I, sy = ty * T + J; f(sx, sy, tx, ty, (Math.floor(sy * z) % Q.H) * Q.W + Math.floor(sx * z) % Q.W); } } };
+      yield* each((sx, sy, tx, ty, q) => { const i = sy * W + sx, on = laid(Math.max(0, Math.floor(sx * z) + Q.ox[q]), Math.max(0, Math.floor(sy * z) + Q.oy[q])); if (on) mat[i] = 3; else if (mat[i] === 3) mat[i] = wild(sx, sy, tx, ty); });
+      const thin = []; yield* each((sx, sy, tx, ty, q) => { const i = sy * W + sx; if (mat[i] === 3 && Q.id[q] < 0 && [i - 2, i + 2, i - 2 * W, i + 2 * W].some(k => mat[k] === 1 || mat[k] === 2)) thin.push(i, wild(sx, sy, tx, ty)); }); for (let k = 0; k < thin.length; k += 2) mat[thin[k]] = thin[k + 1]; // 最外圈的石縫讓給草地
+    }
+    const slabSh = (sx, sy) => { for (let k = 1; k <= 2 * D; k++) if (M(sx, sy - k) === 3) return 0.3 - k * inv * 0.08; return 0; }; // 石板比地面高一點，下緣投一道影子
     // 水池的外角修圓（只影響畫面，碰撞仍以格子為準）
     for (let ty = 0; ty < mh; ty++, yield) for (let tx = 0; tx < mw; tx++) {
       const wm = tm[ty * mw + tx]; if (wm !== 7 && wm !== 8) continue;
@@ -204,7 +220,7 @@
        }
        continue;
      }
-     if (tmt === 3) { // 廣場：大小不一的圓石板，縫裡偶爾長青苔
+     if (tmt === 3 && !pe[t]) { // 廣場：大小不一的圓石板，縫裡偶爾長青苔
        const Q = tex('cob'), moss = vnoise(px / 13, py / 13, 23) > 0.72, n = (n1 - 0.5) * 0.3 + (n2 - 0.5) * 0.14;
        for (let dj = 0; dj < D; dj++) for (let di = 0; di < D; di++) { const sx = px * D + di, sy = py * D + dj, q = (Math.floor(sy * z2) % Q.H) * Q.W + Math.floor(sx * z2) % Q.W; put(sx, sy, Q.id[q] < 0 && moss ? pk(PAL.grass, 0.35 + hash2(sx, sy, 25) * 0.3, sx, sy) : pk(PAL.plaza, Q.v[q] + n + (hash2(sx, sy, 3) - 0.5) * 0.06, sx, sy)); }
        continue;
@@ -217,7 +233,7 @@
         let v, rim = 0; const nb = (dx, dy) => { const q = M(sx + dx, sy + dy); return q && q !== m; };
         if (m === 1) { v = TH.g(sx, sy, X, Y, n1, n2, n3); if (!TH.hard) { if (nb(0, 1) || nb(1, 0) || nb(-1, 0)) v = 0.06; else if (nb(0, 3) || nb(0, 5)) v -= 0.16; else if (nb(0, -1) || nb(0, -3)) v += 0.2; } }
         else { for (const k of [2 * D, 4 * D, 9 * D]) if (nb(-k, 0) || nb(k, 0) || nb(0, -k) || nb(0, k)) { rim = k < 3 * D ? 0.5 : k < 5 * D ? 0.4 : 0.2; break; } v = TH.p(sx, sy, X, Y, n1, n2, n3, rim); if (!TH.hard) for (let k = 1; k <= 4 * D; k++) if (M(sx, sy - k) === 1) { v -= 0.36 - k * inv * 0.08; break; } }
-        put(sx, sy, pk(TH.R, v, sx, sy)); continue;
+        if (pe[t]) v -= slabSh(sx, sy); put(sx, sy, pk(TH.R, v, sx, sy)); continue;
       }
       if (m === 1) {
         let v = 0.46 + (n1 - 0.5) * GA + (n2 - 0.5) * GA * 0.4 + (n3 - 0.5) * 0.05;
@@ -227,7 +243,7 @@
         if (side && M(sx - 1, sy) !== 0 && M(sx + 1, sy) !== 0) { put(sx, sy, PAL.grass[0]); continue; }
         if (above !== 1 && above) v += 0.25;                                           // 上緣受光
         else if (D > 1) { const a2 = M(sx, sy - D); if (a2 !== 1 && a2) v += 0.12; }
-        put(sx, sy, pk(PAL.grass, v, sx, sy));
+        if (pe[t]) v -= slabSh(sx, sy); put(sx, sy, pk(PAL.grass, v, sx, sy));
       } else if (m === 6 && HL && HL.floor) { const v = HL.floor(sx, sy, X, Y, n1, n2, n3); put(sx, sy, pk(HL.R, v, sx, sy));
       } else if (m === 2 && HL && HL.sand) { const v = HL.sand(sx, sy, X, Y, n1, n2, n3) - (M(sx, sy - 3) !== 2 ? 0.2 : 0); put(sx, sy, pk(HL.R, v, sx, sy));
       } else if (m === 2) {
@@ -235,9 +251,11 @@
         if (o.paved) { let rim = 0; for (const k of [4 * D, 9 * D]) if (M(sx - k, sy) === 1 || M(sx + k, sy) === 1 || M(sx, sy - k) === 1 || M(sx, sy + k) === 1) { rim = k < 5 * D ? 0.5 : 0.24; break; } // 路上零零落落的石板，越靠路邊越少
           const Q = tex('pave'), q = (Math.floor(sy * z2) % Q.H) * Q.W + Math.floor(sx * z2) % Q.W, id = Q.id[q]; if (id > 0.26 + rim + (n1 - 0.5) * 0.5) { put(sx, sy, pk(PAL.plaza, Q.v[q] + (n2 - 0.5) * 0.24 + (n3 - 0.5) * 0.06, sx, sy)); continue; } }
         for (let k = 1; k <= 3 * D; k++) if (M(sx, sy - k) === 1) { v -= 0.34 - k * inv * 0.07; break; } // 草地邊緣投下的影子
+        if (pe[t]) v -= slabSh(sx, sy);
         put(sx, sy, pk(PAL.sand, v, sx, sy));
       } else if (m === 3) {
-        const Q = tex('cob'), q = (Math.floor(sy * z2) % Q.H) * Q.W + Math.floor(sx * z2) % Q.W; put(sx, sy, pk(PAL.plaza, Q.v[q] + (n1 - 0.5) * 0.3 + (n3 - 0.5) * 0.06, sx, sy));
+        const Q = tex('cob'), q = (Math.floor(sy * z2) % Q.H) * Q.W + Math.floor(sx * z2) % Q.W; if (Q.id[q] < 0 && vnoise(px / 13, py / 13, 23) > 0.72) { put(sx, sy, pk(PAL.grass, 0.35 + hash2(sx, sy, 25) * 0.3, sx, sy)); continue; }
+        const lit = M(sx, sy - 1) !== 3 || M(sx - 1, sy) !== 3 ? 0.14 : M(sx, sy + 1) !== 3 || M(sx, sy + 2) !== 3 ? -0.26 : 0; put(sx, sy, pk(PAL.plaza, Q.v[q] + lit + (n1 - 0.5) * 0.3 + (n2 - 0.5) * 0.14 + (n3 - 0.5) * 0.06, sx, sy)); // 最外圈：上緣受光、下緣是石板的厚度
       } else if (m === 4) {
         let edge = 99; for (let k = 1; k <= 3 * D && edge === 99; k++) if (M(sx - k, sy) !== 4 || M(sx + k, sy) !== 4 || M(sx, sy - k) !== 4 || M(sx, sy + k) !== 4) edge = k;
         if (edge === 1) put(sx, sy, PAL.plaza[1]);
@@ -630,23 +648,7 @@
     moss(a, r, 4, 5, 17, 16, 21);
     return a.outline().canvas();
   }
-  function lion(face) {
-    const a = new HArt(30, 34), R = PAL.lion;
-    a.slab(2, 24, 26, 8, R, { lift: -0.12, noise: 0.05, seed: 2 }); a.rect(2, 24, 26, 0.5, R[4]); a.rect(2, 24.5, 26, 0.5, R[3]); a.rect(2, 28, 26, 0.5, R[1]);
-    a.ball(15, 20, 9, 6, R, { lift: -0.05 }); a.ball(8, 23, 3, 3, R); a.ball(22, 23, 3, 3, R);
-    for (const px of [8, 22]) for (const k of [-1, 0.5]) a.line(px + k, 24.5, px + k, 25.5, R[0]); // 腳爪
-    a.ball(15, 11, 9, 8, R, { lift: 0.02, noise: 0.12, seed: 4 }); // 鬃毛：一圈一圈的捲毛
-    a.each((X, Y, x, y) => {
-      if (((x - 15) / 9) ** 2 + ((y - 11) / 8) ** 2 > 1 || ((x - 15 - face) / 5.6) ** 2 + ((y - 12) / 5) ** 2 < 1.15) return;
-      const [dx, dy, d] = cellOf(X, Y, 5, 77); if (d > 0.5) a.P(X, Y, R[1]); else if (-dx - dy > 0.38) a.P(X, Y, R[4]);
-    });
-    a.ball(15 + face, 12, 5.6, 5, R, { lift: 0.14 });
-    for (const s of [-1, 1]) a.ball(15 + s * 7, 4, 2.2, 2, R, { lift: 0.1 });
-    for (const ex of [12.5, 16.5]) { a.rect(ex + face, 11, 1, 1, rgb('#e83a2e')); a.dot(ex + face, 11, rgb('#ffa090')); a.rect(ex - 0.5 + face, 10, 2, 0.5, R[0]); } // 眼睛和眉
-    a.rect(14 + face, 13, 2, 1, R[1]); a.rect(14 + face, 13, 2, 0.5, R[3]);  // 鼻子
-    a.rect(13 + face, 15, 5, 1, R[0]); a.rect(14 + face, 16, 0.5, 1, WHITE); a.rect(16.5 + face, 16, 0.5, 1, WHITE); // 嘴巴和獠牙
-    a.seams(0.8); return a.outline().canvas();
-  }
+  const lion = face => G.critters.spr('g' + face); // 鎮口的石獅（critters.js），face：頭往哪邊轉
   function bamboo(seed) {
     // 一叢三根竹子：竹竿左亮右暗、竹節一圈暗一圈亮、節的地方稍微凸出來；上半部長出一簇簇斜垂的細長竹葉（後面的葉子暗、前面的亮）
     const a = new HArt(36, 78), r = G.rng(seed), Bm = PAL.bamboo, base = 76;
@@ -1866,14 +1868,14 @@
       const bx = tx * AT + 12, by = ty * AT + 21;
       list.push({ y: by, img: o[0], x: bx - o[1], yy: by - o[2], sh: o[3] ? [bx, by, o[3], o[4]] : null, sway: o[5], bx, by });
     }
-    for (const o of DEC.obj) list.push({ y: o.y, img: o.img, x: o.x, yy: o.yy + (o.bob ? Math.round(Math.sin(st.t * 1.5 + o.x) * 0.8 * R) / R : 0), sh: o.sh }); // 船隨著水波輕輕上下晃
+    for (const o of DEC.obj) list.push({ y: o.y, img: o.img.fr ? o.img.fr[Math.floor(st.t * 6 + o.x) % o.img.fr.length] : o.img, x: o.x, yy: o.yy + (o.bob ? Math.round(Math.sin(st.t * 1.5 + o.x) * 0.8 * R) / R : 0), sh: o.sh }); // 船隨著水波輕輕上下晃
     for (const hs of M.houses) {
       const x = hs.x0 * AT - G.paint.EAVE, y = (hs.y1 + 1) * AT - G.ih(hs.img); if (x > camX + VW || x + G.iw(hs.img) < camX || y > camY + VH || (hs.y1 + 1) * AT < camY) continue;
       list.push({ y: (hs.y1 + 1) * AT - 2, img: hs.img, x, yy: y, sh: null, house: hs });
     }
     for (const e of st.ents) {
       if (e.hidden) continue; // 還沒出現的寶箱（清房後才出現）
-      if (e.type === 'prop') { const q = propOf(e); if (!q.flat) list.push({ y: q.y, img: q.img, x: q.x, yy: q.yy + (q.bob ? Math.round(Math.sin(st.t * 1.5 + q.x) * 0.8 * R) / R : 0), sh: q.sh }); continue; }
+      if (e.type === 'prop') { const q = propOf(e); if (!q.flat) list.push({ y: q.y, img: q.img.fr ? q.img.fr[Math.floor(st.t * 6 + q.x) % q.img.fr.length] : q.img, x: q.x, yy: q.yy + (q.bob ? Math.round(Math.sin(st.t * 1.5 + q.x) * 0.8 * R) / R : 0), sh: q.sh }); continue; }
       const F = e.enemy || e.mov || MOVER.has(e.type) ? AP : A, ex = F(e.x), ey = F(e.y); // 會動的東西跟主角一樣細，慢慢移動時才不會一頓一頓
       if (ex < camX - 40 || ex > camX + VW + 40 || ey < camY - 20 || ey > camY + VH + 60) continue;
       list.push({ y: e.type === 'fx' ? 1e9 : e.type === 'steam' ? ey + 72 : e.type === 'stormlet' ? ey + 60 : e.type === 'leech' && e.state === 'latched' ? ey + 4 : e.type === 'puddle' || e.type === 'wave' || e.type === 'trap' || e.type === 'plate' ? ey - 1e6 : ey, e, ex, ey }); // 毒水窪、震波、地刺機關貼在地上：最先畫；熱氣浮在池子上面
@@ -1950,10 +1952,12 @@
       for (const wd of (r && G.windList ? G.windList(G.maps[st.map]) : [])) {
         if (!wd.rooms.includes(r.rx + ',' + r.ry)) continue; const w = G.windLive(wd, st.t); if (!w.on && !w.warn) continue;
         const vx = w.v[0], vy = w.v[1], rc = wd.rect, RWp = rc ? rc[2] * AT : G.ROOM.w * AT, RHp = rc ? rc[3] * AT : G.ROOM.h * AT, ox = (rc ? rc[0] * AT : r.rx * G.ROOM.w * AT) - camX, oy = (rc ? rc[1] * AT : r.ry * G.ROOM.h * AT) - camY;
-        if (w.on && !st.flags.windpearl) { ctx.fillStyle = 'rgba(214,170,100,0.16)'; ctx.fillRect(ox, oy, RWp, RHp); } // 吹風的地方蒙上一層沙塵
-        ctx.fillStyle = st.flags.windpearl ? 'rgba(230,200,140,0.22)' : w.on ? 'rgba(244,218,160,0.78)' : 'rgba(236,206,146,0.3)';
+        ctx.save(); ctx.beginPath(); for (let j = 0; j < G.ROOM.h; j++) { let a = -1, b = -1; for (let i = 0; i < G.ROOM.w; i++) { const c = at(r.rx * G.ROOM.w + i, r.ry * G.ROOM.h + j), q = G.tiles[c]; if (q && (!q.solid || q.door)) { if (a < 0) a = i; b = i; } } if (a >= 0) ctx.rect((r.rx * G.ROOM.w + a) * AT - camX, (r.ry * G.ROOM.h + j) * AT - camY, (b - a + 1) * AT, AT); } ctx.clip(); // 只畫在房間裡面，不畫到牆上和外面
+        const calm = st.flags.windpearl && !wd.drum; if (w.on && !calm) { ctx.fillStyle = wd.drum ? 'rgba(150,180,240,0.13)' : 'rgba(214,170,100,0.16)'; ctx.fillRect(ox, oy, RWp, RHp); } // 吹風的地方蒙上一層沙塵
+        ctx.fillStyle = wd.drum ? (w.on ? 'rgba(214,230,255,0.72)' : 'rgba(200,218,250,0.28)') : calm ? 'rgba(230,200,140,0.22)' : w.on ? 'rgba(244,218,160,0.78)' : 'rgba(236,206,146,0.3)';
         for (let i = 0; i < (w.on ? 64 : 12); i++) { const sp = 260 + (i % 5) * 50, len = (8 + (i % 4) * 5) * 2, a = (i * 0.618 % 1) * (vx ? RHp : RWp), b = ((st.t * sp * K / 2 + i * 97) % ((vx ? RWp : RHp) + 40)) - 20, along = (vx || vy) > 0 ? b : (vx ? RWp : RHp) - b;
           if (vx) ctx.fillRect(ox + along | 0, oy + a | 0, len, 2); else ctx.fillRect(ox + a | 0, oy + along | 0, 2, len); }
+        ctx.restore();
       } }
     if (!opt.noLight) G.light.grade(ctx, MD);
     if (st.flash > 0) { ctx.fillStyle = `rgba(235,240,255,${Math.min(0.75, st.flash * 2.2)})`; ctx.fillRect(0, 0, VW, VH); } // 打雷時整個畫面一閃
@@ -2372,7 +2376,7 @@
         const raise = e.state === 'raise' || e.state === 'stab', im = (e.face > 0 ? S.scorpionR : S.scorpion)[raise ? 2 : e.state === 'walk' ? Math.floor(e.t * 6) % 2 : 0], sq = e.state === 'raise' ? Math.round(Math.sin(e.t * 60)) : 0;
         put(im, 14 + sq, G.ih(im) - 1); break;
       }
-      case 'sentry': { const im = S.sentry[st.sentryT > 0 || (st.p && st.p.blow) ? 1 : 0]; put(im, 15, 35); break; } // 守門石獸：看見人時眼睛發光
+      case 'sentry': { put(G.critters.spr(st.sentryT > 0 || (st.p && st.p.blow) ? 's1' : 's0'), 15, 35); break; } // 守門石獸：看見人時眼睛發光
       case 'qfake': drawRipple(x, y, e.t, 0, 2); break; // 沙蠍女王（第 2 階段）的假沙浪
       case 'thunder': drawThunder(st, e, x, y); break;
       case 'flag': { const s = e.t > 0.7 && Math.floor(st.t * 14) % 2; put(S.flagPlant, 3, 29); if (s) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.6; put(S.flagPlant, 3, 29); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; } break; } // 雷令旗：快打雷時一閃一閃
@@ -2446,7 +2450,7 @@
         if (on) { ctx.fillStyle = 'rgba(255,240,180,0.8)'; for (let i = 0; i < 3; i++) { const u = (st.t * 0.6 + i / 3) % 1; ctx.fillRect(Math.round(x - 12 + i * 12 + Math.sin(st.t * 2 + i) * 2), Math.round(y - 10 - u * 26), 1, 2); } }
         ctx.globalCompositeOperation = 'source-over'; break;
       }
-      case 'block': put(e.coffin ? S.coffin : S.block, 12, 27); break;
+      case 'block': if (e.coffin) put(G.critters.spr('coffin'), 13, 29); else put(S.block, 12, 27); break;
       case 'bargate': put(S.bargate, 12, 28); break;                                          // 木閂門（單向門）                                            // 石墩
       case 'plate': put(S.plate[e.heavy ? 'heavy' : 'light'][e.down ? 1 : 0], 11, 20); break;   // 踩板（踩下去時凹進去）
       case 'dclone': if (e.owner) drawDemon(st, e, x, y, e.owner); break;
@@ -2864,7 +2868,7 @@
       ctx.drawImage(im, hx, hy);
     }
     const fi = st.fishing;
-    if (fi && fi.phase === 'caught') { const fim = G.fishImg(fi.fish); ctx.drawImage(fim, x - G.iw(fim) / 2, y - 38 - G.ih(fim) + Math.round(Math.sin(st.t * 4))); }
+    if (fi && fi.phase === 'caught') { const F1 = G.fishFrame(fi.fish, 1, Math.floor(st.t * 10)); ctx.drawImage(F1.im, Math.round((x - F1.at[0]) * R) / R, Math.round((y - 48 - F1.at[1] + Math.sin(st.t * 4)) * R) / R); } // 舉在頭上，還在甩尾巴
     else if (fi) {
       const pull = mn === 'reel' ? Math.sin(st.t * 14) * 1.5 + 4 : 0, tx = Math.round(hx + D[0] * (13 - pull) + (D[1] > 0 ? pull - 10 : D[1] ? 3 : 0)), ty = Math.round(hy - (D[1] > 0 ? 6 : 17) + pull); // 釣竿從手上伸出去，上鉤後被拉彎；面向下時往旁邊伸，線才不會從臉上劃過去
       line(Math.round(hx), Math.round(hy), tx, ty, '#c9a24a'); line(Math.round(hx), Math.round(hy) + 1, tx, ty, '#7a5424');

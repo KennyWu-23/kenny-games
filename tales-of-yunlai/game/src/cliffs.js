@@ -41,7 +41,7 @@
         const bt = (vn(x / 15, ty, 643) - vn((x + 5) / 15, ty, 643)) * 1.3, over = 3 + vn(x / 4, ty, 644) * 6 | 0;
         for (let y = lip; y <= foot; y++) { const u = y - lip, k = u / hgt; if (u < over) { set(x, y, G.pick(GR, u < 2 ? 0.86 : 0.6 - u * 0.05, x, y)); continue; } let v = th.face(x, y, k, u, h2(x, y, 3)) + bt + 0.08; if (u < over + 3) v -= 0.26; const led = (u + vn(x / 26, ty, 645) * 26) % 30; if (led < 2) v += 0.2; else if (led > 27) v -= 0.18; if (foot - y < 4) v -= 0.16; const gl = flat && ty < mh && tx > 1 ? x - X0 : 99, gr = flat && tx + n < mw - 1 ? X1 - 1 - x : 99; if (gl < 5) v = gl ? v + 0.14 : 0; if (gr < 8) v = gr ? v - 0.2 : 0; if (y === foot) v = 0; set(x, y, G.pick(th.R || RK, v, x, y)); }
         for (let y = lip - 7; y < lip; y++) mul(x, y, 1.05 + (y - lip + 7) * 0.02); // 崖邊受光
-        for (let j = 1; j < 40; j++) { const m = 0.5 + j / 40 * 0.5; mul(x, foot + j, m); } // 影子
+        const sf = cl(Math.min(eL, eR) / 34, 0, 1); for (let j = 1; j < 40; j++) mul(x, foot + j, 1 - (0.5 - j / 40 * 0.5) * sf); // 影子，靠石階那一頭慢慢淡掉
         if (h2(x, ty, 646) < 0.05) add(x, foot + 1, 4 + h2(x, 1, 647) * 6, 3 + h2(x, 2, 647) * 4, x); // 崖腳的碎石
       }
       if (oL) { add(X0 + 16, ty * T + 34, 17, 14, tx * 7 + 1); add(X0 + 38, ty * T + 46, 10, 8, tx * 7 + 2); add(X0 + 40, ty * T + 20, 13, 11, tx * 7 + 5); } if (oR) { add(X1 - 15, ty * T + 32, 18, 15, tx * 7 + 3); add(X1 - 40, ty * T + 45, 11, 9, tx * 7 + 4); add(X1 - 42, ty * T + 18, 13, 11, tx * 7 + 6); }

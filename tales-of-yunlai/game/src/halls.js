@@ -129,11 +129,11 @@
       },
       *decal(S, K) { yield* strew(S, 2401, 80, (x, y, r, c, s) => { if (r < 0.2) { K.pebble(x, y, 5, 3, SANDS); K.pebble(x + 9, y + 3, 3, 2, SANDS); } else if (r < 0.3) K.crack(x, y, 30, s, SANDS[1], SANDS[7]); else if (r < 0.36) for (let j = -4; j < 4; j++) for (let i = -6; i <= 6; i++) if ((i / 6) ** 2 + (j / 5) ** 2 < 1 && j < 2) K.px(x + i, y + j, P.pick(LAPIS, 0.5 - i / 14 - (j === 0 ? 0.3 : 0))); }); }
     },
-    // ───────────── 雷音塔：青灰石板嵌著銅線、牆上一條導雷的銅帶 ─────────────
+    // ───────────── 雷音塔：青灰石板、牆上一條導雷的銅帶 ─────────────
     tower: {
       tex: ['grit'], pal: { stone: SLATE.slice(1, 6), bank: SLATE.slice(1, 6) }, cope: SLATE,
       begin(S) { this.a = S.sm(S.w, S.h, 2, 20, 255); },
-      floor(sx, sy, X, Y, n1, n2, r) { const i = sx % T, j = sy % T, a = Math.min(i, T - i), b = Math.min(j, T - j), q = a + b; if (q < 9) { this.R = q > 6 ? SLATE : BRASS; return q > 7 ? 0.08 : q > 6 ? 0.2 : 0.42 - (i < 9 && j < 9 ? 0.1 : 0) + (r - 0.5) * 0.08; } const v = brick(sx, sy, T, T, 0, 256); this.R = SLATE; if (v < 0) return 0.1; return v * 0.6 + 0.1 + (q < 11 ? 0.1 : 0) + (n1 - 0.5) * 0.22 + (n2 - 0.5) * 0.1 + (r - 0.5) * 0.04; }, // 八角石板，四個角嵌一小塊銅
+      floor(sx, sy, X, Y, n1, n2, r) { const v = brick(sx, sy, T, T, 0, 256); this.R = SLATE; if (v < 0) return 0.1; return v * 0.6 + 0.1 + (n1 - 0.5) * 0.22 + (n2 - 0.5) * 0.1 + (r - 0.5) * 0.04; }, // 單純的方石板
       deep(sx, sy, r) { const v = brick(sx, sy, 48, 24, 24, 257); this.R = SLATE; return v < 0 ? 0.05 : 0.07 + v * 0.14 + (r - 0.5) * 0.02; },
       face(sx, sy, k, d, r, L) {
         const u = pillar(sx + 24, 240, 24); if (u !== null && L > 40) { const ring = d < 7 || L - d < 9 || (L > 40 && Math.abs(d - L * 0.5) < 4); this.R = ring ? BRASS : SLATE; return 0.72 - Math.abs(u + 0.3) * 0.46 - k * 0.12; }

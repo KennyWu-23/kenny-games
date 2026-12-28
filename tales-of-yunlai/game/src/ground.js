@@ -270,6 +270,7 @@
         if (s > (id - 0.5) * 0.3) { this.R = BRICK; if (!jx || !jy) return 0.1; return 0.38 + (id - 0.5) * 0.24 + (jy < 2 || jx < 2 ? 0.1 : jy > 10 || jx > 23 ? -0.08 : 0) + (n1 - 0.5) * 0.36 + (n2 - 0.5) * 0.16 + (r - 0.5) * 0.08; } // 磚：一塊塊剝落，底下露出煤灰地
         const Q = grit(), q = cellAt(Q, sx, sy); this.R = ASH; return 0.34 + (n1 - 0.5) * 0.4 + (Q.v[q] - 0.5) * 0.16 + (n2 - 0.5) * 0.2 + (r - 0.5) * 0.09;
       },
+      slab(sx, sy) { const row = sy / 24 | 0, o = (row % 3) * 13; return [((sx + o) / 40 | 0) * 40 + 20 - o, row * 24 + 12]; }, // 這一點屬於哪塊石板（石板的中心）
       p(sx, sy, X, Y, n1, n2, r, rim) { // 大石板路，兩旁一條鐵邊
         this.R = rim >= 0.5 ? IRON : ROAD; if (rim >= 0.5) return sx % 40 === 0 || sy % 40 === 0 ? 0.1 : 0.42 + (r - 0.5) * 0.06; const row = sy / 24 | 0, ux = sx + (row % 3) * 13, col = ux / 40 | 0, jx = ux % 40, jy = sy % 24, id = h2(col, row, 64);
         if (!jx || !jy) return 0.1; return 0.46 + (id - 0.5) * 0.26 + (jy < 3 || jx < 3 ? 0.16 : jy > 21 || jx > 37 ? -0.14 : 0) + (n1 - 0.5) * 0.24 + (n2 - 0.5) * 0.16 + (r - 0.5) * 0.06;

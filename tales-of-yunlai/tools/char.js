@@ -65,6 +65,7 @@
   // 魚和道具：確認文件裡的圖跟遊戲現在的一樣（char_docs.js 直接換上，沒變的檔名不會變）
   const one = im => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; c.getContext('2d').putImageData(im.getContext('2d').getImageData(0, 0, im.width, im.height), 0, 0); return { n: 1, w: im.width, h: im.height, fps: 0, src: c.toDataURL('image/png') }; };
   for (const f in G.fish) res.img['fish_' + f] = one(G.fishImg(f));
+  res.img.other_sentry = one(G.critters.get('sentry', 0).im); res.img.other_lion = one(G.critters.get('gate', 0).im); // 其他角色：守門石獸、石獅
   const S = G.spr, ic = { key: S.key, bigkey: S.bigkey, dmap: S.dmap, compass: S.compass, token: S.token, coin: S.coin, orb: S.orb, hpick: S.hpick, hsmall: S.hsmall, peach: S.peach, peachbit: S.peachBit, red: S.gourdR, green: S.gourdG, gourds: S.gourdE, windpearl: S.itemPearl, poisonpearl: S.itemPearlG, wheel: S.itemWheel, jindou: S.itemJindou, rod: S.itemRod, goldHook: S.itemHook, tmap: S.qmap, tbell: S.qbell, tforge: S.qforge };
   for (const k of ['bomb', 'pole', 'water', 'fire', 'cloud', 'ice', 'mirror', 'lamp', 'cloak', 'fan', 'flag', 'vase', 'ring']) ic[k] = S['item' + k[0].toUpperCase() + k.slice(1)];
   for (const k in ic) res.img['item_' + k] = ic[k] ? one(ic[k]) : null;

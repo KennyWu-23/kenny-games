@@ -113,17 +113,6 @@
     for (let i = 0; i < 18; i++) set(g, 4 + hs(i, 3, 93) * 40, 6 + hs(i, 4, 93) * 11, M.top[1]);
   });
 
-  // 石棺 48x60（古墓的棺材房）：灰褐色的石頭棺材，從上面斜看：棺蓋比棺身寬一點、蓋上刻著一道符紋，棺身前面一排雲紋；推得動
-  S.coffin = sprite(48, 60, { cb: ['#7a6e64', 6, 0.32], lid: ['#968a7c', 5, 0.26], cv: ['#3e3630', 1], rune: ['#b04a3a', 1] }, (g, M) => {
-    box(g, 4, 24, 43, 57, M.cb, { gx: 0.3, gy: 0.3, n: 0.1, s: 94 });
-    box(g, 1, 6, 46, 24, M.lid, { v: 0.78, gy: 0.25, n: 0.07, s: 95 });
-    line(g, 1, 24, 46, 24, M.lid[0]); line(g, 4, 25, 43, 25, M.cb[5]); line(g, 1, 6, 46, 6, M.lid[4]);
-    for (let y = 10; y <= 20; y++) set(g, 24, y, M.cv[0]); for (const [a, b] of [[20, 12], [28, 12], [20, 18], [28, 18]]) line(g, 24, (a < 24 ? 14 : 14) + (b > 15 ? 2 : 0), a, b, M.cv[0]); // 棺蓋上的符紋
-    set(g, 24, 9, M.rune[0]); set(g, 23, 10, M.rune[0]); set(g, 25, 10, M.rune[0]);
-    for (let x = 8; x <= 40; x += 8) { for (let k = 0; k < 6; k++) set(g, x + Math.round(Math.cos(k) * 2), 40 + Math.round(Math.sin(k) * 2), M.cv[0]); } // 雲紋
-    for (let x = 6; x < 42; x += 5) set(g, x, 56, M.cb[0]);
-  });
-
   // 大風車 80x132（流沙古城的風車塔）：[0..3] 扇葉轉到不同角度（四片扇葉，轉 90 度就一樣，所以四張就夠）。下面是土黃色的石塔、上面一頂紅瓦尖頂，正面中間一個木頭軸心
   S.mill = [0, 1, 2, 3].map(k => sprite(80, 132, { st: ['#c8a676', 6, 0.3], rf: ['#a8503c', 5, 0.32], wd: ['#7a5432', 5, 0.3], sl: ['#ecdcb8', 5, 0.22], dk: ['#3a2a20', 1] }, (g, M) => {
     const tw = (y) => 14 + (y - 52) / 78 * 10; // 石塔的半寬：往下越來越寬
@@ -314,23 +303,6 @@
   });
 
   // ═════ 蜃氣沙漠、流沙古城 ═════
-
-  // 守門石獸 60x72（[0] 平常、[1] 眼睛發光：看見人了）：砂岩雕的石獸，蹲坐在石台上，一頭捲捲的鬃毛、張開的大嘴
-  S.sentry = [0, 1].map(glow => sprite(60, 72, { sst: SAND, mouth: ['#2a1a14', 2, 0.14], tooth: ['#f0e0c0', 1], eye: glow ? ['#ff6a30', 1] : ['#3a2a20', 1], eye2: glow ? ['#ffe060', 1] : ['#5a4430', 1] }, (g, M) => {
-    box(g, 6, 52, 53, 71, M.sst, { v: 0.55, gx: 0.4, n: 0.1, s: 61 }); box(g, 2, 48, 57, 53, M.sst, { v: 0.85, gy: 0.4, n: 0.05 }); // 石台
-    line(g, 2, 48, 57, 48, M.sst[5]); for (let x = 8; x <= 51; x++) { set(g, x, 59, M.sst[1]); set(g, x, 60, M.sst[4]); }
-    for (let x = 10; x <= 50; x += 10) for (let y = 61; y <= 70; y++) set(g, x, y, M.sst[1]);
-    ball(g, 30, 40, 20, 14, M.sst, { test: (x, y) => y <= 49, lift: 0.04, n: 0.08, s: 62 });                           // 身體
-    for (const x of [16, 44]) { box(g, x - 5, 38, x + 5, 49, M.sst, { v: 0.78, n: 0.06 }); for (let i = 0; i < 3; i++) line(g, x - 3 + i * 3, 46, x - 3 + i * 3, 49, M.sst[0]); } // 前爪
-    for (let k = 0; k < 11; k++) { const ang = Math.PI * (0.9 + k * 0.12), cx = 30 + Math.cos(ang) * 19, cy = 22 + Math.sin(ang) * 17; ball(g, cx, cy, 5, 5, M.sst, { lift: 0.02, n: 0.06 }); set(g, cx, cy, M.sst[1]); set(g, cx + 1, cy, M.sst[1]); set(g, cx + 1, cy - 1, M.sst[2]); } // 鬃毛（一個個小捲）
-    ball(g, 30, 22, 14, 13, M.sst, { lift: 0.16, n: 0.06, s: 63 });                                                    // 頭
-    for (const ex of [20, 35]) { line(g, ex - 1, 14, ex + 6, 15, M.sst[1]); box(g, ex, 17, ex + 5, 21, M.eye, { v: 0 }); set(g, ex + 2, 18, M.eye2[0]); set(g, ex + 3, 18, M.eye2[0]); set(g, ex + 2, 19, M.eye2[0]); } // 眉、眼睛
-    ball(g, 30, 25, 4, 2.6, M.sst, { lift: 0.3 }); set(g, 28, 26, M.mouth[0]); set(g, 32, 26, M.mouth[0]);             // 鼻子
-    ell(g, 30.5, 31.5, 7, 4.2, M.mouth[1]); ell(g, 30.5, 32.5, 5, 2.6, M.mouth[0]);                                     // 張開的大嘴
-    for (const x of [25, 35]) { set(g, x, 29, M.tooth[0]); set(g, x + 1, 29, M.tooth[0]); set(g, x, 30, M.tooth[0]); set(g, x + 1, 30, M.tooth[0]); set(g, x + (x < 30 ? 1 : 0), 31, M.tooth[0]); }
-    for (let x = 27; x <= 34; x += 2) set(g, x, 35, M.tooth[0]);
-    if (glow) for (const ex of [20, 35]) { set(g, ex - 1, 18, M.eye[0]); set(g, ex + 6, 18, M.eye[0]); }
-  }));
 
   // 仙人掌 44x68（兩種：一隻手臂、頂上一朵小花／兩隻手臂）：一條條直稜，稜上長著白刺
   S.cactus = [0, 1].map(v => sprite(44, 68, { cg: ['#5a9a48', 6, 0.42], sp: ['#f4f2d8', 1], fl: ['#ff7aa0', 4, 0.32], fc: ['#ffe066', 1] }, (g, M) => {

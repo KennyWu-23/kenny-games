@@ -374,22 +374,22 @@
 
   const once = {}, BE = {}; // 走馬燈影子用的魔王小圖
   const put = (c, im, x, y, m) => c.drawImage(im, Math.round((x - G.iw(im) / 2) * R) / R, Math.round((y - G.ih(im) + (m == null ? 4 : m)) * R) / R);
-  const flip = (c, im, x, y, left) => { if (!left) return put(c, im, x, y); c.save(); c.translate(x, 0); c.scale(-1, 1); put(c, im, 0, y); c.restore(); };
+  const live = (c, k, f, x, y, left) => { const F1 = G.critters.get(k, f), X = Math.round(x * R) / R, Y = Math.round((y + 1 - F1.at[1]) * R) / R; if (!left) { c.drawImage(F1.im, X - F1.at[0], Y); return; } c.save(); c.translate(X, 0); c.scale(-1, 1); c.drawImage(F1.im, -F1.at[0], Y); c.restore(); }; // critters.js 的圖：腳底對齊
   function drawEnt(c, st, e, x, y) {
     const t = st.t || 0, FR = G.townFrame, W = G.skin; void W;
     switch (e.type) {
       case 'lampstand': { const on = s(LQ[e.n]) === 2; put(c, FR('stand', on ? e.n * 16 + (Math.floor(t * 6 + e.n * 2) % 4) : -1), x, y); break; }
       case 'station': put(c, FR('station'), x, y); break;
-      case 'gather': { const o = ORE[e.id]; put(c, o ? FR('ore', o[2] * 2) : FR('glowBamboo', 0), x, y); const k = (t * 0.8 + e.x) % 1; c.globalAlpha = 1 - k; c.fillStyle = o ? '#fff6c8' : '#d8ffb8'; const a = e.x + Math.floor(t * 0.8 + e.x) * 2.4; c.fillRect(x + cos(a) * 9, y - 14 - k * 16, 1.5, 1.5); c.fillRect(x + cos(a) * 9 - 1.5, y - 13.5 - k * 16, 4.5, 0.5); c.globalAlpha = 1; break; }
-      case 'icespring': put(c, FR('iceSpring', F()[e.id] ? 1 : 0), x, y, 7); if (F()[e.id]) steam(c, t, x, y - 8, 0.7); break;
+      case 'gather': { const o = ORE[e.id]; live(c, o ? 'ore' + o[2] : 'bamboo', Math.floor(t * 6 + e.x) % 8, x, y + (o ? 1 : 0)); const k = (t * 0.8 + e.x) % 1; c.globalAlpha = 1 - k; c.fillStyle = o ? '#fff6c8' : '#d8ffb8'; const a = e.x + Math.floor(t * 0.8 + e.x) * 2.4; c.fillRect(x + cos(a) * 9, y - 14 - k * 16, 1.5, 1.5); c.fillRect(x + cos(a) * 9 - 1.5, y - 13.5 - k * 16, 4.5, 0.5); c.globalAlpha = 1; break; }
+      case 'icespring': live(c, F()[e.id] ? 'spring1' : 'spring0', F()[e.id] ? Math.floor(t * 7) % 8 : 0, x, y - 6); if (F()[e.id]) steam(c, t, x, y - 8, 0.7); break;
       case 'steam': steam(c, t + e.x, x, y - 4, e.big || 1); break;
       case 'qpick': { const im = G.spr[e.k], z = Math.abs(sin(t * 2.6 + e.x)) * 2.4; c.drawImage(im, x - G.iw(im) / 2, y - G.ih(im) - z); shine(c, t + e.x, x, y - 8 - z); break; }
       case 'plank': { const im = FR('planks'); c.drawImage(im, x - G.iw(im) / 2 + sin(t * 0.9 + e.x) * 2, y - G.ih(im) + 4 + Math.round(sin(t * 1.7 + e.x) * R) / R); shine(c, t + e.x, x, y - 8); break; }
-      case 'camel': flip(c, FR(e.lost ? 'camelLie' : 'camel', Math.floor(t * 0.7 + e.x) % 2), x, y, (e.x >> 4) % 2 === 1); break;
-      case 'pup': flip(c, FR('wolf', 4), x, y + (Math.floor(t * 2) % 5 ? 0 : 0.5), true); break;
-      case 'pupf': flip(c, FR('wolf', e.go > 0 ? Math.floor(t * 9) % 4 : 4), x, y, e.face < 0); break;
-      case 'wolfcub': put(c, FR('wolf', e.up > 0 ? 4 : 5), x, y + (e.up > 0 ? 0 : Math.round(sin(t * 1.8) * 0.5 * R) / R)); break;
-      case 'wind': flip(c, FR('wind', e.mv ? Math.floor(t * 8) % 2 : 0), x, y, e.v < 0); break;
+      case 'camel': live(c, e.lost ? 'camelLie' : 'camel', Math.floor(t * 5 + e.x) % 16, x, y, (e.x >> 4) % 2 === 1); break;
+      case 'pup': live(c, 'sit', Math.floor(t * 8) % 16, x, y, true); break;
+      case 'pupf': live(c, e.go > 0 ? 'wolf' : 'sit', e.go > 0 ? Math.floor(t * 18) % 12 : Math.floor(t * 8) % 16, x, y, e.face < 0); break;
+      case 'wolfcub': live(c, e.up > 0 ? 'sit' : 'nap', Math.floor(t * (e.up > 0 ? 9 : 5)) % 16, x, y); break;
+      case 'wind': live(c, 'wind', e.mv ? Math.floor(t * 11) % 8 : 8, x, y, e.v < 0); break;
       case 'runlamp': runLamp(c, st, x + 12, y, t); break;
     }
   }
@@ -427,7 +427,7 @@
     const L = listed(), sel = Math.min(o.sel, Math.max(0, L.length - 1)), q = L[sel], rows = 8, top = Math.max(0, Math.min(sel - 3, L.length - rows)); U.box(8, 7, 304, 186); U.text('— 任務 —', 160, 13, { size: 10, align: 'center', color: '#ffe066' });
     b.fillStyle = 'rgba(232,196,90,0.3)'; b.fillRect(130.5, 28, 0.6, 118); b.fillRect(16, 148, 288, 0.6);
     if (!L.length) { U.text('還沒有接到任務。', 70, 66, { size: 9, align: 'center', color: '#a8a8c0' }); U.wrap('在鎮上走走，頭上冒出「！」的人有事想找你。', 17).forEach((l, i) => U.text(l, 140, 60 + i * 13, { size: 9, color: '#e6e6f0' })); }
-    L.slice(top, top + rows).forEach((r, i) => { const y = 30 + i * 14.4, on = top + i === sel, d = s(r.id) === 2; if (on) U.bar(14, y - 1.6, 113, 13.4); if (r.lamp != null) K.mid(G.spr['qlamp' + r.lamp], 21, y + 4.6, 0.3); else U.text(d ? '✔' : '・', 21, y + 0.4, { size: 8, align: 'center', color: d ? '#8dff9a' : '#ffe066' }); U.text(r.name, 29, y, { size: 9, color: d ? '#8f93b4' : on ? '#ffe066' : '#fff' }); if (d && r.lamp != null) U.text('✔', 122, y + 0.4, { size: 8, align: 'right', color: '#8dff9a' }); });
+    L.slice(top, top + rows).forEach((r, i) => { const y = 30 + i * 14.4, on = top + i === sel, d = s(r.id) === 2; if (on) U.bar(14, y - 1.6, 113, 13.4); if (r.lamp != null) K.mid(G.spr['qlamp' + r.lamp], 21, y + 4.6, 0.3); else U.text('・', 21, y + 0.4, { size: 8, align: 'center', color: d ? '#6c70a0' : '#ffe066' }); U.text(r.name, 29, y, { size: 9, color: d ? '#8f93b4' : on ? '#ffe066' : '#fff' }); if (d) U.text('✔', 122, y + 0.4, { size: 8, align: 'right', color: '#8dff9a' }); });
     if (top > 0) U.text('▲', 124, 20, { size: 7, align: 'center', color: '#c8a860' }); if (top + rows < L.length) U.text('▼', 124, 140, { size: 7, align: 'center', color: '#c8a860' });
     if (q) { const d = s(q.id) === 2; U.text(q.name, 138, 29, { size: 11, color: '#ffe066' }); U.text(`${TOWN[q.t]}　${q.who}`, 138, 44, { size: 8.5, color: '#9ad0ff' }); let y = 58; const f = F(), ls = !d && q.list ? q.list(f) : null;
       if (ls) for (const [a, h, k] of ls) { const ok = h >= k; U.text((ok ? '✔ ' : '・ ') + a, 138, y, { size: 8.5, color: ok ? '#8dff9a' : '#fff' }); U.text(`${h}／${k}`, 300, y, { size: 8.5, align: 'right', color: ok ? '#8dff9a' : '#ffe8a0' }); y += 12; }
