@@ -205,6 +205,7 @@
   const ICON = {
     qbamboo: Q => { for (const [x, v] of [[9, 0.6], [15, 0.76], [21, 0.5]]) for (let y = 4; y < 27; y++) for (let d = -2; d <= 2; d++) Q.set(x + d, y, pick(GLOW, v - d / 8 - ((y + x) % 9 < 1 ? 0.34 : 0))); slab(Q, 6, 14, 19, 3, ROPE, 0.8); },
     qpaper: Q => { slab(Q, 6, 5, 18, 21, RED, 0.72); slab(Q, 9, 8, 12, 15, YELL, 0.86); for (let y = 11; y < 21; y += 3) line(Q, 11, y, 18, y, RED[3]); },
+    qpearl: Q => { ball(Q, 15, 15, 11, 11, PORC, 0.72); ball(Q, 13, 13, 7, 7, SNOW, 0.86); ball(Q, 11, 10, 3, 2, PORC, 1); ball(Q, 19, 20, 3, 2, GLOW, 0.8); },
     qletter: Q => { slab(Q, 3, 8, 24, 16, PORC, 0.86); line(Q, 4, 9, 15, 17, PORC[2]); line(Q, 26, 9, 15, 17, PORC[2]); ball(Q, 15, 17, 3, 3, RED, 0.7); },
     qginger: Q => { for (const [x, y, rx, ry] of [[15, 17, 9, 6], [8, 12, 5, 4], [21, 11, 5, 5], [18, 23, 5, 3]]) ball(Q, x, y, rx, ry, SANDY, 0.66, (a, b) => (a + 20) % 5 < 1 ? -0.16 : 0); },
     qplank: Q => { for (const y of [7, 13, 19]) slab(Q, 3, y, 24, 5, BAM, 0.76, (i, j) => grain(i, j, y)); },

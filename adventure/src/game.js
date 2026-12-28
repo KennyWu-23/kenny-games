@@ -387,7 +387,7 @@
   }
   // 支線讓地圖變了樣（when）：該出現的補上、不該在的拿掉，不用重新載入
   function syncEnts() {
-    for (const d of G.maps[st.map].ents) { if (!d.when) continue; const on = !!d.when(st.flags), o = st.ents.find(e => e.def === d);
+    for (const d of G.maps[st.map].ents) { if (!d.when || d.still) continue; const on = !!d.when(st.flags), o = st.ents.find(e => e.def === d);
       if (on && !o) { const e = spawn(d); e.def = d; if (!e.dead) st.ents.push(e); } else if (!on && o) st.ents = st.ents.filter(e => e !== o); }
     G.quests.addPup(); warmTown(st.ents); unstick();
   }
@@ -614,7 +614,7 @@
     return out;
   }
   // 說話的人：跟 NPC 說話時（st.talker）對話框左邊放頭像、上面放名字；旁白（「得到了…」、括號裡的）不放頭像
-  const SPEAKER = { tudi: ['土地公', 'elder'], villager: ['菜嬸', 'villager'], fisher: ['老漁翁', 'fisher'], owner: ['彈弓屋老闆', 'owner'], merchant: ['雜貨鋪掌櫃', 'merchant'], innkeeper: ['客棧老闆娘', 'innkeeper'], soupaunt: ['灣嬸', 'soupaunt'], boatwright: ['船匠', 'boatwright'], fishkid: ['小漁童', 'fishkid'], grandpa: ['阿爺', 'grandpa'], herbgran: ['藥婆', 'herbgran'], mason: ['石匠', 'mason'], drumkid: ['小鼓', 'drumkid'], bathaunt: ['泉娘', 'bathaunt'], hunter: ['獵戶', 'hunter'], snowkid: ['雪妞', 'snowkid'], camelman: ['駝隊長', 'camelman'], bowlman: ['碗攤老闆', 'bowlman'], teller: ['說書先生', 'teller'], smith: ['老鐵匠', 'smith'], gearmaid: ['巧姐', 'gearmaid'], cogboy: ['阿齒', 'cogboy'], beggar: ['破碗爺', 'beggar'], sugarman: ['糖人師傅', 'sugarman'], waterboy: ['阿牛', 'waterboy'], washmaid: ['阿桂', 'washmaid'], beanaunt: ['林嬸', 'beanaunt'], fatkid: ['小胖', 'fatkid'], polegirl: ['丫丫', 'polegirl'], watchman: ['更夫', 'watchman'], courier: ['阿快', 'courier'], peddler: ['行商', 'peddler'], netmender: ['阿海', 'netmender'], fishmaid: ['阿珠', 'fishmaid'], fishmonger: ['魚販', 'fishmonger'], bigwave: ['大浪', 'bigwave'], smallwave: ['小浪', 'smallwave'], fishgran: ['漁家阿嬤', 'fishgran'], gingerman: ['薑農', 'gingerman'], herbboy: ['藥鋪徒弟', 'herbboy'], bigdrum: ['大力', 'bigdrum'], loudboy: ['大聲', 'loudboy'], thundersage: ['數雷先生', 'thundersage'], weavergran: ['織布阿婆', 'weavergran'], footone: ['泡腳大爺', 'footone'], foottwo: ['泡腳二爺', 'foottwo'], shoveler: ['鏟雪大叔', 'shoveler'], snowball: ['小雪球', 'snowball'], yamman: ['烤地瓜伯', 'yamman'], snowdad: ['雪妞的阿爹', 'snowdad'], wukong: ['悟空', 'hero0'], girl: ['小龍女', 'hero1'] };
+  const SPEAKER = { tudi: ['土地公', 'elder'], villager: ['菜嬸', 'villager'], fisher: ['老漁翁', 'fisher'], owner: ['彈弓屋老闆', 'owner'], merchant: ['雜貨鋪掌櫃', 'merchant'], innkeeper: ['客棧老闆娘', 'innkeeper'], soupaunt: ['灣嬸', 'soupaunt'], boatwright: ['船匠', 'boatwright'], fishkid: ['小漁童', 'fishkid'], grandpa: ['阿爺', 'grandpa'], herbgran: ['藥婆', 'herbgran'], mason: ['石匠', 'mason'], drumkid: ['小鼓', 'drumkid'], bathaunt: ['泉娘', 'bathaunt'], hunter: ['獵戶', 'hunter'], snowkid: ['雪妞', 'snowkid'], camelman: ['駝隊長', 'camelman'], bowlman: ['碗攤老闆', 'bowlman'], teller: ['說書先生', 'teller'], smith: ['老鐵匠', 'smith'], gearmaid: ['巧姐', 'gearmaid'], cogboy: ['阿齒', 'cogboy'], breadaunt: ['烤餅大嬸', 'breadaunt'], gemman: ['寶石商人', 'gemman'], jargirl: ['打水姑娘', 'jargirl'], oldchess: ['老棋', 'oldchess'], porter: ['阿扛', 'porter'], fiddler: ['胡琴師傅', 'fiddler'], innhost: ['客棧掌櫃', 'innhost'], coalboy: ['煤車阿黑', 'coalboy'], belltuner: ['試鈴師傅', 'belltuner'], nailkid: ['阿釘', 'nailkid'], rivetkid: ['阿鉚', 'rivetkid'], washgear: ['洗零件大嬸', 'washgear'], wheelbot: ['阿輪', 'wheelbot'], beggar: ['破碗爺', 'beggar'], sugarman: ['糖人師傅', 'sugarman'], waterboy: ['阿牛', 'waterboy'], washmaid: ['阿桂', 'washmaid'], beanaunt: ['林嬸', 'beanaunt'], fatkid: ['小胖', 'fatkid'], polegirl: ['丫丫', 'polegirl'], watchman: ['更夫', 'watchman'], courier: ['阿快', 'courier'], peddler: ['行商', 'peddler'], netmender: ['阿海', 'netmender'], fishmaid: ['阿珠', 'fishmaid'], fishmonger: ['魚販', 'fishmonger'], bigwave: ['大浪', 'bigwave'], smallwave: ['小浪', 'smallwave'], fishgran: ['漁家阿嬤', 'fishgran'], gingerman: ['薑農', 'gingerman'], herbboy: ['藥鋪徒弟', 'herbboy'], bigdrum: ['大力', 'bigdrum'], loudboy: ['大聲', 'loudboy'], thundersage: ['數雷先生', 'thundersage'], weavergran: ['織布阿婆', 'weavergran'], footone: ['泡腳大爺', 'footone'], foottwo: ['泡腳二爺', 'foottwo'], shoveler: ['鏟雪大叔', 'shoveler'], snowball: ['小雪球', 'snowball'], yamman: ['烤地瓜伯', 'yamman'], snowdad: ['雪妞的阿爹', 'snowdad'], wukong: ['悟空', 'hero0'], girl: ['小龍女', 'hero1'] };
   const narr = s => /^(（|得到了|拿到了|領到了|收下了|買到了|借到了)/.test(s);
   // 悟空和小龍女的台詞不一樣：byHero(悟空的, 小龍女的)；對話裡「＠」開頭的那一頁是主角自己說的（放主角的頭像）
   const byHero = (a, b) => st.p && st.p.hero === 1 ? b : a, me = () => byHero('wukong', 'girl');
@@ -1004,7 +1004,7 @@
       else say(['石獅擋住了去路，瞪著你一動也不動。', '似乎需要土地公的令牌才能通過。']);
       return true;
     }
-    return false;
+    return G.folk.pat(fx, fy); // 摸摸小動物
   }
 
   // 登雲台：帶著筋斗雲站上去，駕雲飛上天外雲宮（雲海那邊的登雲台飛回雲來鎮）
@@ -4528,7 +4528,7 @@
   // 支線（quests.js）要用的工具
   const QU = { box, text, wrap, bar: pickBar, head: mapHead };
   G.quests.init({ beat: bossesBeaten, byHero, say, snd, toast, talk: talkTo, fade: startFade, sync: syncEnts, heal: healAll, openHerb, mid: midImg, fx: fx_,
-    ask: (pages, cb, choices, o) => ask(pages, choices ? c => cb(c === 0) : cb, choices, o), // 兩個選項：第一個算「好」
+    ask: (pages, cb, choices, o) => ask(pages, choices && choices.length < 3 ? c => cb(c === 0) : cb, choices, o), // 兩個選項：第一個算「好」；三個以上：拿到選了第幾個
     kinds: () => BESTIARY.filter(([k]) => (st.flags.kills || {})[k]).length,
     dropPup() { st.ents = st.ents.filter(e => e.type !== 'pupf'); },
     place(x, y, dir) { const p = st.p; p.x = x * T + 8; p.y = y * T + 14; if (dir != null) p.dir = dir; p.walk = 0; p.kt = 0; stopCharge(p); camTarget(true); },
@@ -4536,7 +4536,7 @@
     go(map, x, y, dir) { loadMap(map, x, y, dir); unstick(); autoSave(); } });
 
   G.folk.init({ beat: bossesBeaten, byHero, say, snd, toast, fx: fx_, tile: tileAt, stand: canStand, dream: dreamStart, list: L => { st.list = L; }, boss: m => (G.maps[m].ents.find(e => e.type === 'boss' && !e.guard) || {}).name,
-    ask: (pages, cb, choices, o) => ask(pages, choices ? c => cb(c === 0) : cb, choices, o) });
+    ask: (pages, cb, choices, o) => ask(pages, choices && choices.length < 3 ? c => cb(c === 0) : cb, choices, o) });
 
   // 開發用：index.html?map=forest&hero=1&x=30&y=23 直接進入指定地圖
   const q = new URLSearchParams(location.search);

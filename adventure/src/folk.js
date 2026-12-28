@@ -124,7 +124,7 @@
     e.wait = (e.wait || 0) + dt; if (r === 'hero' && e.wait > 0.5 && !(e.sayT > 0) && !(e.cd > 0)) { talk(e, pick(W.block)); e.cd = 5; }
   }
   function play(e, W, dt) { // 小孩：跑到一個地方，停下來玩一下，再跑
-    if (e.rest > 0) { e.rest -= dt; if (e.rest <= 0) { const [zx, zy, zw, zh] = W.zone, o = W.chase && ent(W.chase); let x = (zx + Math.random() * zw) * T, y = (zy + Math.random() * zh) * T + 10; if (o && Math.random() < 0.75) { const a = Math.random() * 6.283; x = o.x + cos(a) * 20; y = o.y + sin(a) * 14; } e.to = [Math.max(zx * T + 6, Math.min((zx + zw) * T - 6, x)), Math.max(zy * T + 12, Math.min((zy + zh) * T - 2, y))]; e.run = 2.6; } return; }
+    if (e.rest > 0) { e.rest -= dt; if (e.rest <= 0) { const [zx, zy, zw, zh] = W.zone, o = W.chase && (typeof W.chase === 'function' ? W.chase(e) : ent(W.chase)); let x = (zx + Math.random() * zw) * T, y = (zy + Math.random() * zh) * T + 10; if (o && Math.random() < 0.75) { const a = Math.random() * 6.283; x = o.x + cos(a) * 20; y = o.y + sin(a) * 14; } e.to = [Math.max(zx * T + 6, Math.min((zx + zw) * T - 6, x)), Math.max(zy * T + 12, Math.min((zy + zh) * T - 2, y))]; e.run = 2.6; } return; }
     if (!e.to) { e.rest = rnd(0.5, 2); return; } e.run -= dt; const r = stepTo(e, e.to[0], e.to[1], W.v, dt); if (r !== 'go' || e.run <= 0) { e.to = null; e.rest = rnd(0.8, 3.6); e.want = 0; if (r === 'hero') e.want = e.face; }
   }
   const ent = id => S().ents.find(e => e.type === 'npc' && e.id === id);
@@ -132,10 +132,12 @@
   // ───── 小動物 ─────
   // 不擋路；主角靠太近會自己讓開。黃狗看到人會轉過來搖尾巴；小雞一直跟著母雞
   // PETS：v 走多快、step 走幾點換一格、hi 看到人叫一聲（會轉過來坐著看你）、sit 休息時坐下、water 只在水裡游、shy 離多近就跑開、run 跑多快、roam 最多離家幾格
-  const PETS = { dog: { v: 30, step: 1.7, hi: '汪！', sit: true }, hen: { v: 20, step: 1.1 }, chick: { v: 20, step: 1.6 } }, STALLS = {}, TOY = {};
+  const PETS = { dog: { v: 30, step: 1.7, hi: '汪！', sit: true, pat: ['汪！汪！', '（尾巴搖得更快了！）'] }, hen: { v: 20, step: 1.1 }, chick: { v: 20, step: 1.6 } }, STALLS = {}, TOY = {};
+  // ASK：任務要找的東西，跟誰打聽（folk3.js）；HI：有任務的人平常冒的短句；ACT：每隔一陣子做的事；FLOAT：頭上飄的音符
+  const ASK = {}, HI = {}, ACT = {}, FLOAT = {}, asked = id => (ASK[id] || []).find(q => !F()['a_' + q.k] && q.c());
   const wet = (x, y) => [-9, 9].every(q => K.tile(Math.floor((x + q) / T), Math.floor((y + 3) / T)) === '~' && K.tile(Math.floor((x + q) / T), Math.floor((y - 5) / T)) === '~');
   function pet(e, dt) {
-    const p = S().p, P = PETS[e.k], lazy = P.hi ? rnd(3, 8) : rnd(1, 4); if (e.hx == null) { e.hx = e.x; e.hy = e.y; e.face = 1; e.rest = rnd(1, 4); e.wn = 0; } e.mov = false; const d = Math.hypot(e.x - p.x, e.y - p.y);
+    const p = S().p, P = PETS[e.k], lazy = P.hi ? rnd(3, 8) : rnd(1, 4); if (e.hx == null) { e.hx = e.x; e.hy = e.y; e.face = 1; e.rest = rnd(1, 4); e.wn = 0; } e.mov = false; if (P.still) return; const d = Math.hypot(e.x - p.x, e.y - p.y);
     const go = (x, y, v) => { const dx = x - e.x, dy = y - e.y, L = Math.hypot(dx, dy); if (L < 1.5) return false; const n = Math.min(L, v * dt), nx = e.x + dx / L * n, ny = e.y + dy / L * n; if (Math.abs(dx) > 1) e.face = dx > 0 ? 1 : -1; if (P.water ? !wet(nx, ny) : !K.stand(e, nx, ny)) return false; if (P.roam && Math.hypot(nx - e.hx, ny - e.hy) > P.roam * T && Math.hypot(nx - e.hx, ny - e.hy) > Math.hypot(e.x - e.hx, e.y - e.hy)) return false; e.x = nx; e.y = ny; e.mov = true; e.wn += n; return true; };
     if (d < (P.shy || 13)) { const a = Math.atan2(e.y - p.y, e.x - p.x) || 0.7; e.to = null; e.rest = 0.4; if ([0, 0.8, -0.8, 1.5, -1.5].some(q => go(e.x + cos(a + q) * 12, e.y + sin(a + q) * 12, P.run || 66))) { if (e.k === 'hen' && !(e.cl > 0)) { e.cl = 2; e.flap = 0.5; } } return; }
     e.cl = Math.max(0, (e.cl || 0) - dt); e.flap = Math.max(0, (e.flap || 0) - dt);
@@ -151,12 +153,12 @@
     const st = S(), p = st.p; if (st.fest || !p) return; if (last !== st.map) { last = st.map; chat = null; chatT = 2.5; }
     let busy = 0; for (const e of st.ents) if (e.sayT > 0) { e.sayT -= dt; busy++; }
     for (const e of st.ents) {
-      if (e.type === 'pet') { pet(e, dt); continue; } if (e.type === 'toy') { e.t += dt; TOY[e.k](e, dt); continue; } if (e.type !== 'npc' || !WHO[e.id]) continue;
+      if (e.type === 'pet') { e.heart = Math.max(0, (e.heart || 0) - dt); pet(e, dt); continue; } if (e.type === 'toy') { e.t += dt; TOY[e.k](e, dt); continue; } if (e.type !== 'npc') continue; if (ACT[e.id]) ACT[e.id](e, dt, p); const say = WHO[e.id] ? WHO[e.id].hi : HI[e.id]; if (!say) continue;
       e.cd = Math.max(0, (e.cd || 0) - dt); e.mov = false; if (e.up > 0 && (e.up -= dt) <= 0) e.spr = 'watchman';
       if (e.back > 0) { e.back -= dt; if (e.back <= 0) e.want = e.home || 0; continue; } // 剛講完話：站著等一下
       if (e.later && (e.later[0] -= dt) <= 0) { talk(e, e.later[1]); e.later = null; }
-      const W = WALK[e.id], Q = KIDS[e.id]; if (W && st.map === (W.map || 'hub')) walk(e, W, dt); else if (Q) { play(e, Q, dt); if (Q.act) Q.act(e, dt, p); } else if (e.home) e.want = e.home;
-      if (e.cd <= 0 && busy < 2 && !(e.sayT > 0) && near(e, p, 50, 40) && !(chat && chat.g.ids.includes(e.id))) { const L = WHO[e.id].hi(age()); if (L.length) { talk(e, L[(e.hn = (e.hn || 0) + 1) % L.length]); busy++; } e.cd = rnd(13, 20); }
+      const W0 = WALK[e.id], W = W0 && W0.at ? W0.at[st.map] : W0 && st.map === (W0.map || 'hub') ? W0 : null, Q = KIDS[e.id]; if (W) walk(e, W, dt); else if (Q) { play(e, Q, dt); if (Q.act) Q.act(e, dt, p); } else if (e.home) e.want = e.home;
+      if (e.cd <= 0 && busy < 2 && !(e.sayT > 0) && near(e, p, 50, 40) && !(chat && chat.g.ids.includes(e.id))) { const q = asked(e.id), L = q ? [q.hi] : G.quests && G.quests.mark(e.id) ? [] : say(age()); if (L.length) { talk(e, L[(e.hn = (e.hn || 0) + 1) % L.length]); busy++; } e.cd = rnd(13, 20); }
     }
     if (chat) { chat.t -= dt; if (chat.t <= 0) { const q = chat.L[chat.i++], e = q && ent(chat.g.ids[q[0]]); if (!e || !near(e, p, 130, 100)) { chat = null; chatT = rnd(9, 15); } else { talk(e, q[1]); chat.t = e.sayT + 0.35; } } }
     else if ((chatT -= dt) <= 0) { chatT = 1; const L = CHAT.filter(g => g.ids.every(id => { const e = ent(id); return e && near(e, p, 96, 74); })); if (L.length) { const g = pick(L), sets = g.sets(age()); g.n = (g.n == null ? -1 : g.n) + 1; chat = { g, L: sets[g.n % sets.length], i: 0, t: 0 }; for (const id of g.ids) ent(id).cd = 12; } }
@@ -213,6 +215,9 @@
     for (const e of st.ents) {
       const x = e.x - st.cam.x, y = e.y - st.cam.y; if (x < -20 || x > 340 || y < 0 || y > 240) continue;
       if (e.type === 'npc' && e.spr === 'watchman') for (let k = 0; k < 2; k++) { const u = (st.t * 0.4 + k * 0.5) % 1; U.text('z', x + 9 + u * 7 + sin(u * 6) * 1.4, y - headH(e) - u * 12, { size: 6 + u * 3, color: '#dfe8ff', a: Math.min(1, (1 - u) * 2.4) }); }
+      if (e.type === 'npc' && FLOAT[e.id] && !(e.sayT > 0)) FLOAT[e.id]().forEach((s, k, L) => { for (let j = 0; j < 2; j++) { const u = (st.t * 0.32 + j * 0.5 + k * 0.23) % 1; U.text(s, x + 8 + k * 5 - L.length * 2 + sin(u * 7 + k) * 3, y - headH(e) + 6 - u * 20, { size: 7 + k, color: k ? '#ffe8a0' : '#ffffff', a: Math.min(1, (1 - u) * 2.2) }); } });
+      if (e.type === 'pet' && PETS[e.k].zzz && !(e.sayT > 0)) { const u = (st.t * 0.35) % 1; U.text('z', x - 3 + u * 6, y - 12 - u * 10, { size: 5.5 + u * 2.5, color: '#dfe8ff', a: Math.min(1, (1 - u) * 2.4) }); }
+      if (e.heart > 0) { const u = 1 - e.heart / 1.4; U.text('♥', x, y - headH(e) - 4 - u * 12, { size: 9, align: 'center', color: '#ff7a90', a: Math.min(1, (1 - u) * 2) }); }
       if (e.sayT > 0) bubble(b, U, x, y - headH(e) - 2, e.say);
     }
   }
@@ -233,8 +238,14 @@
   }
 
   G.folk = {
-    init(k) { Object.assign(K, k); }, WHO, WALK, KIDS, CHAT, PETS, STALLS, TOY, BOSS, kit: { K, hero, beat, done, over, pick, near, talk, snack, ent, rnd }, tick, drawEnt, overlay, dreamMenu, wake, ent,
+    init(k) { Object.assign(K, k); }, ASK, HI, ACT, FLOAT, WHO, WALK, KIDS, CHAT, PETS, STALLS, TOY, BOSS, kit: { K, hero, beat, done, over, pick, near, talk, snack, ent, rnd }, tick, drawEnt, overlay, dreamMenu, wake, ent,
+    // 摸摸小動物：面前有願意給摸的（狗、貓、毛驢）就摸一下。貓要摸三次才肯理人
+    pat(fx, fy) {
+      const e = S().ents.find(o => o.type === 'pet' && PETS[o.k].pat && Math.abs(o.x - fx) < 13 && Math.abs(o.y - 4 - fy) < 12); if (!e || e.heart > 0.7) return !!e; const P = PETS[e.k], f = F(), id = 'pat_' + e.k + (e.i || 0), n = f[id] = (f[id] || 0) + 1; e.happy = 1; e.rest = 3; e.to = null; K.snd('heart', P.still ? 0.7 : 1.1, 0.5);
+      if (P.coy && n < 3) talk(e, P.coy[n - 1], 1.4); else { e.heart = 1.4; if (n % 3 === 0 || P.still) talk(e, P.pat[Math.floor(n / 3) % P.pat.length], 1.6); } return true;
+    },
     talk(id) {
+      const q = asked(id); if (q) { F()['a_' + q.k] = 1; const e = ent(id); if (e) { e.sayT = 0; e.cd = 14; } K.snd('solve', 1, 0.5); K.say(q.say); return true; }
       const w = WHO[id]; if (!w) return false; const e = ent(id); if (e) { e.sayT = 0; e.cd = 14; if (id === 'watchman') { e.spr = 'watchmanup'; e.up = 3; K.snd('clang', 0.8, 0.8); } }
       if (w.talk) w.talk(); else K.say(turn(id, w.say(age()))); return true;
     }

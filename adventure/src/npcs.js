@@ -25,7 +25,7 @@
   // w：走路走到第幾步（0～TAU 一輪兩步；null＝站著）。o.seat：坐著或跪著的人，自己畫腿和坐的東西
   function person(o, i, back, w) {
     const p = new Pen(), go = w != null, a = go ? w : i / 16 * TAU, up = go ? Math.abs(sin(w)) * 1.3 - 0.4 : sin(a) * 0.62 - 0.3, lag = sin(a - 0.7) * 0.62 - 0.3, sway = go ? sin(w) * 0.5 : sin(i / N * TAU) * 0.55, s = o.hs, hy = -o.ll - up, hx = sway * 0.4, tx = sway, ty = hy - o.tl, r = o.tw;
-    const c = { p, i, a, up, sway, hx, hy, tx, ty, r, o, s, go, sh: q => [tx + q * (o.sw - 1.2), ty + 3.6], blink: o.shut || i === 12 || i === 27, wv: k => sin(a - k) };
+    const c = { p, i, a, up, sway, hx, hy, tx, ty, r, o, s, go, bk: back, sh: q => [tx + q * (o.sw - 1.2), ty + 3.6], blink: o.shut || i === 12 || i === 27, wv: k => sin(a - k) };
     if (o.back) o.back(c); if (back) o.arms(c); // 背面：手和手上的東西在身體前面，先畫、被身體擋住
     if (!o.seat) for (const q of [-1, 1]) { const lx = q * (o.lr + 0.7 + (o.sp || 0)), u = go ? Math.max(0, sin(w) * q) * 3 * (o.gait || 1) : 0; // 腳；走路時輪流抬起來
       p.begin().cap(hx + lx, hy, o.lr, lx * 1.12, -4 - u, o.lr * 0.82).fill(o.leg, { r: o.lr }); if (o.calf) p.begin().cap(lx * 1.1, -8 - u * 0.8, o.lr * 0.84, lx * 1.12, -3.4 - u, o.lr * 0.76).fill(o.skin, { r: o.lr });

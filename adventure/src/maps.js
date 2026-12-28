@@ -127,7 +127,7 @@
         // 鎮上過日子的人（folk.js）：糖人攤、討飯的、挑水的、洗衣和剝豆子的、兩個小孩、打瞌睡的更夫、信差
         { type: 'npc', id: 'sugarman', spr: 'sugarman', x: 11, y: 13 }, { type: 'stall', k: 'sugar', x: 12, y: 13, solid: true }, { type: 'npc', id: 'beggar', spr: 'beggar', x: 30, y: 13 }, { type: 'npc', id: 'waterboy', spr: 'waterboy', x: 27, y: 17 },
         { type: 'npc', id: 'washmaid', spr: 'washmaid', x: 12.6, y: 19.7 }, { type: 'npc', id: 'beanaunt', spr: 'beanaunt', x: 14.3, y: 20, home: 2, face: 2, want: 2 }, { type: 'npc', id: 'fatkid', spr: 'fatkid', x: 11, y: 10 }, { type: 'npc', id: 'polegirl', spr: 'polegirl', x: 13, y: 11 },
-        { type: 'npc', id: 'watchman', spr: 'watchman', x: 21, y: 6 }, { type: 'npc', id: 'courier', spr: 'courier', x: 23, y: 22 },
+        { type: 'npc', id: 'watchman', spr: 'watchman', x: 21, y: 6 }, { type: 'npc', id: 'courier', spr: 'courier', x: 23, y: 22, still: true, when: f => G.folk.courierAt(f) === 'hub' },
         { type: 'pet', k: 'dog', x: 15, y: 23, r: 1.4 }, { type: 'pet', k: 'hen', x: 24, y: 5, r: 1.6 }, ...[0, 1, 2].map(i => ({ type: 'pet', k: 'chick', i, x: 23 + i * 0.5, y: 5.3 })),
         { type: 'sign', x: 18, y: 16, text: ['【雲來鎮方位圖】', '東：迷霧竹林　　南：赤沙河　　西：蜃氣沙漠', '北：登雲台', '雜貨鋪在大街東邊，客棧在西南邊。'] },
         { type: 'cloudpad', x: 19.5, y: 4, to: 'skyway', tx: 19, ty: 25, dir: 1 },
@@ -439,6 +439,7 @@
         { type: 'pet', k: 'cat', i: 0, x: 32, y: 8, r: 1.6 }, { type: 'pet', k: 'cat', i: 1, x: 13, y: 14, r: 1.2 }, ...[0, 1, 2].map(i => ({ type: 'pet', k: 'duck', i, x: 18 + i * 1.3, y: 15 + i % 2, r: 2 })),
         { type: 'prop', k: 'slipway', x: 7, y: 21, when: not(done('lampReed')) }, { type: 'prop', k: 'lumber', x: 7, y: 21, when: done('lampReed') }, { type: 'prop', k: 'lumber', x: 9, y: 21, when: done('lampReed') },
         { type: 'prop', k: 'newBoat', x: 20, y: 23, when: done('lampReed') },                                                  // 新船下了水，停在碼頭邊
+        { type: 'npc', id: 'courier', spr: 'courier', x: 10, y: 4, still: true, when: f => G.folk.courierAt(f) === 'reedbay' },              // 阿快：花燈亮了就來送信（folk3.js）
         { type: 'station', x: 13, y: 7 },
         { type: 'sign', x: 12, y: 3, text: ['【蘆灣村】', '往北：赤沙河、雲來鎮'] }
       ],
@@ -496,10 +497,12 @@
       decor: [['stoneLion', 3, 33], ['stoneLion', 3, 36], ...[[4, 5], [3, 7], [4, 9], [3, 11]].flatMap(([x, y]) => [0, 3, 6].map(i => ['terrace', x + i, y])), ['stonePile', 13, 31], ['stonePile', 16, 30], ['well', 20, 19], ['herbRack', 29, 8]],
       ents: [
         { type: 'prop', k: 'drumEmpty', x: 10, y: 16, when: not(done('lampThunder')) }, { type: 'prop', k: 'drumOn', x: 10, y: 16, when: done('lampThunder') },
-        { type: 'npc', id: 'mason', spr: 'mason', x: 14, y: 33 }, { type: 'npc', id: 'drumkid', spr: 'drumkid', x: 14, y: 19 },
+        ...[[14, 33], [22.4, 24.6], [14, 12]].map(([x, y], i) => ({ type: 'npc', id: 'mason', spr: 'mason', x, y, still: true, when: f => i === (f.cleared ? 2 : f.s_lampThunder === 2 ? 1 : 0) })), // 石匠：石階一段一段往上修
+         { type: 'npc', id: 'drumkid', spr: 'drumkid', x: 14, y: 19 },
         // 平常的居民（folk2.js）：上面拔薑、跑腿，中間練鼓，下面數雷；山羊在梯田邊吃草
         { type: 'npc', id: 'gingerman', spr: 'gingerman', x: 9, y: 6 }, { type: 'npc', id: 'herbboy', spr: 'herbboy', x: 22, y: 10 }, { type: 'npc', id: 'bigdrum', spr: 'bigdrum', x: 9, y: 19 }, { type: 'npc', id: 'loudboy', spr: 'loudboy', x: 11, y: 21 }, { type: 'npc', id: 'thundersage', spr: 'thundersage', x: 25, y: 33 },
         { type: 'pet', k: 'goat', i: 0, x: 14, y: 8, r: 1.6 }, { type: 'pet', k: 'goat', i: 1, x: 15, y: 5, r: 1.6 },
+        { type: 'npc', id: 'courier', spr: 'courier', x: 17, y: 34, still: true, when: f => G.folk.courierAt(f) === 'drumvil' },
         { type: 'station', x: 18, y: 31 },
         { type: 'sign', x: 5, y: 33, text: ['【聽雷村】', '往西：鳴雷山的山口、迷霧竹林'] }
       ],
@@ -540,12 +543,14 @@
         ...[[15, 13], [21, 12], [18, 17]].flatMap(([x, y]) => [{ type: 'prop', k: 'poolDry', x, y, when: not(done('lampSpring')) }, { type: 'prop', k: 'poolHot', x, y, when: done('lampSpring') }]),
         ...[[16, 13, 1], [18, 15, 1], [22, 12, 1], [24, 14, 0.8], [19, 17, 1], [21, 19, 0.8], [21, 5, 0.6], [25, 21, 0.6]].map(([x, y, big]) => ({ type: 'steam', x, y, big, when: done('lampSpring') })),
         { type: 'prop', k: 'snowGuy0', x: 31, y: 16, when: not(done('snowman')) }, { type: 'prop', k: 'snowGuy1', x: 31, y: 16, when: done('snowman') },
+        { type: 'npc', id: 'bathaunt', spr: 'bathaunt', x: 20.6, y: 9.2, still: true, when: not(done('lampSpring')) },             // 泉娘：澡堂還沒開張，在門口等
         { type: 'npc', id: 'snowkid', spr: 'snowkid', x: 32, y: 17 }, { type: 'npc', id: 'hunter', spr: 'hunter', x: 9, y: 24 },
         // 平常的居民（folk2.js）：兄弟倆守在池邊等熱水（來了就泡腳）、鏟雪、賣地瓜、丟雪球；兩隻雪兔一靠近就跳開
         ...[['footone', 16.4, 12.65], ['foottwo', 18, 12.6]].flatMap(([id, x, y]) => [{ type: 'npc', id, spr: id, x, y: 12.3, when: not(done('lampSpring')) }, { type: 'npc', id, spr: id + 'hot', x, y, when: done('lampSpring') }]),
         { type: 'npc', id: 'shoveler', spr: 'shoveler', x: 13, y: 10 }, { type: 'npc', id: 'snowball', spr: 'snowball', x: 30, y: 19 }, { type: 'npc', id: 'yamman', spr: 'yamman', x: 26, y: 17 }, { type: 'stall', k: 'yam', x: 24.7, y: 17, solid: true },
         { type: 'pet', k: 'bunny', x: 11, y: 9, r: 1.2 }, { type: 'pet', k: 'bunny', x: 7, y: 14, r: 2 },
         { type: 'wolfcub', x: 5, y: 24, when: done('wolf') },                                                   // 小狼住下來了，趴在獵戶家門口
+        { type: 'npc', id: 'courier', spr: 'courier', x: 29, y: 5, still: true, when: f => G.folk.courierAt(f) === 'hotspring' },
         { type: 'station', x: 31, y: 5 },
         { type: 'sign', x: 28, y: 3, text: ['【暖泉村】', '往北：寒霜嶺'] }
       ],
@@ -556,7 +561,7 @@
     },
     hs_bath: room('澡堂', 'hotspring', 19, 9, m => m.rect(7, 4, 6, 1, ')').rect(2, 7, 3, 1, '+').rect(15, 7, 3, 1, '+').rect(1, 4, 2, 1, '+').rect(17, 4, 2, 1, '+').put(1, 9, '+').put(18, 9, '+'),
       [['bathWall', 1, 1], ['bathCounter', 7, 4], ['bathtub', 2, 7], ['bathtub', 15, 7], ['tubs', 1, 4], ['tubs', 17, 4], ['plant', 1, 9], ['plant', 18, 9]],
-      [{ type: 'npc', id: 'bathaunt', spr: 'bathaunt', x: 9, y: 3 }, ...[[3, 7], [16, 7]].map(([x, y]) => ({ type: 'steam', x, y, big: 0.7, when: done('lampSpring') }))]),
+      [{ type: 'npc', id: 'bathaunt', spr: 'bathaunt', x: 9, y: 3, when: done('lampSpring') }, ...[[3, 7], [16, 7]].map(([x, y]) => ({ type: 'steam', x, y, big: 0.7, when: done('lampSpring') }))]),
     hs_hunter: room('獵戶家', 'hotspring', 6, 23, m => m.rect(1, 4, 3, 1, '+').rect(15, 4, 4, 1, '+').rect(13, 7, 3, 1, '+').put(1, 9, '+'),
       [['furWall', 1, 1], ['bed', 1, 4], ['snowLogs', 15, 4], ['snowLogs', 17, 4], ['diningTable', 13, 7], ['furMat', 7, 6], ['plant', 1, 9]],
       [{ type: 'pot', x: 18, y: 9 }, { type: 'sign', x: 6, y: 3, text: ['（牆上掛著一把弓，弓弦早就鬆了）', '旁邊用炭筆寫著：「山上的狼群最近不下來了。是在怕什麼？」'] }]),
@@ -582,7 +587,12 @@
       decor: [...[[4, 15], [9, 16], [18, 15], [22, 11], [22, 20], [43, 14], [11, 22], [26, 22], [18, 4]].map(([x, y], i) => ['poplar' + (1 + i % 2), x, y]), ['rugs', 37, 14], ['rugs', 40, 14], ['waterJars', 42, 8], ['camelLie', 36, 21]],
       ents: [
         { type: 'prop', k: 'stall1', x: 28, y: 14, when: not(done('bowls')) }, { type: 'prop', k: 'stall0', x: 28, y: 14, when: done('bowls') },
-        { type: 'npc', id: 'bowlman', spr: 'bowlman', x: 31, y: 14 }, { type: 'npc', id: 'camelman', spr: 'camelman', x: 33, y: 19 },
+        { type: 'npc', id: 'bowlman', spr: 'bowlman', x: 31, y: 14 }, ...[[33, 19], [30.6, 19.4]].map(([x, y], i) => ({ type: 'npc', id: 'camelman', spr: 'camelman', x, y, still: true, when: f => i === (f.s_lampPoplar === 2 ? 1 : 0) })), // 駝隊長：駱駝回來以後站在牠們旁邊刷毛
+        // 平常的居民（folk3.js）：餅攤、寶石攤、樹蔭下的棋、茶館門口的胡琴、頂水罐走木橋
+        { type: 'stall', k: 'nang', x: 39, y: 9.6, solid: true }, { type: 'npc', id: 'breadaunt', spr: 'breadaunt', x: 40.4, y: 9.7 }, { type: 'stall', k: 'gems', x: 39.9, y: 15.7, solid: true }, { type: 'npc', id: 'gemman', spr: 'gemman', x: 38.7, y: 15.6 },
+        { type: 'npc', id: 'oldchess', spr: 'oldchess', x: 15, y: 20.6, home: 3, face: 3, want: 3 }, { type: 'stall', k: 'chess', x: 16.1, y: 20.6, solid: true }, { type: 'npc', id: 'porter', spr: 'porter', x: 17.2, y: 20.6, home: 2, face: 2, want: 2 },
+        { type: 'npc', id: 'fiddler', spr: 'fiddler', x: 25.2, y: 10.1 }, { type: 'npc', id: 'jargirl', spr: 'jargirl', x: 17, y: 17 }, { type: 'npc', id: 'courier', spr: 'courier', x: 9, y: 18, still: true, when: f => G.folk.courierAt(f) === 'poplar' },
+        { type: 'pet', k: 'donkey', x: 37, y: 19, r: 0.9 },
         ...[[29, 19], [31, 22], [34, 22]].map(([x, y], i) => ({ type: 'camel', id: 'home' + i, x, y, when: flag('g_camel' + i) })),              // 找回來的駱駝
         { type: 'qpick', k: 'qdate', id: 'g_date', x: 19, y: 16, q: 'herbs', when: on('herbs') },                                    // 沙棗：掉在湖邊的樹下
         { type: 'station', x: 20, y: 14 },
@@ -595,10 +605,12 @@
     },
     pp_inn: room('駝隊客棧', 'poplar', 36, 9, m => m.rect(1, 4, 6, 1, '+').rect(13, 4, 6, 1, '+').rect(3, 7, 3, 1, '+').rect(14, 7, 3, 1, '+').put(18, 9, '+'),
       [['camelWall', 1, 1], ['bed', 1, 4], ['bed', 4, 4], ['bed', 13, 4], ['bed', 16, 4], ['diningTable', 3, 7], ['diningTable', 14, 7], ['plant', 18, 9]],
-      [{ type: 'pot', x: 1, y: 9 }, { type: 'sign', x: 9, y: 3, text: ['（牆上貼著一張路線圖，畫滿了線）', '「胡楊驛 → 雲來鎮，三天。」', '「雲來鎮 → 蘆灣村，半天。」每一條線都被人用紅筆打了叉。'] }]),
+      [{ type: 'npc', id: 'innhost', spr: 'innhost', x: 9.5, y: 5.4 }, { type: 'npc', id: 'inngirl', spr: 'caravan2', x: 6.4, y: 8, when: done('lampPoplar') }, { type: 'npc', id: 'innelder', spr: 'caravan3', x: 13, y: 8, when: done('lampPoplar') },
+       { type: 'pot', x: 1, y: 9 }, { type: 'sign', x: 9, y: 3, text: ['（牆上貼著一張路線圖，畫滿了線）', '「胡楊驛 → 雲來鎮，三天。」', '「雲來鎮 → 蘆灣村，半天。」每一條線都被人用紅筆打了叉。'] }]),
     pp_tea: room('茶館', 'poplar', 27, 10, m => m.rect(8, 4, 4, 1, ')').rect(1, 4, 4, 1, '+').rect(15, 4, 4, 1, '+').rect(2, 7, 3, 1, '+').rect(15, 7, 3, 1, '+').put(1, 9, '+').put(18, 9, '+'),
       [['teaWall', 1, 1], ['teaCounter', 8, 4], ['storyMat', 8, 6], ['jarShelf', 1, 4], ['jarShelf', 3, 4], ['wineJars', 15, 4], ['wineJars', 17, 4], ['diningTable', 2, 7], ['diningTable', 15, 7], ['plant', 1, 9], ['plant', 18, 9]],
-      [{ type: 'npc', id: 'teller', spr: 'teller', x: 9, y: 3 }]),
+      [{ type: 'npc', id: 'teller', spr: 'teller', x: 9, y: 3 }, // 商隊回來以後，聽眾一個一個變多
+        { type: 'npc', id: 'teaman', spr: 'caravan1', x: 6, y: 7.2, when: done('lampPoplar') }, { type: 'npc', id: 'teaelder', spr: 'caravan3', x: 13, y: 7.2, when: f => f.s_lampPoplar === 2 && f.mb15 }, { type: 'npc', id: 'teagirl', spr: 'caravan2', x: 12.6, y: 9, when: f => f.s_lampPoplar === 2 && f.mb30 }]),
     pp_home: room('民家', 'poplar', 13, 7, m => m.rect(1, 4, 3, 1, '+').rect(5, 4, 2, 1, '+').rect(15, 4, 4, 1, '+').rect(8, 7, 3, 1, '+').put(18, 9, '+'),
       [['mudWall', 1, 1], ['bed', 1, 4], ['waterJars', 5, 4], ['jarShelf', 15, 4], ['sacks', 17, 4], ['diningTable', 8, 7], ['plant', 18, 9]],
       [{ type: 'pot', x: 1, y: 9 }, { type: 'pot', x: 17, y: 9 }]),
@@ -623,6 +635,9 @@
         { type: 'prop', k: 'lampBroken', x: 29, y: 18, when: not(done('lampBell')) }, { type: 'runlamp', x: 29, y: 18, when: done('lampBell') },
         { type: 'prop', k: 'basin0', x: 17, y: 25, when: not(done('gearpet')) }, { type: 'prop', k: 'basin1', x: 17, y: 25, when: done('gearpet') },
         { type: 'npc', id: 'cogboy', spr: 'cogboy', x: 16, y: 26 },
+        // 平常的居民（folk3.js）：推煤車、敲鐘、抓銅雞的兩個學徒、渠邊刷齒輪、送貨木偶；黑貓睡在倉房前面
+        { type: 'npc', id: 'coalboy', spr: 'coalboy', x: 5, y: 11 }, { type: 'npc', id: 'belltuner', spr: 'belltuner', x: 39.5, y: 15.3 }, { type: 'npc', id: 'nailkid', spr: 'nailkid', x: 27, y: 20 }, { type: 'npc', id: 'rivetkid', spr: 'rivetkid', x: 32, y: 18 }, { type: 'npc', id: 'washgear', spr: 'washgear', x: 9.5, y: 17.6 }, { type: 'npc', id: 'wheelbot', spr: 'wheelbot', x: 11, y: 28 },
+        { type: 'npc', id: 'courier', spr: 'courier', x: 22, y: 11, still: true, when: f => G.folk.courierAt(f) === 'bellwork' }, { type: 'pet', k: 'napcat', x: 35.4, y: 29 },
         { type: 'wind', x: 26, y: 14, r: 2 }, { type: 'wind', x: 33, y: 21, r: 2 }, { type: 'wind', x: 20, y: 27, r: 1.5 },
         { type: 'station', x: 33, y: 13 },
         { type: 'sign', x: 30, y: 3, text: ['【銅鈴坊】', '往北：千機城'] }
