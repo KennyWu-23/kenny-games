@@ -433,6 +433,10 @@
         { type: 'npc', id: 'boatwright', spr: 'boatwright', x: 11, y: 22 },
         { type: 'npc', id: 'fishkid', spr: 'fishkid', x: 22, y: 10 },
         { type: 'npc', id: 'grandpa', spr: 'grandpa', x: 24, y: 22, when: and(flag('boss_palace'), not(done('wager'))) },     // 阿爺：河裡太平了才回村
+        // 平常的居民（folk2.js）：補網、曬魚、沿岸叫賣、兄弟倆打水漂；貓等著偷魚，鴨子在水上
+        { type: 'npc', id: 'netmender', spr: 'netmender', x: 30, y: 7.2 }, { type: 'npc', id: 'fishmaid', spr: 'fishmaid', x: 34, y: 7.2 }, { type: 'npc', id: 'fishmonger', spr: 'fishmonger', x: 14, y: 9 },
+        { type: 'npc', id: 'bigwave', spr: 'bigwave', x: 11, y: 19 }, { type: 'npc', id: 'smallwave', spr: 'smallwave', x: 11, y: 18 },
+        { type: 'pet', k: 'cat', i: 0, x: 32, y: 8, r: 1.6 }, { type: 'pet', k: 'cat', i: 1, x: 13, y: 14, r: 1.2 }, ...[0, 1, 2].map(i => ({ type: 'pet', k: 'duck', i, x: 18 + i * 1.3, y: 15 + i % 2, r: 2 })),
         { type: 'prop', k: 'slipway', x: 7, y: 21, when: not(done('lampReed')) }, { type: 'prop', k: 'lumber', x: 7, y: 21, when: done('lampReed') }, { type: 'prop', k: 'lumber', x: 9, y: 21, when: done('lampReed') },
         { type: 'prop', k: 'newBoat', x: 20, y: 23, when: done('lampReed') },                                                  // 新船下了水，停在碼頭邊
         { type: 'station', x: 13, y: 7 },
@@ -464,7 +468,7 @@
       name: '漁家', theme: 'shop', indoor: true,
       build() { return M(20, 12, 'F').frame('W').rect(1, 1, 18, 2, 'W').rect(1, 4, 3, 1, '+').rect(5, 4, 3, 1, '+').rect(15, 4, 4, 1, '+').rect(8, 7, 3, 1, '+').put(18, 9, '+').put(10, 10, '^'); },
       decor: [['homeWall', 1, 1], ['bed', 1, 4], ['bed', 5, 4], ['jarShelf', 15, 4], ['sacks', 17, 4], ['diningTable', 8, 7], ['plant', 18, 9]],
-      ents: [{ type: 'pot', x: 17, y: 9 }, { type: 'pot', x: 1, y: 9 }, { type: 'sign', x: 12, y: 3, text: ['（牆邊的木牌上寫著幾行字）', '「阿爺出船了，天黑前回來。灶上有飯，記得吃。別一個人跑到碼頭邊！」'] },
+      ents: [{ type: 'pot', x: 17, y: 9 }, { type: 'pot', x: 1, y: 9 }, { type: 'sign', x: 12, y: 3, text: ['（牆邊的木牌上寫著幾行字）', '「阿爺出船了，天黑前回來。灶上有飯，記得吃。別一個人跑到碼頭邊！」'] }, { type: 'npc', id: 'fishgran', spr: 'fishgran', x: 12, y: 6 },
         { type: 'prop', k: 'basin0', x: 4, y: 7, when: not(flag('kidFish')) }, { type: 'prop', k: 'basin1', x: 4, y: 7, when: flag('kidFish') }], // 小漁童養大鯰魚的水盆
       exits: [{ x: 10, y: 10, w: 1, h: 1, to: 'reedbay', tx: 30, ty: 17, dir: 0 }]
     },
@@ -493,6 +497,9 @@
       ents: [
         { type: 'prop', k: 'drumEmpty', x: 10, y: 16, when: not(done('lampThunder')) }, { type: 'prop', k: 'drumOn', x: 10, y: 16, when: done('lampThunder') },
         { type: 'npc', id: 'mason', spr: 'mason', x: 14, y: 33 }, { type: 'npc', id: 'drumkid', spr: 'drumkid', x: 14, y: 19 },
+        // 平常的居民（folk2.js）：上面拔薑、跑腿，中間練鼓，下面數雷；山羊在梯田邊吃草
+        { type: 'npc', id: 'gingerman', spr: 'gingerman', x: 9, y: 6 }, { type: 'npc', id: 'herbboy', spr: 'herbboy', x: 22, y: 10 }, { type: 'npc', id: 'bigdrum', spr: 'bigdrum', x: 9, y: 19 }, { type: 'npc', id: 'loudboy', spr: 'loudboy', x: 11, y: 21 }, { type: 'npc', id: 'thundersage', spr: 'thundersage', x: 25, y: 33 },
+        { type: 'pet', k: 'goat', i: 0, x: 14, y: 8, r: 1.6 }, { type: 'pet', k: 'goat', i: 1, x: 15, y: 5, r: 1.6 },
         { type: 'station', x: 18, y: 31 },
         { type: 'sign', x: 5, y: 33, text: ['【聽雷村】', '往西：鳴雷山的山口、迷霧竹林'] }
       ],
@@ -509,7 +516,7 @@
       [{ type: 'pot', x: 18, y: 9 }, { type: 'sign', x: 11, y: 3, text: ['（牆上刻著一行一行的記號，最上面寫著「石階」）', '「第一千零八階，風大，扶手要再加一根。」', '最底下是小孩子的字：「阿爹今天也去修樓梯了。」'] }]),
     dv_home: room('民家', 'drumvil', 27, 21, m => m.rect(1, 4, 3, 1, '+').rect(5, 4, 3, 1, '+').rect(15, 4, 4, 1, '+').rect(8, 7, 3, 1, '+').put(18, 9, '+'),
       [['stoneWall', 1, 1], ['bed', 1, 4], ['bed', 5, 4], ['jarShelf', 15, 4], ['sacks', 17, 4], ['diningTable', 8, 7], ['plant', 18, 9]],
-      [{ type: 'pot', x: 1, y: 9 }, { type: 'pot', x: 17, y: 9 }, { type: 'sign', x: 12, y: 3, text: ['（一本攤開的舊帳本）', '「今年收成的老薑，留三斤給蘆灣村。」', '後面幾頁都是空的，好幾年沒有人寫了。'] }]),
+      [{ type: 'pot', x: 1, y: 9 }, { type: 'pot', x: 17, y: 9 }, { type: 'sign', x: 12, y: 3, text: ['（一本攤開的舊帳本）', '「今年收成的老薑，留三斤給蘆灣村。」', '後面幾頁都是空的，好幾年沒有人寫了。'] }, { type: 'npc', id: 'weavergran', spr: 'weavergran', x: 12.4, y: 6, home: 3 }, { type: 'stall', k: 'loom', x: 14, y: 6, solid: true }]),
 
     // ── 暖泉村（寒霜嶺往南）：三池溫泉在村子中間，路繞著池子一圈；熱水流成一條小溪往南，獵戶家躲在西邊的松林裡 ──
     hotspring: {
@@ -534,6 +541,10 @@
         ...[[16, 13, 1], [18, 15, 1], [22, 12, 1], [24, 14, 0.8], [19, 17, 1], [21, 19, 0.8], [21, 5, 0.6], [25, 21, 0.6]].map(([x, y, big]) => ({ type: 'steam', x, y, big, when: done('lampSpring') })),
         { type: 'prop', k: 'snowGuy0', x: 31, y: 16, when: not(done('snowman')) }, { type: 'prop', k: 'snowGuy1', x: 31, y: 16, when: done('snowman') },
         { type: 'npc', id: 'snowkid', spr: 'snowkid', x: 32, y: 17 }, { type: 'npc', id: 'hunter', spr: 'hunter', x: 9, y: 24 },
+        // 平常的居民（folk2.js）：兄弟倆守在池邊等熱水（來了就泡腳）、鏟雪、賣地瓜、丟雪球；兩隻雪兔一靠近就跳開
+        ...[['footone', 16.4, 12.65], ['foottwo', 18, 12.6]].flatMap(([id, x, y]) => [{ type: 'npc', id, spr: id, x, y: 12.3, when: not(done('lampSpring')) }, { type: 'npc', id, spr: id + 'hot', x, y, when: done('lampSpring') }]),
+        { type: 'npc', id: 'shoveler', spr: 'shoveler', x: 13, y: 10 }, { type: 'npc', id: 'snowball', spr: 'snowball', x: 30, y: 19 }, { type: 'npc', id: 'yamman', spr: 'yamman', x: 26, y: 17 }, { type: 'stall', k: 'yam', x: 24.7, y: 17, solid: true },
+        { type: 'pet', k: 'bunny', x: 11, y: 9, r: 1.2 }, { type: 'pet', k: 'bunny', x: 7, y: 14, r: 2 },
         { type: 'wolfcub', x: 5, y: 24, when: done('wolf') },                                                   // 小狼住下來了，趴在獵戶家門口
         { type: 'station', x: 31, y: 5 },
         { type: 'sign', x: 28, y: 3, text: ['【暖泉村】', '往北：寒霜嶺'] }
@@ -551,7 +562,7 @@
       [{ type: 'pot', x: 18, y: 9 }, { type: 'sign', x: 6, y: 3, text: ['（牆上掛著一把弓，弓弦早就鬆了）', '旁邊用炭筆寫著：「山上的狼群最近不下來了。是在怕什麼？」'] }]),
     hs_home: room('雪妞家', 'hotspring', 35, 17, m => m.rect(1, 4, 6, 1, '+').rect(15, 4, 4, 1, '+').rect(8, 7, 3, 1, '+').put(18, 9, '+'),
       [['snowWall', 1, 1], ['bed', 1, 4], ['bed', 4, 4], ['jarShelf', 15, 4], ['sacks', 17, 4], ['diningTable', 8, 7], ['plant', 18, 9]],
-      [{ type: 'pot', x: 1, y: 9 }, { type: 'pot', x: 17, y: 9 }]),
+      [{ type: 'pot', x: 1, y: 9 }, { type: 'pot', x: 17, y: 9 }, { type: 'npc', id: 'snowdad', spr: 'snowdad', x: 12, y: 5 }]),
 
     // ── 胡楊驛（蜃氣沙漠的東南，穿過岩壁的缺口）：西邊月牙形的湖抱著一間小屋，走木橋過去；東邊茶館、客棧連成一條市集街，街尾圍著駱駝 ──
     poplar: {

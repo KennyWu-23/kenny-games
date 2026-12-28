@@ -2309,7 +2309,7 @@
     const put = (im, ax, ay) => ctx.drawImage(im, x - ax, y - ay);
     switch (e.type) {
       case 'npc': { const F = G.npc(e.spr, e.t, e.face, e.mov ? e.walkN : null); put(F.im, F.at[0], F.at[1]); if (G.quests && !e.fest && G.quests.mark(e.id)) bang(x, y - F.at[1] - 5 + Math.round(Math.sin(st.t * 4) * 1.4 * R) / R, 1); break; } // 有事情要說的人：頭上一個「！」
-      case 'pet': case 'stall': G.folk.drawEnt(ctx, st, e, x, y); break; // 小動物、小攤子（folk.js）
+      case 'pet': case 'stall': case 'toy': G.folk.drawEnt(ctx, st, e, x, y); break; // 小動物、小攤子（folk.js）
       case 'sign': put(once('sign', sign), 13, 29); break;
       case 'chest': { const im = S.chest[e.open ? 1 : 0]; put(im, G.iw(im) >> 1, G.ih(im) - 2); break; }
       case 'pot': { const im = S.pot[e.grey ? 1 : 0]; put(im, 10, G.ih(im) - 2); break; }

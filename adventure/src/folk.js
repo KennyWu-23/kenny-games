@@ -5,7 +5,7 @@
 // 破碗爺的「碗裡的夢」：重打一次打倒過的魔王（夢裡的事由 game.js 的 dream 處理，醒來一切照舊）
 (function () {
   const T = G.T, S = () => G.st, F = () => S().flags, sin = Math.sin, cos = Math.cos, rnd = (a, b) => a + Math.random() * (b - a);
-  let K = null; // game.js 給的工具
+  const K = {}; // game.js 給的工具（init 時放進來）
   const hero = (a, b) => S().p && S().p.hero === 1 ? b : a, beat = m => !!F()['boss_' + m], done = q => F()['s_' + q] === 2, over = () => !!F().cleared, name = () => hero('悟空', '小龍女');
   const pick = L => L[Math.floor(Math.random() * L.length)];
   // 現在是故事的哪一段：0 剛開始、1 日子好起來了、2 打倒最後的魔王之後
@@ -17,12 +17,9 @@
     sugarman: {
       hi: a => ['吹糖人喔——！', '要兔子還是老虎？', a ? '今天生意真好！' : '剛吹好的，還熱著！'],
       talk() {
-        const p = S().p, a = age(), line = [['吹個什麼好呢？兔子？老虎？妖怪我可不吹，嚇到小孩。', '糖要趁熱吹，太急會破，太慢會硬。做人也差不多。'], ['現在最多人要的是你的糖人！你看，連武器都有。', '人一多，糖就不夠了。昨天我熬了三大鍋！'], ['我吹了一隻大魔王，結果一個小孩一口就把牠的頭咬掉了。', '天亮了，糖人在太陽底下閃閃的，多好看！']][a];
-        if (p.hp >= p.maxHp) return K.say([turn('sugarman', line), '你精神好得很，先不用吃。肚子餓了、受傷了，再來找我。']);
-        K.ask([turn('sugarman', line), '糖人一支 5 兩，吃了補一顆心。要不要來一支？'], y => {
-          if (!y) return K.say(['好，想吃再來。糖人不會跑掉的……大概吧。']); if (p.money < 5) { K.snd('no'); return K.say(['哎呀，銀兩不夠。沒關係，看我吹，不用錢。']); }
-          p.money -= 5; p.hp = Math.min(p.maxHp, p.hp + 2); K.snd('heal'); K.fx(p.x, p.y - 18, 'shimmer'); K.say([`來，這支是${pick(['小兔子', '小老虎', '大鯉魚', '胖公雞', '翹鼻子的大象', hero('一隻猴子，像不像你？', '一條小龍，像不像你？')])}！小心黏牙。`, '（甜甜的，體力回復了一顆心！）']);
-        }, ['來一支（5 兩）', '先不要']);
+        const a = age(), line = [['吹個什麼好呢？兔子？老虎？妖怪我可不吹，嚇到小孩。', '糖要趁熱吹，太急會破，太慢會硬。做人也差不多。'], ['現在最多人要的是你的糖人！你看，連武器都有。', '人一多，糖就不夠了。昨天我熬了三大鍋！'], ['我吹了一隻大魔王，結果一個小孩一口就把牠的頭咬掉了。', '天亮了，糖人在太陽底下閃閃的，多好看！']][a];
+        snack('sugarman', line.map(s => [s]), ['糖人一支 5 兩，吃了補一顆心。要不要來一支？', '你精神好得很，先不用吃。肚子餓了、受傷了，再來找我。', '好，想吃再來。糖人不會跑掉的……大概吧。', '哎呀，銀兩不夠。沒關係，看我吹，不用錢。',
+          () => `來，這支是${pick(['小兔子', '小老虎', '大鯉魚', '胖公雞', '翹鼻子的大象', hero('一隻猴子，像不像你？', '一條小龍，像不像你？')])}！小心黏牙。`, '（甜甜的，體力回復了一顆心！）'], ['來一支（5 兩）', '先不要']);
       }
     },
     waterboy: {
@@ -62,6 +59,11 @@
     }
   };
   const turn = (id, L) => { const n = tk[id] = (tk[id] == null ? -1 : tk[id]) + 1; return L[n % L.length]; }, tk = {};
+  // 賣吃的：5 兩補一顆心。w：[問要不要買, 體力是滿的, 不買, 錢不夠, 拿到（函式）, 吃完]
+  function snack(id, lines, w, opt) {
+    const p = S().p, t = turn(id, lines); if (p.hp >= p.maxHp) return K.say(t.concat(w[1]));
+    K.ask(t.concat(w[0]), y => { if (!y) return K.say([w[2]]); if (p.money < 5) { K.snd('no'); return K.say([w[3]]); } p.money -= 5; p.hp = Math.min(p.maxHp, p.hp + 2); K.snd('heal'); K.fx(p.x, p.y - 18, 'shimmer'); K.say([w[4](), w[5]]); }, opt);
+  }
 
   // ───── 破碗爺：碗裡的夢 ─────
   // 第一次給 10 兩；每隻魔王第一次夢見也是 10 兩（已經給的那次算第一隻），之後免費。夢裡輸贏都不影響身上的東西。十隻都贏過，錢全部還回來
@@ -99,7 +101,7 @@
   }
 
   // ───── 走動 ─────
-  // path：依序走過去再走回來；stop：走到兩頭停幾秒；v：每秒幾點
+  // map：在哪個鎮走（沒寫就是雲來鎮）；path：依序走過去再走回來；stop：走到兩頭停幾秒；v：每秒幾點
   const WALK = { waterboy: { path: [[27, 17], [27, 15], [11, 15]], stop: 4, v: 27, block: ['借過借過！', '小心，水要潑出來了！'] }, courier: { path: [[23, 22], [23, 23], [16, 23]], stop: 7, v: 40, block: ['讓一讓，急件！'] } };
   const KIDS = { fatkid: { zone: [9, 8, 5, 5], v: 46 }, polegirl: { zone: [9, 8, 5, 5], v: 48, chase: 'fatkid' } };
   const CHAT = [
@@ -129,15 +131,18 @@
 
   // ───── 小動物 ─────
   // 不擋路；主角靠太近會自己讓開。黃狗看到人會轉過來搖尾巴；小雞一直跟著母雞
+  // PETS：v 走多快、step 走幾點換一格、hi 看到人叫一聲（會轉過來坐著看你）、sit 休息時坐下、water 只在水裡游、shy 離多近就跑開、run 跑多快、roam 最多離家幾格
+  const PETS = { dog: { v: 30, step: 1.7, hi: '汪！', sit: true }, hen: { v: 20, step: 1.1 }, chick: { v: 20, step: 1.6 } }, STALLS = {}, TOY = {};
+  const wet = (x, y) => [-9, 9].every(q => K.tile(Math.floor((x + q) / T), Math.floor((y + 3) / T)) === '~' && K.tile(Math.floor((x + q) / T), Math.floor((y - 5) / T)) === '~');
   function pet(e, dt) {
-    const p = S().p; if (e.hx == null) { e.hx = e.x; e.hy = e.y; e.face = 1; e.rest = rnd(1, 4); e.wn = 0; } e.mov = false; const d = Math.hypot(e.x - p.x, e.y - p.y);
-    const go = (x, y, v) => { const dx = x - e.x, dy = y - e.y, L = Math.hypot(dx, dy); if (L < 1.5) return false; const n = Math.min(L, v * dt), nx = e.x + dx / L * n, ny = e.y + dy / L * n; if (Math.abs(dx) > 1) e.face = dx > 0 ? 1 : -1; if (!K.stand(e, nx, ny)) return false; e.x = nx; e.y = ny; e.mov = true; e.wn += n; return true; };
-    if (d < 13) { const a = Math.atan2(e.y - p.y, e.x - p.x) || 0.7; e.to = null; e.rest = 0.4; if ([0, 0.8, -0.8, 1.5, -1.5].some(q => go(e.x + cos(a + q) * 12, e.y + sin(a + q) * 12, 66))) { if (e.k !== 'dog' && !(e.cl > 0)) { e.cl = 2; e.flap = 0.5; } } return; }
+    const p = S().p, P = PETS[e.k], lazy = P.hi ? rnd(3, 8) : rnd(1, 4); if (e.hx == null) { e.hx = e.x; e.hy = e.y; e.face = 1; e.rest = rnd(1, 4); e.wn = 0; } e.mov = false; const d = Math.hypot(e.x - p.x, e.y - p.y);
+    const go = (x, y, v) => { const dx = x - e.x, dy = y - e.y, L = Math.hypot(dx, dy); if (L < 1.5) return false; const n = Math.min(L, v * dt), nx = e.x + dx / L * n, ny = e.y + dy / L * n; if (Math.abs(dx) > 1) e.face = dx > 0 ? 1 : -1; if (P.water ? !wet(nx, ny) : !K.stand(e, nx, ny)) return false; if (P.roam && Math.hypot(nx - e.hx, ny - e.hy) > P.roam * T && Math.hypot(nx - e.hx, ny - e.hy) > Math.hypot(e.x - e.hx, e.y - e.hy)) return false; e.x = nx; e.y = ny; e.mov = true; e.wn += n; return true; };
+    if (d < (P.shy || 13)) { const a = Math.atan2(e.y - p.y, e.x - p.x) || 0.7; e.to = null; e.rest = 0.4; if ([0, 0.8, -0.8, 1.5, -1.5].some(q => go(e.x + cos(a + q) * 12, e.y + sin(a + q) * 12, P.run || 66))) { if (e.k === 'hen' && !(e.cl > 0)) { e.cl = 2; e.flap = 0.5; } } return; }
     e.cl = Math.max(0, (e.cl || 0) - dt); e.flap = Math.max(0, (e.flap || 0) - dt);
-    if (e.k === 'dog' && d < 58) { e.happy = 1; e.face = p.x > e.x ? 1 : -1; e.to = null; e.rest = 1.5; if (!e.met) { e.met = 1; talk(e, '汪！', 1.2); } return; } if (e.k === 'dog') { e.happy = 0; if (d > 120) e.met = 0; }
+    if (P.hi && d < 58) { e.happy = 1; e.face = p.x > e.x ? 1 : -1; e.to = null; e.rest = 1.5; if (!e.met) { e.met = 1; talk(e, P.hi, 1.2); } return; } if (P.hi) { e.happy = 0; if (d > 120) e.met = 0; }
     if (e.k === 'chick') { const m = S().ents.find(o => o.type === 'pet' && o.k === 'hen'); if (m) { const x = m.x - (m.face || 1) * (9 + e.i * 7) + sin(e.t * 0.9 + e.i * 2) * 4, y = m.y + 2 + cos(e.t * 0.7 + e.i * 2.4) * 4; if (Math.hypot(x - e.x, y - e.y) > 5 || e.mv2) { e.mv2 = (go(x, y, 34) || go(x, e.y, 34) || go(e.x, y, 34)) && Math.hypot(x - e.x, y - e.y) > 2; } } return; }
     if (e.rest > 0) { e.rest -= dt; if (e.rest <= 0) { const r = e.r || 1.6; e.to = [e.hx + rnd(-r, r) * T, e.hy + rnd(-r, r) * T * 0.6]; e.run = 3; } return; }
-    if (!e.to) { e.rest = rnd(1, 3); return; } e.run -= dt; if (!go(e.to[0], e.to[1], e.k === 'dog' ? 30 : 20) || e.run <= 0) { e.to = null; e.rest = e.k === 'dog' ? rnd(3, 8) : rnd(1, 4); }
+    if (!e.to) { e.rest = rnd(1, 3); return; } e.run -= dt; if (!go(e.to[0], e.to[1], P.v) || e.run <= 0) { e.to = null; e.rest = lazy; }
   }
 
   // ───── 每一格 ─────
@@ -146,10 +151,11 @@
     const st = S(), p = st.p; if (st.fest || !p) return; if (last !== st.map) { last = st.map; chat = null; chatT = 2.5; }
     let busy = 0; for (const e of st.ents) if (e.sayT > 0) { e.sayT -= dt; busy++; }
     for (const e of st.ents) {
-      if (e.type === 'pet') { pet(e, dt); continue; } if (e.type !== 'npc' || !WHO[e.id]) continue;
+      if (e.type === 'pet') { pet(e, dt); continue; } if (e.type === 'toy') { e.t += dt; TOY[e.k](e, dt); continue; } if (e.type !== 'npc' || !WHO[e.id]) continue;
       e.cd = Math.max(0, (e.cd || 0) - dt); e.mov = false; if (e.up > 0 && (e.up -= dt) <= 0) e.spr = 'watchman';
       if (e.back > 0) { e.back -= dt; if (e.back <= 0) e.want = e.home || 0; continue; } // 剛講完話：站著等一下
-      if (WALK[e.id] && st.map === 'hub') walk(e, WALK[e.id], dt); else if (KIDS[e.id]) play(e, KIDS[e.id], dt); else if (e.home) e.want = e.home;
+      if (e.later && (e.later[0] -= dt) <= 0) { talk(e, e.later[1]); e.later = null; }
+      const W = WALK[e.id], Q = KIDS[e.id]; if (W && st.map === (W.map || 'hub')) walk(e, W, dt); else if (Q) { play(e, Q, dt); if (Q.act) Q.act(e, dt, p); } else if (e.home) e.want = e.home;
       if (e.cd <= 0 && busy < 2 && !(e.sayT > 0) && near(e, p, 50, 40) && !(chat && chat.g.ids.includes(e.id))) { const L = WHO[e.id].hi(age()); if (L.length) { talk(e, L[(e.hn = (e.hn || 0) + 1) % L.length]); busy++; } e.cd = rnd(13, 20); }
     }
     if (chat) { chat.t -= dt; if (chat.t <= 0) { const q = chat.L[chat.i++], e = q && ent(chat.g.ids[q[0]]); if (!e || !near(e, p, 130, 100)) { chat = null; chatT = rnd(9, 15); } else { talk(e, q[1]); chat.t = e.sayT + 0.35; } } }
@@ -194,8 +200,9 @@
   }
   function drawEnt(c, st, e, x, y) {
     let F0; const f = Math.floor((e.t || 0) * 8 + (e.i || 0) * 3) % 8;
-    if (e.type === 'stall') F0 = e.k === 'veg' ? memo('veg', vegStall) : memo('sugar' + f, () => sugarStall(f));
-    else { const w = Math.floor((e.wn || 0) / (e.k === 'dog' ? 1.7 : e.k === 'hen' ? 1.1 : 1.6)) % 8, pk = !e.mov && (e.t * 0.35 + (e.i || 0) * 0.3) % 1 < 0.45, m = e.mov ? 1 : e.k === 'dog' ? (e.happy || e.rest > 2 ? 2 : 0) : e.k === 'hen' && e.flap > 0 ? 3 : pk ? 2 : 0, q = m === 1 ? w : f, fn = { dog, hen, chick }[e.k]; F0 = memo(e.k + m + '_' + q, () => fn(q, m)); if (e.k === 'dog' && m === 2 && !e.happy) F0 = memo('dog2_' + (f === 5 ? 5 : 0), () => dog(f === 5 ? 5 : 0, 2)); }
+    if (e.type === 'toy') return G.folk.TOYDRAW(c, e, x, y);
+    if (e.type === 'stall' && STALLS[e.k]) F0 = memo(e.k + f, () => STALLS[e.k].paint(f)); else if (e.type === 'stall') F0 = e.k === 'veg' ? memo('veg', vegStall) : memo('sugar' + f, () => sugarStall(f));
+    else { const P = PETS[e.k], w = Math.floor((e.wn || 0) / P.step) % 8, pk = !e.mov && (e.t * 0.35 + (e.i || 0) * 0.3) % 1 < 0.45, m = e.mov ? 1 : P.sit ? (e.happy || e.rest > 2 ? 2 : 0) : e.k === 'hen' && e.flap > 0 ? 3 : pk ? 2 : 0, q = m === 1 ? w : f, fn = P.paint || { dog, hen, chick }[e.k]; F0 = memo(e.k + (P.paint ? e.i || 0 : '') + m + '_' + q, () => fn(q, m, e.i || 0)); if (e.k === 'dog' && m === 2 && !e.happy) F0 = memo('dog2_' + (f === 5 ? 5 : 0), () => dog(f === 5 ? 5 : 0, 2)); }
     if (e.face === -1) { c.save(); c.scale(-1, 1); c.drawImage(F0.im, -x - F0.at[0], y - F0.at[1]); c.restore(); } else c.drawImage(F0.im, x - F0.at[0], y - F0.at[1]);
   }
 
@@ -226,7 +233,7 @@
   }
 
   G.folk = {
-    init(k) { K = k; }, WHO, WALK, KIDS, CHAT, BOSS, tick, drawEnt, overlay, dreamMenu, wake, ent,
+    init(k) { Object.assign(K, k); }, WHO, WALK, KIDS, CHAT, PETS, STALLS, TOY, BOSS, kit: { K, hero, beat, done, over, pick, near, talk, snack, ent, rnd }, tick, drawEnt, overlay, dreamMenu, wake, ent,
     talk(id) {
       const w = WHO[id]; if (!w) return false; const e = ent(id); if (e) { e.sayT = 0; e.cd = 14; if (id === 'watchman') { e.spr = 'watchmanup'; e.up = 3; K.snd('clang', 0.8, 0.8); } }
       if (w.talk) w.talk(); else K.say(turn(id, w.say(age()))); return true;
