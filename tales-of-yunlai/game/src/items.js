@@ -397,7 +397,10 @@
         sturgeon: { cx: 50, cy: 31, rx: 40, ry: 13, tail: 'fork', scute: true, barbel: true }, // 寒潭鱘：尖尖的長吻、背上和身側一排排骨板
         snakehead: { cx: 52, cy: 31, rx: 40, ry: 12, tail: 'round', spots: true, longFin: true, sc: { w: 6, h: 5 } }, // 鱧魚：長圓筒形、一塊塊深色斑、長長的背鰭
         eel: { cx: 50, cy: 31, rx: 43, ry: 8, tail: 'round', longFin: true }, // 黑鰻：又細又長，背鰭一路連到尾巴
-        gearfish: { cx: 54, cy: 30, rx: 33, ry: 17, tail: 'fork', sc: { w: 10, h: 8 }, gear: true } // 銅機關魚：黃銅打的大鱗片、一排鉚釘、背上插著發條鑰匙
+        gearfish: { cx: 54, cy: 30, rx: 33, ry: 17, tail: 'fork', sc: { w: 10, h: 8 }, gear: true }, // 銅機關魚：黃銅打的大鱗片、一排鉚釘、背上插著發條鑰匙
+        sandloach: { cx: 50, cy: 32, rx: 41, ry: 9, tail: 'round', spots: true, barbel: true }, // 沙鰍：細細長長，沙子色，身上一塊塊斑
+        moonfish: { cx: 56, cy: 31, rx: 26, ry: 20, tail: 'fork', sc: { w: 7, h: 5 }, moon: true }, // 月牙魚：又圓又扁，銀藍色，身側一彎金色的月牙
+        liuli: { cx: 60, cy: 30, rx: 28, ry: 17, tail: 'veil', sc: { w: 8, h: 6 }, gold: true } // 琉璃鯉：青綠色像琉璃，金色的鱗、長長的藍紗尾
       }[id] || { cx: 54, cy: 30, rx: 34, ry: 18, tail: 'fork', sc: { w: 6, h: 5 } };
       const cat = id === 'catfish' || id === 'goldcat';
       const pal = { body: [F.col[0], 6, 0.44], belly: [F.col[1], 5, 0.3], fin: [F.fin || F.col[0], 5, 0.38], iris: ['#e0b040', 4, 0.4], gold: ['#ffd23a', 4, 0.36], red: ['#e23a2c', 5, 0.4], stripe: [P.stripe || '#e8609a', 4, 0.3], steel: ['#7a6a4a', 4, 0.4], orange: ['#f0a040', 4, 0.3], teal: ['#40c0b0', 4, 0.3] };
@@ -446,6 +449,8 @@
           for (let y = ky - 13; y <= ky - 5; y++) for (let x = kx - 9; x <= kx + 10; x++) { const u = Math.abs(x - kx - 0.5), hh = 1.5 + u * 0.45; if (u < 10 && Math.abs(y - (ky - 9)) <= hh) set(g, x, y, Math.abs(y - (ky - 9)) > hh - 1 || u > 9 ? M.steel[0] : pickR(M.steel, 0.85 - (y - ky + 13) * 0.07, x, y)); }
           set(g, kx - 6, ky - 11, M.wht[0]); set(g, kx + 6, ky - 11, M.wht[0]);
         }
+        // 月牙魚：身側一彎金色的月牙
+        if (P.moon) for (let y = 0; y < 60; y++) for (let x = 0; x < 96; x++) { const c = get(g, x, y); if ((M.body.indexOf(c) >= 0 || M.belly.indexOf(c) >= 0) && Math.hypot(x - cx + 6, y - cy + 3) < 10.5 && Math.hypot(x - cx + 1, y - cy + 4.5) > 9) g[y][x] = pickR(M.gold, 0.95 - (y - cy + 12) * 0.022, x, y); }
         // 側線
         if (!cat && !P.clear) for (let x = back + 8; x < nose - 20; x++) { const y = Math.round(cy - 1 + Math.sin((x - back) * 0.06) * 1.5); if (M.body.indexOf(get(g, x, y)) >= 0 && x % 3) nudge(g, x, y, M.body, -1); }
         // 胸鰭（貼在身上）
@@ -495,8 +500,23 @@
         set(g, 30, 22, M.wht[0]); set(g, 31, 22, M.wht[0]); set(g, 30, 23, M.wht[0]); set(g, 34, 20, M.pale[4]);
       });
     }
+    // 舊駝鈴：青銅的鈴鐺，長了一塊塊銅綠，頂上還綁著一截褪色的紅繩
+    function bell(F) {
+      return sprite(96, 60, { brz: [F.col[0], 6, 0.42], pat: [F.col[1], 5, 0.36], rope: ['#b0483c', 4, 0.36] }, (g, M) => {
+        path(g, [[48, 9], [40, 2], [24, 5], [15, 14], [18, 22]], 2, 1.5, (x, y, t) => pickR(M.rope, 0.5 + Math.sin(t * 50) * 0.28, x, y)); path(g, [[18, 21], [13, 27]], 1, 0.6, M.rope[1]); path(g, [[18, 21], [20, 28]], 1, 0.6, M.rope[2]);
+        ell(g, 48, 9, 6.5, 6, (x, y) => pickR(M.brz, 0.7 - (y - 3) * 0.05, x, y)); path(g, [[46, 1], [44, 7], [47, 13]], 2.2, 2.2, (x, y, t) => pickR(M.rope, 0.62 + Math.sin(t * 16) * 0.24, x, y)); // 繩子繞過鈴頂
+        ell(g, 48, 53, 5, 4.6, (x, y) => pickR(M.brz, 0.62 - (x - 46) * 0.05 - (y - 50) * 0.05, x, y)); // 鈴舌
+        const wd = y => y < 14 ? 0 : 9 + Math.sqrt((y - 13) / 4) * 5.2 + Math.max(0, y - 40) ** 1.4 * 0.24; // 鈴身：上窄下寬，底邊往外翻
+        for (let y = 14; y <= 50; y++) for (let x = 8; x < 88; x++) { const w = wd(y), u = (x + 0.5 - 48) / w; if (Math.abs(u) > 1) continue;
+          let b = 0.62 - u * 0.34 - u * u * 0.22 + (y < 18 ? 0.1 : 0) + (h2(x, y, 6) - 0.5) * 0.08; if (y === 24 || y === 41) b -= 0.3; if (y === 25 || y === 42) b += 0.16; if (y > 47) b += 0.12;
+          const zig = y > 28 && y < 37 && Math.abs(((Math.asin(u) * 9 + 60) % 4) - 2) * 3.4 - (y - 29) * 0.9; if (zig !== false && Math.abs(zig) < 0.8) b -= 0.26; // 鈴身中間一圈水波紋
+          const p = Math.sin(x * 0.23 + 1) * Math.sin(y * 0.29 + x * 0.06) + (y - 32) * 0.008; g[y][x] = pickR(p > 0.52 ? M.pat : M.brz, b, x, y); }
+        for (let x = 30; x < 68; x++) for (let y = 51; y < 53; y++) if (Math.abs(x - 48) < 17 - (y - 51) * 4 && get(g, x, y) === '.') set(g, x, y, M.ink[0]); // 鈴口裡面是暗的
+        for (const [x, y] of [[36, 20], [35, 21], [34, 28], [33, 29]]) set(g, x, y, M.wht[0]);
+      });
+    }
     G.fishSprite = function (id, F) {
-      const c = id === 'sandal' ? sandal(F) : id === 'clam' ? clam(F) : fishBody(id, F);
+      const c = id === 'sandal' ? sandal(F) : id === 'clam' ? clam(F) : id === 'camelbell' ? bell(F) : fishBody(id, F);
       c.hd = 4; return c; // 96x60 像素＝24x15 美術單位
     };
   }

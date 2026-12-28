@@ -63,7 +63,7 @@
   // ── 魚種（釣魚系統）──
   // spot：在哪種水域出現（地圖的 fishSpot）；w：出現權重；val：賣價（0 = 賣不掉）；size：長度範圍（公分）
   // pow：力氣（越大越難收線）；win：上鉤後可以拉竿的秒數；col：[身體色, 腹部／點綴色]；fin：鰭的顏色
-  // cond：要符合條件才會出現（rain：下雨的時候；boss_palace：打倒鯰魚大王之後）；前 8 種是第一頁，後 8 種是第二頁
+  // cond：要符合條件才會出現（rain：下雨的時候；boss_palace：打倒鯰魚大王之後）；圖鑑一頁 8 種，照這裡的順序；前 8 種是第一頁（金魚鉤看這一頁）
   G.fish = {
     crucian: { name: '小鯽魚', spot: 'pond', w: 50, val: 5, size: [8, 16], pow: 0.8, win: 0.8, col: ['#9aa3ad', '#dfe4ea'], fin: '#7d8792' },
     goldfish: { name: '金魚', spot: 'pond', w: 25, val: 15, size: [6, 12], pow: 0.7, win: 0.6, col: ['#ff8a2a', '#ffd23a'], fin: '#ffb060' },
@@ -80,9 +80,13 @@
     sturgeon: { name: '寒潭鱘', spot: 'frost', w: 8, val: 130, size: [80, 160], pow: 2.0, win: 0.45, col: ['#56687a', '#d0d8e0'], fin: '#465664', rare: true },
     snakehead: { name: '鱧魚', spot: 'canal', w: 45, val: 14, size: [30, 70], pow: 1.2, win: 0.7, col: ['#56643e', '#d0cca0'], fin: '#465232' },
     eel: { name: '黑鰻', spot: 'canal', w: 30, val: 24, size: [40, 90], pow: 1.3, win: 0.6, col: ['#3c3c4c', '#8a8a9c'], fin: '#2e2e3a' },
-    gearfish: { name: '銅機關魚', spot: 'canal', w: 8, val: 110, size: [20, 30], pow: 1.6, win: 0.5, col: ['#c49a40', '#ecdca4'], fin: '#9a7428', rare: true }
+    gearfish: { name: '銅機關魚', spot: 'canal', w: 8, val: 110, size: [20, 30], pow: 1.6, win: 0.5, col: ['#c49a40', '#ecdca4'], fin: '#9a7428', rare: true },
+    sandloach: { name: '沙鰍', spot: 'oasis', w: 45, val: 10, size: [10, 22], pow: 0.8, win: 0.75, col: ['#c49a5c', '#f6e8c8'], fin: '#a87c44' },
+    moonfish: { name: '月牙魚', spot: 'oasis', w: 28, val: 22, size: [15, 32], pow: 1.15, win: 0.65, col: ['#8c9cc0', '#f2f4fc'], fin: '#d8b860' },
+    liuli: { name: '琉璃鯉', spot: 'oasis', w: 8, val: 110, size: [35, 70], pow: 1.75, win: 0.5, col: ['#189c9c', '#b8f0dc'], fin: '#2c6cc0', rare: true },
+    camelbell: { name: '舊駝鈴', spot: 'oasis', w: 19, val: 0, size: [9, 14], pow: 0.35, win: 0.9, col: ['#b07c3c', '#58a088'] }
   };
-  G.fishSpots = { pond: '雲來鎮池塘', river: '赤沙河', frost: '寒霜嶺的寒潭', canal: '千機城的水道' };
+  G.fishSpots = { pond: '雲來鎮池塘', river: '赤沙河', frost: '寒霜嶺的寒潭', canal: '千機城的水道', oasis: '胡楊驛的月牙湖' };
 
   // 小鎮用的：keep 先佔住不長樹的地方，grow 灑樹再換回草地，room 蓋一間室內（20×12，門口固定在 (10,10)）
   const keep = (m, L) => L.forEach(([x, y, w, h]) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if (m.g[j] && m.g[j][i] === '.') m.put(i, j, ','); });
@@ -523,7 +527,7 @@
 
     // ── 暖泉村（寒霜嶺往南）：三池溫泉在村子中間，路繞著池子一圈；熱水流成一條小溪往南，獵戶家躲在西邊的松林裡 ──
     hotspring: {
-      name: '暖泉村', theme: 'snow', town: true, roof: 'snow',
+      name: '暖泉村', theme: 'snow', town: true, fishSpot: 'frost', roof: 'snow',
       build() {
         const m = M(42, 30, '.').frame('E'), pools = [[15, 13], [21, 12], [18, 17]];
         house(m, 15, 4, 9, 3, 4); house(m, 4, 19, 6, 2, 2); house(m, 33, 13, 5, 2, 2);                      // 澡堂（最大，正對著溫泉）、獵戶家、雪妞家
@@ -571,7 +575,7 @@
 
     // ── 胡楊驛（蜃氣沙漠的東南，穿過岩壁的缺口）：西邊月牙形的湖抱著一間小屋，走木橋過去；東邊茶館、客棧連成一條市集街，街尾圍著駱駝 ──
     poplar: {
-      name: '胡楊驛', theme: 'desert', town: true, roof: 'mud',
+      name: '胡楊驛', theme: 'desert', town: true, roof: 'mud', fishSpot: 'oasis',
       build() {
         const m = M(46, 26, '.').frame('#'), trees = [[4, 15], [9, 16], [18, 15], [22, 11], [22, 20], [43, 14], [11, 22], [26, 22], [18, 4]];
         blob(m, '~', 13, 8.6, 9.6, 6.2, 1); blob(m, '.', 13, 5, 6.6, 5, 0);                                // 月牙湖

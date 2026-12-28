@@ -832,13 +832,13 @@
         if (baseFish().every(k => (f.book || {})[k]) && !f.goldHook) {
           f.goldHook = true; snd('great');
           say(['這一帶的魚你全都釣過一輪了！老夫佩服。', '這只「金魚鉤」送你。魚比較好上鉤，稀有的魚也更常出現，線也沒那麼容易斷。', '對了，聽說寒霜嶺的寒潭、千機城的水道也有魚，那裡的魚老夫可沒見過。']);
-        } else if (all && !f.fishMaster) { // 16 種全部釣到
+        } else if (all && !f.fishMaster) { // 全部釣到
           f.fishMaster = true; p.money += 200; snd('great');
           say([`${kinds.length} 種魚全都釣到了！老夫釣了一輩子，也沒見過這麼齊全的魚簍。`, '從今天起，你就是雲來鎮的「釣魚大師」了！這 200 兩是老夫的一點心意。', '領到了 200 兩！']);
         } else {
           const tips = ['赤沙河的赤鱗鯉力氣奇大，收線要有耐心，牠一掙扎就先放手。', '錦鯉很少見，常常要等上好一陣子才肯咬鉤。', '浮標輕輕抖一下只是魚在試探，別急著拉。', '聽說有人從池塘裡釣起過草鞋，哈哈。', '下雨天的魚特別愛咬鉤，稀有的魚也比較常露臉。聽說池塘裡有一種魚，只有下雨天才肯出來。',
             f.boss_palace ? '鯰魚大王一倒，赤沙河的魚都回來了。聽說最近有人看到長著金色鬍鬚的鯰魚……' : '赤沙河最近不太平靜，水底常有個大黑影把人家釣到的魚搶走。',
-            '寒霜嶺的寒潭、千機城的水道也有魚，那裡的魚老夫可沒見過。'];
+            '寒霜嶺的寒潭、千機城的水道也有魚，那裡的魚老夫可沒見過。', '聽駝隊的人說，沙漠裡也有一座湖，湖裡的魚會發光。沙漠裡釣魚？老夫還以為他曬昏頭了。'];
           say([`魚類圖鑑：${n}／${kinds.length} 種。按 {esc} 打開選單可以看圖鑑。`, tips[Math.floor(Math.random() * tips.length)]]);
         }
       };
@@ -3283,7 +3283,7 @@
   function endFishing(msg) { st.fishing = null; toast(msg, 2.2); snd('plop', 0.85); }
   // 有出現條件的魚：rain＝下雨的時候才有；boss_palace＝打倒鯰魚大王之後赤沙河才有
   const fishOk = F => !F.cond || (F.cond === 'rain' ? raining() : !!st.flags[F.cond]);
-  // 金魚鉤：雲來鎮池塘和赤沙河「平常就有」的魚（前 8 種）全部釣過；釣魚大師：16 種全部釣過
+  // 金魚鉤：雲來鎮池塘和赤沙河「平常就有」的魚（前 8 種）全部釣過；釣魚大師：每一種都釣過
   const baseFish = () => Object.keys(G.fish).filter(k => (G.fish[k].spot === 'pond' || G.fish[k].spot === 'river') && !G.fish[k].cond);
   function pickFish() {
     const spot = G.maps[st.map].fishSpot, gold = st.flags.goldHook, list = Object.keys(G.fish).filter(k => G.fish[k].spot === spot && fishOk(G.fish[k]));
@@ -4436,12 +4436,13 @@
       if (f.t > 0.4) text('{act} 繼續', 254, 179, { size: 8, align: 'right', color: '#c9c9d8' });
     }
   }
+  const bookPages = () => Math.ceil(Object.keys(G.fish).length / 8);
   function drawBook() {
     const book = st.flags.book || {}, kinds = Object.keys(G.fish), n = kinds.filter(k => book[k]).length;
     bx.fillStyle = 'rgba(8,6,20,0.85)'; bx.fillRect(0, 0, W, H);
     text(`釣魚圖鑑　${n}／${kinds.length}`, 160, 8, { size: 12, align: 'center', color: '#ffe066' });
     text('{act}／{esc} 返回', 312, 10, { size: 8, align: 'right', color: '#c9c9d8' });
-    const pg = st.bookPg || 0; text(`◀ ${pg + 1}／2 ▶`, 8, 10, { size: 8, color: '#c9c9d8' }); // 一頁 8 種，← → 換頁
+    const pg = st.bookPg || 0; text(`◀ ${pg + 1}／${bookPages()} ▶`, 8, 10, { size: 8, color: '#c9c9d8' }); // 一頁 8 種，← → 換頁
     kinds.slice(pg * 8, pg * 8 + 8).forEach((k, i) => {
       const F = G.fish[k], x = 10 + (i % 4) * 76, y = 28 + Math.floor(i / 4) * 76, cx = x + 36, got = !!book[k];
       box(x, y, 72, 72);
@@ -4450,7 +4451,7 @@
       const where = G.fishSpots[F.spot].replace('的', '') + (F.cond === 'rain' ? '（雨天）' : F.cond ? '（？）' : '');
       text(got ? `最大 ${book[k]} 公分` : where, cx, y + 56, { size: F.cond ? 7.5 : 8, align: 'center', color: '#c9c9d8' });
     });
-    const status = !st.flags.rod ? '還沒有釣竿：去找雲來鎮池塘邊的老漁翁' : st.flags.fishMaster ? '釣魚大師！16 種全部釣到了' : st.flags.goldHook ? (n >= kinds.length ? '全部釣到了！去找老漁翁看看' : '已持有「金魚鉤」') : pg === 0 ? '這一頁全部釣到後，去找老漁翁看看' : '這一頁的魚在更遠的地方，或要等時機';
+    const status = !st.flags.rod ? '還沒有釣竿：去找雲來鎮池塘邊的老漁翁' : st.flags.fishMaster ? (n >= kinds.length ? `釣魚大師！${kinds.length} 種全部釣到了` : '釣魚大師！聽說還有沒見過的魚') : pg > 0 && n < kinds.length && kinds.slice(pg * 8, pg * 8 + 8).every(k => book[k]) ? '這一頁的魚都釣到了！' : st.flags.goldHook ? (n >= kinds.length ? '全部釣到了！去找老漁翁看看' : '已持有「金魚鉤」') : pg === 0 ? '這一頁全部釣到後，去找老漁翁看看' : '這一頁的魚在更遠的地方，或要等時機';
     text(status, 160, 184, { size: 9, align: 'center', color: '#c9e8ff' });
   }
   function drawMini() {
@@ -4474,7 +4475,7 @@
     if (st.mode === 'play') faceNpcs(dt);
     if (st.cfgUI) return updateCfg();
     if (st.slots) return updateSlots();
-    if (st.book) { if (pressed.left || pressed.right) { st.bookPg = (st.bookPg || 0) ^ 1; snd('move'); } if (pressed.act || pressed.esc) { st.book = false; snd('back'); } return; }
+    if (st.book) { if (pressed.left || pressed.right) { const n = bookPages(); st.bookPg = ((st.bookPg || 0) + (pressed.left ? n - 1 : 1)) % n; snd('move'); } if (pressed.act || pressed.esc) { st.book = false; snd('back'); } return; }
     if (st.ebook) return updateEBook();
     if (st.mode === 'title') return updateTitle();
     if (st.mode === 'select') return updateSelect();
