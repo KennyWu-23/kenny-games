@@ -116,7 +116,9 @@ function chest() {
   const M = t => new THREE.MeshStandardMaterial({ map: t, roughness: .62, metalness: .12 }), dark = new THREE.MeshBasicMaterial({ color: 0x050302 });
   const o = new THREE.Group(), box = new THREE.Mesh(new THREE.BoxGeometry(1.25, .66, .82), [M(side), M(side), dark, dark, M(front), M(front)]); box.position.y = .33;
   const lid = new THREE.Group(), arc = new THREE.Mesh(new THREE.CylinderGeometry(.41, .41, 1.25, 14, 1, false, 0, Math.PI), [M(lidT), M(side), M(side)]);
-  arc.rotation.z = Math.PI / 2; arc.scale.x = .82; arc.position.z = .41; lid.add(arc); lid.position.set(0, .66, -.41);
+  arc.rotation.z = Math.PI / 2; arc.scale.x = .82; arc.position.z = .41; lid.add(arc);
+  const inT = paint(40, 40, (g, w, h) => { g.fillStyle = '#4a2f1f'; g.fillRect(0, 0, w, h); g.fillStyle = '#5d3d28'; for (let x = 2; x < w; x += 7) g.fillRect(x, 0, 4, h); brass(g, 0, 0, w, 3); brass(g, 0, h - 3, w, 3); }), inM = M(inT); inM.side = THREE.BackSide; const inn = new THREE.Mesh(new THREE.CylinderGeometry(.385, .385, 1.2, 14, 1, true, 0, Math.PI), inM); inn.rotation.z = Math.PI / 2; inn.scale.x = .82; inn.position.z = .41; lid.add(inn);   // 箱蓋打開後看得到的內側
+  lid.position.set(0, .66, -.41);
   o.add(box, lid); o.traverse(m => { if (m.isMesh) m.castShadow = m.receiveShadow = true; });
   o.position.set(CHEST[0], height(...CHEST) - .02, CHEST[1]); o.rotation.y = -.16; o.userData.lid = lid; return o;
 }
@@ -207,16 +209,16 @@ export function buildCave(scene, tx) {
   for (let i = 0; i < leafN;) { const x = -14 + L() * 24, z = -12 + L() * 18; if (polyDist(FLOOR, x, z) < .15) continue; o.position.set(x, height(x, z) + .025 + L() * .03, z); o.rotation.set(-Math.PI / 2 + (L() - .5) * .9, (L() - .5) * .7, L() * 6.3); o.scale.setScalar(.55 + L() * .6); o.updateMatrix(); leaf.setMatrixAt(i, o.matrix); leaf.setColorAt(i, pal[L() * pal.length | 0]); i++; }
   leaf.castShadow = leaf.receiveShadow = true; S.add(leaf);
 
-  let shake = 0;
+  let shake = 0, lid = 0;
   return {
-    air, chest: box, rattle() { shake = 1; },
+    air, chest: box, rattle() { shake = 1; }, open(k) { lid = k; },
     update(t, dt, px) {
       for (const m of [...shafts, ...mists, fire, dust]) m.material.uniforms.time.value = t;
       dust.material.uniforms.px.value = px;
       const f = .86 + .10 * noise(t * 7, 1) + .12 * noise(t * 2.3, 8); tl.intensity = 46 * f; tl.position.x = -7.4 + (noise(t * 5, 3) - .5) * .06; tl.position.y = 2.15 + (noise(t * 6, 5) - .5) * .06;
       sun.intensity = 1500 * (.94 + .06 * Math.sin(t * .4)); glows.forEach((l, i) => l.intensity = [5.2, 4, 3.6][i] * (.85 + .15 * Math.sin(t * .9 + i * 2)));
       sway.forEach((m, i) => m.rotation.z = Math.sin(t * .8 + i * 1.7) * .02);
-      shake = Math.max(0, shake - dt * .9); const j = shake > 0 ? Math.sin(t * 46) * shake : 0; box.rotation.z = j * .035; box.userData.lid.rotation.x = -Math.abs(Math.sin(t * 31)) * shake * .22;
+      shake = Math.max(0, shake - dt * .9); const j = shake > 0 ? Math.sin(t * 46) * shake : 0; box.rotation.z = j * .035; box.userData.lid.rotation.x = -lid * 1.75 - Math.abs(Math.sin(t * 31)) * shake * .22;
     },
   };
 }

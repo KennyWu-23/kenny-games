@@ -1,0 +1,38 @@
+# 對話頭像：ai-draw/sw 的底圖＋表情差分 → game/assets/face/名字_表情.webp（底框一起畫好，頭會高出框）
+# 用法：uv run --no-project --with pillow --with numpy --with scipy python tools/art/faces.py
+import os, sys
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter
+from scipy import ndimage as ndi
+SRC='C:/Users/user/ai-draw/sw/'; OUT='game/assets/face/'; Z=420
+# 名字：底圖、縮放、頭的中心 x、上緣留白、臉的範圍（只有這塊會換成表情差分，其他都用底圖，頭髮和衣服才不會跳）、表情（圖名，可以另外指定範圍）
+WHO={'doulun':('fdu_1101_0',.52,505,4,(300,300,690,585),{'stern':('fdu2_stern',(385,285,700,392)),'annoyed':'fdu2_annoyed','shout':'fdu2_shout'}),
+     'patia':('fpb_base',.53,440,2,(345,255,645,565),{e:'fpb_'+e for e in ('calm','grin','shock','shout','worry')})}
+def cut(im):                                            # 去掉洋紅底：取四邊的顏色，邊緣往內收一點免得留粉紅邊
+    a=np.asarray(im.convert('RGB')).astype(float); h,w=a.shape[:2]; yy,xx=np.mgrid[0:h,0:w]; e=np.zeros((h,w),bool); e[:14]=1; e[:int(h*.45),:14]=1; e[:int(h*.45),-14:]=1
+    X=np.stack([np.ones(e.sum()),xx[e]/w,yy[e]/h],1); bg=np.stack([np.ones(h*w),xx.ravel()/w,yy.ravel()/h],1)@np.linalg.lstsq(X,a[e],rcond=None)[0]; d=np.abs(a-bg.reshape(h,w,3)).sum(2)
+    r,g,b=a[...,0],a[...,1],a[...,2]; pink=(r-g>60)&(b-g>25)&(d<150); m=(d<62)|pink; l,n=ndi.label(m); keep=np.zeros(n+1,bool); keep[np.unique(np.concatenate([l[0],l[:int(h*.6),0],l[:int(h*.6),-1]]))]=1
+    for i,s in enumerate(ndi.find_objects(l),1): keep[i]|=(l[s]==i).sum()>260
+    keep[0]=0; fg=ndi.binary_erosion(~keep[l],iterations=2); return np.dstack([a,ndi.gaussian_filter(fg.astype(float),.8)*255]).clip(0,255).astype('uint8')
+def panel():
+    P=Image.new('RGBA',(Z*2,Z*2)); d=ImageDraw.Draw(P); d.rounded_rectangle((26,230,Z*2-26,Z*2-8),46,fill=(24,18,26,255)); g=np.asarray(P).copy().astype(float); y=np.linspace(0,1,Z*2)[:,None]; x=np.linspace(-1,1,Z*2)[None]; k=np.clip(1-(x**2+((y-.62)*2.2)**2),0,1)
+    for i,(lo,hi) in enumerate(((30,122),(24,92),(34,70))): g[...,i]=lo+(hi-lo)*k
+    return Image.fromarray(g.astype('uint8'))
+def main():
+    os.makedirs(OUT,exist_ok=True)
+    for name,(base,s,cx,top,box,ex) in WHO.items():
+        B=Image.open(SRC+base+'.png').convert('RGB'); todo=[('' if name=='doulun' else 'smile',None)]+[(e,e) for e in ex]
+        for lab,e in todo:
+            lab=lab or 'calm'; im=B
+            if e:
+                f,bx=(ex[e],box) if isinstance(ex[e],str) else ex[e]; f=SRC+f+'.png'
+                if not os.path.exists(f): print('還沒有',f); continue
+                m=Image.new('L',B.size); ImageDraw.Draw(m).ellipse(bx,fill=255); E=Image.open(f).convert('RGB')
+                if e=='shout' and name=='doulun':                     # 嘴角多畫了一顆直的怪牙，塗成嘴巴裡的暗色
+                    k=ImageDraw.Draw(E); k.polygon([(550,472),(565,474),(561,480),(558,494),(556,503),(551,503),(552,494),(549,482)],fill=(52,18,26))
+                im=Image.composite(E,B,m.filter(ImageFilter.GaussianBlur(16)))
+            c=Image.fromarray(cut(im)); k=s*2; c=c.resize((round(c.width*k),round(c.height*k)),Image.LANCZOS); fig=Image.new('RGBA',(Z*2,Z*2)); fig.paste(c,(round(Z-cx*k),top*2))
+            P=panel(); clip=Image.new('L',(Z*2,Z*2)); d=ImageDraw.Draw(clip); d.rounded_rectangle((32,236,Z*2-32,Z*2-14),40,fill=255); d.rectangle((60,0,Z*2-60,430),fill=255); a=np.asarray(fig).copy(); a[...,3]=np.minimum(a[...,3],np.asarray(clip)); P.alpha_composite(Image.fromarray(a))
+            rim=Image.new('RGBA',(Z*2,Z*2)); r=ImageDraw.Draw(rim); r.rounded_rectangle((26,230,Z*2-26,Z*2-8),46,outline=(122,90,52,255),width=9); r.rounded_rectangle((31,235,Z*2-31,Z*2-13),42,outline=(226,190,120,255),width=3); q=np.asarray(rim).copy(); body=(a[...,3]>40)&(np.arange(Z*2)[:,None]<520); q[body,3]=0; P.alpha_composite(Image.fromarray(q))
+            P.resize((Z,Z),Image.LANCZOS).save(OUT+f'{name}_{lab}.webp',quality=90,method=6); print(name,lab,os.path.getsize(OUT+f'{name}_{lab}.webp'))
+main()

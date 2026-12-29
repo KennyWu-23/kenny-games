@@ -1,0 +1,40 @@
+// 對話框：跟原作一樣，羊皮紙色的泡泡飄在說話的人頭上、左邊疊著大頭像；小聲說話和心裡的話用紫色泡泡。
+import * as THREE from 'three';
+import { FACES } from './faces.js';
+import { blip } from './audio.js';
+const $ = s => document.querySelector(s), v = new THREE.Vector3();
+export const stage = { cast: [] };                        // 台上的人：泡泡會盡量閃開他們的臉
+let cur = null; const PAUSE = { '，': .10, '、': .08, '。': .20, '！': .18, '？': .18, '…': .07, '—': .06 };
+
+export const talking = () => !!cur;
+// who：名字；actor：泡泡跟著誰；face：表情；mode：''（一般）、'think'（心裡的話）、'soft'（小聲說）
+export function say(actor, who, text, { face = 'calm', mode = '' } = {}) {
+  const box = $('#dlg'), pic = FACES[who]?.[face] || FACES[who]?.calm;
+  box.className = `${mode} ${pic ? 'pic' : ''}`; $('#dlg .face').src = pic || 'data:,'; $('#dlg .name').textContent = who + (mode === 'soft' ? '（小聲）' : '');
+  // 整句先排好版、沒打出來的字用透明的，換行才不會跳
+  const p = $('#dlg .text'); p.textContent = ''; const chars = [...text].map(c => { if (c === '\n') { p.append(document.createElement('br')); return null; } const s = document.createElement('i'); s.textContent = c; p.append(s); return s; });
+  return new Promise(done => { cur = { actor, chars, n: 0, wait: .05, done, age: 0 }; requestAnimationFrame(() => box.classList.add('on')); });
+}
+export function advance() {
+  if (!cur) return false;
+  if (cur.n < cur.chars.length) { if (cur.age < .12) return true; while (cur.n < cur.chars.length) cur.chars[cur.n++]?.classList.add('s'); $('#dlg').classList.add('end'); return true; }
+  const c = cur; cur = null; $('#dlg').classList.remove('on', 'end'); c.done(); return true;
+}
+export function dialogTick(dt, cam, fast) {
+  if (!cur) return; const c = cur; c.age += dt;
+  if (fast && c.age > .07) { advance(); if (cur === c) advance(); return; }
+  c.wait -= dt; while (c.wait <= 0 && c.n < c.chars.length) { const s = c.chars[c.n++]; s?.classList.add('s'); c.wait += .034 + (PAUSE[s?.textContent] || 0); if (s && c.n % 3 === 1) blip(); if (c.n === c.chars.length) $('#dlg').classList.add('end'); }
+  place(c.actor, cam);
+}
+function place(a, cam) {
+  const box = $('#dlg'), W = innerWidth, H = innerHeight, w = box.offsetWidth, h = box.offsetHeight; v.set(a.x, a.mesh.position.y + a.tall, a.z).project(cam);
+  const px = (v.x * .5 + .5) * W, py = (.5 - v.y * .5) * H, pic = box.classList.contains('pic') ? $('#dlg .face').offsetWidth * .62 : 0, m = 18;
+  const y = Math.min(H - h - 70, Math.max(m + (pic ? $('#dlg .face').offsetHeight - h : 0), py - h - 30));
+  const at = f => Math.min(W - w - m, Math.max(m + pic, px - w * f));
+  if (cur.f === undefined) {                                // 這句話開始時挑一個蓋到最少人臉的左右位置，之後不再變，免得跳來跳去
+    const s = w / 500, faces = stage.cast.filter(o => o !== a && o.mesh.visible).map(o => { v.set(o.x, o.mesh.position.y + o.tall * .8, o.z).project(cam); return [(v.x * .5 + .5) * W, (.5 - v.y * .5) * H]; });
+    const hit = f => { const l = at(f) - pic - 24 * s, r = at(f) + w + 24 * s, t = y - 24 * s, b = y + h + 24 * s; return faces.filter(([X, Y]) => X > l && X < r && Y > t && Y < b).length; };
+    cur.f = [.42, .16, .72, .06, .9].reduce((best, f) => hit(f) < hit(best) ? f : best);
+  }
+  const x = at(cur.f); box.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; const t = Math.min(w - 34, Math.max(34, px - x)); box.style.setProperty('--t', t.toFixed(1) + 'px');
+}
