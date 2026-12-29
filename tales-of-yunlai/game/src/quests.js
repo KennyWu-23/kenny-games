@@ -40,7 +40,7 @@
     { id: 'festival', t: 0, name: '六鄉燈會', who: '土地公', list: () => [['點亮的花燈', lamps(), 6]], tip: () => '六盞花燈都掛上了，到廣場找土地公。', pay: '大家的燈光' }
   ];
   const QI = {}; QUEST.forEach(q => { QI[q.id] = q; });
-  const start = id => { set(id, 1); K.snd('gather'); S().asNote = { s: `任務「${QI[id].name}」（{esc} 選單的「任務」可以看）`.replace('{esc}', 'Esc'), t: 4 }; };
+  const start = id => { set(id, 1); K.snd('gather'); S().asNote = { s: `任務「${QI[id].name}」（{esc} 選單的「任務」可以看）`, t: 4 }; };
   const finish = id => { set(id, 2); K.snd('great'); };
   // 點亮一盞花燈：舉起花燈 → 那個鎮的人說出一段很久以前的事 → 驛站通了
   function light(i, story, who) {

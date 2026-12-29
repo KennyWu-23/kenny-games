@@ -108,13 +108,14 @@
   // ── 設定（音樂、音效音量、畫面震動、按鍵）：存在瀏覽器裡，所有存檔共用 ──
   const ACTS = [['up', '上'], ['down', '下'], ['left', '左'], ['right', '右'], ['act', '攻擊／確定'], ['magic', '使用道具'], ['dash', '風火輪衝刺'],
     ['red', '喝紅葫蘆'], ['green', '喝藍葫蘆'], ['fish', '釣魚'], ['esc', '暫停選單'], ['bgm', '音樂開關']];
-  const DEF_KEYS = { up: 'KeyW', down: 'KeyS', left: 'KeyA', right: 'KeyD', act: 'KeyZ', magic: 'KeyX', dash: 'KeyC', red: 'KeyV', green: 'KeyB', fish: 'KeyF', esc: 'Escape', bgm: 'KeyM' };
+  const DEF_KEYS = { up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight', act: 'KeyZ', magic: 'KeyX', dash: 'KeyC', red: 'KeyV', green: 'KeyB', fish: 'KeyF', esc: 'KeyA', bgm: 'KeyM' };
+  const OLD_KEYS = { up: 'KeyW', down: 'KeyS', left: 'KeyA', right: 'KeyD', act: 'KeyZ', magic: 'KeyX', dash: 'KeyC', red: 'KeyV', green: 'KeyB', fish: 'KeyF', esc: 'Escape', bgm: 'KeyM' }; // 2026-12-29 以前的預設（WASD 移動、Esc 選單）：沒改過按鍵的人自動換成新的預設
   const FIXED = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', Enter: 'act', Escape: 'esc' }; // 固定不能改的鍵（改壞了也還有方向鍵、Enter、Esc 可以用）
   const EXTRA = { Space: 'act', KeyJ: 'act', KeyK: 'magic', KeyL: 'fish' }; // 預設的備用鍵；被指定給別的動作就讓出來
-  const CFG = { bgm: 10, sfx: 10, shake: true, autosave: true, keys: Object.assign({}, DEF_KEYS) };
+  const CFG = { bgm: 10, sfx: 10, shake: true, autosave: true, kv: 2, keys: Object.assign({}, DEF_KEYS) };
   try {
     const o = JSON.parse(localStorage.getItem('yunlai_cfg') || 'null');
-    if (o) { for (const k of ['bgm', 'sfx', 'lastBgm']) if (typeof o[k] === 'number') CFG[k] = Math.max(0, Math.min(10, Math.round(o[k]))); for (const k of ['shake', 'autosave']) if (typeof o[k] === 'boolean') CFG[k] = o[k]; if (o.keys) for (const [a] of ACTS) if (a in o.keys) CFG.keys[a] = o.keys[a] || null; }
+    if (o) { for (const k of ['bgm', 'sfx', 'lastBgm']) if (typeof o[k] === 'number') CFG[k] = Math.max(0, Math.min(10, Math.round(o[k]))); for (const k of ['shake', 'autosave']) if (typeof o[k] === 'boolean') CFG[k] = o[k]; if (o.keys && !(o.kv !== 2 && ACTS.every(([a]) => o.keys[a] === OLD_KEYS[a]))) for (const [a] of ACTS) if (a in o.keys) CFG.keys[a] = o.keys[a] || null; }
     else if (localStorage.getItem('yunlai_bgm') === '0') CFG.bgm = 0; // 舊版只有音樂開關
   } catch (e) { /* 不能讀設定就用預設值 */ }
   let KEY = {};
@@ -124,7 +125,7 @@
   const KNAME = { Space: '空白鍵', Escape: 'Esc', Enter: 'Enter', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', ShiftLeft: '左 Shift', ShiftRight: '右 Shift', ControlLeft: '左 Ctrl', ControlRight: '右 Ctrl',
     AltLeft: '左 Alt', AltRight: '右 Alt', Tab: 'Tab', Backspace: '退格鍵', CapsLock: 'Caps', Semicolon: ';', Quote: "'", Comma: ',', Period: '.', Slash: '/', Backslash: '\\', BracketLeft: '[', BracketRight: ']', Minus: '-', Equal: '=', Backquote: '`' };
   const keyName = c => !c ? '（未設定）' : KNAME[c] || c.replace(/^Key|^Digit/, '').replace(/^Numpad/, '數字 ');
-  const kn = a => keyName(CFG.keys[a]); // 某個動作現在用哪個鍵（提示文字用）
+  const kn = a => keyName(CFG.keys[a] || Object.keys(FIXED).find(c => FIXED[c] === a)); // 某個動作現在用哪個鍵（提示文字用）
   const keyfy = s => typeof s === 'string' && s.indexOf('{') >= 0 ? s.replace(/\{(\w+)\}/g, (m, a) => a in DEF_KEYS ? kn(a) : m) : s; // 文字裡的 {act}、{magic}… 換成現在的按鍵
   function bindKey(a, code) { // 把動作 a 改到 code；如果別的動作原本用這個鍵，兩個動作的按鍵互換
     const old = CFG.keys[a], b = ACTS.map(x => x[0]).find(x => x !== a && CFG.keys[x] === code);
@@ -4319,7 +4320,7 @@
       if (code === 'Escape') { k.msg = '取消了，按鍵沒有改。'; snd('back'); return; }
       if (FIXED[code]) { k.msg = '方向鍵、Enter、Esc 是固定的，不能指定。'; snd('no'); return; }
       const b = bindKey(a, code), bl = b && ACTS.find(x => x[0] === b)[1];
-      k.msg = b ? `「${label}」改成 ${keyName(code)}，「${bl}」換成 ${keyName(CFG.keys[b])}。` : `「${label}」改成 ${keyName(code)}。`; snd('ok');
+      k.msg = b ? `「${label}」改成 ${keyName(code)}，「${bl}」換成 ${kn(b)}。` : `「${label}」改成 ${keyName(code)}。`; snd('ok');
     };
   }
   function drawCfg() {
@@ -4393,7 +4394,7 @@
     else text('雲來奇譚', 160, 22, { size: 30, align: 'center', color: '#ffe066' });
     if (st.help) {
       box(40, 68, 240, 118);
-      [`方向鍵／${['up', 'left', 'down', 'right'].map(kn).join('')}：移動（可斜走）`, '{act}：攻擊、對話（按住集氣、放開旋轉斬）', '{magic}：使用上方中間框裡的道具（有的會耗法力）', '{dash}：風火輪衝刺（拿到風火輪之後）', '{red}／{green}：喝紅／藍葫蘆（體力／法力補滿）', '{bgm}：音樂開關　{fish}：釣魚（面向水邊）', '{esc}：暫停選單（道具、地圖、圖鑑、設定、儲存）', '手把：A 攻擊　B 道具　X 衝刺　Y 釣魚　LB／RB 紅／藍葫蘆'].forEach((s, i) => text(s, 50, 72 + i * 12, { size: i === 7 ? 8 : 10 }));
+      [`方向鍵${(m => m === '↑←↓→' ? '' : '／' + m)(['up', 'left', 'down', 'right'].map(kn).join(''))}：移動（可斜走）`, '{act}：攻擊、對話（按住集氣、放開旋轉斬）', '{magic}：使用上方中間框裡的道具（有的會耗法力）', '{dash}：風火輪衝刺（拿到風火輪之後）', '{red}／{green}：喝紅／藍葫蘆（體力／法力補滿）', '{bgm}：音樂開關　{fish}：釣魚（面向水邊）', '{esc}：暫停選單（道具、地圖、圖鑑、設定、儲存）', '手把：A 攻擊　B 道具　X 衝刺　Y 釣魚　LB／RB 紅／藍葫蘆'].forEach((s, i) => text(s, 50, 72 + i * 12, { size: i === 7 ? 8 : 10 }));
       text('按 {act} 返回　按鍵可以在「設定」裡改', 160, 172, { size: 9, align: 'center', color: '#c9c9d8' });
     } else {
       box(104, 90, 112, 84);
