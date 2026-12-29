@@ -56,9 +56,11 @@
   const MOUNT_FOES = [['tbird', 10, 8], ['tbird', 30, 19], ['tbird', 25, 4], ['guard', 9, 18], ['guard', 26, 11], ['guard', 13, 5], ['ballspark', 33, 15], ['ballspark', 13, 19], ['stormlet', 4, 14], ['twister', 6, 18], ['stormlet', 35, 19]];
   // 幽影沼澤的妖怪（一樣在建地圖時把格子清空；遊魂飄在毒沼上也沒關係）
   const SWAMP_FOES = [['frog', 5, 9], ['leech', 20, 8], ['frog', 27, 11], ['frog', 35, 16], ['mud', 6, 20], ['leech', 19, 22], ['mud', 36, 12], ['mud', 33, 27], ['shroom', 3, 5], ['shroom', 25, 9], ['shroom', 16, 4], ['shroom', 37, 17], ['ghost', 30, 17], ['leech', 11, 20]];
-  // 千機城的妖怪（一樣在建地圖時把格子清空）：木人、機關弩、滾輪（第 4 個值是滾的方向：h 左右、v 上下）
-  const MECH_FOES = [['puppet', 27, 11], ['puppet', 16, 17], ['puppet', 6, 17], ['puppet', 33, 20], ['puppet', 13, 20], ['xbow', 14, 7], ['xbow', 27, 22], ['marionette', 4, 10], ['marionette', 36, 17],
-    ['roller', 18, 11, 'h'], ['roller', 31, 13, 'v'], ['marionette', 11, 22], ['roller', 34, 26, 'v']];
+  // 千機城的妖怪（一樣在建地圖時把格子清空）：第 4 個是另外的設定（滾輪滾的方向 h 左右、v 上下；謎題用的 keep 打不壞，解開之後才跟一般的一樣）
+  //   東邊大街：銅哨兵守著，趁它敲鑼的時候從一根煙囪跑到下一根；北邊通道盡頭：把機關弩打得轉向，讓它往下射開關；池塘西岸：把木人的發條打得倒轉，讓它去踩重踩板
+  const MECH_FOES = [['gongman', 30, 13], ['xbow', 26, 2, { face: 2, hold: true, keep: 'sw_gearcity_26_10' }], ['puppet', 11, 20, { keep: 'pl_gearcity0', area: [9, 18, 15, 28] }],
+    ['puppet', 26, 17], ['puppet', 16, 17], ['puppet', 6, 17], ['puppet', 33, 20], ['xbow', 14, 7], ['xbow', 27, 22], ['marionette', 4, 10], ['marionette', 36, 20],
+    ['roller', 18, 11, { axis: 'h' }], ['roller', 34, 26, { axis: 'h' }], ['kitbot', 17, 8], ['kitbot', 32, 24]];
 
   // ── 魚種（釣魚系統）──
   // spot：在哪種水域出現（地圖的 fishSpot）；w：出現權重；val：賣價（0 = 賣不掉）；size：長度範圍（公分）
@@ -2161,7 +2163,7 @@
     })(),
 
     // ── 第 9 區：千機城（蜃氣沙漠往西，要帶著避毒珠走過毒水溝）── 一座到處是機關的老城：輸送帶、定時冒出來的地刺、轉個不停的刀輪閘
-    //   西北的機關樓大門由兩個開關控制：北邊輸送帶通道盡頭的開關（輸送帶太快走不上去，要踩風火輪衝上去）、南邊水池小島上的開關（伸縮棍隔著水打得到）
+    //   西北的機關樓大門由兩個開關控制：北邊的開關關在射擊溝底（踩風火輪衝上輸送帶，把盡頭的機關弩打得轉向，讓它往下射）、南邊的開關在池塘小島的牆凹裡（木人踩住西岸的重踩板，橋才會升起來）
     gearcity: {
       name: '千機城', theme: 'mech', fishSpot: 'canal',
       build() {
@@ -2169,29 +2171,34 @@
         m.scatter('$', 12, 1901, 1, 1, 38, 28).scatter('x', 5, 1902, 1, 1, 38, 28).scatter('|', 5, 1903, 1, 1, 38, 28);
         m.rect(12, 14, 28, 2, '_').rect(8, 7, 2, 9, '_').rect(8, 14, 5, 2, '_');                            // 東邊城門往西的大路、往北到機關樓的路
         m.rect(2, 1, 15, 6, '#').put(8, 6, '#').put(9, 6, '#').put(4, 3, '|').put(13, 3, '|').put(8, 2, '|'); // 西北：機關樓（大門平常關著，屋頂上幾根煙囪）
-        m.rect(20, 1, 2, 12, '#').rect(24, 1, 2, 12, '#').rect(22, 1, 2, 3, '.').rect(22, 4, 2, 9, '}');      // 北邊：往下送的輸送帶通道，盡頭是開關①
-        m.rect(16, 20, 10, 8, '~').rect(19, 23, 3, 2, '.');                                                // 南邊：水池中間的小島（開關②）
+        m.rect(20, 1, 2, 12, '#').rect(24, 1, 5, 12, '#').rect(22, 1, 6, 3, '.').rect(22, 4, 2, 9, '}').rect(26, 4, 1, 6, '~'); // 北邊：往下送的輸送帶通道，盡頭的小房間有一把機關弩；弩的正下方是一條射擊溝，開關①在溝底
+        m.rect(9, 18, 7, 11, '.').rect(16, 20, 10, 9, '~').rect(19, 22, 3, 4, '.').rect(19, 22, 3, 1, '#').put(19, 23, '#').put(21, 23, '#'); // 南邊：池塘中間的小島，開關②三面有牆，只能從下面打；西岸空地上有重踩板
+        m.rect(30, 12, 9, 6, '.').rect(30, 12, 9, 1, '#').rect(30, 17, 9, 1, '#').rect(30, 14, 9, 2, '_').put(36, 14, '|').put(34, 15, '|').put(32, 14, '|'); // 東邊大街：兩邊是牆，中間三根煙囪可以躲
         m.rect(29, 2, 9, 8, '#').rect(30, 3, 7, 6, '.').put(33, 9, '%').put(34, 9, '%');                    // 東北：刀輪閘關住的小院子
         m.rect(2, 20, 9, 8, '.');                                                                          // 西南：地刺圍住的寶箱
         m.rect(13, 9, 2, 3, '>').rect(28, 18, 2, 3, '<');                                                   // 路邊兩小段輸送帶
-        m.put(22, 1, 'j').put(20, 23, 'j');
+        m.put(26, 10, 'j').put(20, 23, 'j');
         m.rect(28, 21, 2, 9, '_').rect(27, 26, 1, 2, '.');                                                     // 往南到銅鈴坊的路
         for (const [, x, y] of MECH_FOES) m.put(x, y, '.');
-        for (const [x, y] of [[36, 12], [11, 12], [21, 13], [17, 18], [32, 11], [7, 19]]) m.put(x, y, '.');  // 路口和告示牌：這幾格不長東西
+        for (const [x, y] of [[38, 13], [11, 12], [21, 13], [17, 18], [32, 11], [7, 19], [28, 12], [29, 12], [29, 13]]) m.put(x, y, '.');  // 路口和告示牌：這幾格不長東西
         return m;
       },
       switches: [
-        { x: 22, y: 1, need: [[20, 23]], set: [[8, 6, 'u'], [9, 6, 'u']], msg: '轟隆隆……機關樓的大門打開了！', wait: '喀啦一聲，機關轉了一下……好像還差另一個開關。' },
-        { x: 20, y: 23, need: [[22, 1]], set: [[8, 6, 'u'], [9, 6, 'u']], msg: '轟隆隆……機關樓的大門打開了！', wait: '喀啦一聲，機關轉了一下……好像還差另一個開關。' }
+        { x: 26, y: 10, need: [[20, 23]], set: [[8, 6, 'u'], [9, 6, 'u']], msg: '轟隆隆……機關樓的大門打開了！', wait: '喀啦一聲，機關轉了一下……好像還差另一個開關。' },
+        { x: 20, y: 23, need: [[26, 10]], set: [[8, 6, 'u'], [9, 6, 'u']], msg: '轟隆隆……機關樓的大門打開了！', wait: '喀啦一聲，機關轉了一下……好像還差另一個開關。' }
       ],
+      plates: [{ need: [[13, 24]], set: [[16, 24, '='], [17, 24, '='], [18, 24, '=']], msg: '嘩啦一聲，水裡升起了一座橋！', hint: '橋升起來了……可是一離開踩板就會沉下去。' }],
+      // 舊存檔：開關換過位置，打過的、進過機關樓的都算解開
+      fix(f) { const P = 'sw_gearcity_'; if (f[P + '22_1'] || f.boss_gearworks) f[P + '26_10'] = true; if (f.boss_gearworks) f[P + '20_23'] = true; if (f[P + '20_23']) f.pl_gearcity0 = true; },
       ents: [
-        { type: 'sign', x: 36, y: 12, text: ['【千機城】', '從前住著一群能工巧匠的城，現在只剩滿城的機關還在自己動。'] },
+        { type: 'plate', x: 13, y: 24, heavy: true },
+        { type: 'sign', x: 38, y: 13, text: ['【千機城】', '從前住著一群能工巧匠的城，現在只剩滿城的機關還在自己動。'] },
         { type: 'sign', x: 11, y: 12, text: ['【機關樓】', '大門由兩個開關控制，兩個都打開才進得去。'] },
         { type: 'sign', x: 27, y: 26, text: ['【往南：銅鈴坊】', '修東西、打東西，找銅鈴坊。', '（底下刻著一行小字：城裡的機關不是我們關不掉，是牠不讓我們靠近。）'] },
-        ...MECH_FOES.map(([type, x, y, axis]) => ({ type, x, y, axis })),
+        ...MECH_FOES.map(([type, x, y, o]) => Object.assign({ type, x, y }, o)),
         ...[[31, 7], [23, 1], [21, 24]].map(([x, y], i) => ({ type: 'qpick', k: 'qcog', id: 'g_cog' + i, x, y, q: 'lampBell', when: on('lampBell') })), // 三個齒輪
         ...[[4, 23], [5, 23], [6, 23], [4, 25], [6, 25], [4, 27], [5, 27], [6, 27], [3, 24], [7, 24], [3, 26], [7, 26]].map(([x, y], i) => ({ type: 'trap', x, y, per: 2.2, off: (i % 4) * 0.55 })),
-        ...[[14, 14], [16, 15], [18, 14], [27, 15], [29, 14]].map(([x, y], i) => ({ type: 'trap', x, y, per: 2.6, off: i * 0.5 })),
+        ...[[14, 14], [16, 15], [18, 14], [24, 15], [26, 14]].map(([x, y], i) => ({ type: 'trap', x, y, per: 2.6, off: i * 0.5 })),
         { type: 'chest', id: 'c_gear_gold', item: 'money', amount: 100, x: 5, y: 26 },
         { type: 'chest', id: 'c_gear_heart', item: 'peachbit', x: 33, y: 5 }
       ],
@@ -2232,13 +2239,13 @@
             'w.ww..........ww.w',
             'w.ww..........ww.w',
             'wwwwwww....wwwwwww'],
-          '1,1': [ // B 木人房：往東的紅色閘門（左環轉過才開）通到頂層樓梯口
+          '1,1': [ // B 木人房：往東的紅色閘門（左環轉過才開）通到頂層樓梯口；銅哨兵守在門邊，中間兩根柱子可以躲
             'wwwwwwwwwwwwwwwwww',
             'w................w',
             'w..w....ww....w..w',
             'w................w',
-            '..................',
-            '..................',
+            '......w...........',
+            '...........w......',
             'w................w',
             'w..w....ww....w..w',
             'wwwwwwwwwwwwwwwwww'],
@@ -2392,9 +2399,9 @@
         // L 輸送帶房
         R(1, 3, 9, 3, { type: 'roller', axis: 'h' }), R(1, 3, 9, 10, { type: 'roller', axis: 'h' }), R(1, 3, 8, 5, { type: 'puppet' }), R(1, 3, 12, 8, { type: 'puppet' }),
         R(1, 3, 4, 5, { type: 'xbow' }), R(1, 3, 15, 8, { type: 'xbow' }), // 弩箭會橫過輸送帶
-        // K 弩手房：清房拿小鑰匙①（兩波）
-        R(0, 3, 3, 3, { type: 'xbow' }), R(0, 3, 3, 9, { type: 'xbow' }), R(0, 3, 12, 4, { type: 'puppet' }), R(0, 3, 7, 8, { type: 'marionette' }),
-        R(0, 3, 6, 3, { type: 'puppet', wave: 2 }), R(0, 3, 6, 9, { type: 'puppet', wave: 2 }), R(0, 3, 13, 3, { type: 'xbow', wave: 2 }),
+        // K 弩手房：清房拿小鑰匙①（兩波）。四角的鋼弩刀棍打不太動，要把它們打得轉向、互相射
+        R(0, 3, 3, 3, { type: 'xbow', steel: true, face: 0 }), R(0, 3, 16, 3, { type: 'xbow', steel: true, face: 0 }), R(0, 3, 12, 7, { type: 'roller', axis: 'h' }), R(0, 3, 7, 6, { type: 'puppet' }),
+        R(0, 3, 3, 9, { type: 'xbow', steel: true, face: 1, wave: 2 }), R(0, 3, 16, 9, { type: 'xbow', steel: true, face: 1, wave: 2 }), R(0, 3, 8, 4, { type: 'kitbot', wave: 2 }), R(0, 3, 12, 6, { type: 'roller', axis: 'h', wave: 2 }),
         R(0, 3, 10, 9, { type: 'chest', id: 'c_gw_k1', item: 'key', clear: true }),
         // F 刀輪閘迴廊
         R(0, 2, 8, 5, { type: 'trap', per: 2.4, off: 0 }), R(0, 2, 11, 7, { type: 'trap', per: 2.4, off: 1.2 }), R(0, 2, 11, 3, { type: 'pot' }),
@@ -2402,30 +2409,30 @@
         R(0, 1, 10, 6, { type: 'roller', axis: 'h' }), R(0, 1, 5, 5, { type: 'roller', axis: 'v' }), R(0, 1, 14, 8, { type: 'puppet' }), R(0, 1, 13, 3, { type: 'xbow' }),
         R(0, 1, 16, 3, { type: 'trap', per: 2.4, off: 0 }), R(0, 1, 17, 4, { type: 'trap', per: 2.4, off: 1.2 }), // 地圖前面的兩塊地刺輪流冒
         // B 木人房
-        R(1, 1, 5, 4, { type: 'puppet' }), R(1, 1, 14, 4, { type: 'puppet' }), R(1, 1, 5, 9, { type: 'puppet' }), R(1, 1, 14, 9, { type: 'puppet' }), R(1, 1, 10, 6, { type: 'marionette' }),
-        R(1, 1, 7, 6, { type: 'trap', per: 2.4, off: 0 }), R(1, 1, 7, 7, { type: 'trap', per: 2.4, off: 1.2 }), R(1, 1, 12, 6, { type: 'trap', per: 2.4, off: 1.2 }), R(1, 1, 12, 7, { type: 'trap', per: 2.4, off: 0 }),
+        R(1, 1, 5, 4, { type: 'puppet' }), R(1, 1, 14, 4, { type: 'puppet' }), R(1, 1, 5, 9, { type: 'puppet' }), R(1, 1, 14, 9, { type: 'puppet' }), R(1, 1, 16, 6, { type: 'gongman' }),
+        R(1, 1, 4, 6, { type: 'trap', per: 2.4, off: 0 }), R(1, 1, 4, 7, { type: 'trap', per: 2.4, off: 1.2 }),
         // C 頂層樓梯口：清房（兩波）後往南的柵門打開（回中樞的捷徑）
         R(2, 1, 3, 3, { type: 'xbow' }), R(2, 1, 16, 3, { type: 'xbow' }), R(2, 1, 10, 8, { type: 'puppet' }), R(2, 1, 10, 4, { type: 'marionette' }),
-        R(2, 1, 6, 8, { type: 'puppet', wave: 2 }), R(2, 1, 13, 8, { type: 'puppet', wave: 2 }), R(2, 1, 9, 3, { type: 'roller', axis: 'h', wave: 2 }),
+        R(2, 1, 6, 8, { type: 'kitbot', wave: 2 }), R(2, 1, 13, 8, { type: 'puppet', wave: 2 }), R(2, 1, 9, 3, { type: 'roller', axis: 'h', wave: 2 }),
         // D 傀儡房：清房（兩波）拿大鑰匙
-        R(3, 1, 6, 4, { type: 'puppet' }), R(3, 1, 14, 4, { type: 'puppet' }), R(3, 1, 13, 8, { type: 'marionette' }), R(3, 1, 3, 9, { type: 'xbow' }),
-        R(3, 1, 9, 3, { type: 'roller', axis: 'h', wave: 2 }), R(3, 1, 9, 9, { type: 'roller', axis: 'h', wave: 2 }), R(3, 1, 5, 6, { type: 'puppet', wave: 2 }), R(3, 1, 14, 7, { type: 'marionette', wave: 2 }), R(3, 1, 16, 3, { type: 'xbow', wave: 2 }), R(3, 1, 12, 5, { type: 'puppet', wave: 2 }),
+        R(3, 1, 6, 4, { type: 'kitbot' }), R(3, 1, 14, 4, { type: 'puppet' }), R(3, 1, 13, 8, { type: 'marionette' }), R(3, 1, 3, 9, { type: 'xbow' }),
+        R(3, 1, 9, 3, { type: 'roller', axis: 'h', wave: 2 }), R(3, 1, 9, 9, { type: 'roller', axis: 'h', wave: 2 }), R(3, 1, 5, 6, { type: 'marionette', wave: 2 }), R(3, 1, 14, 7, { type: 'marionette', wave: 2 }), R(3, 1, 12, 7, { type: 'kitbot', wave: 2 }),
         R(3, 1, 10, 6, { type: 'chest', id: 'c_gw_bk', item: 'bigkey', clear: true }),
         // E 開關房：羅盤（DUN_ITEMS）在西北角的小凹洞裡
-        R(4, 1, 5, 6, { type: 'puppet' }), R(4, 1, 8, 3, { type: 'xbow' }), R(4, 1, 10, 4, { type: 'puppet' }), R(4, 1, 8, 6, { type: 'marionette' }), R(4, 1, 3, 9, { type: 'xbow' }), R(4, 1, 7, 9, { type: 'trap', per: 2.4, off: 0 }), R(4, 1, 10, 7, { type: 'trap', per: 2.4, off: 1.2 }),
+        R(4, 1, 5, 6, { type: 'puppet' }), R(4, 1, 8, 3, { type: 'xbow' }), R(4, 1, 10, 4, { type: 'kitbot' }), R(4, 1, 8, 6, { type: 'marionette' }), R(4, 1, 3, 9, { type: 'xbow' }), R(4, 1, 7, 9, { type: 'trap', per: 2.4, off: 0 }), R(4, 1, 10, 7, { type: 'trap', per: 2.4, off: 1.2 }),
         // G 左軸、I 右軸（大搖桿兩邊各一個上下滾的滾輪）、H 中樞
         R(1, 2, 7, 5, { type: 'roller', axis: 'v' }), R(1, 2, 12, 7, { type: 'roller', axis: 'v' }), R(3, 2, 7, 5, { type: 'roller', axis: 'v' }), R(3, 2, 12, 7, { type: 'roller', axis: 'v' }),
         R(2, 2, 3, 9, { type: 'pot' }), R(2, 2, 16, 9, { type: 'pot' }),
         // J 逆向輸送帶：西邊小室有小鑰匙②
         R(4, 2, 3, 6, { type: 'chest', id: 'c_gw_k2', item: 'key' }),
-        R(4, 2, 16, 4, { type: 'xbow' }), R(4, 2, 14, 7, { type: 'puppet' }), R(4, 2, 5, 8, { type: 'marionette' }), R(4, 2, 5, 4, { type: 'puppet' }),
+        R(4, 2, 16, 4, { type: 'xbow' }), R(4, 2, 14, 7, { type: 'puppet' }), R(4, 2, 5, 8, { type: 'marionette' }), R(4, 2, 5, 4, { type: 'kitbot' }),
         R(4, 2, 7, 6, { type: 'trap', per: 2.4, off: 0 }), R(4, 2, 7, 7, { type: 'trap', per: 2.4, off: 1.2 }),
         // N 滾輪房
-        R(3, 3, 9, 3, { type: 'roller', axis: 'h' }), R(3, 3, 12, 8, { type: 'roller', axis: 'h' }), R(3, 3, 6, 6, { type: 'roller', axis: 'v' }), R(3, 3, 15, 6, { type: 'puppet' }), R(3, 3, 17, 3, { type: 'xbow' }),
+        R(3, 3, 9, 3, { type: 'roller', axis: 'h' }), R(3, 3, 12, 8, { type: 'roller', axis: 'h' }), R(3, 3, 6, 6, { type: 'roller', axis: 'v' }), R(3, 3, 15, 6, { type: 'kitbot' }), R(3, 3, 17, 3, { type: 'xbow' }),
         R(3, 3, 13, 6, { type: 'trap', per: 2.4, off: 0 }), R(3, 3, 13, 7, { type: 'trap', per: 2.4, off: 1.2 }),
         // O 寶物房：清房（兩波）拿乾坤圈
         R(4, 3, 5, 4, { type: 'puppet' }), R(4, 3, 16, 9, { type: 'puppet' }), R(4, 3, 13, 6, { type: 'marionette' }), R(4, 3, 7, 6, { type: 'roller', axis: 'v' }),
-        R(4, 3, 16, 3, { type: 'xbow', wave: 2 }), R(4, 3, 3, 9, { type: 'xbow', wave: 2 }), R(4, 3, 10, 4, { type: 'puppet', wave: 2 }), R(4, 3, 14, 6, { type: 'puppet', wave: 2 }),
+        R(4, 3, 16, 3, { type: 'xbow', wave: 2 }), R(4, 3, 3, 9, { type: 'xbow', wave: 2 }), R(4, 3, 10, 4, { type: 'kitbot', wave: 2 }), R(4, 3, 14, 6, { type: 'puppet', wave: 2 }),
         R(4, 3, 10, 6, { type: 'chest', id: 'c_gw_ring', item: 'ring', clear: true }),
         // P 魔王房：木甲將軍；打倒後掉蟠桃，出現寶箱（筋斗雲）。地上六塊地刺機關由魔王啟動；四個藍罐可以補法力
         R(2, 0, 10, 5, { type: 'boss', kind: 'mecha', name: '木甲將軍' }),

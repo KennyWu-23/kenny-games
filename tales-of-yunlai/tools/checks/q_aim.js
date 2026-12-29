@@ -1,6 +1,6 @@
 // q_aim.js：每一種機關都用對應的道具，從偏高／正中／偏低（上下射時是偏左／正中／偏右）打打看，看有沒有反應。泉眼、毒瘴、毒菇在 q_spring.js
 const T=16,DV=[[0,1],[0,-1],[-1,0],[1,0]],NM=['往下','往上','往左','往右'],SH=c=>{const t=G.tiles&&G.tiles[c];return !c||(t?t.shot:'wW#'.includes(c))};
-const LIST=[['desert','A','fan'],['sandcity','@','fan'],['lavacave','l','water'],['palace','4','water'],['lavacave','z','fire'],['frost','I','fire'],['icepalace','8','ring'],['palace','j','ring'],['valley','j','pole'],['gearcity','j','ring'],['gearworks','%','ring'],['gearworks','`','ring'],['sandcity','U','fire']];
+const LIST=[['desert','A','fan'],['sandcity','@','fan'],['lavacave','l','water'],['palace','4','water'],['lavacave','z','fire'],['frost','I','fire'],['icepalace','8','ring'],['palace','j','ring'],['valley','j','pole'],['gearworks','j','ring'],['gearworks','%','ring'],['gearworks','`','ring'],['sandcity','U','fire']];
 for(const[m,c,it]of LIST){D.loadMap(m,3,3,0);await W(60);const C=[];for(let y=1;y<st.grid.length-1;y++)for(let x=1;x<st.grid[0].length-1;x++)if(st.grid[y][x]===c&&!(c==='8'&&x===47))C.push([x,y]);
  const p=st.p;if(!p.items.includes(it))p.items.push(it);const seen={};
  for(const[tx,ty]of C)for(const d of[2,3,1,0]){if(seen[d])continue;const spot=o=>{for(const k of[20,24,28,34,40,48]){const x=d>1?tx*T+8-DV[d][0]*k:tx*T+8+o,y=d>1?ty*T+12+o:ty*T+10-DV[d][1]*k;if(!D.canStand(x,y)||st.grid[Math.floor(y/T)][Math.floor(x/T)]==='l')continue; // 不站在熔岩上

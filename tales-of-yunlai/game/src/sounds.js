@@ -211,6 +211,8 @@
       ratchet(k, R) { const x = buf(0.42); for (let i = 0; i < 7; i++) tap(x, i * 0.042, [[1150 + i * 70, 0.5, 0.008], [2300 + i * 90, 0.35, 0.006], [560, 0.3, 0.012]], 0.7 + i * 0.05, 0, 0, R); return room(x, 0.3); },
       // 黏答答：噗滋
       squish(k, R) { const x = buf(0.36), w = [1, 1.15][k]; drop(x, 0, 480 * w, 170 * w, 0.05, 0.8, 0.04); drop(x, 0.05, 260 * w, 520 * w, 0.03, 0.6); air(x, 0, 0.2, env([[0, 700], [0.08, 1900 * w], [0.2, 800]]), env([[0, 0], [0.03, 1], [0.2, 0]]), 0.5, 0.8, R); return room(x, 0.3); },
+      // 銅哨兵的小銅鑼：噹——
+      gong(k, R) { const x = buf(1.2); snap(x, 0, 0.006, 500, 4200, 0.5, R); tap(x, 0, [[392, 0.8, 0.26], [399, 0.5, 0.3], [617, 0.5, 0.2], [905, 0.34, 0.13], [1390, 0.2, 0.07], [2080, 0.1, 0.04]], 1, 0.035, 0.05, R); return room(x, 0.5); },
       // 敲昏：空空的一聲，晃兩下
       bonk(k, R) { const x = buf(0.6); tap(x, 0, [[420, 1, 0.05], [1010, 0.35, 0.022]], 1, 0.1, 0.01, R); const s = Math.floor(0.06 * SR); let ph = 0; for (let i = s; i < x.length; i++) { const t = (i - s) / SR; ph += (560 + 130 * Math.sin(t * 38)) / SR; x[i] += Math.sin(TAU * ph) * 0.3 * Math.exp(-t / 0.13) * sm(t / 0.02); } return room(x, 0.35); },
       // 妖怪撲過來：短短的「唰」
@@ -316,7 +318,7 @@
       land: [1, -26], jump: [1, -26], cloud: [1, -23, 1], warp: [1, -22, 1], dash: [1, -22], slide: [1, -30], fallDown: [1, -24], put: [1, -26], boom: [2, -16], pole: [1, -26], tap: [1, -27], shotWater: [2, -23],
       shotFire: [2, -22], shotIce: [2, -24], pure: [1, -23], gust: [1, -22], gale: [1, -20], cloak: [1, -26], ring: [1, -24], mirror: [1, -24, 1], lamp: [1, -22, 1], magic: [1, -24], vanish: [1, -25], zap: [2, -22],
       thunder: [1, -16], burn: [1, -21], steam: [1, -24], freeze: [1, -24], icebreak: [1, -21], iceTick: [3, -33], splash: [2, -23], plop: [1, -27], bubble: [2, -26], drip: [3, -31], sand: [2, -23], shotSand: [1, -25],
-      puff: [2, -28], spore: [1, -24], poison: [1, -28], crystal: [1, -23, 1], string: [1, -26], clatter: [1, -23], clack: [2, -26], ratchet: [1, -29], squish: [2, -26], bonk: [1, -23], lunge: [3, -26], swipe: [2, -23],
+      puff: [2, -28], spore: [1, -24], poison: [1, -28], crystal: [1, -23, 1], string: [1, -26], clatter: [1, -23], clack: [2, -26], ratchet: [1, -29], squish: [2, -26], bonk: [1, -23], gong: [1, -23], lunge: [3, -26], swipe: [2, -23],
       arrow: [2, -26], pop: [2, -28], spit: [1, -26], ghost: [1, -26], ghostShot: [1, -26], buzz: [1, -28], hop: [2, -32], moan: [1, -25], ray: [1, -24], spike: [2, -24], spikeIce: [1, -24], spikes: [1, -31], growl: [2, -24],
       howl: [1, -22], roar: [1, -19], caw: [1, -22], hiss: [1, -22], croak: [2, -23], inhale: [1, -24], lash: [1, -23], gulp: [1, -22], swoop: [1, -22], shotLeaf: [2, -24], bamboo: [2, -24], rumble: [1, -22], drums: [1, -19, 1],
       drum3: [1, -18, 1], drumHit: [1, -19], bossIn: [1, -17, 1], rage: [1, -17, 1], bossFall: [1, -18], wake: [1, -24], stomp: [2, -19], spin: [1, -22], launch: [1, -20], gather: [1, -21], omen: [1, -22, 1], bossDown: [1, -16, 1],

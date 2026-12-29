@@ -129,7 +129,9 @@
   // 打得到某一格：旁邊站得到；有伸縮棍可以隔 5 格、乾坤圈 6 格（同一排或同一列）
   const near = (m, x, y, r) => { for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) if (Math.abs(dx) + Math.abs(dy) <= r && S(m, x + dx, y + dy)) return true; return false; };
   const line = (m, x, y, r) => { for (let k = 1; k <= r; k++) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (S(m, x + dx * k, y + dy * k)) return true; return false; };
-  const hit = (m, x, y) => near(m, x, y, 1) || (has('pole') && line(m, x, y, 5)) || (has('ring') && line(m, x, y, 6));
+  // 機關弩：走得到弩旁邊，就能把它打得轉向，射開同一排、中間沒東西擋的開關
+  const bolted = (m, x, y) => M[m].ents.some(e => { if (e.type !== 'xbow' || (e.x !== x && e.y !== y) || !near(m, e.x, e.y, 1)) return false; const n = Math.abs(x - e.x) + Math.abs(y - e.y), dx = Math.sign(x - e.x), dy = Math.sign(y - e.y); for (let k = 1; k < n; k++) if ((T[at(m, e.x + dx * k, e.y + dy * k)] || { shot: 1 }).shot) return false; return true; });
+  const hit = (m, x, y) => near(m, x, y, 1) || bolted(m, x, y) || (has('pole') && line(m, x, y, 5)) || (has('ring') && line(m, x, y, 6));
   const lightable = (m, x, y) => (has('fire') && (near(m, x, y, 1) || line(m, x, y, 7))) || (has('lamp') && near(m, x, y, 3));
   const stormy = (m, x, y) => { const d = M[m]; return !!((d.storm && y <= d.storm.y1) || (d.storms && d.storms.includes(Math.floor(x / RW) + ',' + Math.floor(y / RH)))); };
   const chargeable = (m, x, y) => near(m, x, y, 2) && (has('flag') || stormy(m, x, y));
