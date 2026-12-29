@@ -5,10 +5,10 @@ Thumbs.db
 *.log
 .env
 *.mp4
-tales-of-yunlai/tools/shots/
+wonders-of-yunlai/tools/shots/
 sealwing/tools/shots/
 reference/
-tales-of-yunlai/tools/logo/fonts/
-tales-of-yunlai/tools/logo/out/*
-!tales-of-yunlai/tools/logo/out/02.png
+wonders-of-yunlai/tools/logo/fonts/
+wonders-of-yunlai/tools/logo/out/*
+!wonders-of-yunlai/tools/logo/out/02.png
 __pycache__/

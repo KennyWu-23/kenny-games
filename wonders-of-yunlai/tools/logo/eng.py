@@ -77,5 +77,5 @@ class L:
         s.flat(s.rect(x-2,y-2,x+w+2,y+h+2,4),LINE); s.flat(s.rect(x,y,x+w,y+h,3),c); n=len(txt); sz=sz or min(w,h/n)*.82
         for i,ch in enumerate(txt): s.flat(s.glyph(ch,font,sz,x+w/2,y+h*(i+.5)/n),'#fff2dc')
     def save(s,n): Image.fromarray(np.dstack([s.p.clip(0,255),s.a*255]).round().astype(np.uint8),'RGBA').save(f'out/{n}.png')
-T='雲來奇譚'
+T='雲來奇談'
 WU=('heroes-09fe5f4d94',32); LO=('heroes-82d0c191b3',32); WUUP=('heroes-527fa7c9d6',16); LOUP=('heroes-b071163c92',16); WUA=('heroes-e3c890a858',20); LOA=('heroes-fcc29f1349',20)

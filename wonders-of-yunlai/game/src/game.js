@@ -3223,7 +3223,7 @@
   }
   function endLines() {
     const p = st.p, peach = Math.max(0, (p.maxHp - 8) / 2), beat = BOSSES.filter(([f]) => st.flags[f]).length, fish = Object.keys(st.flags.book || {}).length;
-    return ['雲來奇譚', '', `${HERO[p.hero].name}打倒了幻天魔君，`, '雲來鎮一帶的妖怪作亂，終於平息了。', '', '九片碎片合成的鎮雲珠，', '又回到了廣場的供台上。', '', '土地公笑著說：', '「天上的雲散了，大家又能安心過日子了。」', '', '── 冒險紀錄 ──', `打倒的魔王　${beat}／10`, `鎮雲珠碎片　${shardCount()}／9`, `蟠桃　${peach} 顆`, `魚類圖鑑　${fish}／${Object.keys(G.fish).length} 種`, `銀兩　${p.money} 兩`, '', ...G.quests.endLines(), '', '全劇終', '', '感謝遊玩！'];
+    return ['雲來奇談', '', `${HERO[p.hero].name}打倒了幻天魔君，`, '雲來鎮一帶的妖怪作亂，終於平息了。', '', '九片碎片合成的鎮雲珠，', '又回到了廣場的供台上。', '', '土地公笑著說：', '「天上的雲散了，大家又能安心過日子了。」', '', '── 冒險紀錄 ──', `打倒的魔王　${beat}／10`, `鎮雲珠碎片　${shardCount()}／9`, `蟠桃　${peach} 顆`, `魚類圖鑑　${fish}／${Object.keys(G.fish).length} 種`, `銀兩　${p.money} 兩`, '', ...G.quests.endLines(), '', '全劇終', '', '感謝遊玩！'];
   }
   const END_SPEED = 15; // 字幕每秒往上捲幾點
   function updateEnding(dt) {
@@ -4505,7 +4505,7 @@
     bigHero(0, 3, true, 62, 150, 2.5); bigHero(1, 2, true, 258, 150, 2.5);
     const lg = G.logo; // logo（logo.js）：放在選單上面；打開操作說明時縮小，讓出位置
     if (lg && lg.complete && lg.naturalWidth) { const k = st.help ? 0.75 : 1, w = lg.naturalWidth / 3 * k, h = lg.naturalHeight / 3 * k; bx.imageSmoothingEnabled = !!st.help; bx.drawImage(lg, 160 - w / 2, st.help ? 2 : 3, w, h); bx.imageSmoothingEnabled = false; }
-    else text('雲來奇譚', 160, 22, { size: 30, align: 'center', color: '#ffe066' });
+    else text('雲來奇談', 160, 22, { size: 30, align: 'center', color: '#ffe066' });
     if (st.help) {
       box(40, 68, 240, 118);
       [`方向鍵${(m => m === '↑←↓→' ? '' : '／' + m)(['up', 'left', 'down', 'right'].map(kn).join(''))}：移動（可斜走）`, '{act}：攻擊、對話（按住集氣、放開旋轉斬）', '{magic}：使用上方中間框裡的道具（有的會耗法力）', '{dash}：風火輪衝刺（拿到風火輪之後）', '{red}／{green}：喝紅／藍葫蘆（體力／法力補滿）', '{bgm}：音樂開關　{fish}：釣魚（面向水邊）', '{esc}：暫停選單（道具、地圖、圖鑑、設定、儲存）', '手把：A 攻擊　B 道具　X 衝刺　Y 釣魚　LB／RB 紅／藍葫蘆'].forEach((s, i) => text(s, 50, 72 + i * 12, { size: i === 7 ? 8 : 10 }));

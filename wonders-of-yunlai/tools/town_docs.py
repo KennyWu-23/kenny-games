@@ -1,4 +1,4 @@
-# 小鎮全景圖（docs/img/town-*.webp）：改了小鎮的居民、景物、地面之後，在 tales-of-yunlai/ 跑
+# 小鎮全景圖（docs/img/town-*.webp）：改了小鎮的居民、景物、地面之後，在 wonders-of-yunlai/ 跑
 #   Q="&light=0" bash tools/map_shot.sh g hub reedbay drumvil hotspring poplar bellwork; uv run --no-project --with pillow python tools/town_docs.py
 import os
 from PIL import Image

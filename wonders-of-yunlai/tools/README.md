@@ -1,4 +1,4 @@
-# 雲來奇譚：測試工具
+# 雲來奇談：測試工具
 
 用 headless Chrome 跑遊戲、截圖、檢查迷宮。全部在 Git Bash 裡執行（Windows）；需要 Chrome、node，拼圖要 `uv`（Python + Pillow）。截圖和暫存資料都放在 `shots/`（不會 commit）。
 

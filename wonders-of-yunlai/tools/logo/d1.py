@@ -10,7 +10,7 @@ def n1(): # 圓徽章＋金色毛筆字
     s.spr('heroes-841f66ded7',cx+42,cy+92,k=1,clip=clip); s.spr('heroes-8479429783',cx-34,cy+100,clip=clip)
     # 下緣蓋回圓環
     low=ring&~s.grow(inn,3)&(s.yy>cy+30); s.lit(low,RED,14,(.5,.34),.15); rim=s.grow(inn,3)&~sky&(s.yy>cy+20); s.lit(rim,GOLD,2,(.7,.5),.2)
-    t='TALES OF YUNLAI'; n=len(t)
+    t='WONDERS OF YUNLAI'; n=len(t)
     for i,ch in enumerate(t):
         if ch==' ': continue
         a=math.radians(90+62-124*i/(n-1)); r=R-20; g=s.glyph(ch,'cinzel',19,cx+math.cos(a)*r,cy+math.sin(a)*r,rot=math.degrees(a)-90,fat=.5); s.flat(s.shift(g,1,1),'#3c0a1e'); s.flat(g,'#ffeaa0')

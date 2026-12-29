@@ -4,4 +4,4 @@ Kenny 的原創遊戲。每款遊戲一個資料夾，程式、工具和文件�
 
 | 遊戲 | 類型 | 資料夾 | 線上玩 |
 |---|---|---|---|
-| 雲來奇譚（Tales of Yunlai） | 俯視角動作冒險 | [tales-of-yunlai/](tales-of-yunlai/README.md) | [網頁版](https://kennywu-23.github.io/kenny-games/tales-of-yunlai/) |
+| 雲來奇談（Wonders of Yunlai） | 俯視角動作冒險 | [wonders-of-yunlai/](wonders-of-yunlai/README.md) | [網頁版](https://kennywu-23.github.io/kenny-games/wonders-of-yunlai/) |
