@@ -94,7 +94,7 @@
   const ik = (hx, hy, fx, fy, a, b, dir) => { let dx = fx - hx, dy = fy - hy, d = Math.hypot(dx, dy); const m = a + b - 0.15; if (d > m) { dx *= m / d; dy *= m / d; d = m; } d = Math.max(d, Math.abs(a - b) + 0.3); const g = Math.atan2(dy, dx), c = Math.acos(clamp((a * a + d * d - b * b) / (2 * a * d), -1, 1)); return [[hx + Math.cos(g - c * dir) * a, hy + Math.sin(g - c * dir) * a], [hx + dx, hy + dy]]; };
 
   // ───── 顏色（由暗到亮）─────
-  const FUR = R('#46200f #763a17 #a65d25 #cf8a3a #efb965'), FACE = R('#a4533a #d58a62 #f4b98c #ffd6ad #ffeccf'), JADE = R('#0e3c34 #176050 #2a9474 #5cc49a #a8ecc4'), RED = R('#6a1420 #9a1c26 #c92f2c #e8503a #ff8258'), GOLD = R('#8a4a14 #c47e1e #f0b430 #ffdc62 #fff4b8'), TIGER = R('#8a3c12 #c0601a #e88a2a #ffb04a #ffcf78');
+  const FUR = R('#3c1a12 #6e3620 #9e5a2c #c47f3c #ebbd62'), FACE = R('#a4533a #d58a62 #f4b98c #ffd6ad #ffeccf'), JADE = R('#0e3c34 #176050 #2a9474 #5cc49a #a8ecc4'), RED = R('#6a1420 #9a1c26 #c92f2c #e8503a #ff8258'), GOLD = R('#8a4a14 #c47e1e #f0b430 #ffdc62 #fff4b8'), TIGER = R('#8a3c12 #c0601a #e88a2a #ffb04a #ffcf78');
   const DK = '#2a1016', EK = { M: '#5a1a1c', R: '#e2604e', K: DK, W: '#fff8ee', Y: '#f2a818', P: '#5a2410' };
   const dim = (ramp, k) => ramp.map(c => [c[0] * Math.min(1, k * 1.06), c[1] * k * 0.95, c[2] * k * 0.92]);
   const NEARC = { fur: FUR, face: FACE, red: RED, gold: GOLD }, FARC = Object.fromEntries(Object.entries(NEARC).map(([k, v]) => [k, dim(v, 0.76)])); // 遠側的手腳暗一點
@@ -104,38 +104,43 @@
   function spike(p, bx, by, w, tx, ty, ramp, o) { const nx = ty - by, ny = -(tx - bx), l = Math.hypot(nx, ny) || 1, ux = nx / l * w, uy = ny / l * w, mx = lerp(bx, tx, 0.5), my = lerp(by, ty, 0.5); p.begin().poly([[bx + ux, by + uy], [mx + ux * 0.62, my + uy * 0.62], [tx, ty], [mx - ux * 0.62, my - uy * 0.62], [bx - ux, by - uy]]).fill(ramp, Object.assign({ r: 2.6 }, o)); }
   const band = (p, pts, th) => p.begin().chain(pts, th, th).fill(GOLD, { r: th, b: 0.12, edge: 0.5 });
   const FE = { ouch: [['K....', '.KK..', '...KK', '.KK..', 'K....'], ['...K', '.KK.', 'K...', '.KK.', '...K']], happy: [['.....', '.KKK.', 'K...K', '.....'], ['....', '.KK.', 'K..K', '....']] }; // 正面、側面的眼睛
+  // 照對話頭像（tools/faces/hero0.png）：往上衝的尖毛、細眉金眼、嘴巴一圈凸出來、一邊揚起的笑、金箍兩個雲頭夾一顆紅寶石
+  const GEM = R('#5a0c18 #a01424 #d02a34 #f0605a #ffb0a0');
+  const EYE = ['.KKK.', 'KWWWK', 'WWYPW', 'WYPPW', 'WYPPW', '.WYW.'], EYES = ['KKKK', 'WWPK', 'WYPK', 'WYPK', '.WY.']; // 眼睛和細眉照舊（Kenny 2026-12-29 選的）
   function head(p, d, cx, cy, P, o) {
-    const s = B0.hs; cx = Math.round(cx); cy = Math.round(cy); const S = v => v * s, X = v => cx + v * s, Y = v => cy + v * s, w = airOf(P), lift = P.vy * 2.2 * w, sway = o.sway, tuft = (L, o2) => L.forEach(q => spike(p, X(q[0]), Y(q[1]), S(q[2]), X(q[3] + (d === 2 ? -w * 2.4 : sway) * q[5]), Y(q[4] + lift * q[5]), FUR, o2));
-    const ear = x => { p.begin().ell(X(x), Y(1.4), S(4.1), S(4.6)).fill(FUR, { r: 3.4, b: 0.02 }); if (d !== 1) p.begin().ell(X(x + (d === 2 ? 0.3 : Math.sign(x) * 0.3)), Y(1.9), S(2.6), S(3.2)).fill(FACE, { r: 3, b: -0.1, edge: 0.7 }); };
+    const s = B0.hs; cx = Math.round(cx); cy = Math.round(cy); const S = v => v * s, X = v => cx + v * s, Y = v => cy + v * s, w = airOf(P), lift = P.vy * 2.2 * w, sway = o.sway;
+    const tuft = (L, o2) => L.forEach(q => { const bx = X(q[0]), by = Y(q[1]), tx = X(q[3] + (d === 2 ? -w * 2.4 : sway) * q[5]), ty = Y(q[4] + lift * q[5]); spike(p, bx, by, S(q[2]), tx, ty, FUR, o2); if (q[6]) for (let i = 4; i <= 13; i++) { const k = i / 14, u = S(q[2]) * (1 - k) * 0.5; p.px(lerp(bx, tx, k) - u, lerp(by, ty, k), FUR[i > 10 ? 4 : 3]); } }); // 第 7 個＝迎光的那一側有一道金色
+    const ear = x => { p.begin().ell(X(x), Y(2), S(4.2), S(4.7)).fill(FUR, { r: 3.4, b: 0.04 }); if (d !== 1) { p.begin().ell(X(x + (d === 2 ? 0.2 : Math.sign(x) * 0.2)), Y(2.3), S(2.9), S(3.5)).fill(FACE, { r: 3, b: -0.06, edge: 0.7 }); p.begin().ell(X(x + (d === 2 ? 0.8 : -Math.sign(x) * 0.7)), Y(3), S(1.5), S(2)).fill(FACE, { r: 3, b: -0.36, edge: 0 }); } };
     if (d === 2) {
-      tuft([[-8, 5, 3.4, -13.4, 9.4, 0.8], [-9.4, 0, 3.4, -14.6, 1.8, 0.8]], { b: -0.14 });
+      tuft([[-7.6, 6, 3.4, -12.6, 11, 0.8], [-8.8, 1.6, 3.4, -14.4, 5, 0.8], [-9.4, -3, 3.4, -15, -2, 0.8]], { b: -0.12 });
       p.begin().ell(X(-1.2), Y(-1), S(11), S(10.7)).fill(FUR, { r: S(8), b: 0 });
-      tuft([[-7, -7, 3.8, -13.4, -9, 0.9]], { edge: 0.8, b: -0.04 }); tuft([[2.6, -8.6, 3.4, 3.6, -13.6, 0.8]], { edge: 0.85 }); tuft([[-2.6, -8.4, 4.8, -8, -15.8, 1]], { edge: 0.8, b: 0.04 });
-      p.begin().poly([[X(2), Y(-3.4)], [X(5), Y(-5)], [X(8.6), Y(-3.8)], [X(10), Y(-0.4)], [X(9.6), Y(4)], [X(6), Y(9.4)], [X(2), Y(8.4)], [X(0.4), Y(4)], [X(1), Y(0)]], true).fill(FACE, { r: S(4), b: 0.06, k: 0.6, edge: 0.6 });
-      p.begin().ell(X(6.5), Y(5.7), S(4.3), S(3.7), 0.12).fill(FACE, { r: S(3.6), b: 0.18, k: 0.7, edge: 0.78 });
-      tuft([[-0.4, 6, 2.6, 2.6, 10.6, 0.5]], { b: 0.02, edge: 0.7 }); ear(-3.2);
-      p.px(X(9.7), Y(3.6), '#8a3a2a'); for (let i = 0; i < 5; i++) p.px(X(5.6) + i, Y(7.6) - (i === 0 ? 1 : 0), '#7a2a22');
-      const ex = X(4.6), ey = Y(-1.8); if (o.blink) for (let i = 0; i < 4; i++) p.px(ex + i, ey + 3, DK); else p.stamp(ex, ey, FE[o.face] ? FE[o.face][1] : ['KKKK', 'WWPK', 'WYPK', 'WYPK', '.WY.'], EK);
+      tuft([[-7.8, -5.4, 4, -15.2, -8.4, 0.9]], { edge: 0.8, b: -0.06 }); tuft([[3.8, -7.4, 3.2, 3.4, -13.6, 0.7]], { edge: 0.8, b: -0.04 }); tuft([[-5, -6.8, 5.4, -12.6, -15.2, 1, 1]], { edge: 0.7, b: -0.02 }); tuft([[0, -7.4, 5.2, -4.4, -19, 1, 1]], { edge: 0.7, b: 0.03 });
+      p.begin().poly([[X(2), Y(-3.4)], [X(5), Y(-5)], [X(8.6), Y(-3.8)], [X(9.8), Y(-0.4)], [X(9.4), Y(4)], [X(6), Y(8.8)], [X(2.4), Y(7.6)], [X(0.6), Y(4)], [X(1), Y(0)]], true).fill(FACE, { r: S(4), b: 0.06, k: 0.6, edge: 0.6 });
+      p.begin().ell(X(6.4), Y(5.9), S(4.4), S(3.7), 0.1).fill(FACE, { r: S(3.6), b: 0.18, k: 0.6, edge: 0.8 });
+      tuft([[-0.6, 3, 2.2, 2.2, 6.2, 0.4], [-0.4, 6.4, 2.6, 2.4, 11.2, 0.5]], { b: 0.02, edge: 0.7 }); ear(-3.4);
+      p.px(X(9.6), Y(3.6), '#7a3226'); for (let i = 0; i < 6; i++) p.px(X(4.8) + i, Y(7.6) - (i === 0 ? 2 : i === 1 ? 1 : 0), '#6a221e');
+      const ex = X(4.6), ey = Y(-1.8); if (o.blink) for (let i = 0; i < 4; i++) p.px(ex + i, ey + 3, DK); else p.stamp(ex, ey, FE[o.face] ? FE[o.face][1] : EYES, EK);
       for (let i = 0; i < 5; i++) p.px(ex + i, ey - 2 + (i > 2 ? 1 : 0) - (o.face === 'happy' ? 1 : 0), FUR[0]);
-      if (o.face) { p.stamp(X(6.2), Y(6), o.face === 'ouch' ? ['MMMM', 'MRRM', '.MM.'] : ['MMMMM', 'MWWWM', '.RRM.', '.MM..'], EK); } p.px(X(4), Y(3.8), '#f0785a'); p.px(X(4) + 1, Y(3.8), '#f0785a');
-      band(p, [[X(-11.6), Y(-3)], [X(-5), Y(-5.2)], [X(2), Y(-6.4)], [X(8), Y(-6.2)]], 1.15); p.begin().chain([[X(7.6), Y(-6)], [X(9.6), Y(-7.4)], [X(9), Y(-9.6)], [X(7.4), Y(-9)]], 1, 0.9).fill(GOLD, { r: 1.2, b: 0.12 }); return;
+      if (o.face) p.stamp(X(6.2), Y(6), o.face === 'ouch' ? ['MMMM', 'MRRM', '.MM.'] : ['MMMMM', 'MWWWM', '.RRM.', '.MM..'], EK);
+      band(p, [[X(-11.6), Y(-3)], [X(-5), Y(-5.2)], [X(2), Y(-6.4)], [X(8), Y(-6.2)]], 1.35); p.begin().chain([[X(6), Y(-6.4)], [X(5), Y(-8.6)], [X(6.4), Y(-10)], [X(8), Y(-9)], [X(7.4), Y(-7.8)]], 1.05, 0.9).fill(GOLD, { r: 1.2, b: 0.12 }); p.begin().ell(X(9), Y(-6), 1.4, 1.7).fill(GEM, { r: 1.6, b: 0.05 }); return;
     }
-    const back = d === 1; tuft([[-8, 4.6, 3.2, -12.6, 9.6, 0.8], [8, 4.6, 3.2, 12.6, 9.6, 0.8]], { b: -0.1 }); ear(-11.6); ear(11.6);
+    const back = d === 1; tuft([[-7.6, 6.4, 3, -11.6, 11.4, 0.8], [7.6, 6.4, 3, 11.6, 11.4, 0.8]], { b: -0.14 }); ear(-12); ear(12); tuft([[-8.6, 4.4, 2.8, -12.4, 8, 0.8], [8.6, 4.4, 2.8, 12.4, 8, 0.8]], { b: -0.04, edge: 0.7 });
+    const m = back ? -1 : 1; // 尖毛往他的左邊倒，從背後看要翻過來
+    tuft([[7.4 * m, -5.6, 4, 12.8 * m, -13, 0.8]], { b: -0.16 });
     p.begin().ell(cx, Y(-1), S(10.8), S(10.6)).fill(FUR, { r: S(8), b: 0 });
-    tuft([[-6, -7.4, 3.6, -10, -11.8, 0.8], [6, -7.4, 3.6, 10, -11.4, 0.8]], { edge: 0.8, b: -0.04 }); tuft([[3, -8.6, 3.8, 6.6, -14, 0.9]], { edge: 0.85 }); tuft([[-0.8, -8.4, 4.8, -4, -16.4, 1]], { b: 0.04, edge: 0.8 });
+    tuft([[-7 * m, -5.6, 4, -13.4 * m, -11, 0.8]], { edge: 0.8, b: -0.04 }); tuft([[4.4 * m, -6.6, 4.6, 7.4 * m, -17, 0.9]], { edge: 0.7, b: -0.08 }); tuft([[-3.6 * m, -6.8, 5.6, -7.6 * m, -16.6, 0.9, 1]], { edge: 0.7, b: 0 }); tuft([[0.8 * m, -7.4, 5, 2.4 * m, -19.6, 1, 1]], { b: 0.03, edge: 0.7 });
     if (back) { tuft([[-4.4, 7, 3, -6, 11.6, 0.6], [4.4, 7, 3, 6, 11.6, 0.6], [0, 7.6, 3, 0, 12.4, 0.6]], { b: -0.1, edge: 0.75 }); }
     else {
-      p.begin().poly([[cx, Y(-2.6)], [X(3.6), Y(-4.8)], [X(7.4), Y(-3.4)], [X(8.8), Y(0.4)], [X(8), Y(5)], [X(5), Y(9)], [cx, Y(10)], [X(-5), Y(9)], [X(-8), Y(5)], [X(-8.8), Y(0.4)], [X(-7.4), Y(-3.4)], [X(-3.6), Y(-4.8)]], true).fill(FACE, { r: S(4), b: 0.06, k: 0.6, edge: 0.6 });
-      p.begin().ell(cx, Y(6), S(6), S(3.7)).fill(FACE, { r: S(3.6), b: 0.16, k: 0.6, edge: 0.93 });
-      const ey = Y(-2), el = Math.round(X(-3.9) - 2.5), er = 2 * cx - el - 4, E = ['.KKK.', 'KWWWK', 'WWYPW', 'WYPPW', 'WYPPW', '.WYW.'];
-      if (o.blink) for (let i = 0; i < 5; i++) { p.px(el + i, ey + 3, DK); p.px(er + i, ey + 3, DK); } else { const Q = FE[o.face] ? FE[o.face][0] : E; p.stamp(el, ey, Q, EK); p.stamp(er, ey, Q, EK, true); }
-      if (o.face) p.stamp(cx - 3, Y(6), o.face === 'ouch' ? ['..MMM..', '.MRRRM.', '.MRRRM.', '..MMM..'] : ['MMMMMMM', 'MWWWWWM', '.MRRRM.', '..MMM..'], EK);
+      p.begin().poly([[cx, Y(-2.6)], [X(3.6), Y(-4.8)], [X(7.4), Y(-3.4)], [X(8.6), Y(0.4)], [X(7.4), Y(4)], [X(5), Y(8.6)], [cx, Y(9.8)], [X(-5), Y(8.6)], [X(-7.4), Y(4)], [X(-8.6), Y(0.4)], [X(-7.4), Y(-3.4)], [X(-3.6), Y(-4.8)]], true).fill(FACE, { r: S(4), b: 0.04, k: 0.6, edge: 0.6 });
+      p.begin().ell(cx, Y(6), S(6.2), S(3.9)).fill(FACE, { r: S(3.6), b: 0.16, k: 0.5, edge: 0.9 });
+      const ey = Y(-2), el = Math.round(X(-3.9) - 2.5), er = 2 * cx - el - 4;
+      if (o.blink) for (let i = 0; i < 5; i++) { p.px(el + i, ey + 3, DK); p.px(er + i, ey + 3, DK); } else { const Q = FE[o.face] ? FE[o.face][0] : EYE; p.stamp(el, ey, Q, EK); p.stamp(er, ey, Q, EK, true); }
       for (let i = 0; i < 5; i++) { const v = ey - 2 + Math.round(i * 0.4); p.px(el + i, v, FUR[0]); p.px(er + 4 - i, v, FUR[0]); }
-      p.px(cx - 1, Y(4.2), '#8a3a2a'); p.px(cx + 1, Y(4.2), '#8a3a2a'); for (let i = -4; i <= 4; i++) p.px(cx + i, Y(7) - (Math.abs(i) === 4 ? 1 : 0), '#7a2a22');
-      [-1, 1].forEach(q => { p.px(X(q * 7), Y(4), '#f0785a'); p.px(X(q * 7) - q, Y(4), '#f0785a'); });
+      if (o.face) p.stamp(cx - 3, Y(6), o.face === 'ouch' ? ['..MMM..', '.MRRRM.', '.MRRRM.', '..MMM..'] : ['MMMMMMM', 'MMMMMMM', '.MRRRM.', '..MMM..'], EK);
+      p.px(cx - 1, Y(3.8), '#8a3a2a'); p.px(cx + 1, Y(3.8), '#8a3a2a'); if (!o.face) for (let i = -4; i <= 5; i++) p.px(cx + i, Y(7.2) - (i === -4 || i === 4 ? 1 : i === 5 ? 2 : 0), '#6a221e');
     }
-    band(p, [[X(-10.4), Y(-4)], [X(-5.4), Y(-6)], [cx, Y(-6.6)], [X(5.4), Y(-6)], [X(10.4), Y(-4)]], 1.15);
-    if (!back) [-1, 1].forEach(q => p.begin().chain([[cx, Y(-6.4)], [X(q * 1.6), Y(-8.6)], [X(q * 3.2), Y(-9)], [X(q * 3.6), Y(-7.6)]], 1, 0.8).fill(GOLD, { r: 1.2, b: 0.12 }));
+    band(p, [[X(-10.4), Y(-3.8)], [X(-5.4), Y(-6)], [cx, Y(-6.4)], [X(5.4), Y(-6)], [X(10.4), Y(-3.8)]], 1.35);
+    if (!back) { [-1, 1].forEach(q => p.begin().chain([[X(q * 0.8), Y(-6)], [X(q * 2), Y(-8)], [X(q * 3.6), Y(-9)], [X(q * 4.8), Y(-7.8)], [X(q * 4), Y(-6.8)]], 1.05, 0.9).fill(GOLD, { r: 1.2, b: 0.12 })); p.begin().ell(cx, Y(-5.8), 1.6, 1.9).fill(GEM, { r: 1.8, b: 0.06 }); }
   }
 
   // ───── 手腳、尾巴、腰帶 ─────
