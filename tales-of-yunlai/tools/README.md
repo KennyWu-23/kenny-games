@@ -31,7 +31,7 @@ Chrome 每用一個**全新的**設定檔，就會用空白密碼試登入一次
 | `sheet2.sh` | 把截圖用原尺寸拼成一張（每排 2 張，看細節用） |
 | `rooms.sh` | 迷宮每一間各截一張圖，拼成一張總覽 |
 | `map_shot.sh` | 整張地圖拼成一張圖（程式在 `map_shot.js`），改地面、崖壁、景物之後看全圖用，例如 `./map_shot.sh m grave desert`；和 `ps.sh` 共用設定檔，不要同時跑 |
-| `char_docs.sh` | 重新產生 `docs/game_guide.html` 的角色圖（主角每個動作、鎮上人物、妖怪、魔王、魚、道具），並用遊戲資料更新出沒地點和血量（匯出程式在 `char.js`，寫進文件的程式在 `char_docs.js`） |
+| `char_docs.sh` | 重新產生 `docs/game_guide.html` 的角色圖（主角每個動作、鎮上人物、鎮上的動物、妖怪、魔王、魚、道具），並用遊戲資料更新出沒地點和血量（匯出程式在 `char.js`，寫進文件的程式在 `char_docs.js`） |
 | `dun_docs.sh` | 重新產生 `docs/game_guide.html` 的「迷宮」一節（配置圖從地圖資料畫，標出寶物、鑰匙、地圖、羅盤在哪間；說明文字在 `dun_docs.js`） |
 | `terrain_docs.sh` | 重新產生 `docs/game_guide.html` 的「地形」一節（小圖從遊戲畫面裁下來，程式在 `terrain.js`；說明文字在 `terrain_docs.js`） |
 | `sheet.py` | 把好幾張截圖拼成一張（每排 3 張） |
@@ -47,6 +47,10 @@ Chrome 每用一個**全新的**設定檔，就會用空白密碼試登入一次
 | `q_run.sh <測試檔> <設定檔名稱>` | 跑一支檢查，例如 `bash checks/q_run.sh q_twin.js r_review`；`NG` 是沒過。先找 `checks/`，沒有再找 `shots/`（臨時寫的測試） |
 | `q_twin.js`、`q_twin2.js` | 門的兩側一致：從另一側擋得住、打得開、重新載入還是開著 |
 | `q_stuck.js` | 突然出現的寶箱會不會把主角卡住 |
+| `q_retry.js`、`q_retry2.js` | 打魔王打輸重來、打到一半走出魔王房：喝掉的葫蘆瓶有沒有補回來 |
+| `q_drumpost.js` | 雷鼓獸撞到有電的雷樁，一定會破一面鼓 |
+| `q_orb.js` | 哪些魔王破防時掉法力珠 |
+| `q_icelava.js` | 滑進熔岩、送回原地之後會不會一直燙到死 |
 | `q_reach.js`、`q_swing.js` | 刀光畫到哪裡就打到哪裡 |
 | `q_st2.js` | 列出機關打開後才露出來的樓梯 |
 | `q_fk*.js`、`q_fest3.js` | 小鎮居民講話、走動、任務，和整場燈會 |

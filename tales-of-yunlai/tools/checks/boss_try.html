@@ -9,7 +9,7 @@
 const me=location.pathname,q=new URLSearchParams(location.search);
 const M='cellar palace lavacave icepalace tomb sandcity tower bogcave gearworks cloudpalace'.split(' '),N='青竹妖 鯰魚大王 火鴉王 霜狼 殭屍將軍 沙蠍女王 雷鼓獸 蟾蜍王 木甲將軍 幻天魔君'.split(' ');
 const I=[['bomb'],['water'],['pole','fire'],['cloud','ice'],['mirror','lamp'],['cloak','fan'],['flag'],['vase'],['ring'],[]];
-const W=['bomb','bomb','water','fire','lamp','fan','flag','vase','ring','water'],TIP=['打幾下就退，牠會反擊','牠吸氣時把霹靂彈放在嘴邊','水彈澆熄牠的火','火球融掉冰甲','強光照出原形','牠在沙裡時搧風','旗子插在牠旁邊引雷','張嘴時灌淨水','丟中胸口的齒輪','看結界的屬性換法寶；分身用照妖鏡、黑氣用乾坤圈'];
+const W=['bomb','bomb','water','fire','lamp','fan','flag','vase','ring','water'],TIP=['打幾下就退，牠會反擊','牠吸氣時把霹靂彈放在嘴邊','水彈澆熄牠的火','火球融掉冰甲，或引牠撞柱子','引到燭光底下打；熄了用火葫蘆點','閃過尾刺，打插在沙裡的尾巴','引牠撞上發藍光的雷樁','沖掉牠腳下的毒水再打','拳頭卡在牆上時打拳頭','兩層結界；有影子的才是真身；揮武器把黑氣打回去'];
 addEventListener('keydown',e=>{if(e.code==='KeyR')location.reload();if(e.code==='KeyT')location.href=me});
 if(q.get('n')==null&&!q.get('map'))addEventListener('DOMContentLoaded',()=>{const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:999;background:#141020;color:#eee;font:17px/1.5 sans-serif;overflow:auto;padding:24px 0';
  const u=(n,h)=>me+'?map='+M[n]+'&n='+n+'&hero='+h,A='color:#141020;background:#ffe066;padding:4px 14px;border-radius:6px;text-decoration:none;margin-right:8px';

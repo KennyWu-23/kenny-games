@@ -1890,6 +1890,7 @@
     if (st.p && !opt.noPlayer) list.push({ y: A(st.p.y), e: st.p, player: true, ex: AP(st.p.x), ey: AP(st.p.y) });
     list.sort((a, b) => a.y - b.y);
     if (!opt.noFx) for (const e of st.ents) if (e.boss && !e.dead && !e.dying && !e.under && (e.wake > 0 || e.tough > 0)) bossRing(ctx, e, Math.round(e.x * K) - camX, Math.round(e.y * K) - camY, st.t);
+    if (!opt.noFx) genPools(st, camX, camY);
     if (!opt.noFx) G.ult.under(ctx, st, camX, camY); // 魔王大招：地面和牆暫時換成牠的異境（ults.js）
     const MD = G.light.moodOf(st), SH = G.light.shade, lamps = [];
     // 4. 影子先畫（全部在物件底下）
@@ -1897,7 +1898,7 @@
     if (MD.k) SH.begin(); // 戶外：每樣東西的剪影往光的反方向斜斜拉長；室內只有腳下一圈
     for (const it of list) {
       let s = it.sh;
-      if (it.e) { const t = it.e.type; if ((t === 'boss' && it.e.kind === 'demon') || t === 'dclone') s = (it.e.vis == null || it.e.vis > 0.3) ? [it.ex, it.ey, 16, 4] : null; else if (t === 'tsoldier') s = [it.ex, it.ey, 8, 2]; else if (t === 'block') s = [it.ex, it.ey + 1, 12, 3]; else if (t === 'bargate') s = [it.ex, it.ey + 1, 12, 2]; else if (t === 'mistghost') s = it.e.mist ? null : [it.ex, it.ey, 6, 2]; else if (t === 'cloudbeast') s = it.e.mist ? null : [it.ex, it.ey, 7, 2]; else if (t === 'boss' && it.e.kind === 'toad') s = it.e.vis > 0.2 ? [it.ex, it.ey, Math.max(10, Math.round(30 - (it.e.air || 0) * 0.12)), 6] : null; else if (t === 'frog') s = [it.ex, it.ey, 7, 2]; else if (t === 'leech') s = ['crawl', 'curl', 'spring'].includes(it.e.state) ? [it.ex, it.ey, 7, 2] : null; else if (t === 'stormlet') s = [it.ex, it.ey, it.e.state === 'follow' && it.e.charge > 1 ? 9 : 7, 2]; else if (t === 'carp') { const c = it.e; s = c.state === 'flop' || c.state === 'stuck' ? [it.ex, it.ey, 10, 3] : c.state === 'leap' && c.back ? null : c.state === 'aim' || c.state === 'leap' ? [A(c.tx), A(c.ty), Math.round(4 + 8 * (c.state === 'aim' ? Math.min(1, c.st / 0.6) : 1)), 3] : null; } else if (t === 'mud') s = it.e.state === 'walk' ? [it.ex, it.ey, 10, 3] : null; else if (t === 'mudlet') s = [it.ex, it.ey, 6, 2]; else if (t === 'puppet') s = [it.ex, it.ey, 7, 2]; else if (t === 'xbow') s = [it.ex, it.ey, 10, 3]; else if (t === 'roller') s = [it.ex, it.ey, 9, 2]; else if (t === 'boss' && it.e.kind === 'mecha') s = it.e.state === 'prone' || it.e.dying ? [it.ex, it.ey - 14, 34, 9] : [it.ex, it.ey, 26, 6]; else if (t === 'shroom') s = [it.ex, it.ey, 8, 2]; else if (t === 'boss' && it.e.kind === 'drum') s = (it.e.vis == null || it.e.vis > 0.3) ? [it.ex, it.ey, 26, 6] : null; else if (t === 'guard') s = [it.ex, it.ey, 8, 2]; else if (t === 'tbird' || t === 'ballspark' || t === 'flag') s = [it.ex, it.ey, 4, 1]; else if (t === 'boss' && it.e.kind === 'queen') s = it.e.under || it.e.vis < 0.3 || it.e.state === 'erupt' ? null : [it.ex, it.ey, 28, 6]; else if (t === 'scorpion') s = [it.ex, it.ey, 9, 2]; else if (t === 'sandworm') s = it.e.under ? null : [it.ex, it.ey, 7, 2]; else if (t === 'vulture') s = [it.ex, it.ey, 6, 1]; else if (t === 'mirage') s = [it.ex, it.ey, 5, 2]; else if (t === 'sentry') s = [it.ex, it.ey, 14, 3]; else if (t === 'boss' && it.e.kind === 'general') s = it.e.vis > 0.3 ? [it.ex, it.ey, 22, 5] : null; else if (t === 'boss' && it.e.kind === 'wolf') s = it.e.under ? null : [it.ex, it.ey, 26, 5]; else if (t === 'boss' && it.e.kind === 'crow') s = [it.ex, it.ey, Math.max(8, Math.round(20 - (it.e.air || 0) * 0.18)), 4]; else if (t === 'boss') s = it.e.kind === 'catfish' ? (['stun', 'fly', 'hop'].includes(it.e.state) ? [it.ex, it.ey, 24, 5] : null) : it.e.vis > 0.2 ? [it.ex, it.ey, 20, 5] : null; else if (t === 'shoot' || t === 'bomb' || t === 'jelly') s = [it.ex, it.ey, 6, 2]; else if (t === 'kappa' || t === 'crab' || t === 'twister' || t === 'hopz' || t === 'salamander' || t === 'magma' || t === 'snowman' || t === 'snowwolf' || (t === 'zombie' && it.e.state !== 'down' && it.e.state !== 'rise') || t === 'skeleton' || (t === 'ghosthand' && !it.e.under)) s = [it.ex, it.ey, 8, 2]; else if (t === 'hopper' || (t === 'mole' && !it.e.under) || t === 'icecrystal') s = [it.ex, it.ey, 7, 2]; else if (t === 'bee' || t === 'firebat' || t === 'icebat') s = [it.ex, it.ey, 4, 1]; else if ((it.player && !st.p.hole) || t === 'npc' || t === 'archer') s = [it.ex, it.ey, 7, 2]; else if (t === 'ghost' || t === 'wisp' || t === 'lanternghost') s = [it.ex, it.ey, 5, 2]; else if (t === 'chest' || t === 'sign') s = [it.ex, it.ey, 9, 2]; else if (t === 'pot') s = [it.ex, it.ey, 7, 2]; else if (t === 'pick') s = [it.ex, it.ey, 3, 1]; }
+      if (it.e) { const t = it.e.type; if (t === 'dclone') s = null; /* 幻天魔君的分身沒有影子 */ else if (t === 'boss' && it.e.kind === 'demon') s = (it.e.vis == null || it.e.vis > 0.3) ? [it.ex, it.ey, 16, 4] : null; else if (t === 'tsoldier') s = [it.ex, it.ey, 8, 2]; else if (t === 'block') s = [it.ex, it.ey + 1, 12, 3]; else if (t === 'bargate') s = [it.ex, it.ey + 1, 12, 2]; else if (t === 'mistghost') s = it.e.mist ? null : [it.ex, it.ey, 6, 2]; else if (t === 'cloudbeast') s = it.e.mist ? null : [it.ex, it.ey, 7, 2]; else if (t === 'boss' && it.e.kind === 'toad') s = it.e.vis > 0.2 ? [it.ex, it.ey, Math.max(10, Math.round(30 - (it.e.air || 0) * 0.12)), 6] : null; else if (t === 'frog') s = [it.ex, it.ey, 7, 2]; else if (t === 'leech') s = ['crawl', 'curl', 'spring'].includes(it.e.state) ? [it.ex, it.ey, 7, 2] : null; else if (t === 'stormlet') s = [it.ex, it.ey, it.e.state === 'follow' && it.e.charge > 1 ? 9 : 7, 2]; else if (t === 'carp') { const c = it.e; s = c.state === 'flop' || c.state === 'stuck' ? [it.ex, it.ey, 10, 3] : c.state === 'leap' && c.back ? null : c.state === 'aim' || c.state === 'leap' ? [A(c.tx), A(c.ty), Math.round(4 + 8 * (c.state === 'aim' ? Math.min(1, c.st / 0.6) : 1)), 3] : null; } else if (t === 'mud') s = it.e.state === 'walk' ? [it.ex, it.ey, 10, 3] : null; else if (t === 'mudlet') s = [it.ex, it.ey, 6, 2]; else if (t === 'puppet') s = [it.ex, it.ey, 7, 2]; else if (t === 'xbow') s = [it.ex, it.ey, 10, 3]; else if (t === 'roller') s = [it.ex, it.ey, 9, 2]; else if (t === 'boss' && it.e.kind === 'mecha') s = it.e.state === 'prone' || it.e.dying ? [it.ex, it.ey - 14, 34, 9] : [it.ex, it.ey, 26, 6]; else if (t === 'shroom') s = [it.ex, it.ey, 8, 2]; else if (t === 'boss' && it.e.kind === 'drum') s = (it.e.vis == null || it.e.vis > 0.3) ? [it.ex, it.ey, 26, 6] : null; else if (t === 'guard') s = [it.ex, it.ey, 8, 2]; else if (t === 'tbird' || t === 'ballspark' || t === 'flag') s = [it.ex, it.ey, 4, 1]; else if (t === 'boss' && it.e.kind === 'queen') s = it.e.under || it.e.vis < 0.3 || it.e.state === 'erupt' ? null : [it.ex, it.ey, 28, 6]; else if (t === 'scorpion') s = [it.ex, it.ey, 9, 2]; else if (t === 'sandworm') s = it.e.under ? null : [it.ex, it.ey, 7, 2]; else if (t === 'vulture') s = [it.ex, it.ey, 6, 1]; else if (t === 'mirage') s = [it.ex, it.ey, 5, 2]; else if (t === 'sentry') s = [it.ex, it.ey, 14, 3]; else if (t === 'boss' && it.e.kind === 'general') s = it.e.vis > 0.3 ? [it.ex, it.ey, 22, 5] : null; else if (t === 'boss' && it.e.kind === 'wolf') s = it.e.under ? null : [it.ex, it.ey, 26, 5]; else if (t === 'boss' && it.e.kind === 'crow') s = [it.ex, it.ey, Math.max(8, Math.round(20 - (it.e.air || 0) * 0.18)), 4]; else if (t === 'boss') s = it.e.kind === 'catfish' ? (['stun', 'fly', 'hop'].includes(it.e.state) ? [it.ex, it.ey, 24, 5] : null) : it.e.vis > 0.2 ? [it.ex, it.ey, 20, 5] : null; else if (t === 'shoot' || t === 'bomb' || t === 'jelly') s = [it.ex, it.ey, 6, 2]; else if (t === 'kappa' || t === 'crab' || t === 'twister' || t === 'hopz' || t === 'salamander' || t === 'magma' || t === 'snowman' || t === 'snowwolf' || (t === 'zombie' && it.e.state !== 'down' && it.e.state !== 'rise') || t === 'skeleton' || (t === 'ghosthand' && !it.e.under)) s = [it.ex, it.ey, 8, 2]; else if (t === 'hopper' || (t === 'mole' && !it.e.under) || t === 'icecrystal') s = [it.ex, it.ey, 7, 2]; else if (t === 'bee' || t === 'firebat' || t === 'icebat') s = [it.ex, it.ey, 4, 1]; else if ((it.player && !st.p.hole) || t === 'npc' || t === 'archer') s = [it.ex, it.ey, 7, 2]; else if (t === 'ghost' || t === 'wisp' || t === 'lanternghost') s = [it.ex, it.ey, 5, 2]; else if (t === 'chest' || t === 'sign') s = [it.ex, it.ey, 9, 2]; else if (t === 'pot') s = [it.ex, it.ey, 7, 2]; else if (t === 'pick') s = [it.ex, it.ey, 3, 1]; }
       if (!s && !(MD.k && it.house)) continue;
       if (!MD.k) { const im = shadow(s[2], s[3]); ctx.drawImage(im, s[0] - s[2] - camX, s[1] - s[3] - camY); continue; }
       if (it.house) { const h = it.house, wx = h.x0 * AT - camX, wy = (h.y1 + 1) * AT - 3 - camY, ww = (h.x1 - h.x0 + 1) * AT; const sky = G.maps[st.map].sky; // 雲上的房子：影子只落在雲島上，不落在半空中
@@ -2072,8 +2073,8 @@
   function drawDemon(st, e, x, y, own) {
     const B = own || e, S = G.spr.demon, air = Math.round((B.air || 0) * K), stun = !own && (e.state === 'stun' || e.dying), bob = stun ? 0 : Math.round(Math.sin(e.t * 2.2) * 2);
     const sh = B.shake > 0 ? Math.round(Math.sin(e.t * 70) * 1.5) : 0, cast = !own && ['volley', 'split', 'storm', 'orb', 'shift'].includes(e.state) || (own && own.state === 'split');
-    if (!own && e.state === 'orb' && e.tx != null) { // 落點的紅圈
-      const tx = x + (e.tx - e.x) * K, ty = y + (e.ty - e.y) * K, lock = e.st >= 1.9 || (e.orb && e.orb.fly), k = 0.5 + 0.5 * Math.sin(st.t * 18);
+    if (!own && e.state === 'orb' && e.tx != null && !(e.orb && e.orb.back)) { // 落點的紅圈
+      const tx = x + (e.tx - e.x) * K, ty = y + (e.ty - e.y) * K, lock = e.orb && e.orb.fly, k = 0.5 + 0.5 * Math.sin(st.t * 18);
       ctx.strokeStyle = `rgba(255,50,40,${lock ? 0.9 : 0.4 + k * 0.4})`; ctx.lineWidth = 2; if (!lock) ctx.setLineDash([6, 4]);
       ctx.beginPath(); ctx.ellipse(tx, ty - 2, 30 * K, 23 * K, 0, 0, Math.PI * 2); ctx.stroke(); ctx.beginPath(); ctx.ellipse(tx, ty - 2, 10 * K, 7 * K, 0, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
     }
@@ -2099,10 +2100,20 @@
       ctx.stroke();
     }
   }
+  function arrows(st, e, x, y) { // 直直衝過來的預兆：往前一排紅色箭頭
+    ctx.fillStyle = Math.floor(st.t * 10) % 2 ? 'rgba(255,70,50,0.85)' : 'rgba(255,70,50,0.4)'; for (let i = 1; i <= 5; i++) { const d = (18 + i * 14) * K, ax = x + e.dx * d, ay = y - 4 + e.dy * d * 0.8; ctx.beginPath(); ctx.moveTo(ax + e.dx * 6, ay + e.dy * 6); ctx.lineTo(ax - e.dy * 5, ay + e.dx * 5); ctx.lineTo(ax + e.dy * 5, ay - e.dx * 5); ctx.fill(); }
+  }
+  // 卡住的零件（拳頭、尾巴）：現在打得痛，外圈一閃一閃；剛被打中時閃白光
+  function partGlow(st, e, x, y, r) {
+    const q = e.part; if (!q) return; const k = 0.5 + 0.5 * Math.sin(st.t * 9); ctx.globalCompositeOperation = 'lighter';
+    const g = ctx.createRadialGradient(x, y, r * 0.4, x, y, r * 1.7); g.addColorStop(0, `rgba(255,220,110,${q.flash > 0.15 ? 0.95 : 0.18 + 0.22 * k})`); g.addColorStop(1, 'rgba(255,190,70,0)'); ctx.fillStyle = g; ctx.fillRect(x - r * 2, y - r * 2, r * 4, r * 4);
+    ctx.globalCompositeOperation = 'source-over'; stars(x, y - r - 3, e.t);
+  }
   function drawMecha(st, e, x, y) {
     const S = G.spr.mecha, sh = e.shake > 0 ? Math.round(Math.sin(e.t * 70) * 1.5) : 0, fast = e.phase >= 2 ? 0.75 : 1;
     const ox = x + e.arm * 20 * K, oy = y - 22 * K;
-    if (e.state === 'punch' && !e.fist && e.ax != null) { ctx.strokeStyle = Math.floor(st.t * 12) % 2 ? 'rgba(255,60,40,0.9)' : 'rgba(255,60,40,0.45)'; ctx.lineWidth = 2; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox + e.ax * 140 * K, oy + e.ay * 140 * K); ctx.stroke(); ctx.setLineDash([]); }
+    if (e.state === 'punch' && !e.fist && e.ax != null) { ctx.strokeStyle = Math.floor(st.t * 12) % 2 ? 'rgba(255,60,40,0.9)' : 'rgba(255,60,40,0.45)'; ctx.lineWidth = 2; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox + e.ax * (e.reach || 140) * K, oy + e.ay * (e.reach || 140) * K); ctx.stroke(); ctx.setLineDash([]); }
+    if (e.state === 'rush' && !e.fired && e.dx != null) arrows(st, e, x, y);
     if (e.state === 'spin' && e.st < 0.6 * fast) { const k = 0.5 + 0.5 * Math.sin(st.t * 20); ctx.strokeStyle = `rgba(255,60,40,${0.45 + k * 0.45})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(x, y - 4, 38 * K, 22 * K, 0, 0, Math.PI * 2); ctx.stroke(); }
     if (vis(e) <= 0) return;
     const spinning = e.state === 'spin' && e.st >= 0.6 * fast && e.st < 0.6 * fast + 1.3;
@@ -2119,8 +2130,9 @@
     if (e.state === 'rise' && e.st > e.riseT - 0.5 && Math.floor(st.t * 10) % 2) { ctx.fillStyle = '#ffb060'; ctx.fillRect(x - 7, y - 51, 4, 3); ctx.fillRect(x + 4, y - 51, 4, 3); } // 開場：眼睛一閃一閃地亮起來
     if (e.fist) { // 鐵鍊和飛出去的拳頭
       const fx = ox + e.ax * e.fist.len * K, fy = oy + e.ay * e.fist.len * K, n = Math.max(1, Math.floor(e.fist.len / 7));
-      ctx.fillStyle = '#9aa0b0'; for (let i = 1; i < n; i++) { const k = i / n; ctx.fillRect(Math.round(ox + (fx - ox) * k) - 1, Math.round(oy + (fy - oy) * k) - 1, 3, 3); }
-      ctx.drawImage(G.spr.mechaFist, fx - 8, fy - 7);
+      const tug = e.state === 'stuck' && e.shake > 0 ? 2.5 : e.state === 'stuck' ? 0.7 : 0; // 用力拔的時候整條鐵鍊抖起來
+      ctx.fillStyle = '#9aa0b0'; for (let i = 1; i < n; i++) { const k = i / n, j = tug * Math.sin(st.t * 50 + i * 1.7) * Math.sin(k * Math.PI); ctx.fillRect(Math.round(ox + (fx - ox) * k - e.ay * j) - 1, Math.round(oy + (fy - oy) * k + e.ax * j) - 1, 3, 3); }
+      const hit = e.part && e.part.flash > 0.15 ? Math.round(Math.sin(st.t * 80) * 1.5) : 0; ctx.drawImage(G.spr.mechaFist, fx - 12 + hit, fy - 10, 24, 21); if (e.state === 'stuck') partGlow(st, e, fx, fy, 11);
     }
   }
   // 殭屍將軍：從土裡冒出來（vis＝露出的比例）；躲進黑暗時幾乎看不見；掃擊前舉起大刀、前方地上一道紅色的弧（預兆）
@@ -2244,6 +2256,23 @@
   }
   // 沙蠍女王：正面朝下的大蠍子。鑽進沙裡時只看得到一道大沙浪；鑽出來前沙浪抖動、地上一圈紅光（預兆）
   //   尾刺：舉高尾巴（預兆：往主角的方向一條閃爍的紅色虛線），再把尾巴整條往前刺出去；被芭蕉扇吹開沙子時翻倒、肚子朝天
+  // 蟾蜍王灑在地上的毒水：不會乾的一灘，邊緣彎彎曲曲，慢慢冒泡
+  const POOL = []; function bogPool(e, x, y, t) {
+    const v = Math.abs(Math.round(e.x * 3 + e.y * 7)) % 4;
+    if (!POOL[v]) { const W = 72, H = 36, a = new Art(W * R, H * R), C = [[52, 26, 66], [66, 92, 34], [98, 142, 44], [138, 186, 62], [196, 232, 104]]; // 深紫的邊、綠色的毒水、左上角一點反光
+      for (let j = 0; j < H * R; j++) for (let i = 0; i < W * R; i++) { const u = (i / R - W / 2) / 33, w = (j / R - H / 2) / 15, g = Math.atan2(w, u), d = Math.hypot(u, w) + Math.sin(g * 3 + v * 2) * 0.07 + Math.sin(g * 5 + v) * 0.05 + 0.08, n = G.vnoise(i / 9, j / 5, 200 + v); if (d > 1) continue; a.px(i, j, C[d > 0.92 ? 0 : d > 0.8 ? 1 : n > 0.68 && w < 0.3 ? (n > 0.8 ? 4 : 3) : 2], d > 0.92 ? 215 : 235); }
+      POOL[v] = G.hd(a.canvas(), R); }
+    const im = POOL[v], k = Math.min(1, e.t / 0.35); ctx.drawImage(im, x - 36 * k, y - 18 * k, 72 * k, 36 * k);
+    for (let i = 0; i < 2; i++) { const u = (t * 0.45 + i * 0.5 + v * 0.23) % 1, bx = x - 12 + ((v * 7 + i * 17) % 26), by = y - 3 + (i ? 4 : -2); ctx.strokeStyle = `rgba(222,250,140,${0.8 * (1 - u)})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(bx, by - u * 2, 1 + u * 2.6, 0, Math.PI * 2); ctx.stroke(); }
+  }
+  // 殭屍將軍的房間：燭光照得到的範圍，地上一圈暖黃色的光
+  function genPools(st, camX, camY) {
+    const e = st.ents.find(o => o.boss && o.kind === 'general' && !o.dead); if (!e) return; const rx = Math.floor(e.x / 320), ry = Math.floor(e.y / 192);
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    for (let ty = ry * 12; ty < ry * 12 + 12; ty++) for (let tx = rx * 20; tx < rx * 20 + 20; tx++) { if ((st.grid[ty] || [])[tx] !== 'V') continue; const x = (tx * 16 + 8) * K - camX, y = (ty * 16 + 12) * K - camY, a = 50 * K, b = a / 1.2, f = 1 + Math.sin(st.t * 7 + tx) * 0.06;
+      ctx.save(); ctx.translate(x, y); ctx.scale(1, b / a); const g = ctx.createRadialGradient(0, 0, 0, 0, 0, a); g.addColorStop(0, `rgba(255,170,70,${0.3 * f})`); g.addColorStop(0.75, `rgba(255,150,60,${0.17 * f})`); g.addColorStop(1, 'rgba(255,140,50,0.05)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, a, 0, 7); ctx.fill(); ctx.strokeStyle = `rgba(255,200,110,${0.2 * f})`; ctx.lineWidth = 1.5; ctx.stroke(); ctx.restore(); }
+    ctx.restore();
+  }
   function drawQueen(st, e, x, y) {
     const S = G.spr, sh = e.shake > 0 ? Math.round(Math.sin(e.t * 70) * 1.5) : 0;
     if (e.state === 'under' || (e.state === 'erupt' && e.st < 0.5)) {
@@ -2268,10 +2297,11 @@
     if (vis < 1) { ctx.fillStyle = '#8a6438'; ctx.beginPath(); ctx.ellipse(x, y + 1, 30, 7, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#c8a060'; ctx.beginPath(); ctx.ellipse(x, y, 24, 5, 0, 0, Math.PI * 2); ctx.fill(); }
     if (h > 0) ctx.drawImage(im, 0, 0, G.iw(im), h, x - 33 + sh, y + 2 - h, G.iw(im), h);
     if (e.dying && Math.floor(e.t * 16) % 2 && h > 0) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.5; ctx.drawImage(im, 0, 0, G.iw(im), h, x - 33, y + 2 - h, G.iw(im), h); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
-    if (e.state === 'stab' && e.fired && e.st - e.wind < 0.35) { // 整條尾巴往前刺出去：一節一節的甲殼，最前面是尾針
-      const L = e.reach * K, bx = x, by = y - Math.round(40 * K);
-      for (let i = 0; i <= 10; i++) { const k = i / 10, px = bx + (ox + e.ax * L - bx) * k, py = by + (oy + e.ay * L - by) * k - Math.sin(k * Math.PI) * 18, r = 6 - k * 2.5; ctx.fillStyle = '#4a1a30'; ctx.beginPath(); ctx.ellipse(px, py, r + 1, r * 0.8 + 1, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = i % 2 ? '#a04a6a' : '#8a3a5a'; ctx.beginPath(); ctx.ellipse(px, py, r, r * 0.8, 0, 0, Math.PI * 2); ctx.fill(); }
-      const tx = ox + e.ax * L, ty = oy + e.ay * L; ctx.fillStyle = '#f4e8c0'; ctx.beginPath(); ctx.moveTo(tx + e.ax * 10, ty + e.ay * 10); ctx.lineTo(tx - e.ay * 4, ty + e.ax * 4); ctx.lineTo(tx + e.ay * 4, ty - e.ax * 4); ctx.fill(); ctx.fillStyle = '#ff5030'; ctx.fillRect(Math.round(tx + e.ax * 9) - 1, Math.round(ty + e.ay * 9) - 1, 3, 3);
+    if (e.state === 'stuck' || (e.state === 'stab' && e.fired && e.st - e.wind < 0.35)) { // 整條尾巴往前刺出去：一節一節的甲殼，最前面是尾針（插在沙裡拔不出來的時候也是這樣）
+      const L = e.reach * K + (e.state === 'stuck' && e.shake > 0 ? Math.sin(st.t * 45) * 1.5 : 0), bx = x + 23, by = y - 34; // 從背上那一截尾巴接出去
+      if (e.state === 'stuck') { const px = ox + e.ax * L, py = oy + e.ay * L; ctx.fillStyle = '#8a6438'; ctx.beginPath(); ctx.ellipse(px, py + 5, 15, 6, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#d8b070'; ctx.beginPath(); ctx.ellipse(px, py + 3, 11, 4, 0, 0, Math.PI * 2); ctx.fill(); }
+      const N = Math.max(8, Math.ceil(Math.hypot(ox + e.ax * L - bx, oy + e.ay * L - by) / 7)); for (let i = 0; i <= N; i++) { const k = i / N, px = bx + (ox + e.ax * L - bx) * k, py = by + (oy + e.ay * L - by) * k - Math.sin(k * Math.PI) * 16, r = 6.4 - k * 2.4; ctx.fillStyle = '#4a1a30'; ctx.beginPath(); ctx.ellipse(px, py, r + 1, r * 0.8 + 1, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = i % 2 ? '#a04a6a' : '#8a3a5a'; ctx.beginPath(); ctx.ellipse(px, py, r, r * 0.8, 0, 0, Math.PI * 2); ctx.fill(); }
+      const tx = ox + e.ax * L, ty = oy + e.ay * L; ctx.fillStyle = '#f4e8c0'; ctx.beginPath(); ctx.moveTo(tx + e.ax * 10, ty + e.ay * 10); ctx.lineTo(tx - e.ay * 4, ty + e.ax * 4); ctx.lineTo(tx + e.ay * 4, ty - e.ax * 4); ctx.fill(); ctx.fillStyle = '#ff5030'; ctx.fillRect(Math.round(tx + e.ax * 9) - 1, Math.round(ty + e.ay * 9) - 1, 3, 3); if (e.state === 'stuck') partGlow(st, e, tx, ty, 11);
     }
     if (e.state === 'spray' && !e.fired) { ctx.fillStyle = 'rgba(232,200,140,0.8)'; for (let i = 0; i < 6; i++) { const a = e.t * 6 + i * 1.05; ctx.fillRect(Math.round(x + Math.cos(a) * 30), Math.round(y - 14 + Math.sin(a) * 6), 3, 2); } } // 吐沙前揚起的沙
   }
@@ -2296,7 +2326,7 @@
   function drawDrum(st, e, x, y) {
     const S = G.spr.drumbeast, sh = e.shake > 0 ? Math.round(Math.sin(e.t * 70) * 1.5) : 0, stun = e.state === 'stun' || e.dying;
     const im = stun ? S.stun : (e.state === 'beat' || e.state === 'swipe') && !e.fired ? S.beat : e.state === 'charge' ? S.charge : S.idle[e.state === 'walk' ? Math.floor(e.t * 3) % 2 : 0];
-    if (e.state === 'charge' && !e.fired && e.dx != null) { ctx.fillStyle = Math.floor(st.t * 10) % 2 ? 'rgba(255,70,50,0.85)' : 'rgba(255,70,50,0.4)'; for (let i = 1; i <= 5; i++) { const d = (18 + i * 14) * K, ax = x + e.dx * d, ay = y - 4 + e.dy * d * 0.8; ctx.beginPath(); ctx.moveTo(ax + e.dx * 6, ay + e.dy * 6); ctx.lineTo(ax - e.dy * 5, ay + e.dx * 5); ctx.lineTo(ax + e.dy * 5, ay - e.dx * 5); ctx.fill(); } }
+    if (e.state === 'charge' && !e.fired && e.dx != null) arrows(st, e, x, y);
     if (e.state === 'swipe' && !e.fired) { ctx.strokeStyle = `rgba(255,70,50,${0.3 + e.st / 0.45 * 0.5})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(x, y, 44 * K, 22 * K, 0, 0, Math.PI * 2); ctx.stroke(); }
     ctx.globalAlpha = Math.max(0, Math.min(1, e.vis == null ? 1 : e.vis)); ctx.drawImage(im, x - 38 + sh, y - 62); ctx.globalAlpha = 1;
     if (e.dying && Math.floor(e.t * 16) % 2) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.5; ctx.drawImage(im, x - 38, y - 62); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
@@ -2326,6 +2356,7 @@
       if (A.hide) return; ctx.save(); ctx.setTransform(T0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = GA * (A.alpha == null ? 1 : Math.max(0, Math.min(1, A.alpha))); // GA：封印守衛的幻影是半透明的
       if (B.pre) B.pre(ctx, e, X, Y, st.t, F); // 影子也要：洞口、絲線
       if (A.rot) { ctx.translate(X, Y - A.ry); ctx.rotate(A.rot); ctx.translate(-X, A.ry - Y); }
+      if (A.flip) { ctx.translate(X * 2, 0); ctx.scale(-1, 1); }
       const w = G.iw(im), h = G.ih(im); if (A.rise != null && A.rise < 1) { const v = Math.round((F.at[1] + 2) * A.rise); if (v > 0) ctx.drawImage(im, 0, 0, w, v, X - F.at[0], Y + 2 - v, w, v); } else ctx.drawImage(im, X - F.at[0], Y - F.at[1]);
       ctx.restore(); if (!shade && B.post) B.post(ctx, e, X, Y, st.t, F);
     };
@@ -2469,6 +2500,7 @@
       }
       case 'puddle': { // 蟾蜍王的毒水窪：一灘紫綠色的毒水，冒著泡泡，快乾的時候變淡
         const k = Math.max(0, Math.min(1, e.t / 0.3, (e.life - e.t) / 0.8)); ctx.globalAlpha = k;
+        if (e.big) { bogPool(e, x, y, st.t); ctx.globalAlpha = 1; break; }
         ctx.fillStyle = '#4a2e5a'; ctx.beginPath(); ctx.ellipse(x, y, 16, 6.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#6a9a34'; ctx.beginPath(); ctx.ellipse(x - 1, y - 1, 12, 4.2, 0, 0, Math.PI * 2); ctx.fill();
         if (Math.floor(e.t * 3 + e.x) % 2) { ctx.fillStyle = '#d8f070'; ctx.fillRect(x + 3, y - 3, 2, 2); } else { ctx.fillStyle = '#b080d0'; ctx.fillRect(x - 5, y - 2, 2, 2); }
         ctx.globalAlpha = 1; break;
@@ -2807,7 +2839,7 @@
     const L = bodyPts(F), D = DIRS[p.dir], [a, b] = ARC[p.dir], lo = Math.min(a, b), hi = Math.max(a, b), need = Math.max(1, Math.min(L.length / 2 * 0.1, 16));
     const ox = (e.x - p.x) * K + (A.dx || 0) - D[0] * 3.5, oy = (e.y - p.y) * K + (A.dy || 0) + 11 - D[1] * 2; let n = 0; // 3.5、2：揮出去時整個人往前踏的那一步
     for (let i = 0; i < L.length; i += 2) {
-      const u = (L[i] + ox) / 32, v = (L[i + 1] + oy) / 25.6; if (u * u + v * v > 1) continue; // 刀光的外緣，跟 slashArc 一樣大
+      const u = ((A.flip ? -L[i] : L[i]) + ox) / 32, v = (L[i + 1] + oy) / 25.6; if (u * u + v * v > 1) continue; // 刀光的外緣，跟 slashArc 一樣大
       let q = Math.atan2(v, u); while (q < lo) q += Math.PI * 2; if (q <= hi && ++n >= need) return true;
     }
     return false;

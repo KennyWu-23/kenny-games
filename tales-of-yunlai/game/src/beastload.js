@@ -6,7 +6,7 @@
 // 開不了背景執行緒的瀏覽器，改用每格畫面剩下的時間慢慢畫（pump）。G.beasts.sync = true：全部當場畫（檢查工具用，每次結果都一樣）
 (function () {
   const B = G.beasts, { BEAST, store, size } = B;
-  const SKIN = { wolf: ['wolfA'], guard: ['guardC'], stormlet: ['stormletD'], tiangou: ['tiangouS'], turret: ['turretW'], mole: ['molehole'], mud: ['mudlet'], bamboo: ['shoot'], catfish: ['jelly'], general: ['zombie'], drum: ['ballspark'], mecha: ['puppet'] }; // 換皮的樣子、會叫出來的小兵
+  const SKIN = { wolf: ['wolfA'], guard: ['guardC'], stormlet: ['stormletD'], tiangou: ['tiangouS'], turret: ['turretW'], mole: ['molehole'], mud: ['mudlet'], bamboo: ['shoot'], catfish: ['jelly'], general: ['zombie'], queen: ['queen0'], drum: ['drum4', 'ballspark'], mecha: ['puppet', 'mecha1', 'mecha0'] }; // 換皮的樣子、會叫出來的小兵
   const dirs = k => ({ 1: [0], 2: [3, 2], 4: [0, 1, 2, 3] })[BEAST[k].dirs], id = j => j.join(), have = ([k, a, i, d]) => store[k + a + d] && store[k + a + d][i];
   const jobs = (k, acts) => acts.flatMap(a => dirs(k).flatMap(d => Array.from({ length: size(k, a)[0] }, (_, i) => [k, a, i, d])));
   const kinds = map => { const r = new Set(); for (const e of G.maps[map].ents) { const k = B.key(e); if (BEAST[k]) { r.add(k); (SKIN[k] || []).forEach(q => r.add(q)); } } return [...r]; };
@@ -32,6 +32,7 @@
     const keep = new Set([map, ...near].flatMap(kinds)); let n = 0; for (const q in store) n += store[q].length; if (n > 3500) for (const q in store) if (![...keep].some(k => q.startsWith(k))) delete store[q]; // 走過很多地方以後，把用不到的丟掉，記憶體才不會一直長
     list = [map, ...near].flatMap((m, i) => i ? base(m) : [...base(m), ...rest(m)]).concat(near.flatMap(rest)).filter(j => !have(j)); at = 0; feed();
   };
+  B.want = k => { if (B.sync || !BEAST[k]) return; list.push(...jobs(k, BEAST[k].acts.filter(a => a !== 'die')).filter(j => !have(j))); feed(); }; // 打到一半才會換的樣子：先排進去畫
   B.ready = map => B.sync || !G.maps[map] || (first[map] = first[map] || base(map)).every(have);
   B.left = () => list.length - at + sent.size;
   B.pump = ms => { if (!dead || B.sync) return; const end = performance.now() + ms; while (at < list.length && performance.now() < end) { const [k, a, i, d] = list[at++]; B.get(k, a, i, d); } };

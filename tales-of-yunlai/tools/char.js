@@ -61,6 +61,19 @@
   for (const k in BP) res.img['boss_' + k] = beast(k, (reset(), Object.assign(G.dev.spawn({ type: 'boss', kind: k, name: k, x: 0, y: 0, pool: [0, 0, 10, 5] }), { flash: 0, state: 'idle', vis: 1, under: false, shake: 0, st: 0.5, dead: false, air: k === 'crow' || k === 'demon' ? 6 : 0 }, BP[k])), 180, 180, 90, 140, 10, 20);
   for (const k of G.faceKeys) res.img['face_' + k] = sheet([G.face(k)], 0); // 對話框的大頭像
   for (const s of ['elder', 'villager', 'owner', 'merchant', 'innkeeper', 'fisher', 'soupaunt', 'boatwright', 'fishkid', 'grandpa', 'herbgran', 'mason', 'drumkid', 'bathaunt', 'hunter', 'snowkid', 'camelman', 'bowlman', 'teller', 'smith', 'gearmaid', 'cogboy', ...Object.keys(G.folk.WHO)]) res.img['npc_' + s] = loop(() => ({ type: 'npc', spr: s, x: 0, y: 0 }), 80, 80, 40, 60, 8, 32);
+  // 鎮上的動物（folk.js 的 PETS、critters.js）：休息一段＋走路一段；時間照遊戲裡的規則挑，剛好是站著／低頭那一段
+  {
+    const D = G.folk.PETS, show = (e, fr) => fr.map(o => W.figEnt(Object.assign({}, base, { t: o.t }), Object.assign({ x: 0, y: 0, face: 1, seed: 0, wn: 0 }, e, o), 120, 120, 60, 90));
+    const at = (i, pk) => { for (let q = 0; q < 400; q++) { const t0 = q + ((8 - i * 3 % 8) % 8) / 8, L = seq(8, k => t0 + (k + 0.5) / 8); if (L.every(t => ((t * 0.35 + i * 0.3) % 1 < 0.45) === pk)) return L; } return seq(8, k => (k + 0.5) / 8); };
+    for (const [k, i] of [['dog', 0], ['hen', 0], ['chick', 0], ['cat', 0], ['cat', 1], ['duck', 0], ['duck', 2], ['goat', 0], ['goat', 1], ['bunny', 0], ['donkey', 0], ['napcat', 0]]) {
+      const P = D[k], e = { type: 'pet', k, i, rest: 0 }, sit = P.sit, a = at(i, false).map(t => ({ t })), b = at(i, true).map(t => ({ t, happy: sit ? 1 : 0 })), id = 'pet_' + k + i;
+      res.img[id] = sheet(show(e, P.still ? a : sit ? [...a, ...b, ...b] : [...a, ...b]), 8); if (P.still) continue;
+      res.img[id + '_w'] = sheet(show(e, seq(8, q => ({ t: 1, mov: true, wn: (q + 0.5) * P.step }))), Math.round((k === 'bunny' ? P.run : P.v) / P.step));
+    }
+    const live = (id, e, n, fps) => { res.img['pet_' + id] = sheet(show(e, seq(n, q => ({ t: (q + 0.5) / fps }))), fps); };
+    live('wolfcub', { type: 'wolfcub', up: 0 }, 16, 5); live('wolfcub_s', { type: 'wolfcub', up: 1 }, 16, 9); live('wolfcub_w', { type: 'pupf', go: 1 }, 12, 18);
+    live('camel', { type: 'camel' }, 16, 5); live('camel_w', { type: 'camel', lost: true }, 16, 5); live('wind', { type: 'wind', v: 1 }, 1, 1); live('wind_w', { type: 'wind', v: 1, mv: true }, 8, 11);
+  }
   Math.random = rnd;
   // 魚和道具：確認文件裡的圖跟遊戲現在的一樣（char_docs.js 直接換上，沒變的檔名不會變）
   const one = im => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; c.getContext('2d').putImageData(im.getContext('2d').getImageData(0, 0, im.width, im.height), 0, 0); return { n: 1, w: im.width, h: im.height, fps: 0, src: c.toDataURL('image/png') }; };

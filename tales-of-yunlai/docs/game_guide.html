@@ -71,7 +71,7 @@
 <header>
   <div class="logo"><img loading="lazy" src="img/logo.png" width="618" height="256" alt="雲來奇譚"><img loading="lazy" src="img/badge.png?v=2" width="256" height="256" alt="雲來奇譚的徽章：悟空和小龍女坐在筋斗雲上，背後是月亮"></div>
   <h1>雲來奇譚：遊戲設定集</h1>
-  <p class="sub">主角 2 位、鎮上人物 63 位、六座小鎮和支線任務、其他角色 2 個、妖怪 47 種（圖鑑收 45 種，另外 2 種是召喚或分裂出來的）、地形 43 種、十座迷宮（配置圖和流程）、魔王 10 隻，釣魚圖鑑的 20 種魚，道具 36 種（怎麼拿、有什麼用），以及音樂 40 首（可以直接試聽）。圖片都是直接從遊戲的繪圖程式匯出的（2026-12-29 的版本，跟遊戲裡一樣打過光），放大顯示；會動的就是遊戲裡的動作。</p>
+  <p class="sub">主角 2 位、鎮上人物 63 位、鎮上的動物 15 種、六座小鎮和支線任務、其他角色 2 個、妖怪 47 種（圖鑑收 45 種，另外 2 種是召喚或分裂出來的）、地形 43 種、十座迷宮（配置圖和流程）、魔王 10 隻，釣魚圖鑑的 20 種魚，道具 36 種（怎麼拿、有什麼用），以及音樂 40 首（可以直接試聽）。圖片都是直接從遊戲的繪圖程式匯出的（2026-12-29 的版本，跟遊戲裡一樣打過光），放大顯示；會動的就是遊戲裡的動作。</p>
 </header>
 <nav><div>
   <a href="#heroes">主角</a><a href="#npcs">鎮上人物</a><a href="#towns">六座小鎮</a><a href="#quests">支線</a><a href="#others">其他角色</a><a href="#enemies">妖怪</a>
@@ -100,8 +100,8 @@
     <dl><dt>武器</dt><dd>長劍</dd><dt>出現</dt><dd>開場選角，可選其中一位當主角</dd></dl>
     <ul><li>外觀：藍色雙丸子頭綁粉紅蝴蝶結髮帶、一對米白色的分岔小龍角，白衣藍交領、寬袖、粉紅腰帶、藍裙，身形修長；平時把劍斜背在背上，攻擊和集氣時拔出來，背上只剩劍鞘。</li><li>個性：沉穩、有禮貌，會替被碎片迷了心的妖怪說句話（「我明白了。土地公公，九片碎片，我會一片一片找回來。」）。鎮上的人叫她「姑娘」，土地公一眼就看出她一身龍氣。</li><li>按 Z 揮劍：跟悟空一樣用右手從身體內側往外側揮，從起手、打出去到收勢共 9 格，寬袖跟著手伸出去，劍跟著刀光一起掃過去；集氣時右手把劍往前指、光點在劍尖，比悟空快（約 0.62 秒集滿），放開一樣轉一圈「集氣旋轉斬」，劍跟著刀光繞身一圈，範圍比悟空小一點、轉得比較快。</li><li>打倒第 2 隻魔王後，體力旁邊出現金燈籠（體力有 6 顆心以上時亮）：亮著時揮劍的傷害加倍（1 → 2），旋轉斬也更痛（2 → 3）。</li><li>打倒第 4 隻魔王後多一盞綠燈籠（體力有 8 顆心以上時亮）：亮著時揮劍會往前射出一顆直飛的「青色光點」，傷害跟揮擊一樣，還會穿過草叢，把一整排草都割掉。</li><li>打倒第 6 隻魔王後兩盞燈籠的圖案變了：綠燈籠亮著時，集氣放開往上下左右各射一顆「四方光點」。</li></ul>
   </article></div></section>
-  <section id="npcs"><h2>鎮上人物<small>六座小鎮，共 63 位；會走動、聊天、冒出幾句話，說的話會跟著進度改變。燈會前後，其他鎮的客人也會來雲來鎮走動</small></h2>
-  <h3 class="group" id="n-雲來鎮">雲來鎮<small>16 位</small></h3><div class="grid">
+  <section id="npcs"><h2>鎮上人物<small>六座小鎮，共 63 位，還有 15 種小動物；會走動、聊天、冒出幾句話，說的話會跟著進度改變。燈會前後，其他鎮的客人也會來雲來鎮走動。小動物大多不擋路，走太近會自己讓開；有些可以摸：走到旁邊按 Z</small></h2>
+  <h3 class="group" id="n-雲來鎮">雲來鎮<small>16 位、動物 3 種</small></h3><div class="grid">
   <article class="card">
     <div class="pic"><img loading="lazy" src="img/npcs-3e9dc12e88.png" width="147" height="174" alt="土地公的對話頭像"><span class="an" style="--n:32;--w:64.5px;--h:91.5px;--d:4s"><img loading="lazy" src="img/npcs-3a6187d00e.png" alt="土地公"></span></div>
     <h3>土地公<code>elder</code></h3>
@@ -197,8 +197,26 @@
     <h3>行商<code>peddler</code></h3>
     <dl><dt>出現</dt><dd>客棧裡</dd></dl>
     <p>困在客棧的生意人，桌上攤著地圖，天天打聽哪條路通了。</p>
+  </article>
+  <article class="card pet">
+    <div class="pic"><span class="an" style="--n:24;--w:89px;--h:80.1px;--d:3s"><img loading="lazy" src="img/npcs-80c8779f64.png" alt="黃狗休息"></span><span class="an" style="--n:8;--w:89px;--h:75.7px;--d:0.444s"><img loading="lazy" src="img/npcs-408a63f5bf.png" alt="黃狗走動"></span></div>
+    <h3>黃狗<code>dog0</code></h3>
+    <dl><dt>出現</dt><dd>客棧前面的小路上</dd><dt>數量</dt><dd>一隻</dd></dl>
+    <p>看到你走近就「汪！」一聲，轉過來坐著搖尾巴。摸一摸會冒愛心，尾巴搖得更快。</p>
+  </article>
+  <article class="card pet">
+    <div class="pic"><span class="an" style="--n:16;--w:77.5px;--h:62.5px;--d:2s"><img loading="lazy" src="img/npcs-e7077df887.png" alt="母雞休息"></span><span class="an" style="--n:8;--w:70px;--h:62.5px;--d:0.444s"><img loading="lazy" src="img/npcs-592be3b7e3.png" alt="母雞走動"></span></div>
+    <h3>母雞<code>hen0</code></h3>
+    <dl><dt>出現</dt><dd>往登雲台的路旁</dd><dt>數量</dt><dd>一隻</dd></dl>
+    <p>帶著三隻小雞在草地上啄東西，靠太近會拍翅膀跑開。</p>
+  </article>
+  <article class="card pet">
+    <div class="pic"><span class="an" style="--n:16;--w:35px;--h:32.5px;--d:2s"><img loading="lazy" src="img/npcs-d9e6c9f87f.png" alt="小雞休息"></span><span class="an" style="--n:8;--w:32.5px;--h:35px;--d:0.615s"><img loading="lazy" src="img/npcs-521d471442.png" alt="小雞走動"></span></div>
+    <h3>小雞<code>chick0</code></h3>
+    <dl><dt>出現</dt><dd>跟在母雞後面</dd><dt>數量</dt><dd>三隻</dd></dl>
+    <p>排成一串，一直跟著母雞走，母雞去哪裡就去哪裡。</p>
   </article></div>
-  <h3 class="group" id="n-蘆灣村">蘆灣村<small>10 位</small></h3><div class="grid">
+  <h3 class="group" id="n-蘆灣村">蘆灣村<small>10 位、動物 4 種</small></h3><div class="grid">
   <article class="card">
     <div class="pic"><img loading="lazy" src="img/npcs-8e60d5fbe4.png" width="147" height="160" alt="灣嬸的對話頭像"><span class="an" style="--n:32;--w:55.5px;--h:93px;--d:4s"><img loading="lazy" src="img/npcs-e0702d931c.png" alt="灣嬸"></span></div>
     <h3>灣嬸<code>soupaunt</code></h3>
@@ -258,8 +276,32 @@
     <h3>漁家阿嬤<code>fishgran</code></h3>
     <dl><dt>出現</dt><dd>水上的漁家裡</dd></dl>
     <p>縫著厚衣服等阿爺回來。</p>
+  </article>
+  <article class="card pet">
+    <div class="pic"><span class="an" style="--n:24;--w:77.5px;--h:75px;--d:3s"><img loading="lazy" src="img/npcs-cdf181892f.png" alt="橘貓休息"></span><span class="an" style="--n:8;--w:77.5px;--h:62.5px;--d:0.47100000000000003s"><img loading="lazy" src="img/npcs-fdd51212fa.png" alt="橘貓走動"></span></div>
+    <h3>橘貓<code>cat0</code></h3>
+    <dl><dt>出現</dt><dd>曬魚架旁邊</dd><dt>數量</dt><dd>一隻</dd></dl>
+    <p>守在曬魚架旁邊等機會，阿珠翻魚的時候還要一直趕牠。前兩次摸都不理人，第三次才肯「呼嚕呼嚕」。</p>
+  </article>
+  <article class="card pet">
+    <div class="pic"><span class="an" style="--n:24;--w:77.5px;--h:75px;--d:3s"><img loading="lazy" src="img/npcs-f56fb488ba.png" alt="灰貓休息"></span><span class="an" style="--n:8;--w:77.5px;--h:62.5px;--d:0.47100000000000003s"><img loading="lazy" src="img/npcs-a52e780d31.png" alt="灰貓走動"></span></div>
+    <h3>灰貓<code>cat1</code></h3>
+    <dl><dt>出現</dt><dd>船作坊外面的岸邊</dd><dt>數量</dt><dd>一隻</dd></dl>
+    <p>在水邊的曬魚架旁邊晃來晃去，脾氣跟橘貓一樣，要摸三次才肯理你。</p>
+  </article>
+  <article class="card pet">
+    <div class="pic"><span class="an" style="--n:16;--w:80px;--h:60px;--d:2s"><img loading="lazy" src="img/npcs-0110f24648.png" alt="白鴨休息"></span><span class="an" style="--n:8;--w:72.5px;--h:60px;--d:1.3330000000000002s"><img loading="lazy" src="img/npcs-0f3e34f959.png" alt="白鴨走動"></span></div>
+    <h3>白鴨<code>duck0</code></h3>
+    <dl><dt>出現</dt><dd>河灣的水上</dd><dt>數量</dt><dd>兩隻</dd></dl>
+    <p>在河灣裡慢慢游，偶爾低頭喝水。只待在水上，摸不到。</p>
+  </article>
+  <article class="card pet">
+    <div class="pic"><span class="an" style="--n:16;--w:80px;--h:60px;--d:2s"><img loading="lazy" src="img/npcs-b0194b5e45.png" alt="綠頭鴨休息"></span><span class="an" style="--n:8;--w:72.5px;--h:60px;--d:1.3330000000000002s"><img loading="lazy" src="img/npcs-8eb875b82c.png" alt="綠頭鴨走動"></span></div>
+    <h3>綠頭鴨<code>duck2</code></h3>
+    <dl><dt>出現</dt><dd>河灣的水上</dd><dt>數量</dt><dd>一隻</dd></dl>
+    <p>跟兩隻白鴨一起游，頭是深綠色的，脖子上有一圈白。</p>
   </article></div>
-  <h3 class="group" id="n-聽雷村">聽雷村<small>9 位</small></h3><div class="grid">
+  <h3 class="group" id="n-聽雷村">聽雷村<small>9 位、動物 2 種</small></h3><div class="grid">
   <article class="card">
     <div class="pic"><img loading="lazy" src="img/npcs-09abc3683f.png" width="143" height="184" alt="藥婆的對話頭像"><span class="an" style="--n:32;--w:49.5px;--h:91.5px;--d:4s"><img loading="lazy" src="img/npcs-fdf20f6d6b.png" alt="藥婆"></span></div>
     <h3>藥婆<code>herbgran</code></h3>
@@ -313,8 +355,20 @@
     <h3>織布阿婆<code>weavergran</code></h3>
     <dl><dt>出現</dt><dd>民家裡</dd></dl>
     <p>耳朵不好，打雷也不怕，整天織布。</p>
+  </article>
+  <article class="card pet">
+    <div class="pic"><span class="an" style="--n:16;--w:91.3px;--h:89px;--d:2s"><img loading="lazy" src="img/npcs-f010725b28.png" alt="白山羊休息"></span><span class="an" style="--n:8;--w:86.7px;--h:86.7px;--d:0.727s"><img loading="lazy" src="img/npcs-9f6061578a.png" alt="白山羊走動"></span></div>
+    <h3>白山羊<code>goat0</code></h3>
+    <dl><dt>出現</dt><dd>最上層的梯田邊</dd><dt>數量</dt><dd>一隻</dd></dl>
+    <p>低頭吃草，抬起頭來嚼一嚼。看到人會「咩～～」，摸牠會咬一下你的袖子。</p>
+  </article>
+  <article class="card pet">
+    <div class="pic"><span class="an" style="--n:16;--w:91.3px;--h:89px;--d:2s"><img loading="lazy" src="img/npcs-6092c38a3d.png" alt="花山羊休息"></span><span class="an" style="--n:8;--w:86.7px;--h:86.7px;--d:0.727s"><img loading="lazy" src="img/npcs-51c9f0b30d.png" alt="花山羊走動"></span></div>
+    <h3>花山羊<code>goat1</code></h3>
+    <dl><dt>出現</dt><dd>最上層的梯田邊</dd><dt>數量</dt><dd>一隻</dd></dl>
+    <p>背上有一塊褐色的斑，跟白山羊作伴，一樣可以摸。</p>
   </article></div>
-  <h3 class="group" id="n-暖泉村">暖泉村<small>9 位</small></h3><div class="grid">
+  <h3 class="group" id="n-暖泉村">暖泉村<small>9 位、動物 2 種</small></h3><div class="grid">
   <article class="card">
     <div class="pic"><img loading="lazy" src="img/npcs-f69cec4917.png" width="142" height="161" alt="泉娘的對話頭像"><span class="an" style="--n:32;--w:54px;--h:96px;--d:4s"><img loading="lazy" src="img/npcs-8da05d2ca7.png" alt="泉娘"></span></div>
     <h3>泉娘<code>bathaunt</code></h3>
@@ -368,8 +422,20 @@
     <h3>雪妞的阿爹<code>snowdad</code></h3>
     <dl><dt>出現</dt><dd>雪妞家裡</dd></dl>
     <p>修屋頂漏水的地方，釘子老是找不到。</p>
+  </article>
+  <article class="card pet">
+    <div class="pic"><span class="an" style="--n:16;--w:52.5px;--h:55px;--d:2s"><img loading="lazy" src="img/npcs-49d4b2ca66.png" alt="雪兔休息"></span><span class="an" style="--n:8;--w:52.5px;--h:62.5px;--d:0.5s"><img loading="lazy" src="img/npcs-afdd581450.png" alt="雪兔走動"></span></div>
+    <h3>雪兔<code>bunny0</code></h3>
+    <dl><dt>出現</dt><dd>溫泉西邊、松林旁的雪地</dd><dt>數量</dt><dd>兩隻</dd></dl>
+    <p>很怕生，離好幾步就一跳一跳地跑掉，停下來會動動鼻子。摸不到。</p>
+  </article>
+  <article class="card pet">
+    <div class="pic"><span class="an" style="--n:16;--w:48.1px;--h:32.5px;--d:3.2s"><img loading="lazy" src="img/npcs-bfee8b62d5.png" alt="小狼休息"></span><span class="an" style="--n:16;--w:55.3px;--h:52.9px;--d:1.778s"><img loading="lazy" src="img/npcs-5b6a3f8664.png" alt="小狼醒來"></span><span class="an" style="--n:12;--w:56.5px;--h:46.9px;--d:0.667s"><img loading="lazy" src="img/npcs-bad9c90e58.png" alt="小狼走動"></span></div>
+    <h3>小狼<code>wolfcub</code></h3>
+    <dl><dt>出現</dt><dd>獵戶家門口</dd><dt>數量</dt><dd>一隻</dd></dl>
+    <p>支線「落單的狼崽」裡帶回村子的小狼，任務完成後就住下來，趴在門口睡覺。走到前面按 Z，牠會醒來搖尾巴。燈會那天也會來雲來鎮。</p>
   </article></div>
-  <h3 class="group" id="n-胡楊驛">胡楊驛<small>10 位</small></h3><div class="grid">
+  <h3 class="group" id="n-胡楊驛">胡楊驛<small>10 位、動物 2 種</small></h3><div class="grid">
   <article class="card">
     <div class="pic"><img loading="lazy" src="img/npcs-ed1a116100.png" width="150" height="168" alt="駝隊長的對話頭像"><span class="an" style="--n:32;--w:55.5px;--h:100.5px;--d:4s"><img loading="lazy" src="img/npcs-411ecb7a02.png" alt="駝隊長"></span></div>
     <h3>駝隊長<code>camelman</code></h3>
@@ -429,8 +495,20 @@
     <h3>客棧掌櫃<code>innhost</code></h3>
     <dl><dt>出現</dt><dd>駝隊客棧裡</dd></dl>
     <p>守著一整排空床。商隊回來之後，天天客滿。</p>
+  </article>
+  <article class="card pet">
+    <div class="pic"><span class="an" style="--n:16;--w:92px;--h:86px;--d:2s"><img loading="lazy" src="img/npcs-f7b71d21c8.png" alt="小毛驢休息"></span><span class="an" style="--n:8;--w:86px;--h:86px;--d:1s"><img loading="lazy" src="img/npcs-116d432c73.png" alt="小毛驢走動"></span></div>
+    <h3>小毛驢<code>donkey0</code></h3>
+    <dl><dt>出現</dt><dd>客棧南邊、駱駝圍欄旁</dd><dt>數量</dt><dd>一隻</dd></dl>
+    <p>背上披著一條彩色毯子，低頭吃草，耳朵一前一後地動。看到人會「咿——喔！」，摸牠會用鼻子頂你的手。</p>
+  </article>
+  <article class="card pet">
+    <div class="pic"><span class="an" style="--n:16;--w:89px;--h:78.2px;--d:3.2s"><img loading="lazy" src="img/npcs-66421ab85a.png" alt="駱駝休息"></span><span class="an" style="--n:16;--w:89px;--h:54.5px;--d:3.2s"><img loading="lazy" src="img/npcs-a5f1ee8b1e.png" alt="駱駝走動"></span></div>
+    <h3>駱駝<code>camel</code></h3>
+    <dl><dt>出現</dt><dd>街尾的圍欄</dd><dt>數量</dt><dd>一開始一隻，找回來後四隻</dd></dl>
+    <p>兩個駝峰、垂著長毛，半閉著眼睛慢慢嚼草。支線「迷路的駝隊」要到蜃氣沙漠找回走丟的三隻，找到一隻，村裡就多一隻。</p>
   </article></div>
-  <h3 class="group" id="n-銅鈴坊">銅鈴坊<small>9 位</small></h3><div class="grid">
+  <h3 class="group" id="n-銅鈴坊">銅鈴坊<small>9 位、動物 2 種</small></h3><div class="grid">
   <article class="card">
     <div class="pic"><img loading="lazy" src="img/npcs-d62c9d57db.png" width="161" height="159" alt="老鐵匠的對話頭像"><span class="an" style="--n:32;--w:69px;--h:88.5px;--d:4s"><img loading="lazy" src="img/npcs-6e50ff728d.png" alt="老鐵匠"></span></div>
     <h3>老鐵匠<code>smith</code></h3>
@@ -484,6 +562,18 @@
     <h3>阿輪<code>wheelbot</code></h3>
     <dl><dt>出現</dt><dd>南邊的街上</dd></dl>
     <p>巧姐做的送貨木偶，腳是輪子，說話一格一格的，見人就讓路。阿齒叫他哥哥。</p>
+  </article>
+  <article class="card pet">
+    <div class="pic"><img loading="lazy" src="img/npcs-340412a53f.png" width="85" height="77.5" alt="小銅雞休息"><span class="an" style="--n:8;--w:90px;--h:82.5px;--d:0.727s"><img loading="lazy" src="img/npcs-7d8f653a1e.png" alt="小銅雞走動"></span></div>
+    <h3>小銅雞<code>wind</code></h3>
+    <dl><dt>出現</dt><dd>廣場和南邊的巷子</dd><dt>數量</dt><dd>三隻</dd></dl>
+    <p>巧姐做的機關雞，背上有一把一直轉的發條鑰匙，走一走會停下來。阿釘和阿鉚整天追著牠們跑。燈會那天也有一隻跟去雲來鎮。</p>
+  </article>
+  <article class="card pet">
+    <div class="pic"><span class="an" style="--n:8;--w:62.5px;--h:42.5px;--d:1s"><img loading="lazy" src="img/npcs-b477b58f25.png" alt="黑貓休息"></span></div>
+    <h3>黑貓<code>napcat0</code></h3>
+    <dl><dt>出現</dt><dd>南邊的倉房前面</dd><dt>數量</dt><dd>一隻</dd></dl>
+    <p>捲成一團睡覺，頭上冒著 z。摸牠只會動一下尾巴尖，不會醒。</p>
   </article></div></section>
   <section id="towns"><h2>六座小鎮<small>每一座的地形和房子擺法都不一樣，也有自己的居民、曲子和一盞花燈</small></h2>
     <p>很久以前，六個鎮每年會各帶一盞花燈，到雲來鎮的廣場一起過燈會。鎮雲珠碎掉以後，路上都是妖怪，燈會停了，親人、師徒、老朋友也斷了消息。每幫一個鎮解決麻煩，就會多亮一盞燈，那個鎮的人也會說出一段往事。</p>
@@ -1239,7 +1329,7 @@
     </div>
   </section>
   <section id="bosses"><h2>魔王<small>每座迷宮最深處一隻，共 10 隻</small></h2>
-  <p class="legend">十隻共同的規則：①隨時打得到，但沒用對的法寶破防之前，只受三分之一的傷害（青竹妖沒有弱點，每一下都算數）。②破防之後大約有 2 秒打得痛（霜狼大約 5 秒），還會掉一顆法力珠（鯰魚大王、木甲將軍不會掉，因為霹靂彈和乾坤圈不用法力）。③起身時地上出現紅圈，接著往四周炸開：看到紅圈就退開，再閃飛出來的那一圈。④起身後腳下有金光時牠有防備，4～5 秒內法寶破不了，等金光閃完再用（鯰魚大王、沙蠍女王沒有這一招；火鴉王是身上的火燒成白熱的那段時間）。⑤血剩三分之二、三分之一時各發怒一次，動作更快、招式連得更多。</p><div class="grid wide">
+  <p class="legend">十隻共同的規則：①隨時打得到，但沒找到破綻之前，大多只受三分之一的傷害（青竹妖沒有弱點，每一下都算數）。②前四隻主要靠對的法寶破防；從第 5 隻開始每一隻打法都不一樣，看牠的動作找破綻、利用房間裡的東西，法寶變成幫手。③打出來的進度會留著：拆掉的手、打斷的尾巴、破掉的鼓都不會長回來。④倒下或暈住後起身時，地上出現紅圈，接著往四周炸開：看到紅圈就退開，再閃飛出來的那一圈。⑤腳下有金光時牠有防備，幾秒內法寶破不了，等金光閃完再用。⑥血剩三分之二、三分之一時各發怒一次，動作更快、招式連得更多。⑦打輸了可以從魔王房門口重新挑戰，葫蘆瓶會回到走進去時的樣子；打到一半走出去也一樣，喝掉的會補回來，魔王的血也會回滿。</p><div class="grid wide">
   <article class="card boss">
     <div class="pic"><span class="an" style="--n:20;--w:147.9px;--h:226px;--d:2s"><img loading="lazy" src="img/bosses-452b60e506.png" alt="青竹妖"></span></div>
     <h3><span class="no">第 1 隻</span>青竹妖<code>boss · bamboo</code></h3>
@@ -1282,73 +1372,73 @@
       <dt>寶物房</dt><dd>寒冰珠</dd>
       <dt>打倒後</dt><dd>照妖鏡＋蟠桃（體力上限加一顆心）＋鎮雲珠碎片</dd>
     </dl>
-    <p><b>打法：</b>用火葫蘆融掉冰甲才打得痛；融掉後大約 5 秒會重新結起來，結好的瞬間冰碴往四周炸開。衝撞會連著來，第幾階段就衝幾次。</p>
+    <p><b>打法：</b>用火葫蘆融掉冰甲，或引牠一頭撞上房間裡的柱子把冰甲撞碎，這時才打得痛；冰甲過一陣子會重新結起來，結好的瞬間冰碴往四周炸開。衝撞會連著來，第幾階段就衝幾次。</p>
   </article>
   <article class="card boss">
     <div class="pic"><span class="an" style="--n:12;--w:183px;--h:201px;--d:1.2s"><img loading="lazy" src="img/bosses-af2a48c9a4.png" alt="殭屍將軍"></span></div>
     <h3><span class="no">第 5 隻</span>殭屍將軍<code>boss · general</code></h3>
     <dl>
       <dt>迷宮</dt><dd><span class="tag dun">古墓</span>（荒墳坡）</dd>
-      <dt>血量</dt><dd>50（沒被光照得愣住時只受三分之一的傷害）</dd>
+      <dt>血量</dt><dd>44（在暗處只受三分之一的傷害）</dd>
       <dt>寶物房</dt><dd>長明燈</dd>
       <dt>打倒後</dt><dd>隱身衣＋蟠桃（體力上限加一顆心）＋鎮雲珠碎片</dd>
     </dl>
-    <p><b>打法：</b>怕光：牠會吹熄燭台躲進黑暗。用火葫蘆點亮燭台，或用長明燈的強光照出原形，愣住的時候才打得痛。回過神會炸出一圈鬼火，馬上再補一刀；連掃的最後一刀會甩出三團鬼火。</p>
+    <p><b>打法：</b>怕光。四個角落的燭台各照亮一圈，把牠引到燭光底下就打得痛，連挨幾下牠會一刀反擊。牠會走過去把燭火一座一座吹熄（第 3 階段一次兩座），用火葫蘆再點起來就好；用長明燈的強光照牠也行。全部熄掉時牠會躲進黑暗，只看得到一對紅眼睛。連掃的最後一刀會甩出三團鬼火。</p>
   </article>
   <article class="card boss">
     <div class="pic"><span class="an" style="--n:12;--w:201px;--h:154.5px;--d:0.75s"><img loading="lazy" src="img/bosses-e65fde8e45.png" alt="沙蠍女王"></span></div>
     <h3><span class="no">第 6 隻</span>沙蠍女王<code>boss · queen</code></h3>
     <dl>
       <dt>迷宮</dt><dd><span class="tag dun">流沙古城</span>（蜃氣沙漠）</dd>
-      <dt>血量</dt><dd>46（破防前只受三分之一的傷害）</dd>
+      <dt>血量</dt><dd>68（平常只受三分之一的傷害）</dd>
       <dt>寶物房</dt><dd>芭蕉扇</dd>
       <dt>打倒後</dt><dd>定風珠＋蟠桃（體力上限加一顆心）＋鎮雲珠碎片</dd>
     </dl>
-    <p><b>打法：</b>會鑽進沙裡追人。用芭蕉扇把牠吹翻、肚子朝天時才打得痛。翻回來會炸開一圈沙彈，馬上一記尾刺；第幾階段就連刺幾次。看到紅色虛線就往旁邊跑。</p>
+    <p><b>打法：</b>前半場打尾巴：看到紅色虛線就往旁邊閃，最後一刺刺空了，尾巴會插在沙裡，趁拔出來之前打尾巴。血剩一半時尾巴會斷掉，之後牠只會一直鑽沙追人，從腳下竄出來撲空後會頭昏一下，這時打得痛。芭蕉扇還是幫得上忙：趁牠在沙裡時一搧，牠會翻倒、肚子朝天，不過之後大約 8 秒內有防備。</p>
   </article>
   <article class="card boss">
     <div class="pic"><span class="an" style="--n:12;--w:213px;--h:187.5px;--d:0.857s"><img loading="lazy" src="img/bosses-c14bbd1ded.png" alt="雷鼓獸"></span></div>
     <h3><span class="no">第 7 隻</span>雷鼓獸<code>boss · drum</code></h3>
     <dl>
       <dt>迷宮</dt><dd><span class="tag dun">雷音塔</span>（鳴雷山）</dd>
-      <dt>血量</dt><dd>60（破防前只受三分之一的傷害）</dd>
+      <dt>血量</dt><dd>66（平常只受三分之一的傷害）</dd>
       <dt>寶物房</dt><dd>雷令旗</dd>
       <dt>打倒後</dt><dd>風火輪＋蟠桃（體力上限加一顆心）＋鎮雲珠碎片</dd>
     </dl>
-    <p><b>打法：</b>把雷引到牠背上的鼓，全身發麻時才打得痛。雷會打在你跑的方向前面，不要一直往同一邊跑；擊鼓完一定衝撞，第幾階段就連衝幾次。</p>
+    <p><b>打法：</b>房間裡有四根雷樁，被雷打到會發藍光（站在旁邊讓雷劈下來，或插雷令旗；一次只有一根有電）。站到發光的雷樁前面引牠衝撞，讓牠一頭撞上去：背上的五面鼓破一面、全身發麻，這時打得痛。鼓破得越多，雷越少，皮也越來越擋不住攻擊。雷會打在你跑的方向前面，不要一直往同一邊跑。</p>
   </article>
   <article class="card boss">
     <div class="pic"><span class="an" style="--n:20;--w:210px;--h:129px;--d:2s"><img loading="lazy" src="img/bosses-c7d34e59c2.png" alt="蟾蜍王"></span></div>
     <h3><span class="no">第 8 隻</span>蟾蜍王<code>boss · toad</code></h3>
     <dl>
       <dt>迷宮</dt><dd><span class="tag dun">毒瘴洞</span>（幽影沼澤）</dd>
-      <dt>血量</dt><dd>72（破防前只受三分之一的傷害）</dd>
+      <dt>血量</dt><dd>54（泡在毒水裡只受三分之一的傷害）</dd>
       <dt>寶物房</dt><dd>淨瓶</dd>
       <dt>打倒後</dt><dd>避毒珠＋蟠桃（體力上限加一顆心）＋鎮雲珠碎片</dd>
     </dl>
-    <p><b>打法：</b>張大嘴巴時，用淨瓶的淨水灌進喉嚨，嗆得翻倒時才打得痛。翻身會炸開一圈毒液；落地的震波要退遠一點，也可以用飛雲履跳過去或踩風火輪衝過去；血剩三分之一時會連續大跳兩次。</p>
+    <p><b>打法：</b>牠吐出來的毒水不會乾，泡在毒水裡時怎麼打都不太痛。用淨瓶把牠腳下的毒水沖掉，牠會滑一跤，站在乾地上時就打得痛，連挨幾下會炸開一圈毒液反擊。毒水留太多會沒地方站，有空就沖掉幾灘。張大嘴巴時把淨水灌進喉嚨，牠還是會嗆得翻倒。落地的震波要退遠一點，也可以用飛雲履跳過去或踩風火輪衝過去。</p>
   </article>
   <article class="card boss">
     <div class="pic"><span class="an" style="--n:12;--w:168px;--h:196.5px;--d:1.091s"><img loading="lazy" src="img/bosses-43bc65e381.png" alt="木甲將軍"></span></div>
     <h3><span class="no">第 9 隻</span>木甲將軍<code>boss · mecha</code></h3>
     <dl>
       <dt>迷宮</dt><dd><span class="tag dun">機關樓</span>（千機城）</dd>
-      <dt>血量</dt><dd>90（破防前只受三分之一的傷害）</dd>
+      <dt>血量</dt><dd>90（木甲只受三分之一的傷害）</dd>
       <dt>寶物房</dt><dd>乾坤圈</dd>
       <dt>打倒後</dt><dd>筋斗雲＋蟠桃（體力上限加一顆心）＋鎮雲珠碎片</dd>
     </dl>
-    <p><b>打法：</b>全身木甲。用乾坤圈卡住胸口的齒輪，撲倒時打背上露出來的動力核心。爬起來時零件往四周噴，馬上接旋風臂或飛拳；第幾階段就連打幾拳。</p>
+    <p><b>打法：</b>閃過飛拳，拳頭會打進牆裡卡住，拔出來之前打拳頭最痛。血剩三分之二時拆掉一隻手，剩三分之一時兩隻手都沒了：胸口的核心露出來，牠會發狂亂衝，這時打哪裡都痛，衝完會停下來喘氣。乾坤圈要等牠轉起旋風或亂衝時丟，卡住齒輪讓牠停下來一會兒。</p>
   </article>
   <article class="card boss">
     <div class="pic"><span class="an" style="--n:20;--w:129px;--h:216px;--d:2s"><img loading="lazy" src="img/bosses-12c418fd4c.png" alt="幻天魔君"></span></div>
     <h3><span class="no">第 10 隻</span>幻天魔君<code>boss · demon</code></h3>
     <dl>
       <dt>迷宮</dt><dd><span class="tag dun">天外雲宮</span>（雲海天路）</dd>
-      <dt>血量</dt><dd>108（破防前只受三分之一的傷害）</dd>
+      <dt>血量</dt><dd>98（護身法術還在時只受三分之一的傷害）</dd>
       <dt>寶物房</dt><dd>—</dd>
       <dt>打倒後</dt><dd>（打倒後進入結局）</dd>
     </dl>
-    <p><b>打法：</b>第 1 階段輪流張開火、冰、毒、暗四種結界，各用水龍珠、火葫蘆、淨瓶、長明燈破解；第 2 階段一分為三，用照妖鏡照出真身；第 3 階段聚起一團黑氣，用乾坤圈打回去。跌到地上時才打得痛，飄起來時法力會往四周炸開。結界剛罩上、分身剛散開的 3.5 秒內，法寶還沒有用。</p>
+    <p><b>打法：</b>第 1 階段有兩層結界，火、冰、毒、暗各用水龍珠、火葫蘆、淨瓶、長明燈破一層（沒有法力時一直敲也敲得碎），兩層都破了就一直打得痛，連挨幾下牠會反擊。第 2 階段一分為三，只有真身地上有影子：打中真身牠就跌下來，打錯了分身會炸成一圈鬼火；用照妖鏡一照也行。第 3 階段牠把黑氣丟過來，揮武器打回去，牠會再打回來，越來越快，對打幾下牠就接不住；用乾坤圈可以遠遠地就打回去。</p>
     <p><b>封印守衛：</b>天外雲宮四座外島上各有一道封印，由之前魔王的幻影守著（火鴉王、雷鼓獸、殭屍將軍、木甲將軍，半透明、血量 22（火鴉王 30），打法跟本尊一樣）。四道封印都破了，天梯才會打開。</p>
   </article></div></section>
   <section id="fish"><h2>釣魚圖鑑<small>20 種：雲來鎮池塘 5 種、赤沙河 5 種、寒霜嶺的寒潭 3 種、千機城的水道 3 種、胡楊驛的月牙湖 4 種，含稀有魚和湊數的雜物</small></h2>

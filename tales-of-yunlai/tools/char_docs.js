@@ -31,7 +31,12 @@ section('heroes', (c, code, name) => {
     row('其他動作', [f('chg', '集氣'), f('chgw_l', '邊走邊集氣（往左）'), f('chgw_r', '邊走邊集氣（往右）'), f('hold', '舉起寶物'), f('push', '推東西'), f('hurt', '受傷'), f('fish', '釣魚')])].join('\n');
   return c.replace(/<article class="card hero">[\s\S]*?(?=\s*<h3>)/, () => `<article class="card hero">\n${pics}`);
 });
-const nNpc = section('npcs', (c, code, name) => setPic(c, pic('face_' + code, name + '的對話頭像', 1) + pic('npc_' + code, name, 1.5)));
+let nPet = 0; // 鎮上的動物（class="card pet"）：休息、走動（小狼多一個坐著的），放大到卡片放得下
+const petPic = (c, code, name) => {
+  nPet++; const L = [['', '休息'], ['_s', '醒來'], ['_w', '走動']].map(q => ['pet_' + code + q[0], name + q[1]]).filter((q, i) => D.img[q[0]] || !i), W = L.reduce((n, q) => n + (D.img[q[0]] || { w: 0 }).w, 0), z = Math.min(2.5, (196 - 18 * (L.length - 1)) / W);
+  return setPic(c, L.map(q => pic(q[0], q[1], z, 160)).join(''));
+};
+const nNpc = section('npcs', (c, code, name) => c.includes('card pet') ? petPic(c, code, name) : setPic(c, pic('face_' + code, name + '的對話頭像', 1) + pic('npc_' + code, name, 1.5))) - nPet;
 // 妖怪：圖、出沒地點、血量
 const nMob = section('enemies', (c, code, name) => {
   c = setPic(c, pic('mob_' + code, name, 1.5, 138)); const m = D.mob[code]; if (!m) return c;
@@ -52,7 +57,7 @@ const nItem = section('items', (c, code, name) => setPic(c, pic('item_' + code, 
   doc = doc.slice(0, a) + doc.slice(a, b).replace(/<h2>道具<small>[^<]*<\/small>/, `<h2>道具<small>主道具 ${n[0]} 種、寶物 ${n[1]} 種、迷宮裡用的 ${n[2]} 種、回復和消耗品 ${n[3]} 種</small>`) + doc.slice(b);
 }
 const day = new Date(), ymd = `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, '0')}-${String(day.getDate()).padStart(2, '0')}`;
-doc = doc.replace(/<p class="sub">[\s\S]*?<\/p>/, () => `<p class="sub">主角 2 位、鎮上人物 ${nNpc} 位、六座小鎮和支線任務、其他角色 2 個、妖怪 ${nMob} 種（圖鑑收 ${D.bestiary} 種，另外 ${nMob - D.bestiary} 種是召喚或分裂出來的）、地形 43 種、十座迷宮（配置圖和流程）、魔王 10 隻，釣魚圖鑑的 ${nFish} 種魚，道具 ${nItem} 種（怎麼拿、有什麼用），以及音樂 40 首（可以直接試聽）。圖片都是直接從遊戲的繪圖程式匯出的（${ymd} 的版本，跟遊戲裡一樣打過光），放大顯示；會動的就是遊戲裡的動作。</p>`);
+doc = doc.replace(/<p class="sub">[\s\S]*?<\/p>/, () => `<p class="sub">主角 2 位、鎮上人物 ${nNpc} 位、鎮上的動物 ${nPet} 種、六座小鎮和支線任務、其他角色 2 個、妖怪 ${nMob} 種（圖鑑收 ${D.bestiary} 種，另外 ${nMob - D.bestiary} 種是召喚或分裂出來的）、地形 43 種、十座迷宮（配置圖和流程）、魔王 10 隻，釣魚圖鑑的 ${nFish} 種魚，道具 ${nItem} 種（怎麼拿、有什麼用），以及音樂 40 首（可以直接試聽）。圖片都是直接從遊戲的繪圖程式匯出的（${ymd} 的版本，跟遊戲裡一樣打過光），放大顯示；會動的就是遊戲裡的動作。</p>`);
 // 樣式（第一次才加）
 if (!doc.includes('.an {')) doc = doc.replace('  .walk {', `  .an { display:block; width:var(--w); height:var(--h); overflow:hidden; margin:auto; flex:none; } .pic .an { margin:0; }
   .an img { width:calc(var(--w) * var(--n)); height:var(--h); max-width:none; animation:an var(--d) steps(var(--n)) infinite; } @keyframes an { to { transform:translateX(-100%); } }

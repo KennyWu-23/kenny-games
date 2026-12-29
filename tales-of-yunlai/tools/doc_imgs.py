@@ -40,7 +40,7 @@ def put(m):
 doc = re.sub(r'src="data:image/png;base64,([A-Za-z0-9+/=]+)"', put, doc)
 doc = re.sub(r'<img (?![^>]*loading=)', '<img loading="lazy" ', doc)
 
-used = set(re.findall(r'src="img/([^"]+)"', doc))
+used = set(re.findall(r'src="img/([^"?]+)', doc))
 gone = [n for n in os.listdir(IMG) if n.endswith('.png') and n not in used]
 for n in gone: os.remove(os.path.join(IMG, n))
 
