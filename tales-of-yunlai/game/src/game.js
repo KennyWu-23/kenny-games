@@ -3465,7 +3465,7 @@
         if (e.kind === 'bolt' && e.friendly && G.maps[st.map].cool) { const q = aimTile(e.x, e.y, e.vx, c => c === 'l'); if (q) { e.dead = true; coolLava(q[0], q[1], e.vx, e.vy); continue; } } // 水龍珠澆熄熔岩（只有熔岩窟）
         if (e.kind === 'bolt' && e.friendly) { const q = aimTile(e.x, e.y, e.vx, c => c === '4'); if (q) { e.dead = true; hitWheel(q[0], q[1]); continue; } } // 水龍珠打中水車
         if (e.life <= 0 || flyBlocked(e.x, e.y, e.friendly && e.vx)) { e.dead = true; if ((e.kind === 'crescent' && e.life > 0) || e.burn) fx_(e.x, e.y, 'spark'); if (e.bub) toadPuddle(e.x - e.vx * 0.05, e.y - e.vy * 0.05 + 7); if (e.pure) fx_(e.x, e.y, 'splash'); continue; } // 蟾蜍王的毒泡泡破掉：留下一灘毒水
-        if (e.kind === 'crescent') { const c = tileAt(Math.floor(e.x / T), Math.floor((e.y + 4) / T)); if (c && tiles[c].cut) { cutAt(e.x, e.y + 4); e.dead = true; continue; } } // 飛行月牙／光點打到野草：割掉野草，月牙也跟著消失
+        if (e.kind === 'crescent') { const c = tileAt(Math.floor(e.x / T), Math.floor((e.y + 4) / T)); if (c && tiles[c].cut) { cutAt(e.x, e.y + 4); if (tiles[c].solid) { e.dead = true; continue; } } } // 飛行月牙／光點打到草叢：割掉、繼續往前飛，一次割掉一整排（照原作）；擋路的竹筍割掉後月牙就消失
         if (e.friendly) {
           for (const o of st.ents) if (o.pot && !o.dead && Math.abs(o.x - e.x) < 8 && Math.abs(o.y - 7 - e.y) < 9) { breakPot(o); e.dead = true; break; }
           if (e.dead) continue;
