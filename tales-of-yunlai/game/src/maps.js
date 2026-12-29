@@ -54,9 +54,9 @@
   const DESERT_FOES = [['sandworm', 16, 7], ['sandworm', 22, 17], ['sandworm', 12, 23], ['scorpion', 19, 13], ['scorpion', 11, 26], ['scorpion', 25, 11],
     ['vulture', 15, 4], ['sandfox', 19, 26], ['sandfox', 26, 21], ['mirage', 17, 12], ['mirage', 25, 27], ['twister', 18, 16], ['twister', 24, 13]];
   // 鳴雷山的妖怪（一樣在建地圖時把格子清空）
-  const MOUNT_FOES = [['tbird', 10, 8], ['tbird', 30, 19], ['tbird', 25, 4], ['guard', 9, 18], ['guard', 26, 11], ['guard', 13, 5], ['ballspark', 33, 15], ['ballspark', 13, 19], ['stormlet', 4, 14], ['twister', 6, 18], ['stormlet', 35, 19]];
+  const MOUNT_FOES = [['boltkid', 12, 13], ['tbird', 30, 19], ['tbird', 25, 4], ['guard', 9, 18], ['guard', 26, 11], ['guard', 13, 5], ['boltkid', 32, 12], ['ballspark', 13, 19], ['stormlet', 4, 14], ['twister', 6, 18], ['stormlet', 35, 19]];
   // 幽影沼澤的妖怪（一樣在建地圖時把格子清空；遊魂飄在毒沼上也沒關係）
-  const SWAMP_FOES = [['frog', 5, 9], ['leech', 20, 8], ['frog', 27, 11], ['frog', 35, 16], ['mud', 6, 20], ['leech', 19, 22], ['mud', 36, 12], ['mud', 33, 27], ['shroom', 3, 5], ['shroom', 25, 9], ['shroom', 16, 4], ['shroom', 37, 17], ['ghost', 30, 17], ['leech', 11, 20]];
+  const SWAMP_FOES = [['webspider', 5, 9], ['leech', 20, 8], ['webspider', 31, 12], ['frog', 35, 16], ['mud', 6, 20], ['leech', 19, 22], ['mud', 36, 12], ['mud', 33, 27], ['shroom', 3, 5], ['shroom', 25, 9], ['shroom', 16, 4], ['shroom', 37, 17], ['ghost', 30, 17], ['leech', 11, 20]];
   // 千機城的妖怪（一樣在建地圖時把格子清空）：第 4 個是另外的設定（滾輪滾的方向 h 左右、v 上下；謎題用的 keep 打不壞，解開之後才跟一般的一樣）
   //   東邊大街：銅哨兵守著，趁它敲鑼的時候從一根煙囪跑到下一根；北邊通道盡頭：把機關弩打得轉向，讓它往下射開關；池塘西岸：把木人的發條打得倒轉，讓它去踩重踩板
   const MECH_FOES = [['gongman', 30, 13], ['xbow', 26, 2, { face: 2, hold: true, keep: 'sw_gearcity_26_10' }], ['puppet', 11, 20, { keep: 'pl_gearcity0', area: [9, 18, 15, 28] }],
@@ -1881,13 +1881,13 @@
         R(1, 4, 6, 9, { type: 'sign', text: ['【雷音塔】', '有幾層的樓板塌了，掉下去就回到下一層。'] }),
         R(1, 4, 2, 3, { type: 'pot' }), R(1, 4, 17, 3, { type: 'pot' }),
         // A 1F 守衛房：清房後出現寶箱（小鑰匙①）
-        R(0, 4, 6, 4, { type: 'tbird' }), R(0, 4, 8, 9, { type: 'ballspark' }), R(0, 4, 3, 6, { type: 'tbird' }),
+        R(0, 4, 6, 4, { type: 'tbird' }), R(0, 4, 8, 9, { type: 'ballspark' }), R(0, 4, 3, 6, { type: 'boltkid' }),
         R(0, 4, 12, 5, { type: 'chest', id: 'c_tower_k1', item: 'key', clear: true }),
         // C 1F 升降台下端
         R(2, 4, 17, 3, { type: 'pot' }), R(2, 4, 15, 10, { type: 'pot', give: 'orb' }),
         // D 2F 雷樁房：石墩堵住西北角的小隔間
         R(3, 2, 4, 5, { type: 'block' }),
-        R(3, 2, 12, 6, { type: 'ballspark' }), R(3, 2, 6, 10, { type: 'ballspark' }),
+        R(3, 2, 12, 6, { type: 'ballspark' }), R(3, 2, 12, 9, { type: 'boltkid' }),
         // E 2F 樓梯間：地圖（DUN_ITEMS）
         R(4, 2, 10, 4, { type: 'tbird' }), R(4, 2, 6, 9, { type: 'stormlet' }),
         // F 2F 塌樓板：清房後露出往上的樓梯
@@ -1895,7 +1895,7 @@
         // G 3F 雷鳥房
         R(5, 0, 6, 6, { type: 'tbird' }), R(5, 0, 14, 6, { type: 'tbird' }), R(5, 0, 10, 4, { type: 'tbird' }),
         // H 3F 寶物房：清房後出現寶箱（雷令旗）
-        R(5, 1, 4, 6, { type: 'tbird' }), R(5, 1, 15, 6, { type: 'tbird' }), R(5, 1, 10, 4, { type: 'ballspark' }), R(5, 1, 10, 9, { type: 'stormlet' }),
+        R(5, 1, 4, 6, { type: 'boltkid' }), R(5, 1, 15, 6, { type: 'tbird' }), R(5, 1, 10, 4, { type: 'ballspark' }), R(5, 1, 10, 9, { type: 'stormlet' }),
         R(5, 1, 10, 6, { type: 'chest', id: 'c_tower_flag', item: 'flag', clear: true }),
         // I 3F 大窗台：溝的對面有寶箱（小鑰匙②）、羅盤（DUN_ITEMS）
         R(5, 2, 13, 4, { type: 'stormlet' }), R(5, 2, 13, 9, { type: 'ballspark' }),
@@ -1932,6 +1932,7 @@
         m.rect(26, 1, 12, 5, '#').put(31, 5, 'u').put(32, 5, 'u').rect(27, 6, 10, 3, 'p');                  // 東北：毒瘴洞的洞口，前面一圈毒沼
         m.rect(24, 18, 6, 10, 'p').rect(26, 21, 2, 2, '.').rect(15, 24, 3, 3, '.').rect(16, 16, 1, 8, '.');                                                  // 西南：毒沼裡的小島
         m.rect(30, 19, 8, 8, '.').rect(31, 20, 6, 6, 'a').rect(32, 21, 4, 4, '.');                           // 東南：一圈毒瘴圍住的寶箱
+        for (const [x, y] of [[28, 12], [34, 12], [2, 9], [8, 9]]) m.put(x, y, 'T');                       // 結網蛛拉網的四棵樹
         for (const [t, x, y] of SWAMP_FOES) if (t !== 'leech') m.put(x, y, '.'); // 水蛭精要躲在毒沼裡，不清掉
         for (const [x, y] of [[6, 12], [33, 10], [30, 22]]) m.put(x, y, '.');                               // 路口和告示牌：這幾格不長東西
         return m;
@@ -2140,7 +2141,7 @@
           R(4, 2, 6, 5, { type: 'leech' }), R(4, 2, 12, 6, { type: 'leech' }), R(4, 2, 9, 8, { type: 'leech' }), R(4, 2, 16, 4, { type: 'frog' }),
           R(4, 2, 16, 9, { type: 'chest', id: 'c_bog_k1', item: 'key', clear: true }),
           // J 寶物房：清房拿淨瓶
-          R(4, 3, 4, 6, { type: 'frog' }), R(4, 3, 15, 6, { type: 'frog' }), R(4, 3, 10, 9, { type: 'mud' }), R(4, 3, 14, 3, { type: 'shroom' }),
+          R(4, 3, 4, 6, { type: 'frog' }), R(4, 3, 15, 6, { type: 'frog' }), R(4, 3, 14, 3, { type: 'mud' }), R(4, 3, 10, 8, { type: 'webspider' }),
           R(4, 3, 10, 4, { type: 'chest', id: 'c_bog_vase', item: 'vase', clear: true }),
           // M 蛙巢：清房拿一箱銀兩
           R(4, 4, 5, 6, { type: 'frog' }), R(4, 4, 14, 6, { type: 'frog' }), R(4, 4, 5, 9, { type: 'frog' }), R(4, 4, 14, 9, { type: 'frog' }), R(4, 4, 5, 7, { type: 'leech' }),
@@ -2148,12 +2149,12 @@
           // F 毒泉源頭②
           R(1, 2, 15, 4, { type: 'frog' }), R(1, 2, 14, 9, { type: 'shroom' }),
           // E 毒菇林：地圖（DUN_ITEMS）在右上角被毒菇圍住的小凹洞裡
-          R(0, 2, 6, 6, { type: 'shroom' }), R(0, 2, 12, 9, { type: 'shroom' }), R(0, 2, 8, 4, { type: 'shroom' }), R(0, 2, 3, 8, { type: 'frog' }),
+          R(0, 2, 6, 6, { type: 'shroom' }), R(0, 2, 12, 9, { type: 'webspider' }), R(0, 2, 8, 4, { type: 'shroom' }), R(0, 2, 3, 8, { type: 'frog' }),
           // I 西支流下段：四池毒沼都淨化乾淨，寶箱出現（小鑰匙②）；羅盤（DUN_ITEMS）在西邊的毒瘴後面
           R(0, 3, 4, 5, { type: 'leech' }), R(0, 3, 13, 8, { type: 'leech' }), R(0, 3, 15, 9, { type: 'frog' }), R(0, 3, 9, 4, { type: 'mud' }),
           R(0, 3, 10, 8, { type: 'chest', id: 'c_bog_k2', item: 'key', pure: true }),
           // K 西支流底：清房拿大鑰匙
-          R(0, 4, 4, 9, { type: 'frog' }), R(0, 4, 15, 4, { type: 'frog' }), R(0, 4, 9, 7, { type: 'mud' }), R(0, 4, 14, 9, { type: 'shroom' }), R(0, 4, 6, 5, { type: 'leech' }),
+          R(0, 4, 9, 9, { type: 'webspider' }), R(0, 4, 15, 4, { type: 'frog' }), R(0, 4, 9, 7, { type: 'mud' }), R(0, 4, 14, 9, { type: 'shroom' }), R(0, 4, 6, 5, { type: 'leech' }),
           R(0, 4, 10, 8, { type: 'chest', id: 'c_bog_bk', item: 'bigkey', clear: true }),
           // N 毒泉源頭③
           // X 毒心：蟾蜍王；打倒後掉蟠桃，出現寶箱（避毒珠）。四個藍罐可以補法力
@@ -2472,7 +2473,7 @@
         { type: 'cloudpad', x: 19.5, y: 27, to: 'hub', tx: 19, ty: 5, dir: 0 },
         { type: 'sign', x: 17, y: 24, text: ['【雲海天路】', '腳下的雲有些地方是空的，一腳踩空就會掉下雲海！'] },
         { type: 'sign', x: 17, y: 9, text: ['【天外雲宮】', '大門被兩塊石板封住了。兩盞天燈都亮起來，石板才會移開。'] },
-        { type: 'tsoldier', x: 16, y: 12 }, { type: 'tsoldier', x: 24, y: 16 }, { type: 'tsoldier', x: 5, y: 11 }, { type: 'tsoldier', x: 34, y: 12 },
+        { type: 'tsoldier', x: 16, y: 12 }, { type: 'cloudram', x: 23, y: 12 }, { type: 'tsoldier', x: 5, y: 11 }, { type: 'cloudram', x: 33, y: 11 },
         { type: 'cloudbeast', x: 10, y: 8 }, { type: 'cloudbeast', x: 28, y: 21 }, { type: 'cloudbeast', x: 22, y: 9 },
         { type: 'tiangou', x: 8, y: 20 }, { type: 'mirrorboy', x: 31, y: 5 },
         { type: 'chest', id: 'c_sky_heart', item: 'peachbit', x: 4, y: 24 },
@@ -2565,7 +2566,7 @@
         // X 東廂：往東北島（雷雲）、東南島（機關）的登雲台；羅盤在西北角
         { type: 'cloudpad', x: 93, y: 39, warp: [105, 9, 3], msg: '東北島・雷雲台' }, { type: 'cloudpad', x: 93, y: 45, warp: [124, 39, 3], msg: '東南島・機關台' },
         R(4, 3, 10, 3, { type: 'sign', text: ['北邊的登雲台：東北島', '南邊的登雲台：東南島'] }),
-        R(4, 3, 7, 7, { type: 'tsoldier' }), R(4, 3, 3, 9, { type: 'pot' }),
+        R(4, 3, 7, 7, { type: 'cloudram' }), R(4, 3, 3, 9, { type: 'pot' }),
         // A 西北島・冰火台
         { type: 'cloudpad', x: 3, y: 9, warp: [48, 39, 3], msg: '西廂' },
         R(0, 0, 7, 6, { type: 'salamander' }), R(0, 0, 8, 3, { type: 'firebat' }),
@@ -2606,7 +2607,7 @@
         R(3, 1, 10, 3, { type: 'chest', id: 'c_cp_gold', item: 'money', amount: 100, clear: true }),
         R(3, 1, 6, 6, { type: 'tsoldier' }), R(3, 1, 13, 6, { type: 'tsoldier' }), R(3, 1, 10, 4, { type: 'tsoldier' }),
         R(3, 1, 5, 4, { type: 'cloudbeast', wave: 2 }), R(3, 1, 14, 4, { type: 'cloudbeast', wave: 2 }), R(3, 1, 10, 5, { type: 'tiangou', wave: 2 }),
-        R(3, 1, 10, 6, { type: 'mirrorboy', wave: 3 }), R(3, 1, 6, 8, { type: 'tsoldier', wave: 3 }), R(3, 1, 13, 8, { type: 'tsoldier', wave: 3 }),
+        R(3, 1, 10, 6, { type: 'mirrorboy', wave: 3 }), R(3, 1, 7, 8, { type: 'cloudram', wave: 3 }), R(3, 1, 13, 8, { type: 'tsoldier', wave: 3 }),
         // P 魔王房：幻天魔君；四個藍罐可以補法力
         R(3, 0, 10, 5, { type: 'boss', kind: 'demon', name: '幻天魔君' }),
         R(3, 0, 4, 2, { type: 'pot' }), R(3, 0, 15, 2, { type: 'pot' }), R(3, 0, 4, 10, { type: 'pot' }), R(3, 0, 15, 10, { type: 'pot' })

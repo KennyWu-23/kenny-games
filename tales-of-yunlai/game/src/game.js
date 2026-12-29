@@ -252,7 +252,7 @@
   // ───────────── 迷宮的房間 ─────────────
   // 迷宮地圖（dungeon: true）由 20x12 格的房間拼成；鏡頭固定在主角所在的房間，走出房門時畫面滑到隔壁房間
   // 妖怪只在主角所在的房間出現，離開房間再回來會重新出現（原作規則）；「清房」（房裡妖怪全部打倒）會記下來
-  const RW = G.ROOM.w, RH = G.ROOM.h, ENEMY = { ghost: 1, archer: 1, turret: 1, boss: 1, kappa: 1, crab: 1, jelly: 1, carp: 1, stormlet: 1, leech: 1, marionette: 1, tiangou: 1, mirrorboy: 1, kitbot: 1, gongman: 1, popmouse: 1, snowbadger: 1, paperdoll: 1, sandfox: 1, hopper: 1, mole: 1, hopz: 1, bee: 1, twister: 1, salamander: 1, firebat: 1, wisp: 1, magma: 1, snowman: 1, icebat: 1, snowwolf: 1, icecrystal: 1, zombie: 1, lanternghost: 1, skeleton: 1, ghosthand: 1, sandworm: 1, scorpion: 1, vulture: 1, mirage: 1, tbird: 1, guard: 1, ballspark: 1, puppet: 1, xbow: 1, roller: 1, frog: 1, mud: 1, shroom: 1, tsoldier: 1, cloudbeast: 1, mistghost: 1 };
+  const RW = G.ROOM.w, RH = G.ROOM.h, ENEMY = { ghost: 1, archer: 1, turret: 1, boss: 1, kappa: 1, crab: 1, jelly: 1, carp: 1, stormlet: 1, leech: 1, marionette: 1, tiangou: 1, mirrorboy: 1, kitbot: 1, gongman: 1, popmouse: 1, snowbadger: 1, paperdoll: 1, sandfox: 1, boltkid: 1, webspider: 1, cloudram: 1, hopper: 1, mole: 1, hopz: 1, bee: 1, twister: 1, salamander: 1, firebat: 1, wisp: 1, magma: 1, snowman: 1, icebat: 1, snowwolf: 1, icecrystal: 1, zombie: 1, lanternghost: 1, skeleton: 1, ghosthand: 1, sandworm: 1, scorpion: 1, vulture: 1, mirage: 1, tbird: 1, guard: 1, ballspark: 1, puppet: 1, xbow: 1, roller: 1, frog: 1, mud: 1, shroom: 1, tsoldier: 1, cloudbeast: 1, mistghost: 1 };
   const dun = () => !!(st.map && G.maps[st.map].dungeon);
   // 迷宮難度曲線：地圖的 tier（0 教學、1 前段、2 中段、3 後段）決定小妖怪的傷害（半顆心為單位，最多 1.5 顆心）、多加的血量、出招間隔縮短多少；野外一律照 0 算
   const MOB_DMG = [1, 2, 2, 3], MOB_HP = [0, 0, 1, 1], MOB_CD = [1, 1, 1 / 0.85, 1 / 0.75];
@@ -320,7 +320,7 @@
     if (d.type === 'mud') Object.assign(e, { hp: 3, enemy: true, poison: true, under: true, state: 'hide', st: 0 });                                                  // 泥怪：平常是一灘爛泥，有人靠近才站起來
     if (d.type === 'shroom') Object.assign(e, { hp: 2, enemy: true, poison: true, fixed: true, cd: 1.2 + Math.random(), swell: 0 });                                    // 毒菇：鼓起菌傘、噴出一圈毒孢子
     // 第 9 區的妖怪（mech：機關做的，被乾坤圈打中會卡住一下，動彈不得）
-    G.foes.make(d, e); // 木人、機關弩、滾輪、拼裝兵、銅哨兵、爆竹鼠、雪獾、紙人、沙狐賊（foes.js）
+    G.foes.make(d, e); // 木人、機關弩、滾輪、拼裝兵、銅哨兵、爆竹鼠、雪獾、紙人、沙狐賊、雷電雙童、結網蛛、啃雲羊（foes.js）
     if (d.type === 'trap') Object.assign(e, { trap: true, per: d.per || 2.4, off: d.off || 0, man: !!d.man, fire: 0 });                                  // 地刺機關（不是妖怪）：定時冒出尖刺；man 的只有魔王啟動時才會冒
     // 第 10 區的妖怪（天兵的金盾擋得住正面；雲獸化成雲霧時打不到，芭蕉扇一搧就散）
     if (d.type === 'tsoldier') Object.assign(e, { hp: 3, enemy: true, state: 'walk', st: 0, face: -1, turn: 0, cd: 1, wx: 0, wy: 0, wt: 0 });      // 天兵：舉著金盾慢慢逼近，對齊時收槍往前一刺
@@ -605,6 +605,7 @@
     if (e.ghost) { const b = e.bounds; return b ? x > b[0] && y > b[1] && x < b[2] && y < b[3] : x > 10 && y > 20 && x < st.mw * T - 10 && y < st.mh * T - 4; }
     const bad = e === st.p ? solidPx : e.enemy ? foeSolid : lavaOrSolid;
     if (bad(x - 4, y - 6) || bad(x + 4, y - 6) || bad(x - 4, y - 1) || bad(x + 4, y - 1)) return false;
+    if (e.enemy && !e.fixed && e.state !== 'ram' && G.foes.hole(x, y) && !(out && G.foes.hole(e.x, e.y))) return false; // 妖怪會繞過雲上的洞
     for (const o of st.ents) if (o.solid && !o.hidden && !o.under && o !== e && Math.abs(x - o.x) < (o.boss ? 17 : 11) && Math.abs(y - o.y) < (o.boss ? 10 : 8) && !(out && Math.abs(e.x - o.x) < (o.boss ? 17 : 11) && Math.abs(e.y - o.y) < (o.boss ? 10 : 8) && Math.hypot(x - o.x, y - o.y) > Math.hypot(e.x - o.x, e.y - o.y))) return false;
     return true;
   }
@@ -729,26 +730,27 @@
       pick: i => { const s = L[i], p = st.p; if (!s.ok(p)) { snd('no'); toast(p.gourds.length ? '沒有空的葫蘆瓶可以裝了。' : '你還沒有葫蘆瓶，裝不了泉水。', 1.4); return; } if (p.money < s.price) { snd('no'); toast('銀兩不夠……', 1.4); return; } p.money -= s.price; snd('buy'); s.buy(p); toast(`把${s.name}裝進了葫蘆瓶！`, 1.2); } };
   }
   // 任務告示牌：懸賞打倒各地的妖怪（去過那一區才會貼出來），達成後到告示牌領賞
+  // was：2026-12-29 以前懸賞的是哪種妖怪、幾隻；舊存檔已經打夠的照樣領得到（qv 記下換過了）
   const QUESTS = [
     { id: 'q1', map: 'forest', type: 'mole', n: 5, name: '迷霧竹林的地鼠', reward: { money: 20 } },
     { id: 'q2', map: 'river', type: 'kappa', n: 5, name: '赤沙河的河童', reward: { money: 30 } },
-    { id: 'q3', map: 'valley', type: 'salamander', n: 5, name: '赤焰谷的火蜥', reward: { money: 40 } },
-    { id: 'q4', map: 'frost', type: 'snowwolf', n: 4, name: '寒霜嶺的雪狼崽', reward: { gourd: 1 } },
-    { id: 'q5', map: 'grave', type: 'zombie', n: 5, name: '荒墳坡的殭屍（要燒掉）', reward: { money: 60 } },
-    { id: 'q6', map: 'desert', type: 'scorpion', n: 4, name: '蜃氣沙漠的沙蠍', reward: { gourd: 1 } },
-    { id: 'q7', map: 'mountain', type: 'guard', n: 3, name: '鳴雷山的石像兵', reward: { money: 80 } },
-    { id: 'q8', map: 'swamp', type: 'mud', n: 6, name: '幽影沼澤的泥怪', reward: { gourd: 1 } },
-    { id: 'q9', map: 'gearcity', type: 'puppet', n: 5, name: '千機城的木人', reward: { money: 110 } },
-    { id: 'q10', map: 'skyway', type: 'tsoldier', n: 4, name: '雲海天路的天兵', reward: { money: 150 } }
+    { id: 'q3', map: 'valley', type: 'popmouse', n: 4, was: ['salamander', 5], name: '赤焰谷的爆竹鼠', reward: { money: 40 } },
+    { id: 'q4', map: 'frost', type: 'snowbadger', n: 3, was: ['snowwolf', 4], name: '寒霜嶺的雪獾', reward: { gourd: 1 } },
+    { id: 'q5', map: 'grave', type: 'paperdoll', n: 4, was: ['zombie', 5], name: '荒墳坡的紙人', reward: { money: 60 } },
+    { id: 'q6', map: 'desert', type: 'sandfox', n: 3, was: ['scorpion', 4], name: '蜃氣沙漠的沙狐賊', reward: { gourd: 1 } },
+    { id: 'q7', map: 'mountain', type: 'boltkid', n: 3, was: ['guard', 3], name: '鳴雷山的雷電雙童', reward: { money: 80 } },
+    { id: 'q8', map: 'swamp', type: 'webspider', n: 4, was: ['mud', 6], name: '幽影沼澤的結網蛛', reward: { gourd: 1 } },
+    { id: 'q9', map: 'gearcity', type: 'kitbot', n: 4, was: ['puppet', 5], name: '千機城的拼裝兵', reward: { money: 110 } },
+    { id: 'q10', map: 'skyway', type: 'cloudram', n: 3, was: ['tsoldier', 4], name: '雲海天路的啃雲羊', reward: { money: 150 } }
   ];
   const qShown = () => QUESTS.filter(q => st.flags['vis_' + q.map]);
-  const qHave = q => Math.min(q.n, (st.flags.kills || {})[q.type] || 0);
+  const qHave = q => st.flags[q.id + 'ok'] ? q.n : Math.min(q.n, (st.flags.kills || {})[q.type] || 0);
   const qReward = r => r.money ? r.money + ' 兩' : '葫蘆瓶';
   const questReady = () => qShown().some(q => !st.flags[q.id] && qHave(q) >= q.n); G.questReady = questReady;
   function openBoard() {
     if (!qShown().length) { say(['【懸賞告示】', '目前還沒有貼出懸賞。（去過的地方，鎮上才會貼出那裡的懸賞）']); return; }
     st.list = { title: '【懸賞告示】', sel: 0,
-      rows: () => qShown().map(q => { const done = st.flags[q.id], have = qHave(q); return { label: `打倒${q.name} ${have}／${q.n}`, right: done ? '已領取' : have >= q.n ? '可以領賞！' : qReward(q.reward), desc: done ? '這張懸賞已經領過賞了。' : have >= q.n ? `按 {act} 領取賞金：${qReward(q.reward)}` : `賞金：${qReward(q.reward)}（從現在起打倒的才算）`, dim: !!done }; }),
+      rows: () => qShown().map(q => { const done = st.flags[q.id], have = qHave(q); return { label: `打倒${q.name} ${have}／${q.n}`, right: done ? '已領取' : have >= q.n ? '可以領賞！' : qReward(q.reward), desc: done ? '這張懸賞已經領過賞了。' : have >= q.n ? `按 {act} 領取賞金：${qReward(q.reward)}` : `賞金：${qReward(q.reward)}（以前打倒的也算）`, dim: !!done }; }),
       pick: i => { const q = qShown()[i], p = st.p;
         if (st.flags[q.id] || qHave(q) < q.n) { snd('no'); return; }
         st.flags[q.id] = true; const r = q.reward; if (r.money) p.money += r.money;
@@ -1602,7 +1604,7 @@
     p.hole = { t: 0, sky: true, hole, free: p.inv > 0, cx: tx * T + 8, cy: ty * T + 11 }; p.walk = 0; p.whirl = 0; stopCharge(p); p.atk = 0; p.pole = null; p.kt = 0; snd('fallDown');
   }
   function fallEnd(p) {
-    const h = p.hole; p.hole = null; p.inv = h.free ? 0.6 : 0; toSafe(p);
+    const h = p.hole; p.hole = null; p.inv = h.free ? 0.6 : 0; toSafe(p); G.foes.refill(p);
     if (!h.free) { hurt(2, p.x, p.y); if (p.hp > 0) toast(h.hole ? '一腳踩空，掉進洞裡了！' : '一腳踩空，掉下雲海了！', 1.8); }
     fx_(p.x, p.y - 2, 'puff');
   }
@@ -1834,6 +1836,7 @@
   // 打得到嗎：一般敵人看身體中心；魔王很高，看「從腳到頭的那條直線」離攻擊點多遠
   function reach(e, cx, cy, r, round) {
     if (e.type === 'bpart') return Math.abs(e.x - cx) < r + e.r && Math.abs(e.y - 7 - cy) < r + e.r;
+    if (e.type === 'web') return cx > e.x0 - r && cx < e.x1 + r && cy > e.y - 18 - r && cy < e.y + 2 + r; // 蛛網：一整排都算
     if (e.type === 'snowroll') return Math.hypot(e.x - cx, e.y - e.r * 0.7 - cy) < r + e.r * 0.8; // 雪球：越滾越大
     if ((e.boss && e.kind === 'demon') || e.type === 'dclone') { const a = e.type === 'dclone' ? (e.owner ? e.owner.air : 12) : e.air || 0, h = e.state === 'stun' || e.dying ? 50 : 62; return Math.abs(e.x - cx) < r + 15 && cy > e.y - a - h - r && cy < e.y - a + 4 + r; } // 幻天魔君（和分身）：又高又瘦，飄在半空
     if (e.boss && e.kind === 'catfish') { const w = e.state === 'stun' || e.state === 'fly' || e.state === 'hop' ? 22 : 18, h = e.state === 'stun' ? 18 : 24; return Math.abs(e.x - cx) < r + w && cy > e.y - h - r && cy < e.y + r; }
@@ -3342,7 +3345,7 @@
       if (dx || dy) {
         const want = []; if (dy > 0) want.push(0); if (dy < 0) want.push(1); if (dx < 0) want.push(2); if (dx > 0) want.push(3);
         if (!want.includes(p.dir)) p.dir = dx ? (dx < 0 ? 2 : 3) : (dy > 0 ? 0 : 1);
-        const inGrass = grassAt(p.x, p.y), sp = (dx && dy ? 0.7071 : 1) * hs.speed * (p.chg ? 0.85 : 1) * (inQuick ? 0.55 : 1) * (inPoison ? 0.45 : 1) * (inGrass ? GRASS_SLOW : 1) * (st.t - (st.leechT || -9) < 0.15 ? 0.6 : 1), k = sp * dt; // 水蛭精黏在身上：走得慢
+        const inGrass = grassAt(p.x, p.y), sp = (dx && dy ? 0.7071 : 1) * hs.speed * (p.chg ? 0.85 : 1) * (inQuick ? 0.55 : 1) * (inPoison ? 0.45 : 1) * (inGrass ? GRASS_SLOW : 1) * (st.t - (st.leechT || -9) < 0.15 ? 0.6 : 1) * (st.t - (st.webT || -9) < 0.1 && st.t >= st.webT ? 0.1 : 1), k = sp * dt; // 黏在蛛網上：幾乎走不動； 水蛭精黏在身上：走得慢
         if (tileAt(Math.floor(p.x / T), Math.floor((p.y - 3) / T)) === '7') { const D = DIRS[p.dir]; if (!glideStart(p, D[0], D[1]) && !tryDoor(true)) pushBlock(p, D[0], D[1], dt); } // 站在鏡冰上：往哪邊按就往哪邊一路滑；前面擋著石墩就推
         else if (onIce) slide(p, dx * sp, dy * sp, dt, true);
         else { if (!move(p, dx * k, dy * k)) { if (!(dx && dy) && !tryDoor(true) && !tryGate(p, dx, dy) && !pushBlock(p, dx, dy, dt)) nudge(p, dx * k, dy * k); } else p.pushT = 0; p.ivx = dx * sp; p.ivy = dy * sp; } // 撞到上鎖的門：有鑰匙就打開；記住速度，走上冰面時會帶著滑過去
@@ -3371,6 +3374,7 @@
       else if (qd && !(p.blow > 0)) { pullQuick(p, dt, qd); if (st.fade) return; }
       else if (!st.flags.poisonpearl && tileAt(Math.floor(p.x / T), Math.floor((p.y - 3) / T)) === 'p') soakPoison(p, dt); // 移動後再看一次腳下（不然踏進毒沼那一格會被記成安全位置）
       else if (G.tiles[tileAt(Math.floor(p.x / T), Math.floor((p.y - 3) / T))]?.fall || (tileAt(Math.floor(p.x / T), Math.floor((p.y - 3) / T)) === ':' && !phaseOn(Math.floor(p.x / T), Math.floor((p.y - 3) / T)))) { const hx = Math.floor(p.x / T), hy = Math.floor((p.y - 3) / T); if (tileAt(hx, hy) === '0') fallHole(p, hx, hy); else fallSky(p); } // 雲海的缺口、散開的浮雲：掉下去；迷宮地上的洞：掉到下一層
+      else if (G.foes.hole(p.x, p.y - 3)) { const o = G.foes.hole(p.x, p.y - 3); fallSky(p); p.hole.cx = o.x; p.hole.cy = o.y; } // 啃雲羊啃出來的洞
       else { if (firm(Math.floor(p.x / T), Math.floor((p.y - 3) / T))) p.safe = [p.x, p.y]; p.sinkT = Math.max(0, (p.sinkT || 0) - dt); p.psnT = 0; p.psnTick = 0; } // 浮雲上不算安全的位置（隨時會散）
     }
     // 守門石獸：沒披隱身衣（也沒有定風珠）就走進峽谷，石獸盯一下就噴沙
@@ -3993,6 +3997,7 @@
     const s = readSlot(i); if (!s) return false; st.slotI = i;
     st.flags = s.flags || {}; st.p = Object.assign(newPlayer(s.hero), { hp: s.hp, maxHp: s.maxHp, mp: s.mp, money: s.money, gourds: s.gourds || null, item: s.item || null, items: s.items || (s.item ? [s.item] : []), basket: s.basket || {} });
     if (!st.p.gourds) { const n = ['c_river_gold', 'q4', 'q6', 'q8'].filter(k => st.flags[k]).length; st.p.gourds = Array.from({ length: n }, (_, i) => i < (s.pill || 0) ? 'r' : 'e'); } // 舊存檔：仙丹改成葫蘆瓶，依拿過的地方給瓶子，原本的仙丹換成紅色泉水
+    if (!st.flags.qv) { const k = st.flags.kills || {}; for (const q of QUESTS) if (q.was && !st.flags[q.id] && (k[q.was[0]] || 0) >= q.was[1]) st.flags[q.id + 'ok'] = true; st.flags.qv = 2; } // 舊存檔：懸賞換成新妖怪之前就打夠的，還是可以領賞
     if (st.flags.pbits == null) st.flags.pbits = PEACH_CHESTS.filter(c => st.flags[c]).length + (st.flags.boughtPeach ? 1 : 0); // 舊存檔：野外的蟠桃改成碎片，體力上限重新算
     st.p.maxHp = heartMax(); st.p.hp = Math.min(st.p.hp, st.p.maxHp);
     { const p = st.p; p.items = p.items.filter(id => ITEMS[id]); if (p.item && !ITEMS[p.item]) p.item = p.items[0] || null; } // 舊存檔：拿掉已經移除的道具（旋風棍）
@@ -4064,12 +4069,15 @@
     ['sandworm', '沙蟲', '蜃氣沙漠', '在沙底下鑽過來，到了腳下才竄出來咬人。'], ['scorpion', '沙蠍', '蜃氣沙漠', '大螯擋住正面，要繞到側面或背後打。'], ['vulture', '禿鷲', '蜃氣沙漠', '繞圈飛、會俯衝。'], ['mirage', '蜃影', '蜃氣沙漠', '分出分身繞著你轉；照妖鏡一照，分身全散。'],
     ['sandfox', '沙狐賊', '蜃氣沙漠', '不傷人，摸走你十兩就跑，跑一段要停下來喘氣。逃掉了還會在附近冒出來數錢；打倒牠，偷走的錢全部還來。'],
     ['tbird', '雷雀', '鳴雷山等', '繞圈飛，帶著電俯衝下來。'], ['guard', '石像兵', '鳴雷山', '石殼打不動，被雷劈或炸一下才裂開。'], ['ballspark', '雷球', '鳴雷山', '彈來彈去，不時往四周放出電花。'], ['stormlet', '雷雲崽', '鳴雷山等', '飄到你頭頂跟著走，越來越黑就劈一道雷；甩開它、站到雷樁旁，或用芭蕉扇吹散。'],
+    ['boltkid', '雷電雙童', '鳴雷山等', '一個打雷、一個放電，把你夾在中間拉起電線。打倒一個，另一個會跑去救；兩個要接連打倒。引到雷樁旁邊，電線會被吸走。'],
     ['frog', '毒蛙', '幽影沼澤', '一跳一跳，鼓起肚子就吐毒液。怕淨水。'], ['mud', '泥怪', '幽影沼澤', '被打散會分成兩團小泥怪。怕淨水。'], ['shroom', '毒菇', '幽影沼澤', '菌傘一鼓起來就噴出一圈毒孢子。'], ['leech', '水蛭精', '幽影沼澤等', '躲在毒沼裡，彈出來黏在你身上吸法力、讓你走得慢；旋轉斬或淨瓶甩得掉，沒黏到時攤在岸上最好打。'],
+    ['webspider', '結網蛛', '幽影沼澤等', '在樹中間拉一張網，走進去會被黏住，牠再爬過來咬。砍斷網牠就摔下來、肚子朝天；火一燒整張網都沒了。'],
     ['puppet', '木人', '千機城', '對齊你就上緊發條衝過來。背後插著發條鑰匙，從背後打它，發條會倒轉，幾秒內改幫你撞別的機關；再打它就換方向走。'], ['xbow', '機關弩', '千機城', '對準你就射出弩箭。打它一下會轉四分之一圈、馬上射一箭；弩箭傷得到別的機關，也射得開開關。'], ['roller', '滾輪', '千機城', '沿著一條線來回滾。順著你打的方向滾出去，一路輾過別的機關，撞到牆才會壞。'], ['kitbot', '拼裝兵', '千機城', '頭、身體、腳分開亂跑，過一會兒湊起來變成一隻砸地的大塊頭；打散了又會再組。趁散開的時候一塊一塊打掉。'],
     ['gongman', '銅哨兵', '千機城', '背對著你敲三下銅鑼再回頭，回頭時看到有人在動就放箭。趁它敲鑼時靠近、打它，回頭了就別動，或躲到柱子後面。'], ['marionette', '提線木偶', '千機城等', '跟你反著走：你靠近它就退。被打時絲線一拉就躲開，逼到牆邊才打得到；乾坤圈打斷絲線就癱在地上。'],
-    ['tsoldier', '天兵', '雲海天路', '金盾擋得住正面，要繞到側面或背後打。'], ['cloudbeast', '雲獸', '雲海天路', '化成雲霧時打不到，芭蕉扇一搧就散。'], ['mirrorboy', '捧鏡仙童', '雲海天路等', '捧著銅鏡，正面打來的月牙、火球、冰氣都原路彈回來，刀棍也被擋開；牠會一直轉身面向你，趁轉身的空檔從側面或背後打。'], ['tiangou', '天狗', '雲海天路等', '一發現你就把光吞掉，躲在暗處撲過來咬人；暗處的牠打不到。用長明燈照牠，牠就把光吐出來逃開，這時打得到。']
+    ['tsoldier', '天兵', '雲海天路', '金盾擋得住正面，要繞到側面或背後打。'], ['cloudbeast', '雲獸', '雲海天路', '化成雲霧時打不到，芭蕉扇一搧就散。'], ['mirrorboy', '捧鏡仙童', '雲海天路等', '捧著銅鏡，正面打來的月牙、火球、冰氣都原路彈回來，刀棍也被擋開；牠會一直轉身面向你，趁轉身的空檔從側面或背後打。'], ['tiangou', '天狗', '雲海天路等', '一發現你就把光吞掉，躲在暗處撲過來咬人；暗處的牠打不到。用長明燈照牠，牠就把光吐出來逃開，這時打得到。'],
+    ['cloudram', '啃雲羊', '雲海天路等', '把腳下的雲啃出一個洞，再低頭把你撞下去。打牠一下就把雲吐回來、洞也補好；不管它，過一陣子也會長回來。']
   ];
-  const ICON_POSE = { mole: { under: false }, carp: { state: 'flop', under: false }, leech: { state: 'crawl', under: false }, marionette: { state: 'idle' }, tiangou: { state: 'idle' }, mirrorboy: { dir: 0 }, kitbot: { state: 'walk', under: false }, gongman: { state: 'watch', face: 0 }, puppet: { face: 0 }, xbow: { face: 0 }, stormlet: { state: 'drift' }, sandworm: { state: 'bite', st: 0.1, under: false }, turret: { up: true, st: 0.5 }, ghosthand: { state: 'grab', st: 0.2, under: false }, mud: { state: 'walk', up: 1 }, mistghost: { state: 'tired', mist: false, vis: 1 }, sandfox: { state: 'gloat', got: 10 } }; // 平常躲著看不到的，圖鑑裡畫牠現身的樣子
+  const ICON_POSE = { mole: { under: false }, carp: { state: 'flop', under: false }, leech: { state: 'crawl', under: false }, marionette: { state: 'idle' }, tiangou: { state: 'idle' }, mirrorboy: { dir: 0 }, kitbot: { state: 'walk', under: false }, gongman: { state: 'watch', face: 0 }, puppet: { face: 0 }, xbow: { face: 0 }, stormlet: { state: 'drift' }, sandworm: { state: 'bite', st: 0.1, under: false }, turret: { up: true, st: 0.5 }, ghosthand: { state: 'grab', st: 0.2, under: false }, mud: { state: 'walk', up: 1 }, mistghost: { state: 'tired', mist: false, vis: 1 }, sandfox: { state: 'gloat', got: 10 }, webspider: { state: 'crawl' } }; // 平常躲著看不到的，圖鑑裡畫牠現身的樣子
   const iconCache = {}; Object.assign(G.dev, { BESTIARY, ICON_POSE }); // 文件工具用
   function enemyIcon(type) {
     if (iconCache[type]) return iconCache[type];
@@ -4511,7 +4519,7 @@
   function updateSelect() {
     if (pressed.left || pressed.right) { st.heroSel ^= 1; snd('move'); }
     if (pressed.esc) st.mode = 'title';
-    if (pressed.act) { snd('ok'); startFade(() => { st.flags = {}; st.slotI = null; st.asFull = false; st.p = newPlayer(st.heroSel); st.mode = 'intro'; st.intro = { t: 0 }; }); }
+    if (pressed.act) { snd('ok'); startFade(() => { st.flags = { qv: 2 }; st.slotI = null; st.asFull = false; st.p = newPlayer(st.heroSel); st.mode = 'intro'; st.intro = { t: 0 }; }); }
   }
   function drawSelect() {
     backdrop(160, 150);
@@ -4689,7 +4697,7 @@
   const QU = { box, text, wrap, bar: pickBar, head: mapHead };
   G.quests.init({ beat: bossesBeaten, byHero, say, snd, toast, talk: talkTo, fade: startFade, sync: syncEnts, heal: healAll, openHerb, mid: midImg, fx: fx_,
     ask: (pages, cb, choices, o) => ask(pages, choices && choices.length < 3 ? c => cb(c === 0) : cb, choices, o), // 兩個選項：第一個算「好」；三個以上：拿到選了第幾個
-    kinds: () => BESTIARY.filter(([k]) => (st.flags.kills || {})[k]).length,
+    kinds: () => BESTIARY.filter(([k]) => (st.flags.kills || {})[k]).length, kindsAll: () => BESTIARY.length,
     dropPup() { st.ents = st.ents.filter(e => e.type !== 'pupf'); },
     place(x, y, dir) { const p = st.p; p.x = x * T + 8; p.y = y * T + 14; if (dir != null) p.dir = dir; p.walk = 0; p.kt = 0; stopCharge(p); camTarget(true); },
     reload() { const p = st.p, x = p.x, y = p.y; loadMap(st.map, Math.floor(x / T), Math.floor((y - 14) / T), p.dir); p.x = x; p.y = y; unstick(); camTarget(true); st.toast = null; },

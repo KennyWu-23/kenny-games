@@ -1,6 +1,6 @@
 'use strict';
 // 有自己一套玩法的妖怪（行為寫在這裡，圖在 beasts4.js、beasts5.js）。
-// 赤焰谷 爆竹鼠、寒霜嶺 雪獾、荒墳坡 紙人、蜃氣沙漠 沙狐賊：寫在後半段。千機城：機關都可以反過來利用
+// 赤焰谷 爆竹鼠、寒霜嶺 雪獾、荒墳坡 紙人、蜃氣沙漠 沙狐賊、鳴雷山 雷電雙童、幽影沼澤 結網蛛、雲海天路 啃雲羊：寫在後半段。千機城：機關都可以反過來利用
 //   木人：從背後打它的發條鑰匙，發條倒轉，幾秒內幫你撞別的機關、也壓得動重踩板；再打它就換方向走
 //   機關弩：打一下轉四分之一圈，馬上往新的方向射一箭；箭會傷到別的妖怪，也射得開機關開關
 //   滾輪：順著打的方向滾出去，一路輾過妖怪，撞到牆才受傷
@@ -19,7 +19,8 @@
   const others = (e, r, f) => S().ents.filter(o => o !== e && o.enemy && !o.dead && !o.under && !o.ghost && !o.boss && !o.dying && !o.corpse && !(o.type === 'turret' && !o.up) && !(o.state === 'ally') && len(o.x - e.x, o.y - e.y) < r && (!f || f(o)));
   const kill = e => { e.dead = true; K.countKill(e); K.fall_(e); K.fx(e.x, e.y - 10, 'bloom', 0.7); K.drop(e.x, e.y, true); K.snd('defeat'); };
   F.tame = e => e.state === 'ally' || !!e.shove || e.type === 'gongman' || (e.type === 'kitbot' && e.state !== 'walk') || (e.type === 'kitpart' && e.air > 0)
-    || e.type === 'snowroll' || e.type === 'paperdoll' || e.type === 'sandfox' || (e.type === 'popmouse' && (e.lit || e.wet > 0)) || (e.type === 'snowbadger' && e.state === 'lost'); // 雪球、紙人自己算；沙狐賊不傷人
+    || e.type === 'snowroll' || e.type === 'paperdoll' || e.type === 'sandfox' || (e.type === 'popmouse' && (e.lit || e.wet > 0)) || (e.type === 'snowbadger' && e.state === 'lost')
+    || e.type === 'web' || e.type === 'cloudhole' || (e.type === 'boltkid' && e.state !== 'walk') || (e.type === 'webspider' && e.state !== 'crawl') || (e.type === 'cloudram' && e.state !== 'walk'); // 雪球、紙人自己算；沙狐賊不傷人
   F.weight = pl => S().ents.some(o => o.type === 'puppet' && o.state === 'ally' && Math.abs(o.x - pl.x) < 8 && Math.abs(o.y - pl.y) < 8);
 
   // ───── 木人 ─────
@@ -313,14 +314,163 @@
     K.toast(n && m ? `搶回 ${n} 兩，還多了 ${m} 兩私房錢！` : n ? `搶回了 ${n} 兩！` : `沙狐賊掉了 ${m} 兩私房錢！`, 2.6);
   }
 
+  // ───── 雷電雙童（鳴雷山）：一雷一電，把人夾在中間拉起一條電線。打倒一個，另一個會跑去救；兩個都打倒才算贏。電線碰到雷樁就被吸走 ─────
+  const seg = (a, b, x, y) => { const u = b.x - a.x, v = b.y - a.y, k = clamp(((x - a.x) * u + (y - a.y) * v) / (u * u + v * v || 1), 0, 1); return [len(a.x + u * k - x, a.y + v * k - y), a.x + u * k, a.y + v * k]; };
+  function wireAt(a, b) { // 電線中間有什麼：雷樁（或插著的雷令旗）回傳位置、牆回傳 'wall'
+    const n = Math.ceil(len(b.x - a.x, b.y - a.y) / 6); let wall = false;
+    for (const o of S().ents) if (o.type === 'flag' && !o.dead && seg(a, b, o.x, o.y)[0] < 12) return [o.x, o.y];
+    for (let k = 0; k <= n; k++) { const x = a.x + (b.x - a.x) * k / n, y = a.y + (b.y - a.y) * k / n - 4;
+      for (const oy of [0, 9, -9]) { const tx = Math.floor(x / 16), ty = Math.floor((y + oy) / 16), c = K.tileAt(tx, ty); if (c === 'e' || c === 'g') return [tx * 16 + 8, ty * 16 + 12]; }
+      if (K.shotBlocked(x, y)) wall = true; }
+    return wall ? 'wall' : null;
+  }
+  const daze = e => { if (e.state === 'out' || e.dead) return; e.state = 'dizzy'; e.st = 0; };
+  function boltkid(e, dt, dist, dx, dy) {
+    e.st += dt; const p = P();
+    if (!e.mate) { // 另一個從旁邊冒出來
+      const o = Object.assign({}, e, { twin: 1, minion: true, keep: null, mate: e, t: Math.random() * 3 }); e.mate = o; e.wire = { s: 'off', t: 0 }; o.hp = e.hp;
+      for (const [u, v] of [[22, 0], [-22, 0], [0, 20], [0, -20], [14, 14]]) if (K.canStand(e, e.x + u, e.y + v) && inB({ x: e.x + u, y: e.y + v, bounds: e.bounds })) { o.x = e.x + u; o.y = e.y + v; break; }
+      S().ents.push(o); return;
+    }
+    const m = e.mate, w = e.twin ? m.wire : e.wire;
+    if (e.state === 'out') return;
+    if (e.state === 'dizzy') { if (e.st >= 2.4) { e.state = 'walk'; e.st = 0; } else { if (!e.twin) wireOff(w); return; } }
+    if (m.state === 'out') { // 跑去救：這時候沒有電線，直直地走，正好打
+      wireOff(w); const u = m.x - e.x, v = m.y - e.y, d = len(u, v) || 1;
+      if (d > 15) { if (e.state !== 'rush') { e.state = 'rush'; e.st = 0; e.stuck = 0; } if (e.st < 0.7) return; const x = e.x, y = e.y; K.moveB(e, u / d * 56 * dt, v / d * 56 * dt); if (len(e.x - x, e.y - y) < 15 * dt && (e.stuck += dt) > 1.2) { K.fx(e.x, e.y - 8, 'spark'); e.x = m.x; e.y = m.y; K.snd('zap', 1.4, 0.6); } return; } // 中間隔著東西：化成一道電閃過去
+      if (e.state !== 'help') { e.state = 'help'; e.st = 0; if (dist < 190) K.snd('current', 1.2, 0.8); }
+      if (Math.random() < dt * 9) K.fx(m.x + (Math.random() - 0.5) * 12, m.y - 4 - Math.random() * 8, 'spark', 0.25);
+      if (e.st >= 1.7) { m.hp = 2; m.state = 'walk'; m.st = 0; e.state = 'walk'; e.st = 0; K.fx(m.x, m.y - 8, 'hitring', 0.4); if (dist < 190) { K.snd('zap', 1.2); if (dist < 130) once('bkhint3', '他又被救起來了！兩個要接連打倒才行！', 2.8); } }
+      return;
+    }
+    if (e.state !== 'walk') { e.state = 'walk'; e.st = 0; }
+    const lead = e.twin ? m : e; let tx = 0, ty = 0, v = 0;
+    if (dist < 150) { // 一左一右（或一上一下）把人夾在中間，慢慢繞
+      if (!e.twin) { if (e.ang == null) e.ang = Math.atan2(-dy * 1.5, -dx); e.ang += 0.3 * dt; } const a = lead.ang == null ? 0 : lead.ang + (e.twin ? Math.PI : 0); tx = p.x + Math.cos(a) * 50 - e.x; ty = p.y + Math.sin(a) * 34 - e.y; v = 40;
+    } else { if (!e.twin) { e.ang = null; stroll(e, dt, 18); } else { tx = m.x - e.x; ty = m.y - e.y; v = len(tx, ty) > 30 ? 24 : 0; } }
+    const d = len(tx, ty); if (v && d > 2) { const q = Math.min(d, v * dt); if (!K.moveB(e, tx / d * q, ty / d * q) && !e.twin && dist < 150) e.ang += dt * 1.4; } // 擋住了：換個角度夾
+    if (e.twin) return;
+    const L = len(m.x - e.x, m.y - e.y), on = m.state === 'walk' && dist < 150 && L > 24 && L < 150, at = on ? wireAt(e, m) : 'wall'; w.t += dt;
+    if (!on || (at === 'wall')) { wireOff(w); return; }
+    if (w.s === 'off') { if (w.t > 1.2) { w.s = 'warn'; w.t = 0; K.snd('current', 0.9, 0.6); once('bkhint0', '雷電雙童！中間的電線碰不得！', 2.6); } }
+    else if (w.s === 'warn') { if (w.t > 0.65) { w.s = 'on'; w.t = 0; K.snd('zap', 1.1); } }
+    else {
+      if (at) { wireOff(w); daze(e); daze(m); K.fx(at[0], at[1] - 12, 'zap'); K.fx(at[0], at[1] - 14, 'spark'); K.snd('zap', 0.8); K.snd('bonk', 1, 0.6, 0.1); once('bkhint2', '電線被吸走了！雙童頭昏眼花，快打！', 3); return; }
+      const s = seg(e, m, p.x, p.y); if (s[0] < 6 && !p.leap && !p.dash) K.hurt(1, s[1] + (p.x === s[1] ? 0.1 : 0), s[2]);
+      for (const o of others(e, 160, o => o !== m && !(o.zapT > S().t) && seg(e, m, o.x, o.y)[0] < 7)) { o.zapT = S().t + 0.6; K.damage(o, 1, o.x, o.y + 6, 'thunder'); } // 別的妖怪碰到也會被電
+      if (w.t > 1.8) wireOff(w);
+    }
+  }
+  const wireOff = w => { if (w.s !== 'off') { w.s = 'off'; w.t = 0; } };
+  function kidHit(e, src) {
+    if (e.state === 'out' || src === 'thunder') return true; // 倒在地上的不用再打；他們自己就是雷，不怕雷
+    if (src === 'bolt' || src === 'pureShot') { if (e.state === 'walk') { daze(e); K.fx(e.x, e.y - 10, 'spark'); K.snd('zap', 1.5, 0.6); once('bkhint4', '淋濕漏電了！', 2); } return null; }
+    if (e.state === 'help') e.st = 0; return null; // 救到一半被打斷：重來
+  }
+  function kidDown(e) {
+    const m = e.mate; K.snd('thud', 1.2); K.hitStop(0.06);
+    if (!m || m.dead || m.state === 'out') { for (const o of [e, m]) if (o && !o.dead) { o.dead = true; K.fall_(o); K.fx(o.x, o.y - 10, 'bloom', 0.7); } const a = e.twin ? m : e; K.countKill(a || e); K.drop(e.x, e.y, true); K.snd('defeat'); return true; }
+    e.hp = 1; e.state = 'out'; e.st = 0; e.kt = 0; K.fx(e.x, e.y - 4, 'puff'); once('bkhint', '打倒一個了！別讓另一個把他救起來！', 3); return true;
+  }
+
+  // ───── 結網蛛（幽影沼澤）：在兩棵樹中間拉一張網，走進去就黏住，牠再爬過來咬。砍斷網牠就摔下來、肚子朝天；火一燒整張網都沒了 ─────
+  function mkWeb(e, x, y) {
+    const tx = Math.floor(x / 16), ty = Math.floor((y - 3) / 16), wall = X => { const c = K.tileAt(X, ty); return !c || !!G.tiles[c].solid; }; if (wall(tx)) return null;
+    let a = null, b = null; for (let k = 1; k < 5; k++) { if (a == null && wall(tx - k)) a = (tx - k + 1) * 16 - 2; if (b == null && wall(tx + k)) b = (tx + k) * 16 + 2; }
+    if (a != null && b != null && b - a < 34) return null; const x0 = a != null ? a : b != null && b - x < 62 ? b - 62 : x - 31, x1 = b != null ? b : a != null && x - a < 62 ? a + 62 : x + 31; // 找不到樹：兩頭自己插一根小樹枝
+    const w = { type: 'web', own: e, x: (x0 + x1) / 2, y: ty * 16 + 12, x0, x1, a0: a != null, a1: b != null, hp: 1, enemy: true, trick: true, minion: true, fixed: true, flash: 0, kt: 0, kvx: 0, kvy: 0, t: 0, grow: 0, air: 0.01, room: e.room, bounds: e.bounds };
+    S().ents.push(w); e.webs = (e.webs || []).filter(o => !o.dead); e.webs.push(w); if (e.webs.length > 2) e.webs.shift().dead = true; e.web = w; return w;
+  }
+  const onWeb = e => e.state === 'web' || e.state === 'bite';
+  function tumble(e, hot) { e.web = null; e.state = 'flip'; e.st = 0; e.flash = 0.2; e.kt = 0; K.fx(e.x, e.y - 3, 'puff'); K.snd('bonk', 1.1); K.hitStop(0.05); if (hot && (e.hp -= 1) <= 0) kill(e); }
+  function cutWeb(w, hot) {
+    if (w.dead) return; w.dead = true; const n = Math.ceil((w.x1 - w.x0) / 14); for (let k = 0; k <= n; k++) K.fx(w.x0 + (w.x1 - w.x0) * k / n, w.y - 5 - (k % 3) * 4, hot ? 'burn' : k % 2 ? 'puff' : 'spark', hot ? 0.5 : 0.3);
+    K.snd(hot ? 'burn' : 'snapLine', hot ? 1.2 : 1.1); const e = w.own;
+    if (hot) for (const o of S().ents) if (o.type === 'web' && !o.dead && !(o.lite > 0) && Math.abs(o.y - w.y) < 44 && o.x0 < w.x1 + 24 && o.x1 > w.x0 - 24) o.lite = 0.3; // 旁邊的網也跟著燒
+    if (e && !e.dead && e.web === w && onWeb(e)) { tumble(e, hot); once('wshint2', hot ? '整張網都燒掉了！' : '網斷了！結網蛛摔下來了，快打！', 2.8); }
+  }
+  function web(w, dt) {
+    const p = P(), e = w.own; if (!e || e.dead || !S().ents.includes(e)) { w.dead = true; return; }
+    if (w.lite > 0 && (w.lite -= dt) <= 0) { cutWeb(w, true); return; }
+    w.grow = Math.min(1, w.grow + dt / 0.8); const on = w.grow >= 1 && Math.abs(p.y - w.y) < 5 && p.x > w.x0 && p.x < w.x1 && !p.leap && !p.dash && !(p.dropY > 0);
+    if (on) { S().webT = S().t; if (!w.got) { w.got = true; K.snd('string', 0.8, 0.8); once('wshint', '被蛛網黏住了！揮武器砍斷它！', 2.8); } } else w.got = false;
+  }
+  function webspider(e, dt, dist, dx, dy) {
+    e.st += dt; e.cd -= dt; const p = P(), w = e.web;
+    if (e.state === 'new') { if (mkWeb(e, e.x, e.y)) { e.web.grow = 1; e.y = e.web.y; e.state = 'web'; } else e.state = 'crawl'; e.st = 0; return; }
+    if (onWeb(e)) {
+      if (!w || w.dead) { tumble(e); return; }
+      e.y = w.y; const go = (x, v) => { const u = x - e.x; e.x = clamp(e.x + Math.sign(u) * Math.min(Math.abs(u), v * dt), w.x0 + 7, w.x1 - 7); if (Math.abs(u) > 3 && v > 40 && (e.sk = (e.sk || 0) - dt) <= 0) { e.sk = 0.3; K.snd('skitter', 1, 0.8); } };
+      if (e.state === 'bite') { if (e.st >= 0.5) { if (w.got && Math.abs(p.x - e.x) < 15) K.hurt(1, e.x, e.y - 2); K.snd('lunge', 1.2, 0.7); e.state = 'web'; e.st = 0; e.cd = 1.1; } return; }
+      if (w.got) { if (Math.abs(dx) > 10) go(p.x, 58); else if (e.cd <= 0) { e.state = 'bite'; e.st = 0; } return; } // 有東西黏住了：爬過去咬
+      go(w.x, 22); if (dist > 84 && dist < 190 && e.st > 2.2) { e.state = 'crawl'; e.st = 0; e.web = null; } // 人離得遠：下來，到人前面再拉一張
+      return;
+    }
+    if (e.state === 'crawl') {
+      const d = dist || 1; if (dist > 200) { stroll(e, dt, 20); e.st = 0; return; }
+      if (dist > 52) K.moveB(e, dx / d * 44 * dt, dy / d * 44 * dt); else if (dist < 34) K.moveB(e, -dx / d * 40 * dt, -dy / d * 40 * dt); // 保持一點距離再吐絲
+      if ((e.sk = (e.sk || 0) - dt) <= 0) { e.sk = 0.42; if (dist < 150) K.snd('skitter', 0.9, 0.5); }
+      if (e.st > 0.8 && dist < 60 || e.st > 3) { const q = mkWeb(e, e.x, e.y); if (q) { e.state = 'spin'; e.st = 0; K.snd('string', 1.2, 0.6); } else e.st = 0.4; }
+    } else if (e.state === 'spin') { if (!w || w.dead) { tumble(e); return; } e.y += (w.y - e.y) * Math.min(1, dt * 8); if (e.st >= 0.9) { e.state = 'web'; e.st = 0; e.cd = 0.4; } }
+    else if (e.state === 'flip' && e.st >= 2.3) { e.state = 'crawl'; e.st = 0; K.fx(e.x, e.y - 3, 'puff'); }
+  }
+  function spiderHit(e, src) { // 在網上：打到牠就是打斷牠抓著的那張網
+    if (!onWeb(e) || !e.web || e.web.dead) { if (e.state === 'spin' && e.web) { cutWeb(e.web, src === 'flame'); tumble(e); return true; } return null; }
+    if (src === 'iceShot') return null; cutWeb(e.web, src === 'flame' || src === 'bomb' || src === 'thunder'); return true;
+  }
+
+  // ───── 啃雲羊（雲海天路）：把腳下的雲啃出一個洞、自己越吃越胖，再低頭把人撞下去。打牠一下就吐回來，洞也補好；不管它，過一陣子也會長回來 ─────
+  const HOLES = [], HR = [13, 10];
+  F.hole = (x, y) => { if (!HOLES.length) return null; const t = S().t; for (const o of HOLES) if (!o.dead && !o.back && t - o.seen < 0.3 && t >= o.seen && o.r > 0.7 && ((x - o.x) / HR[0]) ** 2 + ((y - o.y) / HR[1]) ** 2 < 1) return o; return null; };
+  const fill = (o, fx) => { if (o.back || o.dead) return; o.back = 0.001; if (fx) { K.fx(o.x, o.y, 'puff'); K.fx(o.x - 7, o.y + 2, 'puff'); K.fx(o.x + 7, o.y + 2, 'puff'); } };
+  F.refill = p => { for (const o of HOLES) if (!o.dead && len(o.x - p.x, o.y - p.y) < 30) fill(o, true); }; // 掉下去被雲托回來：站的地方要先補好
+  function cloudhole(e, dt) {
+    e.seen = S().t; if (e.back) { e.back += dt * 3; e.r = Math.max(0, 1 - e.back); if (e.r <= 0) { e.dead = true; HOLES.splice(HOLES.indexOf(e), 1); } return; }
+    e.r = Math.min(1, e.r + dt * 5); if (e.t > 9 || !e.own || e.own.dead || !S().ents.includes(e.own)) fill(e, true);
+  }
+  function edible(e, x, y) { // 只啃得動雲：旁邊有門、寶箱、登雲台、告示牌的地方不啃
+    const soft = S().room ? 'k' : '.', b = e.bounds; if (b && (x < b[0] + 8 || x > b[2] - 8 || y < b[1] + 6 || y > b[3] - 8)) return false;
+    for (let k = 0; k < 8; k++) { const a = k * 0.7854, c = K.tileAt(Math.floor((x + Math.cos(a) * HR[0]) / 16), Math.floor((y + Math.sin(a) * HR[1]) / 16)), q = K.tileAt(Math.floor((x + Math.cos(a) * 26) / 16), Math.floor((y + Math.sin(a) * 22) / 16)); if (c !== soft || (q && G.tiles[q].door)) return false; }
+    return !S().ents.some(o => (o.solid || o.type === 'cloudhole' || o.type === 'chest') && !o.dead && len(o.x - x, o.y - y) < 27);
+  }
+  function cloudram(e, dt, dist, dx, dy) {
+    e.st += dt; e.cd -= dt; const p = P(), D = DIRS[e.face], d = dist || 1, mine = HOLES.filter(o => o.own === e && !o.dead && !o.back);
+    if (e.full > 0 && !mine.length && e.state === 'walk') e.full = 0; // 洞都長回來了：肚子也消了
+    if (e.state === 'walk') {
+      if (dist > 160) { stroll(e, dt, 16); return; }
+      const ready = mine.length >= (e.want || 1) || e.dry > 2; e.wait = ready && e.cd <= 0 ? (e.wait || 0) + dt : 0;
+      if (ready && dist > 26 && dist < 96) { if (Math.abs(dx) < Math.abs(dy)) K.moveB(e, Math.sign(dx) * Math.min(Math.abs(dx), 30 * dt), 0); else K.moveB(e, 0, Math.sign(dy) * Math.min(Math.abs(dy), 30 * dt)); } // 吃飽了：先跟人對齊，再低頭撞
+      else if (dist > 44) K.moveB(e, dx / d * 24 * dt, dy / d * 24 * dt); else if (dist < 28) K.moveB(e, -dx / d * 20 * dt, -dy / d * 20 * dt); e.face = dirTo(dx, dy);
+      const lined = Math.min(Math.abs(dx), Math.abs(dy)) < 9 || e.wait > 1.6;
+      if (e.cd <= 0 && lined && dist > 26 && dist < 96 && ready) { e.state = 'brace'; e.st = 0; e.dry = 0; e.want = 1 + Math.floor(Math.random() * 3); K.snd('baa', 0.9); return; }
+      if (e.cd <= 0 && dist < 110 && mine.length < Math.min(3, e.want || 1)) {
+        const F1 = DIRS[e.face], x = e.x + F1[0] * 19, y = e.y + F1[1] * 15 - 2; if (edible(e, x, y)) { e.state = 'munch'; e.st = 0; e.at = [x, y]; K.snd('munch'); } else { e.dry = (e.dry || 0) + 1; e.cd = 0.5; }
+      }
+    } else if (e.state === 'munch') {
+      if (e.st >= 0.5 && !e.bit) { e.bit = true; K.snd('munch', 1.1); }
+      if (e.st >= 0.95) { const o = { type: 'cloudhole', own: e, x: e.at[0], y: e.at[1], r: 0, seen: S().t, hp: 1, enemy: true, trick: true, minion: true, under: true, fixed: true, flash: 0, kt: 0, kvx: 0, kvy: 0, t: 0, room: e.room, bounds: e.bounds }; for (let k = HOLES.length; k--;) if (!S().ents.includes(HOLES[k])) HOLES.splice(k, 1); S().ents.push(o); HOLES.push(o); K.fx(o.x, o.y, 'puff'); e.bit = false; e.full = Math.min(3, (e.full || 0) + 1); e.state = 'walk'; e.st = 0; e.cd = 1.1; once('crhint0', '雲被啃出一個洞了！小心別被撞下去！', 2.8); }
+    } else if (e.state === 'brace') { if (Math.random() < dt * 14) K.fx(e.x - D[0] * 8, e.y - 1, 'puff', 0.3); if (e.st >= 0.6) { e.state = 'ram'; e.st = 0; e.hit = false; K.snd('lunge', 0.8); } }
+    else if (e.state === 'ram') {
+      const go = K.moveB(e, D[0] * 158 * dt, D[1] * 158 * dt), over = go && !!F.hole(e.x, e.y); e.air = Math.max(0, Math.min(9, (e.air || 0) + (over ? 90 : -60) * dt)); if (Math.random() < dt * 16) K.fx(e.x - D[0] * 9, e.y - 1, 'puff', 0.3);
+      if (!e.hit && !p.leap && !p.dash && len(p.x - e.x, p.y - e.y) < 15) { e.hit = true; const h = p.inv > 0; K.hurt(1, e.x, e.y); if (!h) { p.kvx = D[0] * 235; p.kvy = D[1] * 235; p.kt = 0.2; } K.snd('bonk', 0.9); } // 撞得比較遠
+      if (!go || !over && (e.st > 0.62 || e.hit && e.st > 0.1)) { e.air = 0; const wall = !go && !e.hit; e.state = 'tired'; e.st = wall ? 0 : 0.9; e.cd = 1.2; if (wall) { K.fx(e.x + D[0] * 9, e.y - 8, 'spark'); K.snd('bonk', 1.1); } } // 撞到東西：自己先昏一下
+    } else if (e.state === 'tired') { if (e.st >= 1.7) { e.state = 'walk'; e.st = 0; } }
+  }
+  function ramHit(e) { // 打一下就吐回來：牠啃的洞全部補好
+    const L = HOLES.filter(o => o.own === e && !o.dead && !o.back); e.full = 0; if (e.state === 'munch') { e.state = 'walk'; e.st = 0; e.bit = false; e.cd = 0.7; } if (!L.length) return null;
+    L.forEach(o => fill(o, true)); K.fx(e.x, e.y - 8, 'puff'); K.snd('puff', 1.2, 1.4); K.snd('baa', 1.2, 0.8, 0.05); once('crhint', '羊把雲吐回來，洞補好了！', 2.6); return null;
+  }
+
   // ───── 接到 game.js ─────
-  const RUN = { puppet, xbow, roller, kitbot, kitpart, gongman, popmouse, snowbadger, snowroll, paperdoll, sandfox };
+  const RUN = { puppet, xbow, roller, kitbot, kitpart, gongman, popmouse, snowbadger, snowroll, paperdoll, sandfox, boltkid, webspider, web, cloudram, cloudhole };
   F.run = (e, dt, dist, dx, dy, add) => { const f = RUN[e.type]; if (!f) return false; f(e, dt, dist, dx, dy, add); return true; };
   // 被打到：回傳 true＝處理完了（不扣血）、數字＝改成扣這麼多、null＝照常
   F.hit = (e, n, x, y, src) => {
     [x, y] = from(e, x, y);
     if (e.type === 'popmouse') return popHit(e, x, y, src); if (e.type === 'snowroll') return rollHit(e, x, y, src); if (e.type === 'paperdoll') return paperHit(e, src);
     if (e.type === 'sandfox') { if (e.state !== 'run') bolt(e, x - e.x, y - e.y); return null; }
+    if (e.type === 'boltkid') return kidHit(e, src); if (e.type === 'cloudram') return ramHit(e); if (e.type === 'webspider') return spiderHit(e, src);
+    if (e.type === 'web') { if (src !== 'iceShot') cutWeb(e, src === 'flame' || src === 'bomb' || src === 'thunder'); return true; }
     if (src === 'iceShot') return kept(e) ? 0 : null;
     return e.type === 'puppet' ? puppetHit(e, n, x, y, src) : e.type === 'xbow' ? xbowHit(e, n, src) : e.type === 'roller' ? rollerHit(e, x, y, src) : e.type === 'gongman' ? gongHit(e, src) : e.type === 'kitpart' && e.jump ? null : null;
   };
@@ -328,7 +478,7 @@
   F.down = e => {
     if (e.type === 'kitbot') { e.hp = 1; K.fx(e.x, e.y - 12, 'rubble'); K.snd('clatter'); K.hitStop(0.06); scatter(e, e.ids, true); return true; }
     if (e.type === 'kitpart') { e.dead = true; e.own.lx = e.x; e.own.ly = e.y; K.fall_(e); K.fx(e.x, e.y - 6, 'rubble'); K.snd('crumble', 1.4, 0.7); return true; }
-    if (e.type === 'sandfox') foxDown(e);
+    if (e.type === 'boltkid') return kidDown(e); if (e.type === 'sandfox') foxDown(e);
     return false;
   };
   F.make = (d, e) => {
@@ -341,10 +491,13 @@
     else if (d.type === 'snowbadger') Object.assign(e, { hp: 3, trick: true, cold: true, state: 'walk', st: 0, cd: 0.8 + Math.random(), face: 0, wt: 0, wx: 0, wy: 0 });
     else if (d.type === 'paperdoll') Object.assign(e, { hp: 2, trick: true, fixed: true, state: 'stalk', st: 0, seen: 0, un: 0, wt: 0, wx: 0, wy: 0 });
     else if (d.type === 'sandfox') Object.assign(e, { hp: 2, trick: true, state: 'prowl', st: 0, cd: 1, wt: 0, wx: 0, wy: 0, got: 0, home: S().map + '_' + d.x + '_' + d.y });
+    else if (d.type === 'boltkid') Object.assign(e, { hp: 2, trick: true, state: 'walk', st: 0, twin: 0, wt: 0, wx: 0, wy: 0 });
+    else if (d.type === 'webspider') Object.assign(e, { hp: 3, trick: true, fixed: true, state: 'new', st: 0, cd: 0.5, wt: 0, wx: 0, wy: 0 });
+    else if (d.type === 'cloudram') Object.assign(e, { hp: 4, trick: true, state: 'walk', st: 0, cd: 0.8 + Math.random(), face: 0, full: 0, dry: 0, wt: 0, wx: 0, wy: 0 });
     else return false;
     e.enemy = true; if (!e.trick) e.mech = true; // trick：不是機關、但也有自己的一套
     if (d.area) e.bounds = [d.area[0] * 16 + 6, d.area[1] * 16 + 8, (d.area[2] + 1) * 16 - 6, (d.area[3] + 1) * 16 - 1]; // 野外的：不走出這個範圍
     return true;
   };
-  F.lean = { xbow: 1, roller: 1, gongman: 1, kitbot: 1, popmouse: 1, paperdoll: 1, sandfox: 1 }; // 迷宮後段加的體力不算在這些身上（打它們本來就要多花工夫）
+  F.lean = { xbow: 1, roller: 1, gongman: 1, kitbot: 1, popmouse: 1, paperdoll: 1, sandfox: 1, boltkid: 1, webspider: 1, cloudram: 1 }; // 迷宮後段加的體力不算在這些身上（打它們本來就要多花工夫）
 })();
