@@ -1,6 +1,6 @@
 <!doctype html><meta charset="utf-8"><div id="stage"><canvas id="game"></canvas></div><pre id="out"></pre>
 <script>const root=new URLSearchParams(location.search).get('root')||'../../game/';window.onerror=(m,s,l)=>{out.textContent+='ERR '+m+' '+s+':'+l+'\n'};
-for(const f of 'gfx hdkit monkey girl fishart critters npcs npcs2 beasts beasts1 beasts2 beasts3 beasts4 bosses1 bosses2 beastload shots items props maps paint towns towns2 faces faces2 light ground halls ults water cliffs world npcs3 npcs4 npcs5 faces3 faces4 faces5 quests folk folk2 folk3 game'.split(' '))document.write('<script src="'+root+'src/'+f+'.js"><\/script>')</script>
+for(const f of 'gfx hdkit monkey girl fishart critters npcs npcs2 beasts beasts1 beasts2 beasts3 beasts4 bosses1 bosses2 beastload shots items props maps paint towns towns2 facepics faces light ground halls ults water cliffs world npcs3 npcs4 npcs5 quests folk folk2 folk3 game'.split(' '))document.write('<script src="'+root+'src/'+f+'.js"><\/script>')</script>
 <script>
 const fnv=d=>{let h=2166136261;const u=new Uint32Array(d.buffer,d.byteOffset,d.byteLength>>2);for(let i=0;i<u.length;i++){h^=u[i];h=Math.imul(h,16777619);h^=h>>>13}return (h>>>0).toString(36)},ch=c=>c.width+'x'+c.height+':'+fnv(c.getContext('2d').getImageData(0,0,c.width,c.height).data);
 const Q=new URLSearchParams(location.search),part=+(Q.get('part')||0),L=[];

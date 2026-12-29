@@ -2103,7 +2103,7 @@
       const STAGE = { 1: [], 2: [], 3: [] }; // 每一截要退掉的毒水溝（全地圖座標）
       for (const [k, rows] of Object.entries(ROOMS)) { const [rx, ry] = k.split(',').map(Number); rows.forEach((row, j) => [...row].forEach((c, i) => { if (STAGE[c]) STAGE[c].push([rx * RW + i + 1, ry * RH + j + 2, 'k']); })); }
       return {
-        name: '毒瘴洞', indoor: true, dungeon: true, tier: 2, bossHp: 54, theme: 'bog', ver: 2, spring: [2, 1, 5, 4], freezeDeep: ['1,4'],   // 寒冰珠只凍得住源頭③那間的毒水溝（別的毒水溝要淨化毒泉才退，不然沒拿淨瓶就凍出路溜進西支流，小鑰匙會用錯門）
+        name: '毒瘴洞', indoor: true, dungeon: true, tier: 2, bossHp: 72, theme: 'bog', ver: 2, spring: [2, 1, 5, 4], freezeDeep: ['1,4'],   // 寒冰珠只凍得住源頭③那間的毒水溝（別的毒水溝要淨化毒泉才退，不然沒拿淨瓶就凍出路溜進西支流，小鑰匙會用錯門）
         build() {
           const m = Dungeon(5, 5);
           for (const [k, rows] of Object.entries(ROOMS)) { const [rx, ry] = k.split(',').map(Number); m.room(rx, ry); rows.forEach((row, j) => [...row].forEach((c, i) => { if (c !== '.') m.at(rx, ry, i + 1, j + 2, STAGE[c] ? '&' : c); })); }
@@ -2214,7 +2214,7 @@
     //       → 左軸 G 轉一下（B→C 打開）→ 乾坤圈卡住 F 的刀輪閘 → A 拿地圖 → 開鎖門到 B → C 清房（往南回中樞的柵門打開）
     //       → 右軸轉回來（C→D 打開）→ D 清房拿大鑰匙 → C 往北的魔王大門
     gearworks: {
-      name: '機關樓', indoor: true, dungeon: true, tier: 3, bossHp: 60, theme: 'works', ver: 2, spring: [2, 2, 6, 8],
+      name: '機關樓', indoor: true, dungeon: true, tier: 3, bossHp: 90, theme: 'works', ver: 2, spring: [2, 2, 6, 8],
       mobHp: 2, waveMsg: ['地板打開，又一批機關動起來了！', '喀啦喀啦……最後一批機關動起來了！'], // 妖怪的血比同一段的迷宮再多一點；清房的房間分兩波（2026-12-28：月牙變成 2 點之後太好打）
       build() {
         const m = Dungeon(5, 4);
@@ -2481,7 +2481,7 @@
     // 每座外島：登雲台降落的房間用一組舊道具解謎 → 拿島上的小鑰匙 → 開鎖門打倒封印守衛（之前魔王的幻影），封印就破了
     // 四道封印都破了（mechs），大殿北邊的石閘門打開 → 天梯三波妖兵 → 幻天魔君。四座島的順序自己選
     cloudpalace: {
-      name: '天外雲宮', indoor: true, dungeon: true, tier: 3, bossHp: 78, theme: 'heaven', sky: true, ver: 2, spring: [3, 2, 13, 6], cool: true,
+      name: '天外雲宮', indoor: true, dungeon: true, tier: 3, bossHp: 108, theme: 'heaven', sky: true, ver: 2, spring: [3, 2, 13, 6], cool: true,
       storms: ['6,1'], tide: { '1,0': [5.2, 2, 'x', 1] }, darkRooms: { '0,3': 0.9, '0,4': 0.96, '1,4': 0.9 },
       stands: [[64, 28], [75, 28], [64, 33], [75, 33], [14, 15], [134, 15], [34, 51], [114, 51]],
       build() {

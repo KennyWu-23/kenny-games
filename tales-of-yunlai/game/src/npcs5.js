@@ -1,5 +1,5 @@
 'use strict';
-// 胡楊驛、銅鈴坊過日子的人（沒有任務）：畫法跟 npcs3.js 一樣，造型照 faces5.js 的對話頭像
+// 胡楊驛、銅鈴坊過日子的人（沒有任務）：畫法跟 npcs3.js 一樣，造型跟對話頭像一致
 (function () {
   const K = G.npcKit, { pulse, limb, hand, sin, cos, DK } = K, { TAU, R, lerp, clamp, dim, spike } = G.rig, C = K.C, SNOW = K.SNOW;
   const { make, guest, load, cap, knot, plum, apron, sideApron, crossRobe, sideCollar, line, beat, vest, turban, tache, goatee, stubble, gear, scarf, bunOf, pal } = K.kit2, { FUR, HGR, MINT, SAND, COPPER, IRON, CURL, TIMBER, WINE, MOSS, LEATH, INK } = pal, { stoolSeat, felt, RAG, LILAC, SUGAR, LIME, WATER, CORAL } = K.kit3;

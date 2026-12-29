@@ -1,4 +1,4 @@
-// 自動打十隻魔王：照實際進度給心數、燈籠、法寶，像人一樣有反應時間地躲招、用法寶破防、打破綻。CFG：[{i:第幾隻(0起),hero,runs,max}]
+// 自動打十隻魔王：照實際進度給心數、燈籠、法寶，像人一樣有反應時間地躲招、用法寶破防、打破綻。CFG：[{i:第幾隻(0起),hero,runs,max,ex:碎片多換到的心}]
 const CFG=__CFG__;
 G.noDraw=true;G.noAhead=true;let F=null,ts=performance.now()+50;window.requestAnimationFrame=c=>{F=c;return 1};while(!F)await S(5);
 const step=()=>{ts+=1000/60;const f=F;f(ts)},held={};
@@ -14,18 +14,18 @@ const line=(ox,oy,ux,uy,len,x,y)=>{const k=Math.max(0,Math.min(len,(x-ox)*ux+(y-
 for(const c of CFG){const R=[],map=c.map||FL[c.i],bd=G.maps[map].ents.find(o=>o.type==='boss'&&(c.kind?o.kind===c.kind:!o.guard));
  for(let r=0;r<c.runs;r++){
   for(const k in st.flags)if(/^clr_|^bk_|^sl_|^boss_|^lt_|^back_/.test(k))delete st.flags[k];FL.slice(0,c.i).forEach(k=>st.flags['boss_'+k]=true);st.flags.lampN=9;st.flags['ver_'+map]=G.maps[map].ver;if(c.i>=8)st.flags.poisonpearl=true;
-  const p=st.p;p.hero=c.hero;p.maxHp=8+2*c.i;p.hp=p.maxHp;p.mp=100;p.items=IT.slice();p.item='bomb';p.kt=0;p.atk=0;p.whirl=0;st.dialog=null;st.hold=null;st.shardT=0;st.fade=null;st.endT=0;
+  const p=st.p;p.hero=c.hero;p.maxHp=8+2*(c.i+(c.ex||0));p.hp=p.maxHp;p.mp=100;p.items=IT.slice();p.item='bomb';p.kt=0;p.atk=0;p.whirl=0;st.dialog=null;st.hold=null;st.shardT=0;st.fade=null;st.endT=0;
   let py=bd.y+4;D.loadMap(map,bd.x,py,1);for(let k=0;k<12&&!D.canStand(p.x,p.y);k++)p.y-=8;p.inv=0;
-  const e=st.ents.find(o=>o.boss);if(!e){L.push('沒有魔王 '+map);break}
-  const K=e.kind,b=e.bounds,t0=st.t;let hits=0,lost=0,dead=0,lastHp=p.hp,dec=0,dir=[0,0],lastE=e.hp,open=0,cyc=0,wasOpen=false,ref=0,mpT=0,n=0,gold=0,wd=0,tin={},stage=[];
+  const e=st.ents.find(o=>o.boss);if(!e){L.push('沒有魔王 '+map);break}if(c.hps&&c.hps[c.i])e.hp=e.max=c.hps[c.i];
+  const K=e.kind,b=e.bounds,t0=st.t;let hits=0,lost=0,dead=0,lastHp=p.hp,dec=0,dir=[0,0],lastE=e.hp,open=0,cyc=0,wasOpen=false,ref=0,mpT=0,n=0,gold=0,green=0,wd=0,tin={},stage=[];
   const safe=(x,y)=>D.canStand(x,y)&&x>b[0]+4&&x<b[2]-4&&y>b[1]+6&&y<b[3]-1&&![[-5,0],[5,0],[-5,-6],[5,-6]].some(([a,q])=>{const t=TT(x+a,y+q);return t.lava||t.tide||t.fall||t.door});
   const back=()=>{let bq=1e9,q=null;for(let y=b[1]+8;y<b[3];y+=8)for(let x=b[0]+8;x<b[2];x+=8)if(safe(x,y)){const d=H(x-p.x,y-p.y);if(d<bq&&H(x-e.x,y-e.y)>44){bq=d;q=[x,y]}}return q};if(!safe(p.x,p.y)){const q=back();if(q)[p.x,p.y]=q}
-  const lampG=()=>c.i>=3-(c.hero?1:0)&&p.hp>=p.maxHp-2,cres=()=>c.i>=5-(c.hero?1:0)&&p.hp>=p.maxHp-1;
+  const LH=G.lampHp?G.lampHp[c.hero]:[p.maxHp-2,p.maxHp-1],lampG=()=>c.i>=3-(c.hero?1:0)&&p.hp>=LH[0],cres=()=>c.i>=5-(c.hero?1:0)&&p.hp>=LH[1]; // G.lampHp：燈籠亮的固定心數（舊版沒有，照滿血算）
   while(!e.dying&&!e.dead&&st.t-t0<(c.max||200)){
    if(st.dialog){st.dialog.n=1e4;tap('KeyZ');continue}
    if(p.hp<lastHp){hits++;lost+=lastHp-p.hp;const nr=st.ents.filter(o=>o!==e&&!o.dead&&(o.type==='shot'&&!o.friendly||o.type==='spike'||o.type==='thunder'||o.type==='trap'||o.type==='wave'||o.enemy)&&H(o.x-p.x,o.y-p.y)<26).sort((a,b)=>H(a.x-p.x,a.y-p.y)-H(b.x-p.x,b.y-p.y))[0],w_=H(e.x-p.x,e.y-p.y)<30?e.state+(e.fired?'!':''):nr?'*'+(nr.kind||nr.type):e.state+'~';tin[w_]=(tin[w_]||0)+1}
    if(!st.ents.includes(e)){L.push('!! 魔王被換掉了');break}
-   if(p.hp<=3){dead++;p.hp=p.maxHp}lastHp=p.hp;n++;if(lampG())gold++;if(st.t-t0>200&&n%240===0&&stage.length<2)stage.push([Math.round(st.t-t0),e.state,+e.st.toFixed(1),'ph'+e.phase,+e.hp.toFixed(1),e.elem,'t'+(e.tough||0).toFixed(1),Math.round(e.x)+','+Math.round(e.y),'p'+Math.round(p.x)+','+Math.round(p.y),'mp'+Math.round(p.mp),'d'+dir,safe(p.x,p.y),'ents'+st.ents.length,'idx'+st.ents.indexOf(e),JSON.stringify(Object.fromEntries(Object.entries(st).filter(([k,v])=>v&&['number','string','boolean'].includes(typeof v)))),JSON.stringify(Object.fromEntries(Object.entries(e).filter(([k,v])=>typeof v==='number'))),st.ents.map(o=>o.type+(o.dead?'x':'')+(o.kind||'')).join(',').slice(0,300)].join(' '));
+   if(p.hp<=3){dead++;p.hp=p.maxHp}lastHp=p.hp;n++;if(lampG())gold++;if(cres())green++;if(st.t-t0>200&&n%240===0&&stage.length<2)stage.push([Math.round(st.t-t0),e.state,+e.st.toFixed(1),'ph'+e.phase,+e.hp.toFixed(1),e.elem,'t'+(e.tough||0).toFixed(1),Math.round(e.x)+','+Math.round(e.y),'p'+Math.round(p.x)+','+Math.round(p.y),'mp'+Math.round(p.mp),'d'+dir,safe(p.x,p.y),'ents'+st.ents.length,'idx'+st.ents.indexOf(e),JSON.stringify(Object.fromEntries(Object.entries(st).filter(([k,v])=>v&&['number','string','boolean'].includes(typeof v)))),JSON.stringify(Object.fromEntries(Object.entries(e).filter(([k,v])=>typeof v==='number'))),st.ents.map(o=>o.type+(o.dead?'x':'')+(o.kind||'')).join(',').slice(0,300)].join(' '));
    if(e.hp<lastE)lastE=e.hp;
    if(p.mp<25){mpT+=1/60;if(mpT>4){p.mp=80;ref++;mpT=0}}else mpT=0;   // 法力用光 4 秒：當作打破罐子或喝藍瓶
    const s=e.state,hit=!e.under&&(K==='bamboo'?s!=='rise':K==='crow'?true:!['rise','shift'].includes(s)),calm=!(e.wake>0)&&['stun','fall','prone','jam','up','choke','blown','right','stagger'].includes(s)||(K==='crow'&&s==='fall');
@@ -86,10 +86,10 @@ for(const c of CFG){const R=[],map=c.map||FL[c.i],bd=G.maps[map].ents.find(o=>o.
    }
    move(dir[0],dir[1]);step();if(n%600===0)await S(0);
   }
-  move(0,0);for(const k in held)set(k,false);R.push({t:Math.round(st.t-t0),hits,lost:lost/2,dead,cyc,open:open/60,gold:Math.round(gold/n*100),ref,left:e.dying||e.dead?0:+e.hp.toFixed(1),tin,stage});
+  move(0,0);for(const k in held)set(k,false);R.push({t:Math.round(st.t-t0),hits,lost:lost/2,dead,cyc,open:open/60,gold:Math.round(gold/n*100),green:Math.round(green/n*100),ref,left:e.dying||e.dead?0:+e.hp.toFixed(1),tin,stage});
  }
  if(!R.length)continue;const av=k=>(R.reduce((a,b)=>a+b[k],0)/R.length).toFixed(1);
- L.push(`${c.tag||''}${c.i+1}.${bd.name} ${c.hero?'龍女':'悟空'} ${4+c.i}心 血${bd.hp||G.maps[map].bossHp}：${av('t')} 秒、被打 ${av('hits')} 次（${av('lost')} 顆心）、倒下 ${av('dead')}、破綻 ${av('cyc')} 次共 ${av('open')} 秒、金燈亮 ${av('gold')}%、沒打完 ${R.filter(o=>o.left).length}/${R.length}、補法 ${av('ref')}`);
+ L.push(`${c.tag||''}${c.i+1}.${bd.name} ${c.hero?'龍女':'悟空'} ${4+c.i+(c.ex||0)}心 血${bd.hp||G.maps[map].bossHp}：${av('t')} 秒、被打 ${av('hits')} 次（${av('lost')} 顆心）、倒下 ${av('dead')}、破綻 ${av('cyc')} 次共 ${av('open')} 秒、金燈亮 ${av('gold')}%、綠燈亮 ${av('green')}%、沒打完 ${R.filter(o=>o.left).length}/${R.length}、補法 ${av('ref')}`);
  {const T={};R.forEach(o=>{for(const k in o.tin)T[k]=(T[k]||0)+o.tin[k]});L.push('   被打：'+Object.entries(T).sort((a,b)=>b[1]-a[1]).slice(0,9).map(([k,v])=>k+' '+(v/R.length).toFixed(1)).join('、'))}
  if(c.v)R.forEach(o=>{const {stage,...q}=o;if(o.left)L.push('   '+JSON.stringify(q),...stage)});
 }

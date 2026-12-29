@@ -1,7 +1,7 @@
 'use strict';
 // 小鎮的日常 第三批：胡楊驛、銅鈴坊（說的話、走動、聊天、餅攤、棋桌、小毛驢、睡覺的黑貓），
 // 還有跨鎮的小事：跟人打聽任務要找的東西（ASK）、阿快的信、假夜明珠和小胖的大彈珠、胡琴的曲名、有任務的人平常冒的短句（HI）
-// 規則都在 folk.js，這裡只放內容；人的畫法在 npcs5.js、faces5.js
+// 規則都在 folk.js，這裡只放內容；人的畫法在 npcs5.js
 (function () {
   const F = G.folk, S = () => G.st, fl = () => S().flags, sin = Math.sin, cos = Math.cos, { hero, beat, done, over, pick, near, talk, snack, ent, rnd } = F.kit, K = F.kit.K;
   // 胡楊驛 0 駝隊走散了、1 駝鈴回來了；銅鈴坊 0 走馬燈不轉、1 又亮了

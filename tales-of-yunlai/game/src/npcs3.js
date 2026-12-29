@@ -1,5 +1,5 @@
 'use strict';
-// 讓小鎮熱鬧起來的居民（沒有任務，各有各的日子）：畫法和零件跟 npcs2.js 一樣，造型照 faces3.js 的對話頭像
+// 讓小鎮熱鬧起來的居民（沒有任務，各有各的日子）：畫法和零件跟 npcs2.js 一樣，造型跟對話頭像一致
 // walks＝會走路（先畫好走路的格子）；seat＝坐著或跪著；only＝只畫這幾個方向（坐著的人不會整個轉過去）
 (function () {
   const K = G.npcKit, { pulse, limb, hand, smile, basket, sin, cos, DK, EYE } = K, { TAU, R, lerp, clamp, dim, spike } = G.rig, C = K.C, SNOW = K.SNOW;

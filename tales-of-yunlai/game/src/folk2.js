@@ -1,6 +1,6 @@
 'use strict';
 // 小鎮的日常 第二批：蘆灣村、聽雷村、暖泉村（說的話、走動、聊天、丟石頭丟雪球、貓鴨羊兔、地瓜攤、織布機）
-// 規則都在 folk.js，這裡只放內容；人的畫法在 npcs4.js、faces4.js
+// 規則都在 folk.js，這裡只放內容；人的畫法在 npcs4.js
 (function () {
   const F = G.folk, T = G.T, S = () => G.st, sin = Math.sin, cos = Math.cos, { hero, beat, done, over, pick, near, talk, snack, ent, rnd } = F.kit, K = F.kit.K;
   // 每個鎮現在日子過得怎樣：蘆灣村 0 不能出海、1 河裡太平了、2 新船下水；聽雷村 0 鼓沒了、1 鼓回來了；暖泉村 0 沒有熱水、1 泉水回來了
