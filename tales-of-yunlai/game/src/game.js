@@ -1305,7 +1305,7 @@
     swingPick(cx, cy, 13);
     p.chg = true; p.charge = 0; p.chargeK = 0; // 攻擊鍵按著不放就開始集氣
     // 飛行月牙（悟空）／光點（小龍女）：綠燈籠亮著時，揮擊會往前射出一道，撞牆才消失；畫面上最多同時 2 道
-    if (lampOn(p, 1) && st.ents.filter(e => e.kind === 'crescent' && !e.dead).length < 2) {
+    if (lampOn(p, 1) && st.ents.filter(e => e.kind === 'crescent' && e.friendly && !e.four && !e.dead).length < 2) { // 揮擊的月牙同時最多兩個；集氣放出的四方月牙、被鏡子彈回來的不算在內
       st.ents.push({ type: 'shot', kind: 'crescent', hero: p.hero, friendly: true, dmg: lampOn(p, 0) ? 2 : 1, dir: p.dir, x: p.x + D[0] * 10, y: p.y - 7 + D[1] * 10, vx: D[0] * 230, vy: D[1] * 230, life: 1.6, t: 0 });
       if (p.hero === 0) snd('moon'); else snd('spark');
     }
@@ -1340,7 +1340,7 @@
     for (let a = 0; a < 8; a++) cutAt(p.x + Math.cos(a * Math.PI / 4) * 16, p.y - 7 + Math.sin(a * Math.PI / 4) * 16);
     // 四方月牙（悟空）／四方光點（小龍女）：第 3 階段、綠燈籠亮著時，集氣放開會往上下左右各射出一道
     if (cres4(p)) {
-      for (let d = 0; d < 4; d++) { const [dx, dy] = DIRS[d]; st.ents.push({ type: 'shot', kind: 'crescent', hero: p.hero, friendly: true, dmg: lampOn(p, 0) ? 2 : 1, dir: d, x: p.x + dx * 12, y: p.y - 7 + dy * 12, vx: dx * 230, vy: dy * 230, life: 1.6, t: 0 }); }
+      for (let d = 0; d < 4; d++) { const [dx, dy] = DIRS[d]; st.ents.push({ type: 'shot', kind: 'crescent', four: true, hero: p.hero, friendly: true, dmg: lampOn(p, 0) ? 2 : 1, dir: d, x: p.x + dx * 12, y: p.y - 7 + dy * 12, vx: dx * 230, vy: dy * 230, life: 1.6, t: 0 }); }
       setTimeout(() => p.hero === 0 ? snd('moon') : snd('spark'), 120);
     }
   }
@@ -1584,10 +1584,15 @@
     p.x = p.safe[0]; p.y = p.safe[1]; p.kt = 0.35; p.kvx = 0; p.kvy = 0;
   }
   // ── 雲海的缺口（還有散開的浮雲）：一腳踩空掉下去，扣 1 顆心，被雲托回剛才站穩的地方 ──
+  // 踩空（照原作，Kenny 2026-12-29）：嚇一跳、手腳張開，停在原地一格一格縮小，最後剩一顆星芒；看完這段才扣血、回到剛才站穩的地方。妖怪照常動，但掉的時候打不到主角
   function fallSky(p, hole) {
-    fx_(p.x, p.y - 4, 'puff'); snd('fallDown');
-    if (p.inv <= 0) { hurt(2, p.x, p.y); if (p.hp > 0) toast(hole ? '一腳踩空，掉進洞裡了！' : '一腳踩空，掉下雲海了！', 1.8); }
-    p.x = p.safe[0]; p.y = p.safe[1]; p.kt = 0.35; p.kvx = 0; p.kvy = 0; p.ivx = 0; p.ivy = 0; fx_(p.x, p.y - 2, 'puff');
+    const tx = Math.floor(p.x / T), ty = Math.floor((p.y - 3) / T);
+    p.hole = { t: 0, sky: true, hole, free: p.inv > 0, cx: tx * T + 8, cy: ty * T + 11 }; p.walk = 0; p.whirl = 0; stopCharge(p); p.atk = 0; p.pole = null; p.kt = 0; snd('fallDown');
+  }
+  function fallEnd(p) {
+    const h = p.hole; p.hole = null; p.inv = h.free ? 0.6 : 0; p.x = p.safe[0]; p.y = p.safe[1];
+    if (!h.free) { hurt(2, p.x, p.y); if (p.hp > 0) toast(h.hole ? '一腳踩空，掉進洞裡了！' : '一腳踩空，掉下雲海了！', 1.8); }
+    p.kt = 0.35; p.kvx = 0; p.kvy = 0; p.ivx = 0; p.ivy = 0; fx_(p.x, p.y - 2, 'puff');
   }
   function useItem() {
     const p = st.p, it = ITEMS[p.item]; if (!it || !p.items.includes(p.item)) return; // 沒有道具：什麼事都不會發生
@@ -1777,7 +1782,7 @@
   }
   function fallHole(p, tx, ty) {
     const to = holeTarget(tx, ty); if (!to) return fallSky(p, true);
-    p.hole = { t: 0, to, cx: tx * T + 8, cy: ty * T + 11 }; p.walk = 0; stopCharge(p); p.atk = 0; p.pole = null;
+    p.hole = { t: 0, to, cx: tx * T + 8, cy: ty * T + 11 }; p.walk = 0; p.whirl = 0; stopCharge(p); p.atk = 0; p.pole = null;
     snd('fallDown');
   }
   // 竹筍長回來：時間到了、上面沒有人（主角、妖怪、石墩）才長；now = 換房間時一口氣全部長回來
@@ -2079,7 +2084,7 @@
   }
 
   // ───────────── 魔王共同的打法（2026-12-28 起） ─────────────
-  // 隨時打得到，但沒破防時只有三分之一的傷害。用對法寶破防，倒下的 1.5～2 秒才打得痛，還會掉一顆法力珠
+  // 隨時打得到，但沒破防時只有三分之一的傷害。用對法寶破防，倒下的 1.5～2 秒才打得痛，還會掉一顆法力珠（木甲將軍、鯰魚大王不掉：乾坤圈、霹靂彈不用法力）
   // 起身：腳下先出現紅圈（預兆），爆開時靠太近會受傷，還往四周射一圈（主角站的方向剛好是空隙）；接下來幾秒有了防備（腳下一圈金光），法寶暫時破不了
   // 三個階段（血剩三分之二、三分之一）：預兆、休息越來越短，招式會連著出。青竹妖沒有弱點，一直打得痛，但被打幾下就會反擊
   const BOSS_FAST = [1, 0.85, 0.7], winT = e => 2 - e.phase * 0.1, BREAK = { crow: 'bolt', wolf: 'flame', toad: 'pureShot', mecha: 'ring' };
@@ -2323,7 +2328,7 @@
   function mechaJam(e) {
     if (['spin', 'rise', 'jam', 'up'].includes(e.state) || e.under) { bossTink(e); if (e.state === 'spin') toast('轉個不停的手臂把乾坤圈彈開了！', 1.8); return; }
     if (bossGuarded(e)) return;
-    e.fist = null; e.ax = null; mechaGo(e, 'jam'); bossOrb(e); e.flash = 0.3; fx_(e.x, e.y - 32, 'spark'); fx_(e.x - 6, e.y - 26, 'spark'); st.quake = 0.15;
+    e.fist = null; e.ax = null; mechaGo(e, 'jam'); e.flash = 0.3; fx_(e.x, e.y - 32, 'spark'); fx_(e.x - 6, e.y - 26, 'spark'); st.quake = 0.15;
     snd('clang'); snd('gears', 0.85, 1, 0.06);
     toast('乾坤圈卡住了胸口的大齒輪！木甲將軍倒下了，快打背上的核心！', 2.6);
   }
@@ -2888,7 +2893,7 @@
         break;
       case 'fly': { // 拋物線飛到岸上
         const k = Math.min(1, e.st / 0.5); e.x = e.fx0 + (e.spot.lx - e.fx0) * k; e.y = e.fy0 + (e.spot.ly - e.fy0) * k; e.air = Math.sin(k * Math.PI) * 26;
-        if (k >= 1) { e.air = 0; catfishGo(e, 'stun'); bossOrb(e); fx_(e.x, e.y - 6, 'puff'); snd('bossFall'); }
+        if (k >= 1) { e.air = 0; catfishGo(e, 'stun'); fx_(e.x, e.y - 6, 'puff'); snd('bossFall'); }
         break;
       }
       case 'stun': // 翻肚暈倒：這時才打得痛（2026-12-25 試玩後從 3.5 秒縮短成 2.8 秒）
@@ -3177,8 +3182,9 @@
     st.eclipse = Math.max(0, Math.min(1, (st.eclipse || 0) + dt * (st.ents.some(e => e.type === 'tiangou' && e.shade && !e.dead) ? 1.6 : -1.2))); // 天狗吞了光：房間慢慢暗下來；光吐出來或天狗被打倒就慢慢亮回去
     if (st.slide) { updateSlide(dt); return; } // 換房間的時候，其他東西都先停住
     if (p.hole) { // 掉進洞裡：被吸到洞口中間、越縮越小，畫面暗下來後掉到下一層
-      const h = p.hole; h.t += dt; p.walk = 0; p.x += (h.cx - p.x) * Math.min(1, dt * 12); p.y += (h.cy - p.y) * Math.min(1, dt * 12);
-      if (h.t >= 0.45 && !st.fade) startFade(() => { p.hole = null; warpTo(h.to[0], h.to[1], null); p.dropY = 56; });
+      const h = p.hole; h.t += dt; p.walk = 0; p.x += (h.cx - p.x) * Math.min(1, dt * 18); p.y += (h.cy - p.y) * Math.min(1, dt * 18);
+      if (h.sky) { p.inv = Math.max(p.inv, 0.1); updateEnts(dt); if (p.hole === h && h.t >= 0.95) fallEnd(p); return; }
+      if (h.t >= 0.6 && !st.fade) startFade(() => { p.hole = null; warpTo(h.to[0], h.to[1], null); p.dropY = 56; });
       return;
     }
     G.quests.tick(dt); if (st.dialog || st.fade) return; // 釣魚賽的時間、花燈的光

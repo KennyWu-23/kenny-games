@@ -936,8 +936,11 @@
   //   mapOf(地圖)：馬上就要用，還沒畫好的部分一口氣做完
   // 畫的時候會換這一區的色盤，暫停時一定要換回來，別的東西才不會畫錯顏色
   let job = null;
-  function mapKey(name) { // 機關會改地形的（bake：例如放掉一池水、露出水底的地板），達成之後地面要照新的地形重畫一張
-    const bk = (G.maps[name].mechs || []).map((mc, i) => mc.bake && G.st && G.st.flags['mk_' + name + i] ? i : -1).filter(i => i >= 0); return [bk.length ? name + '#' + bk.join(',') : name, bk];
+  // 機關會改地形的（bake：例如放掉一池水、露出水底的地板、牆打開），達成之後地面要照新的地形重畫一張；i：第幾組 mechs，'s' + i：第幾個 switches
+  const bakeSet = (d, i) => (typeof i === 'string' ? d.switches[+i.slice(1)] : d.mechs[i]).set;
+  function mapKey(name) {
+    const d = G.maps[name], F = (G.st && G.st.flags) || {}, bk = []; (d.mechs || []).forEach((mc, i) => { if (mc.bake && F['mk_' + name + i]) bk.push(i); });
+    (d.switches || []).forEach((s, i) => { if (s.bake && F['sw_' + name + '_' + s.x + '_' + s.y] && (s.need || []).every(([x, y]) => F['sw_' + name + '_' + x + '_' + y])) bk.push('s' + i); }); return [bk.length ? name + '#' + bk.join(',') : name, bk];
   }
   function prep(name, ms) {
     const [key, bk] = mapKey(name); if (maps[key]) return true;
@@ -957,8 +960,8 @@
     const name = st.map, [key, bk] = mapKey(name), Q = LIVE;
     if (!Q || Q.grid !== st.grid || Q.name !== name || (Q.key !== key && (G.noAhead || !maps[Q.key]))) LIVE = { name, grid: st.grid, key, bk };
     else if (Q.key !== key) {
-      const dr = {}, was = {}, d = G.maps[name]; let any = false; for (const i of Q.bk) for (const [x, y, c] of d.mechs[i].set) was[x + ',' + y] = c;
-      for (const i of bk) if (!Q.bk.includes(i)) for (const [x, y, c] of d.mechs[i].set) { const k = x + ',' + y, o = was[k] || d.base[y][x]; if (WETC.includes(o) && !WETC.includes(c)) { dr[k] = o; any = true; } }
+      const dr = {}, was = {}, d = G.maps[name]; let any = false; for (const i of Q.bk) for (const [x, y, c] of bakeSet(d, i)) was[x + ',' + y] = c;
+      for (const i of bk) if (!Q.bk.includes(i)) for (const [x, y, c] of bakeSet(d, i)) { const k = x + ',' + y, o = was[k] || d.base[y][x]; if (WETC.includes(o) && !WETC.includes(c)) { dr[k] = o; any = true; } }
       if (!maps[key]) { Q.wait = key; Q.dr = dr; return maps[Q.key]; }
       LIVE = { name, grid: st.grid, key, bk, old: any ? maps[Q.key] : null, dr, t0: st.t };
     }
@@ -980,7 +983,7 @@
   function* canvasG(a) { const c = G.mk(a.w, a.h), g = c.getContext('2d'), I = new ImageData(a.d, a.w, a.h), n = Math.max(16, 1e6 / a.w | 0); for (let y = 0; y < a.h; y += n) { g.putImageData(I, 0, 0, 0, y, a.w, Math.min(n, a.h - y)); yield; } return c; }
   function* bakeMap(name, key, bk) {
     const d = G.maps[name], mw = d.w, mh = d.h; let grid = d.base;
-    if (bk.length) { grid = grid.map(r => r.slice()); for (const i of bk) for (const [x, y, c] of d.mechs[i].set) grid[y][x] = c; }
+    if (bk.length) { grid = grid.map(r => r.slice()); for (const i of bk) for (const [x, y, c] of bakeSet(d, i)) grid[y][x] = c; }
     // 雪地（寒霜嶺）：草地換成積雪、沙路換成踩實的灰藍色雪路、崖壁偏冷色；畫完再換回來
     const snow = d.theme === 'snow', keep = { grass: PAL.grass, grassTop: PAL.grassTop, sand: PAL.sand, cliff: PAL.cliff, bank: PAL.bank };
     const dune = d.theme === 'desert'; // 沙漠（蜃氣沙漠）：一樣先換色盤，沙丘上不長花
@@ -1829,13 +1832,17 @@
       if (at(tx, ty) !== '9') continue; const X = tx * AT + AT / 2 - camX, Y = ty * AT - camY, a = 0.16 + Math.sin(st.t * 3 + tx) * 0.06;
       const gr = ctx.createRadialGradient(X, Y, 2, X, Y, AT * 1.6); gr.addColorStop(0, `rgba(150,240,255,${a * 2})`); gr.addColorStop(1, 'rgba(150,240,255,0)'); ctx.fillStyle = gr; ctx.fillRect(X - AT * 1.6, Y - AT * 1.6, AT * 3.2, AT * 3.2);
     }
-    // 輸送帶：深色的皮帶、兩邊鐵軌，上面一排黃銅色的箭頭一直往前跑
+    // 輸送帶：深色的皮帶、兩邊鐵軌，上面一排黃銅色的箭頭慢慢往前跑（只是畫面；推人的速度在 game.js，照實際速度畫會密到閃眼睛）
+    const beltAt = Math.floor(st.t * 16 * K);
     for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) {
       const c = at(tx, ty), bl = c && G.tiles[c] && G.tiles[c].belt; if (!bl) continue; const X = tx * AT - camX, Y = ty * AT - camY, hz = bl[0] !== 0;
       ctx.fillStyle = '#34323c'; ctx.fillRect(X, Y, AT, AT); ctx.fillStyle = '#26242c';
-      for (let i = 0; i < 4; i++) { const s = ((st.t * 80 * K * (bl[0] + bl[1]) + i * 6) % AT + AT) % AT; if (hz) ctx.fillRect(X + s, Y + 3, 1, AT - 6); else ctx.fillRect(X + 3, Y + s, AT - 6, 1); }
+      for (let i = 0; i < 4; i++) { const s = ((beltAt * (bl[0] + bl[1]) + i * 6) % AT + AT) % AT; if (hz) ctx.fillRect(X + s, Y + 3, 1, AT - 6); else ctx.fillRect(X + 3, Y + s, AT - 6, 1); }
       ctx.fillStyle = '#6e7080'; if (hz) { ctx.fillRect(X, Y, AT, 2); ctx.fillRect(X, Y + AT - 2, AT, 2); } else { ctx.fillRect(X, Y, 2, AT); ctx.fillRect(X + AT - 2, Y, 2, AT); }
-      ctx.fillStyle = '#d8a83a'; const s = ((st.t * 80 * K + tx * 0 + ty * 0) % 12 + 12) % 12;
+    }
+    ctx.fillStyle = '#d8a83a'; // 箭頭等皮帶都鋪好再畫，跨過兩格交界時才不會被隔壁那格蓋掉一半
+    for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) {
+      const c = at(tx, ty), bl = c && G.tiles[c] && G.tiles[c].belt; if (!bl) continue; const X = tx * AT - camX, Y = ty * AT - camY, hz = bl[0] !== 0, s = beltAt % 12;
       for (let k = -1; k < 2; k++) {
         const o = k * 12 + s; if (Math.abs(o - 6) > 8 && at(tx + bl[0] * Math.sign(o - 6), ty + bl[1] * Math.sign(o - 6)) !== c) continue; const cx = X + 12 + (hz ? bl[0] * (o - 6) : 0), cy = Y + 12 + (hz ? 0 : bl[1] * (o - 6));
         if (cx < X || cx > X + AT - 1 || cy < Y || cy > Y + AT - 1) continue;
@@ -2764,8 +2771,9 @@
   function drawPlayer(st, x, y, camX, camY) {
     const c = st.p.cloak || 0, s = Math.round(Math.min(1, st.p.sinkT || 0) * 20); // 陷進流沙：整個人往下沉，沉到沙面下的部分不畫
     if (s) { ctx.save(); ctx.beginPath(); ctx.rect(x - 60, y - 90, 120, 92); ctx.clip(); }
-    const hk = st.p.hole ? Math.min(1, st.p.hole.t / 0.45) : 0; // 掉進洞裡：以腳底為中心越縮越小、往下沉
-    if (hk) { ctx.save(); ctx.translate(x, y + hk * 6 * K); ctx.scale(1 - hk * 0.85, 1 - hk * 0.85); ctx.translate(-x, -y); }
+    const ht = st.p.hole ? st.p.hole.t : 0, hk = ht > 0.12 ? Math.ceil(Math.min(1, (ht - 0.12) / 0.48) * 7) / 7 : 0; // 掉進洞裡：先嚇一跳，再分七格越縮越小，最後剩一顆白色星芒（照原作）
+    if (ht > 0.6) { const n = ht < 0.7 ? 4 : ht < 0.8 ? 2 : ht < 0.9 ? 0 : -1, X = Math.round(x), Y = Math.round(y - 7); if (n >= 0) { ctx.fillStyle = '#ffffff'; ctx.fillRect(X - n, Y, n * 2 + 1, 1); ctx.fillRect(X, Y - n, 1, n * 2 + 1); if (n > 2) ctx.fillRect(X - 1, Y - 1, 3, 3); } return; }
+    if (hk) { ctx.save(); ctx.translate(x, y - 8); ctx.scale(1 - hk * 0.86, 1 - hk * 0.86); ctx.translate(-x, -(y - 8)); }
     if (c > 0) ctx.globalAlpha = c < 1 && Math.floor(c * 10) % 2 ? 0.7 : 0.32; drawPlayer0(st, x, y + s, camX, camY); ctx.globalAlpha = 1;
     if (hk) ctx.restore();
     if (s) { ctx.restore(); ctx.fillStyle = '#9a7448'; ctx.beginPath(); ctx.ellipse(x, y + 2, 13, 4, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#c8a060'; for (let i = 0; i < 5; i++) { const a = st.t * 6 + i * 1.26; ctx.fillRect(Math.round(x + Math.cos(a) * 12), Math.round(y + 1 + Math.sin(a) * 3), 2, 2); } }
@@ -2815,6 +2823,7 @@
     if (fi && fi.phase !== 'caught') return fi.phase === 'wait' || fi.phase === 'cast' ? ['fish', Math.floor(t * 8) % 16] : ['reel', Math.floor(t * 12) % 6];
     if (p.whirl > 0) return ['atk', 4]; if (p.pole) return ['atk', 3];
     if (p.atk > 0) return ['atk', p.atk > 0.28 ? 0 : p.atk > 0.24 ? 1 : p.atk > 0.11 ? 2 + Math.min(2, Math.floor(swing(p) * 3)) : p.atk > 0.03 ? 5 : 6];
+    if (p.hole) return ['hurt', 0]; // 踩空：正面、嚇一跳
     if (p.inv > 0.85) return ['hurt', p.inv > 0.98 ? 0 : 1];
     if (p.chg && p.chargeK > 0.02) return p.walk ? ['chgw', w % 12] : ['chg', Math.floor(t * 14) % 12];
     if (t - (p.pushAt || -9) < 0.1) return ['push', Math.floor(t * 9) % 8];
@@ -2822,9 +2831,9 @@
     return ['idle', Math.floor(t * 8) % 32];
   }
   function drawPlayer0(st, x, y, camX, camY, shade) {
-    const p = st.p; if (!shade && p.inv > 0 && p.inv < 0.85 && Math.floor(p.inv * 14) % 2) return; // 剛被打到先看得到受傷的表情，之後才閃爍
+    const p = st.p; if (!shade && !p.hole && p.inv > 0 && p.inv < 0.85 && Math.floor(p.inv * 14) % 2) return; // 剛被打到先看得到受傷的表情，之後才閃爍
     const D = DIRS[p.dir], [mn, mi, md] = heroPose(st, p), charging = p.chg && p.atk <= 0;
-    let wA = null, show = st.hold || mn === 'hold' ? 0 : md == null ? p.dir : md; // 舉起寶物時面向畫面。旋轉斬：月牙繞身一圈（逆時針），角色跟著轉向
+    let wA = null, show = st.hold || p.hole || mn === 'hold' ? 0 : md == null ? p.dir : md; // 舉起寶物時面向畫面。旋轉斬：月牙繞身一圈（逆時針），角色跟著轉向
     if (p.whirl > 0) { wA = p.whirlA - (1 - p.whirl / p.whirlMax) * Math.PI * 2; const q = ((Math.round(wA / (Math.PI / 2)) % 4) + 4) % 4; show = [3, 0, 2, 1][q]; }
     const F = G.heroMove(p.hero, show, mn, mi), [ax, ay] = F.at, P = G.paint, im2 = p.dk && !shade ? P.dark(F.im) : F.im;
     if (p.atk > 0 || p.pole) { x += D[0] * F.go / 2; y += D[1] * F.go * 0.3; } // 打出去時整個人往前踏一小步
