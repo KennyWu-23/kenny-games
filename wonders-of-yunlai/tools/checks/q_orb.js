@@ -1,4 +1,4 @@
-// q_orb.js：破防掉不掉法力珠：木甲將軍（本尊、雲宮幻影）用乾坤圈打倒不掉，鯰魚大王吞霹靂彈不掉，霜狼用火葫蘆融冰甲照樣掉一顆；都是真的按鍵丟法寶
+// q_orb.js：破防掉不掉法力珠：木甲將軍（本尊、雲宮幻影）用乾坤圈打倒不掉，鯰魚大王吞霹靂彈不掉，霜狼用火葫蘆燒碎兩層冰甲照樣掉一顆；都是真的按鍵丟法寶
 const p=st.p;
 for(const[m,k,it,want]of[['palace','catfish','bomb',0],['gearworks','mecha','ring',0],['cloudpalace','mecha','ring',0],['icepalace','wolf','fire',1]]){
  const bd=G.maps[m].ents.find(o=>o.type==='boss'&&o.kind===k);f()['ver_'+m]=G.maps[m].ver;p.maxHp=20;p.hp=20;p.items=['ring','fire','bomb'];p.item=it;p.kt=0;

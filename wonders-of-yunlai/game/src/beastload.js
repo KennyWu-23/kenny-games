@@ -6,7 +6,7 @@
 // 開不了背景執行緒的瀏覽器，改用每格畫面剩下的時間慢慢畫（pump）。G.beasts.sync = true：全部當場畫（檢查工具用，每次結果都一樣）
 (function () {
   const B = G.beasts, { BEAST, store, size } = B;
-  const SKIN = { wolf: ['wolfA'], guard: ['guardC'], stormlet: ['stormletD'], tiangou: ['tiangouS'], turret: ['turretW'], mole: ['molehole'], mud: ['mudlet'], bamboo: ['shoot'], catfish: ['jelly'], general: ['zombie'], queen: ['queen0'], drum: ['drum4', 'ballspark'], mecha: ['puppet', 'puppetA', 'mecha1', 'mecha0'], puppet: ['puppetA'], snowbadger: ['snowroll'], sandfox: ['sandfoxB'], boltkid: ['boltkidB'], cloudram: ['cloudramF', 'cloudhole'], webspider: ['web'], kitbot: ['kitbotH', 'kitbotB', 'kitbotL', 'kitpart0', 'kitpart1', 'kitpart2'] }; // 換皮的樣子、會叫出來的小兵
+  const SKIN = { wolf: ['wolfA', 'wolfC'], guard: ['guardC'], stormlet: ['stormletD'], tiangou: ['tiangouS'], turret: ['turretW'], mole: ['molehole'], mud: ['mudlet'], bamboo: ['shoot'], catfish: ['jelly'], general: ['zombie'], queen: ['queen0'], drum: ['drum4', 'ballspark'], mecha: ['puppet', 'puppetA', 'mecha1', 'mecha0'], puppet: ['puppetA'], snowbadger: ['snowroll'], sandfox: ['sandfoxB'], boltkid: ['boltkidB'], cloudram: ['cloudramF', 'cloudhole'], webspider: ['web'], kitbot: ['kitbotH', 'kitbotB', 'kitbotL', 'kitpart0', 'kitpart1', 'kitpart2'] }; // 換皮的樣子、會叫出來的小兵
   const dirs = k => ({ 1: [0], 2: [3, 2], 4: [0, 1, 2, 3] })[BEAST[k].dirs], id = j => j.join(), have = ([k, a, i, d]) => store[k + a + d] && store[k + a + d][i];
   const jobs = (k, acts) => acts.flatMap(a => dirs(k).flatMap(d => Array.from({ length: size(k, a)[0] }, (_, i) => [k, a, i, d])));
   const kinds = map => { const r = new Set(); for (const e of G.maps[map].ents) { const k = B.key(e); if (BEAST[k]) { r.add(k); (SKIN[k] || []).forEach(q => r.add(q)); } } return [...r]; };

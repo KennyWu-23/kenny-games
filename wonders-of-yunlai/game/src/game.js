@@ -782,7 +782,7 @@
     ['gateOpen', ['找到令牌了！快拿去給南邊的石獅看吧。'], '把令牌拿給雲來鎮南邊的石獅看。', ['石獅就在大街往南走到底，擋著往赤沙河的路。'], null],
     ['boss_palace', ['石獅讓路了吧？赤沙河的河心小島底下有座河伯的水府，鯰魚大王佔了那裡作怪。'], '下一站是赤沙河底下的水府。', ['從南岸踩著淺灘就上得了河心小島。', '島上的石階被裂開的大石頭擋住了，你的霹靂彈應該派得上用場。', '不過河水會把東西沖走，要放在哪裡，得動動腦筋。'], ['那條鯰魚嘴巴一張就什麼都吞，皮又厚又滑……', '說不定能讓牠吞點「不好消化」的東西。']],
     ['boss_lavacave', ['連鯰魚大王都打倒了！河水總算恢復清澈了。', '下一片碎片，在赤沙河往西的赤焰谷。那裡到處是熔岩，千萬小心。'], '下一站是赤焰谷的熔岩窟。', ['谷中間有條熔岩河，聽說對岸有一根機關柱。', '你的伸縮棍隔著熔岩也打得到吧？'], ['熔岩窟深處住著火鴉王，牠全身是火，刀棍打上去不痛不癢……', '水龍珠的水，或許澆得熄牠的火。']],
-    ['boss_icepalace', ['連火鴉王都打倒了！', '赤焰谷再往西是寒霜嶺，山上的冰晶宮也有妖氣。'], '下一站是寒霜嶺的冰晶宮。', ['赤焰谷西邊有一道熔岩溝，溝的對面就是上山的路。', '穿著飛雲履，跳得過去。'], ['冰晶宮裡住著霜狼，聽說牠披著一身冰甲……', '火葫蘆的火，或許融得掉。']],
+    ['boss_icepalace', ['連火鴉王都打倒了！', '赤焰谷再往西是寒霜嶺，山上的冰晶宮也有妖氣。'], '下一站是寒霜嶺的冰晶宮。', ['赤焰谷西邊有一道熔岩溝，溝的對面就是上山的路。', '穿著飛雲履，跳得過去。'], ['冰晶宮裡住著霜狼，聽說牠披著一身冰甲……', '火葫蘆的火，或許融得掉。', '牠老是橫衝直撞，殿裡的柱子也許派得上用場。']],
     ['boss_tomb', ['連霜狼都打倒了！', '接下來是赤沙河東邊的荒墳坡。那裡入夜就黑漆漆的，坡上有一座古墓。'], '下一站是荒墳坡的古墓。', ['往荒墳坡的路被幾顆陰森森的石頭堵住了。那是妖怪設下的障眼法，用照妖鏡照照看。', '古墓的門封著石板。兩旁的燭台，用火葫蘆點得亮。'], ['殭屍將軍怕光，會一座一座把燭火吹熄。', '把牠引到燭光底下打。燭火熄了，就用火葫蘆再點起來。']],
     ['boss_sandcity', ['連殭屍將軍都打倒了！', '雲來鎮往西是蜃氣沙漠，傳說有一座古城沉在沙底下。'], '下一站是蜃氣沙漠底下的古城。', ['峽谷口蹲著兩隻守門石獸，誰被看見就會被狂沙吹回來。披上隱身衣，牠們就看不見你了。', '古城在沙漠西北邊那個最大的流沙漩渦底下。陷下去，就到了。'], ['沙蠍女王全身硬殼，只有尾巴是軟的。', '牠那一記尾刺又猛又急，要是刺空了，尾巴可是會插在沙裡拔不出來。']],
     ['boss_tower', ['連沙蠍女王都打倒了！', '迷霧竹林再往北是鳴雷山，山頂的雷音塔整天打雷，八成有古怪。'], '下一站是鳴雷山頂的雷音塔。', ['山口颳著狂風，帶著定風珠就不怕了。', '塔門被雷門鎖住了。雷樁吸飽了雷，門就會開……站在雷樁旁邊，雷就會被雷樁吸過去。'], ['雷鼓獸一打背上的鼓，雷就跟著打下來。', '塔頂有幾根雷樁，吸飽了雷就會發藍光。牠衝起來又不看路……']],
@@ -2024,7 +2024,7 @@
       return { pool: { x0, y0, x1: x0 + pw * T, y1: y0 + ph * T }, riseT: 2, cnt: 0, mouth: 0 };
     } },
     crow: { hp: 20, init: () => ({ air: 120, vis: 1, riseT: 2.4, tinks: 0 }) }, // 從天上降下來
-    wolf: { hp: 20, init: () => ({ air: 90, vis: 1, riseT: 1.6, tinks: 0, armor: true, melt: 0, face: -1 }) }, // 從上面跳下來
+    wolf: { hp: 20, init: () => ({ air: 90, vis: 1, riseT: 1.6, tinks: 0, armor: 2, melt: 0, face: -1 }) }, // 從上面跳下來
     general: { hp: 20, init: () => ({ riseT: 2.2, tinks: 0, shade: false, face: -1, dT: 0, wind: 0.65 }) }, // 從土裡爬出來
     queen: { hp: 20, init: () => ({ riseT: 2.2, tinks: 0, n: 0, face: -1 }) }, // 從沙裡鑽出來
     drum: { hp: 20, init: () => ({ riseT: 1.6, tinks: 0, face: -1, drums: 5 }) }, // 一道雷打下來，現出身形
@@ -2076,7 +2076,7 @@
     if (e.kind === 'wolf') { // 霜狼：第一次提示打不進去；一直打不進去的話，提示用火
       e.tinks++;
       if (!e.hinted) { e.hinted = true; toast('霜狼的冰甲擋掉了大半的力道！', 2.4); }
-      else if (e.tinks === 8) toast('用火葫蘆的火融化牠的冰甲，或是引牠一頭撞上柱子！', 3);
+      else if (e.tinks === 8) toast(e.armor === 1 ? '冰甲裂開了，再用火葫蘆燒牠！' : '站在柱子前面，引牠撞上去！', 3);
     }
     if (e.kind === 'demon') { // 幻天魔君：第一次說明這一招怎麼破；一直打不進去的話，再提示一次要用哪樣法寶
       e.tinks++;
@@ -2859,29 +2859,57 @@
   }
 
   // ───────────── 魔王：霜狼（冰晶宮） ─────────────
-  // 披著一身冰甲：棍子、炸彈、水彈只剩三分之一的傷害。用火葫蘆的火球燒融，或引牠衝撞時撞上房間裡的柱子（不是四周的牆），冰甲就會碎，這段時間才打得痛；過一陣子冰甲會重新結起來（冰甲慢慢浮現是預兆）
-  //   衝撞：伏低身體抖動、前方出現一排紅色箭頭（預兆），再直直衝過去；撞到牆或柱子會頭昏一下，天花板的冰柱跟著掉下來（落點地上先有影子）
+  // 披著兩層冰甲（e.armor：2 完好、1 裂開、0 碎光）。完好時只受三分之一的傷害，裂開時三分之二，碎光才打得痛
+  //   第一層：引牠衝撞時撞上房間裡的柱子（不是四周的牆），或用火葫蘆的火球燒；裂開後撞柱子就沒用了，要用火燒（只用火要燒兩次）。裂開太久沒燒，冰甲會自己補好
+  //   碎光：頭昏大約 1 秒，接著抓狂——動作變快、一直撲過來，過幾秒才重新結起冰甲（冰甲慢慢浮現是預兆，結好的瞬間往四周炸開，接下來幾秒有防備，火和柱子都沒用）
+  //   衝撞：伏低身體抖動、前方出現一排紅色箭頭（預兆），再直直衝過去；會看路，不會自己去撞柱子，要主角站在柱子前面引牠；撞到牆或柱子會頭昏一下，天花板的冰柱跟著掉下來（落點地上先有影子）
   //   冰息：張嘴抖一下（預兆），吐出一排扇形的冰碴
   //   狼嚎（第 2 階段）：仰頭抖一下（預兆），主角身邊掉下一圈冰柱
-  // 第 2 階段起冰息變多、加上狼嚎，冰甲也結得比較快；第幾階段就連衝幾次
-  function wolfGo(e, s) { e.state = s; e.st = 0; e.fired = 0; e.shake = { charge: 0.7, breath: 0.5, howl: 0.6, stagger: 0.8 }[s] || 0; if (s === 'charge' || s === 'breath') snd('growl'); }
+  //   撲擊（只有抓狂時）：伏低，落點先出現紅圈（預兆），跳起來砸下去；落地後喘一下
+  // 第 2 階段起冰息變多、加上狼嚎；第幾階段就連衝幾次
+  function wolfGo(e, s) { e.state = s; e.st = 0; e.fired = 0; e.shake = { charge: 0.7, breath: 0.5, howl: 0.6, stagger: 0.8, crack: 0.4, pounce: 0.35 }[s] || 0; if (s === 'charge' || s === 'breath' || s === 'pounce') snd('growl', s === 'pounce' ? 1.25 : 1); }
   function wolfFree(e, x, y) { const b = e.bounds; return x > b[0] + 10 && x < b[2] - 10 && y > b[1] + 2 && y < b[3] + 2 && canStand({}, x - 12, y) && canStand({}, x + 12, y) && canStand({}, x, y); }
-  function wolfMelt(e) { // 火球打中冰甲：冰甲融掉，牠痛得退一下
-    if (bossGuarded(e)) return; bossOrb(e);
-    e.armor = false; e.melt = 2.4 - e.phase * 0.2; fx_(e.x, e.y - 18, 'steam'); fx_(e.x, e.y - 14, 'icebreak'); fx_(e.x - 12, e.y - 10, 'icebreak');
-    snd('steam'); snd('icebreak', 1, 1, 0.05); toast('冰甲融化了！快攻擊！', 2); wolfGo(e, 'stagger');
+  function wolfSet(e, n) { e.armor = n; e.soft = n === 1 ? 1 / 3 : 0; } // 裂開的冰甲：傷害從三分之一變成三分之二
+  function wolfCrack(e) { // 第一層裂開：頭昏一下
+    wolfSet(e, 1); e.melt = 9 - e.phase; e.runs = 0; e.layT = st.t; for (const a of [-14, 0, 14]) fx_(e.x + a, e.y - 14, 'icebreak'); snd('icebreak');
   }
-  function wolfPillar(e) { // 衝撞的時候撞上房間裡的柱子（不是四周的牆）：冰甲撞得粉碎
-    if (!e.armor) return false; const r = roomAt(e.x, e.y), X = Math.floor((e.x + e.dx * 20) / T), Y = Math.floor((e.y - 3 + e.dy * 12) / T); let hit = false;
-    for (let y = Y - 1; y <= Y + 1; y++) for (let x = X - 1; x <= X + 1; x++) { const lx = x - r.rx * RW, ly = y - r.ry * RH, c = tileAt(x, y); if (lx > 1 && lx < RW - 2 && ly > 2 && ly < RH - 2 && c && tiles[c].solid && Math.abs(x * T + 8 - e.x - e.dx * 18) < 16 && Math.abs(y * T + 11 - e.y - e.dy * 12) < 15) hit = true; }
-    if (!hit) return false; e.armor = false; e.melt = 3 - e.phase * 0.2; e.runs = 0; wolfGo(e, 'stagger'); st.quake = 0.45; bossOrb(e); for (const a of [-14, 0, 14]) fx_(e.x + a, e.y - 14, 'icebreak'); fx_(e.x + e.dx * 20, e.y - 14, 'rubble');
-    snd('icebreak'); snd('bossFall'); toast('霜狼一頭撞上柱子，冰甲碎了！快打！', 2.2); return true;
+  function wolfBare(e) { // 第二層碎光：昏一下，接著抓狂
+    wolfSet(e, 0); e.melt = 4.4; e.runs = 0; e.layT = st.t; bossOrb(e); st.quake = 0.3; for (const a of [-14, 0, 14]) fx_(e.x + a, e.y - 12 - Math.abs(a) * 0.3, 'icebreak'); snd('icebreak', 0.8); snd('bossFall', 1.1); toast('冰甲全碎了！快攻擊！', 2); wolfGo(e, 'stagger');
+  }
+  function wolfMelt(e) { // 火球打中冰甲：一次燒掉一層
+    if (st.t - (e.layT || -9) < 0.4 || bossGuarded(e)) return; // 同一團火不會連燒兩層
+    fx_(e.x, e.y - 18, 'steam'); snd('steam');
+    if (e.armor === 1) return wolfBare(e);
+    wolfCrack(e); toast('冰甲裂開了！再燒一次！', 2); wolfGo(e, 'crack');
+  }
+  // 往（ux，uy）直直衝過去，會先撞上哪一根柱子（回傳柱子中間的位置；撞到的是四周的牆就回傳 null）
+  function wolfAhead(e, x, y, ux, uy) {
+    const r = roomAt(e.x, e.y), X = Math.floor((x + ux * 20) / T), Y = Math.floor((y - 3 + uy * 12) / T);
+    for (let j = Y - 1; j <= Y + 1; j++) for (let i = X - 1; i <= X + 1; i++) { const lx = i - r.rx * RW, ly = j - r.ry * RH, c = tileAt(i, j); if (lx > 1 && lx < RW - 2 && ly > 2 && ly < RH - 2 && c && tiles[c].solid && Math.abs(i * T + 8 - x - ux * 18) < 16 && Math.abs(j * T + 11 - y - uy * 12) < 15) return [i * T + 8, j * T + 11]; }
+    return null;
+  }
+  function wolfPath(e, ux, uy) { let x = e.x, y = e.y; for (let k = 0; k < 90; k++) { const nx = x + ux * 4, ny = y + uy * 4; if (!wolfFree(e, nx, ny)) return wolfAhead(e, x, y, ux, uy); x = nx; y = ny; } return null; }
+  // 看準方向：前面有柱子就稍微偏開；只有主角就站在那根柱子前面（牠跟柱子的中間）時才會上當。偏不開就不衝（回傳 false）
+  function wolfAim(e, dx, dy) {
+    const p = st.p, a = Math.atan2(dy, dx), d = Math.hypot(dx, dy);
+    for (const q of [0, 0.14, -0.14, 0.28, -0.28, 0.42, -0.42, 0.56, -0.56]) {
+      const ux = Math.cos(a + q), uy = Math.sin(a + q), z = wolfPath(e, ux, uy);
+      if (z && !(q === 0 && Math.hypot(z[0] - p.x, z[1] - p.y) < 40 && Math.hypot(z[0] - e.x, z[1] - e.y) > d - 4)) continue;
+      e.dx = ux; e.dy = uy; e.face = ux > 0 ? 1 : -1; return true;
+    }
+    return false;
+  }
+  function wolfPillar(e) { // 上當了，一頭撞上柱子：第一層冰甲裂開（回傳 true）。已經裂開、或有防備時沒有用
+    if (!wolfAhead(e, e.x, e.y, e.dx, e.dy)) return false; fx_(e.x + e.dx * 20, e.y - 14, 'rubble');
+    if (e.armor !== 2) { if (e.armor === 1 && !e.pilHint) { e.pilHint = true; toast('裂開的冰甲，要用火葫蘆的火燒！', 2.4); } return false; }
+    if (bossGuarded(e)) return false;
+    bossOrb(e); wolfCrack(e); st.quake = 0.45; snd('bossFall'); toast('撞上柱子，冰甲裂開了！快用火燒！', 2.4); wolfGo(e, 'crack'); e.long = 1; return true;
   }
   function wolfIcicles(e, n) { const p = st.p; addSpike(p.x, p.y, 0.1, 0.9, 'ice'); for (let i = 1; i < n; i++) { const a = Math.random() * 6.283, r = 26 + Math.random() * 46; addSpike(p.x + Math.cos(a) * r, p.y + Math.sin(a) * r * 0.7, 0.1 + i * 0.12, 0.9, 'ice'); } }
   function updateWolf(e, dt) {
-    const p = st.p, dx = p.x - e.x, dy = p.y - e.y, dist = Math.hypot(dx, dy) || 1; bossPhase(e); const fast = BOSS_FAST[e.phase - 1];
-    if (!e.armor && e.state !== 'stagger' && e.state !== 'refreeze') { e.melt -= dt; if (e.melt <= 0 && e.state === 'prowl') { wolfGo(e, 'refreeze'); e.shake = 0.6; snd('freeze'); } } // 冰甲融掉後過一陣子（踱步時）重新結冰
-    const prowl = () => { wolfGo(e, 'prowl'); const a = Math.atan2(-dy, -dx) + (Math.random() - 0.5) * 2.6; /* 繞著走，不會直接從主角身上踩過去 */ e.goal = [p.x + Math.cos(a) * 80, p.y + Math.sin(a) * 50]; };
+    const p = st.p, dx = p.x - e.x, dy = p.y - e.y, dist = Math.hypot(dx, dy) || 1; bossPhase(e); const wild = e.armor === 0, fast = BOSS_FAST[e.phase - 1] * (wild ? 0.7 : 1);
+    if (e.armor < 2 && !['stagger', 'crack', 'refreeze'].includes(e.state)) { e.melt -= dt; if (e.melt <= 0 && e.state === 'prowl') { wolfGo(e, 'refreeze'); e.shake = 0.6; snd('freeze'); } } // 過一陣子（踱步時）重新結冰
+    const prowl = () => { wolfGo(e, 'prowl'); e.long = 0; const a = Math.atan2(-dy, -dx) + (Math.random() - 0.5) * 2.6; /* 繞著走，不會直接從主角身上踩過去 */ e.goal = [p.x + Math.cos(a) * 80, p.y + Math.sin(a) * 50]; };
     switch (e.state) {
       case 'rise': // 開場：從上面跳下來，落地時地面一震、仰頭長嚎
         e.air = 90 * Math.max(0, 1 - e.st / e.riseT) ** 2; e.under = e.st < e.riseT;
@@ -2890,13 +2918,15 @@
       case 'prowl': { // 繞著主角踱步，過一下選一個招式
         e.face = dx > 0 ? 1 : -1;
         const gx = e.goal[0] - e.x, gy = e.goal[1] - e.y, gd = Math.hypot(gx, gy);
-        if (gd > 4) { const sp = (e.phase >= 2 ? 70 : 55) * dt, nx = e.x + gx / gd * sp, ny = e.y + gy / gd * sp; if (wolfFree(e, nx, e.y)) e.x = nx; if (wolfFree(e, e.x, ny)) e.y = ny; }
-        if (e.st >= 1.3 * fast) { const opt = ['charge', 'breath', 'charge']; if (e.phase >= 2) opt.push('howl'); const c = opt.filter(s => s !== e.last); e.last = c[Math.floor(Math.random() * c.length)]; wolfGo(e, e.last); }
+        if (gd > 4) { const sp = (wild ? 105 : e.phase >= 2 ? 70 : 55) * dt, nx = e.x + gx / gd * sp, ny = e.y + gy / gd * sp; if (wolfFree(e, nx, e.y)) e.x = nx; if (wolfFree(e, e.x, ny)) e.y = ny; }
+        if (e.st < (wild ? 0.4 : 1.3 * fast)) break;
+        if (wild) { e.last = e.last === 'pounce' && Math.random() < 0.3 ? 'breath' : 'pounce'; wolfGo(e, e.last); break; } // 抓狂：一直撲過來，偶爾吐冰碴
+        const opt = ['charge', 'breath', 'charge']; if (e.phase >= 2) opt.push('howl'); const c = opt.filter(s => s !== e.last); e.last = c[Math.floor(Math.random() * c.length)]; wolfGo(e, e.last);
         break;
       }
       case 'charge': { // 衝撞：伏低（最後 0.38 秒鎖定方向），再直直衝過去，撞到東西才停
         const wind = (e.runs ? 0.62 : 0.8) * fast;
-        if (e.st < wind) { if (e.st < wind - 0.38) { e.dx = dx / dist; e.dy = dy / dist; e.face = e.dx > 0 ? 1 : -1; } break; }
+        if (e.st < wind) { if ((e.st < wind - 0.38 || e.dx == null) && !wolfAim(e, dx, dy)) { e.runs = 0; e.last = 'breath'; wolfGo(e, 'breath'); } break; } // 四周都是柱子，衝不過去：改吐冰碴
         if (!e.fired) { e.fired = 1; snd('growl', 1.2); }
         const sp = (e.phase >= 2 ? 235 : 215) * dt, nx = e.x + e.dx * sp, ny = e.y + e.dy * sp;
         if (wolfFree(e, nx, ny)) { e.x = nx; e.y = ny; }
@@ -2918,20 +2948,32 @@
           for (let i = 0; i < n; i++) { const a = a0 + (i - (n - 1) / 2) * 0.24; st.ents.push({ type: 'shot', kind: 'iceShard', x: mx + Math.cos(a) * 6, y: my + Math.sin(a) * 6, vx: Math.cos(a) * 100, vy: Math.sin(a) * 100, life: 3, t: 0 }); }
           snd('shotIce', 0.85, 1.2);
         }
-        if (e.st >= 1.1) prowl();
+        if (e.st >= (wild ? 0.8 : 1.1)) prowl();
         break;
       case 'howl': // 狼嚎：主角身邊掉下一圈冰柱
         if (!e.fired && e.st >= 0.6) { e.fired = 1; snd('howl'); wolfIcicles(e, 6); }
         if (e.st >= 1.6) prowl();
         break;
-      case 'stagger': if (e.st >= 0.8) prowl(); break; // 冰甲被融掉，痛得退一下
+      case 'pounce': { // 撲擊：伏低時看準主角（落點紅圈），跳過去砸下來；跳在半空中時碰不到人
+        const wind = 0.6 - e.phase * 0.05, fly = 0.42, k = (e.st - wind) / fly;
+        if (e.st < wind) {
+          if (e.st < wind - 0.25 || !e.land) { const m = Math.min(1, 130 / dist); let u = m; while (u > 0 && !wolfFree(e, e.x + dx * u, e.y + dy * u)) u -= 0.08; u = Math.max(0, u); e.land = [e.x + dx * u, e.y + dy * u]; e.face = dx > 0 ? 1 : -1; e.from = [e.x, e.y]; }
+          break;
+        }
+        if (k < 1) { if (!e.fired) { e.fired = 1; snd('swoop'); } e.x = e.from[0] + (e.land[0] - e.from[0]) * k; e.y = e.from[1] + (e.land[1] - e.from[1]) * k; e.air = Math.sin(k * Math.PI) * 26; break; }
+        if (e.fired === 1) { e.fired = 2; [e.x, e.y] = e.land; e.air = 0; st.quake = 0.2; snd('stomp', 1.15); fx_(e.x - 12, e.y - 2, 'puff'); fx_(e.x + 12, e.y - 2, 'puff'); if (Math.hypot(p.x - e.x, (p.y - e.y) * 1.3) < 26) hurt(2, e.x, e.y); }
+        if (k >= 1 + 0.55 / fly) { e.land = null; prowl(); } // 落地後喘一下：這時最好打
+        break;
+      }
+      case 'crack': if (e.st >= (e.long ? 1.1 : 0.5)) prowl(); break; // 第一層裂開：撞柱子昏得久一點，來得及補一把火
+      case 'stagger': if (e.st >= 1) { snd('rage', 1.2); e.shake = 0.3; prowl(); e.st = 0.2; } break; // 冰甲碎光：昏一下，接著抓狂
       case 'refreeze': // 重新結冰（預兆 0.7 秒）：這段時間還打得痛；結好的瞬間冰碴往四周炸開
         e.wake = Math.min(1, e.st / 0.7);
-        if (e.st >= 0.7) { e.armor = true; bossWake(e, 'iceShard', 4.5); fx_(e.x, e.y - 18, 'frost'); fx_(e.x - 14, e.y - 10, 'frost'); fx_(e.x + 14, e.y - 10, 'frost'); snd('freeze'); toast('霜狼又結起了冰甲！', 1.6); prowl(); }
+        if (e.st >= 0.7) { wolfSet(e, 2); bossWake(e, 'iceShard', 4.5); fx_(e.x, e.y - 18, 'frost'); fx_(e.x - 14, e.y - 10, 'frost'); fx_(e.x + 14, e.y - 10, 'frost'); snd('freeze'); toast('霜狼又結起了冰甲！', 1.6); prowl(); }
         break;
     }
-    // 碰到身體會受傷（衝撞時範圍比較大）
-    if (!e.under && Math.abs(e.x - p.x) < (e.state === 'charge' && e.fired ? 24 : 20) && Math.abs(e.y - p.y) < 11) hurt(2, e.x, e.y);
+    // 碰到身體會受傷（衝撞時範圍比較大；頭昏、跳在半空中時不會）
+    if (!e.under && !(e.air > 6) && e.state !== 'stagger' && Math.abs(e.x - p.x) < (e.state === 'charge' && e.fired ? 24 : 20) && Math.abs(e.y - p.y) < 11) hurt(2, e.x, e.y);
   }
 
   // ───────────── 魔王：鯰魚大王（河底水府） ─────────────
@@ -3120,7 +3162,7 @@
   // 血打光：先抖動、連續爆炸 2 秒，再消失
   function bossDown(e) {
     hitStop(0.3); st.quake = Math.max(st.quake || 0, 0.5); st.flash = Math.max(st.flash || 0, 0.25);
-    e.hp = 0; e.dying = 2.2; e.shake = 2.2; e.under = false; partOff(e); if (e.kind === 'mecha') { e.state = 'prone'; e.fist = null; } if (e.kind === 'demon') { e.state = 'stun'; e.air = 0; e.orb = null; e.vis = 1; e.barrier = false; } if (e.kind === 'crow') { e.air = 0; e.state = 'stun'; } if (e.kind === 'wolf') { e.air = 0; e.armor = false; e.state = 'down'; } if (e.kind === 'general') { e.shade = false; e.state = 'down'; e.vis = 1; } if (e.kind === 'queen') { e.state = 'stun'; e.air = 0; e.vis = 1; } if (e.kind === 'drum') { e.state = 'stun'; e.vis = 1; e.dx = null; } if (e.kind === 'toad') { e.state = 'stun'; e.air = 0; e.tlen = 0; e.tx = null; }
+    e.hp = 0; e.dying = 2.2; e.shake = 2.2; e.under = false; partOff(e); if (e.kind === 'mecha') { e.state = 'prone'; e.fist = null; } if (e.kind === 'demon') { e.state = 'stun'; e.air = 0; e.orb = null; e.vis = 1; e.barrier = false; } if (e.kind === 'crow') { e.air = 0; e.state = 'stun'; } if (e.kind === 'wolf') { e.air = 0; e.armor = 0; e.state = 'down'; } if (e.kind === 'general') { e.shade = false; e.state = 'down'; e.vis = 1; } if (e.kind === 'queen') { e.state = 'stun'; e.air = 0; e.vis = 1; } if (e.kind === 'drum') { e.state = 'stun'; e.vis = 1; e.dx = null; } if (e.kind === 'toad') { e.state = 'stun'; e.air = 0; e.tlen = 0; e.tx = null; }
     for (const o of st.ents) if (o.minion || o.type === 'spike' || o.type === 'thunder' || o.type === 'puddle' || o.type === 'wave' || o.type === 'fist' || (o.type === 'shot' && !o.friendly)) { o.dead = true; if (o.minion) fx_(o.x, o.y - 6, 'puff'); }
     for (const o of st.ents) if (o.type === 'trap') o.fire = 0; // 魔王啟動的地刺也一起停下來
     snd('bossDown'); toast(`打倒${e.name}了！`, 3);

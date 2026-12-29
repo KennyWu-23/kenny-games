@@ -2679,10 +2679,11 @@
       ctx.fillStyle = Math.floor(st.t * 12) % 2 ? 'rgba(255,70,50,0.9)' : 'rgba(255,170,120,0.8)';
       for (let i = 1; i <= 5; i++) { const px = x + e.dx * (20 + i * 14) * K, py = y - 4 + e.dy * (20 + i * 14) * K; ctx.fillRect(Math.round(px) - 2, Math.round(py) - 2, 4, 4); }
     }
-    if (e.armor && !e.dying) { ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(x, by + 26, 0, x, by + 26, 36); g.addColorStop(0, 'rgba(140,210,255,0.28)'); g.addColorStop(1, 'rgba(120,200,255,0)'); ctx.fillStyle = g; ctx.fillRect(x - 36, by - 10, 72, 72); ctx.globalCompositeOperation = 'source-over'; }
+    if (e.state === 'pounce' && e.land && e.fired < 2) { const k = Math.min(1, e.st / 0.35), X = x + (e.land[0] - e.x) * K, Y = y + (e.land[1] - e.y) * K; ctx.fillStyle = `rgba(255,70,50,${0.12 + 0.18 * k})`; ctx.beginPath(); ctx.ellipse(X, Y, 26 * K * k, 20 * K * k, 0, 0, 6.2832); ctx.fill(); ctx.strokeStyle = `rgba(255,110,80,${0.5 + 0.4 * k})`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(X, Y, 26 * K, 20 * K, 0, 0, 6.2832); ctx.stroke(); } // 撲擊的落點
+    if (e.armor && !e.dying) { ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(x, by + 26, 0, x, by + 26, 36); g.addColorStop(0, `rgba(140,210,255,${e.armor === 1 ? 0.14 : 0.28})`); g.addColorStop(1, 'rgba(120,200,255,0)'); ctx.fillStyle = g; ctx.fillRect(x - 36, by - 10, 72, 72); ctx.globalCompositeOperation = 'source-over'; }
     if (e.dying) ctx.globalAlpha = Math.max(0.2, e.vis);
     ctx.drawImage(e.armor ? arm : bare, bx, by);
-    if (e.state === 'refreeze' && !e.armor) { ctx.globalAlpha = Math.min(1, e.st / 1.1) * 0.85; ctx.drawImage(arm, bx, by); ctx.globalAlpha = 1; }
+    if (e.state === 'refreeze' && e.armor < 2) { ctx.globalAlpha = Math.min(1, e.st / 1.1) * 0.85; ctx.drawImage(arm, bx, by); ctx.globalAlpha = 1; }
     if (e.dying && Math.floor(e.t * 16) % 2) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.5; ctx.drawImage(bare, bx, by); ctx.globalCompositeOperation = 'source-over'; }
     ctx.globalAlpha = 1;
     if (e.state === 'charge' && e.fired) { ctx.fillStyle = 'rgba(235,245,255,0.75)'; for (let i = 0; i < 6; i++) { const u = (e.t * 3 + i / 6) % 1; ctx.fillRect(Math.round(x - e.dx * (16 + u * 26) * K + Math.sin(i * 2.1) * 8), Math.round(y - 3 - e.dy * (16 + u * 26) * K - u * 6), 3, 3); } } // 衝撞時揚起的雪
