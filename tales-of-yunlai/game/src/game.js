@@ -589,6 +589,13 @@
     st.flags.sentryN = (st.flags.sentryN || 0) + 1;
     toast(st.flags.sentryN >= 2 ? '石獸一看見人就噴沙……要是牠們看不見你就好了。' : '守門石獸噴出一陣狂沙，把你吹回去了！', 2.6);
   }
+  // 道具打機關：看起來打到就要打到。東西是從胸口高度飛出去的，所以左右飛時連腳那一排也算，上下飛時左右寬一點也算；毒泉源頭（*）的圖有兩格寬，再放寬
+  const AIM_H = [[0, 0], [0, 7], [0, -4, 1], [0, 12, 1]], AIM_V = [[0, 0], [-5, 0], [5, 0], [-12, 0, 1], [12, 0, 1]];
+  function aimTile(x, y, side, ok) {
+    for (const [a, b, wide] of side ? AIM_H : AIM_V) { const tx = Math.floor((x + a) / T), ty = Math.floor((y + b) / T), c = tileAt(tx, ty); if (c && (!wide || c === '*') && ok(c, tx, ty)) return [tx, ty, c]; }
+    return null;
+  }
+  const flyBlocked = (x, y, side) => shotBlocked(x, y + (side ? 1 : 0)); // 主角貼著上面的牆站時，胸口會碰到牆 1 點：往左右飛的低 1 點看，才不會一射出來就被擋掉
   function shotBlocked(x, y) { const c = tileAt(Math.floor(x / T), Math.floor(y / T)); return !c || tiles[c].shot; }
   // out＝true（走路用）：已經疊在一起的東西，往外走不擋，才走得出來
   // 草叢（b）：主角和妖怪都走得進去，只是走得慢（GRASS_SLOW）；鎮民、掉落物照樣避開。揮武器割掉就恢復原本的速度
@@ -1455,10 +1462,9 @@
   };
   // ── 芭蕉扇的風：穿過妖怪往前吹，碰到牆才停 ──
   function updateGust(g) {
-    const tx = Math.floor(g.x / T), ty = Math.floor(g.y / T), c = tileAt(tx, ty);
-    if (c === 'A') { blowSand(tx, ty); g.dead = true; return; }
-    if (c && tiles[c].mill) { hitMill(tx, ty); g.dead = true; return; }
-    if (g.life <= 0 || !c || tiles[c].shot) { g.dead = true; fx_(g.x, g.y, 'puff'); return; }
+    const q = aimTile(g.x, g.y, g.vx, c => c === 'A' || tiles[c].mill);
+    if (q) { if (q[2] === 'A') blowSand(q[0], q[1]); else hitMill(q[0], q[1]); g.dead = true; return; }
+    if (g.life <= 0 || flyBlocked(g.x, g.y, g.vx)) { g.dead = true; fx_(g.x, g.y, 'puff'); return; }
     for (const o of st.ents) if (o.type === 'shot' && !o.friendly && !o.dead && Math.hypot(o.x - g.x, o.y - g.y) < 14) { o.dead = true; fx_(o.x, o.y, 'puff'); } // 吹散飛過來的東西
     for (const o of st.ents) {
       if (!o.enemy || o.dead || o.dying || g.hit.includes(o)) continue;
@@ -1595,12 +1601,12 @@
     const q = p.pole, D = DIRS[q.dir];
     if (q.out) { q.len = Math.min(POLE_LEN, q.len + 360 * dt); if (q.len >= POLE_LEN) q.out = false; }
     else { q.len -= 320 * dt; if (q.len <= 0) { if (q.grab) { q.grab.x = p.x; q.grab.y = p.y - 2; } p.pole = null; return; } }
-    const tx = p.x + D[0] * (8 + q.len), ty = p.y - 7 + D[1] * (8 + q.len), gx = Math.floor(tx / T), gy = Math.floor(ty / T);
+    const tx = p.x + D[0] * (8 + q.len), ty = p.y - 7 + D[1] * (8 + q.len);
     if (q.grab) { q.grab.x = tx; q.grab.y = ty + 5; }
     if (!q.out) return;
     const stop = () => { q.out = false; };
-    if (isSw(gx, gy)) { hitSwitch(gx, gy); return stop(); }
-    if (shotBlocked(tx, ty)) { fx_(tx, ty, 'spark'); snd('tap'); return stop(); }
+    const sw = aimTile(tx, ty, D[0], (c, x, y) => isSw(x, y)); if (sw) { hitSwitch(sw[0], sw[1]); return stop(); }
+    if (flyBlocked(tx, ty, D[0])) { fx_(tx, ty, 'spark'); snd('tap'); return stop(); }
     for (const e of st.ents) if (e.enemy && !e.dead && !e.under && reach(e, tx, ty, 7) && !(e.type === 'turret' && !e.up)) { damage(e, 1, p.x, p.y); return stop(); } // 伸縮棍：跟揮棍一樣 1 點（2026-12-25 試玩後從 2 調低）
     for (const o of st.ents) if (o.pot && !o.dead && Math.abs(o.x - tx) < 8 && Math.abs(o.y - 7 - ty) < 9) { breakPot(o); return stop(); }
     for (const o of st.ents) if ((o.type === 'pick' || o.type === 'plank' || o.type === 'qpick') && !o.dead && Math.abs(o.x - tx) < (o.type === 'plank' ? 14 : 9) && Math.abs(o.y - 4 - ty) < 10) { q.grab = o; snd('tap', 1.5, 0.6); return stop(); }
@@ -3416,20 +3422,17 @@
         if (e.burn) { // 火葫蘆的火球：燒掉木柵、草叢
           const tx = Math.floor(e.x / T), ty = Math.floor(e.y / T), c = tileAt(tx, ty);
           if (G.quests.burn(e)) { e.dead = true; continue; } // 結冰的泉眼
-          if (c === 'z' || c === 'I' || c === '(') { e.dead = true; burnWood(tx, ty); continue; } // 木柵、冰塊、巨大毒菇
-          if (c === 'U') { e.dead = true; lightBrazier(tx, ty); continue; } // 點亮燭台
+          const q = aimTile(e.x, e.y, e.vx, c => c === 'z' || c === 'I' || c === '(' || c === 'U'); if (q) { e.dead = true; (q[2] === 'U' ? lightBrazier : burnWood)(q[0], q[1]); continue; } // 木柵、冰塊、巨大毒菇；點亮燭台
           if (c && tiles[c].cut) { cutAt(e.x, e.y); fx_(e.x, e.y, 'boom'); e.dead = true; continue; }
         }
         if (e.pure) { // 淨瓶的淨水：碰到毒瘴就把它化掉；飛過的毒沼淨化成清水，地上的毒水窪也一起沖掉
-          const tx = Math.floor(e.x / T), ty = Math.floor(e.y / T);
-          if (tileAt(tx, ty) === 'a') { e.dead = true; dissolveToxic(tx, ty); continue; }
-          if (tileAt(tx, ty) === '*') { e.dead = true; purifySource(tx, ty); continue; } // 毒泉源頭
-          purifyAround(tx, Math.floor((e.y + 7) / T));
+          const q = aimTile(e.x, e.y, e.vx, c => c === 'a' || c === '*'); if (q) { e.dead = true; (q[2] === 'a' ? dissolveToxic : purifySource)(q[0], q[1]); continue; } // 毒瘴、毒泉源頭
+          purifyAround(Math.floor(e.x / T), Math.floor((e.y + 7) / T));
           for (const o of st.ents) if (o.type === 'puddle' && !o.dead && Math.abs(o.x - e.x) < 16 && Math.abs(o.y - (e.y + 7)) < 10) { o.dead = true; fx_(o.x, o.y - 2, 'purify'); }
         }
-        if (e.kind === 'bolt' && e.friendly && G.maps[st.map].cool && tileAt(Math.floor(e.x / T), Math.floor(e.y / T)) === 'l') { e.dead = true; coolLava(Math.floor(e.x / T), Math.floor(e.y / T), e.vx, e.vy); continue; } // 水龍珠澆熄熔岩（只有熔岩窟）
-        if (e.kind === 'bolt' && e.friendly && tileAt(Math.floor(e.x / T), Math.floor(e.y / T)) === '4') { e.dead = true; hitWheel(Math.floor(e.x / T), Math.floor(e.y / T)); continue; } // 水龍珠打中水車
-        if (e.life <= 0 || shotBlocked(e.x, e.y)) { e.dead = true; if ((e.kind === 'crescent' && e.life > 0) || e.burn) fx_(e.x, e.y, 'spark'); if (e.bub) toadPuddle(e.x - e.vx * 0.05, e.y - e.vy * 0.05 + 7); if (e.pure) fx_(e.x, e.y, 'splash'); continue; } // 蟾蜍王的毒泡泡破掉：留下一灘毒水
+        if (e.kind === 'bolt' && e.friendly && G.maps[st.map].cool) { const q = aimTile(e.x, e.y, e.vx, c => c === 'l'); if (q) { e.dead = true; coolLava(q[0], q[1], e.vx, e.vy); continue; } } // 水龍珠澆熄熔岩（只有熔岩窟）
+        if (e.kind === 'bolt' && e.friendly) { const q = aimTile(e.x, e.y, e.vx, c => c === '4'); if (q) { e.dead = true; hitWheel(q[0], q[1]); continue; } } // 水龍珠打中水車
+        if (e.life <= 0 || flyBlocked(e.x, e.y, e.friendly && e.vx)) { e.dead = true; if ((e.kind === 'crescent' && e.life > 0) || e.burn) fx_(e.x, e.y, 'spark'); if (e.bub) toadPuddle(e.x - e.vx * 0.05, e.y - e.vy * 0.05 + 7); if (e.pure) fx_(e.x, e.y, 'splash'); continue; } // 蟾蜍王的毒泡泡破掉：留下一灘毒水
         if (e.kind === 'crescent') { const c = tileAt(Math.floor(e.x / T), Math.floor((e.y + 4) / T)); if (c && tiles[c].cut) { cutAt(e.x, e.y + 4); e.dead = true; continue; } } // 飛行月牙／光點打到野草：割掉野草，月牙也跟著消失
         if (e.friendly) {
           for (const o of st.ents) if (o.pot && !o.dead && Math.abs(o.x - e.x) < 8 && Math.abs(o.y - 7 - e.y) < 9) { breakPot(o); e.dead = true; break; }
@@ -3465,10 +3468,9 @@
         if (e.t > 4) { e.dead = true; continue; }
         if (e.grab) { e.grab.x = e.x; e.grab.y = e.y + 6; }
         if (!back) {
-          const tx = Math.floor(e.x / T), ty = Math.floor(e.y / T), c = tileAt(tx, ty);
-          if (isSw(tx, ty)) { hitSwitch(tx, ty); e.out = 0; }
-          else if (c === '%') { jamBlades(tx, ty); e.out = 0; }
-          else if (shotBlocked(e.x, e.y)) { e.out = 0; fx_(e.x, e.y, 'spark'); snd('clang', 1.3, 0.6); }
+          const q = aimTile(e.x, e.y, e.vx, (c, x, y) => c === '%' || isSw(x, y));
+          if (q) { (q[2] === '%' ? jamBlades : hitSwitch)(q[0], q[1]); e.out = 0; }
+          else if (flyBlocked(e.x, e.y, e.vx)) { e.out = 0; fx_(e.x, e.y, 'spark'); snd('clang', 1.3, 0.6); }
         }
         for (const o of st.ents) if (o.boss && o.kind === 'demon' && o.orb && !o.dead && !o.dying && Math.hypot(e.x - o.orb.x, e.y - o.orb.y) < o.orb.r + 7) { demonBurst(o); e.out = 0; e.hits.push(o); break; } // 打中幻天魔君的黑氣：炸回牠身上
         for (const o of st.ents) if (o.enemy && !o.dead && !o.under && !e.hits.includes(o) && !(o.boss && o.orb) && reach(o, e.x, e.y, 7) && !(o.type === 'turret' && !o.up)) { e.hits.push(o); if (o.type === 'mirrorboy' && mbFront(o, e.x - e.vx * 0.1, e.y + 7 - e.vy * 0.1)) mbTink(o); else damage(o, o.boss ? 0 : 1, p.x, p.y, 'ring'); if (!back) e.out = 0; break; } // 聚黑氣的時候，乾坤圈會穿過魔君的身體
