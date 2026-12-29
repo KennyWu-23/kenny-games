@@ -47,11 +47,12 @@
   }
   // 迷宮裡的物件座標用「房間＋房間內座標」寫，比較好讀：R(rx, ry, x, y, 其他屬性)
   const R = (rx, ry, x, y, o) => Object.assign({ x: rx * RW + x, y: ry * RH + y }, o);
-  // 荒墳坡的妖怪位置（依序輪流是殭屍、燈籠鬼、骷髏弓兵、鬼手；建地圖時把這些格子清空，免得卡在樹或墳裡）
-  const GRAVE_FOES = [[10, 10], [8, 6], [25, 10], [16, 9], [28, 14], [30, 5], [12, 25], [24, 18], [14, 17], [34, 15], [37, 12], [9, 16]];
+  // 荒墳坡的妖怪位置（建地圖時把這些格子清空，免得卡在樹或墳裡）
+  const GRAVE_FOES = [['zombie', 10, 10], ['lanternghost', 8, 6], ['skeleton', 25, 10], ['paperdoll', 16, 9], ['zombie', 28, 14], ['lanternghost', 30, 5], ['paperdoll', 12, 25], ['ghosthand', 24, 18],
+    ['zombie', 14, 17], ['paperdoll', 34, 15], ['skeleton', 37, 12], ['ghosthand', 9, 16]];
   // 蜃氣沙漠的妖怪（一樣在建地圖時把格子清空）
   const DESERT_FOES = [['sandworm', 16, 7], ['sandworm', 22, 17], ['sandworm', 12, 23], ['scorpion', 19, 13], ['scorpion', 11, 26], ['scorpion', 25, 11],
-    ['vulture', 15, 4], ['vulture', 19, 26], ['vulture', 26, 21], ['mirage', 17, 12], ['mirage', 25, 27], ['twister', 18, 16], ['twister', 24, 13]];
+    ['vulture', 15, 4], ['sandfox', 19, 26], ['sandfox', 26, 21], ['mirage', 17, 12], ['mirage', 25, 27], ['twister', 18, 16], ['twister', 24, 13]];
   // 鳴雷山的妖怪（一樣在建地圖時把格子清空）
   const MOUNT_FOES = [['tbird', 10, 8], ['tbird', 30, 19], ['tbird', 25, 4], ['guard', 9, 18], ['guard', 26, 11], ['guard', 13, 5], ['ballspark', 33, 15], ['ballspark', 13, 19], ['stormlet', 4, 14], ['twister', 6, 18], ['stormlet', 35, 19]];
   // 幽影沼澤的妖怪（一樣在建地圖時把格子清空；遊魂飄在毒沼上也沒關係）
@@ -830,6 +831,7 @@
         // 往西到寒霜嶺：一道兩格寬的熔岩溝擋在路口，要有飛雲履才跳得過去
         m.rect(1, 9, 3, 8, 'l').rect(4, 12, 3, 2, '_').rect(0, 12, 2, 2, '_');
         m.rect(36, 13, 3, 3, '.');                                                  // 東邊：火銅的礦脈
+        m.rect(34, 23, 3, 3, '.').rect(19, 24, 3, 3, '.');                          // 爆竹鼠的地盤：不長東西，才有地方打飛
         m.rect(34, 1, 3, 2, '.');                                                   // 東北角：從蜃氣沙漠的陡沙坡滑下來的地方（爬不回去）
         return m;
       },
@@ -838,11 +840,11 @@
       ents: [
         { type: 'sign', x: 34, y: 19, text: ['【赤焰谷】', '地上的熔岩一踩就燙傷，千萬小心。'] },
         // 東半邊
-        { type: 'salamander', x: 31, y: 13 }, { type: 'firebat', x: 35, y: 24 }, { type: 'magma', x: 29, y: 25 }, { type: 'turret', x: 36, y: 10 },
+        { type: 'salamander', x: 31, y: 13 }, { type: 'popmouse', x: 35, y: 24 }, { type: 'magma', x: 29, y: 25 }, { type: 'turret', x: 36, y: 10 },
         // 西半邊
         { type: 'wisp', x: 9, y: 14 }, { type: 'wisp', x: 18, y: 6 }, { type: 'magma', x: 13, y: 18 }, { type: 'magma', x: 8, y: 16 },
         { type: 'sign', x: 6, y: 11, text: ['【往西：寒霜嶺】'] },
-        { type: 'salamander', x: 19, y: 18 }, { type: 'salamander', x: 9, y: 4 }, { type: 'firebat', x: 15, y: 4 }, { type: 'firebat', x: 20, y: 25 },
+        { type: 'salamander', x: 19, y: 18 }, { type: 'salamander', x: 9, y: 4 }, { type: 'firebat', x: 15, y: 4 }, { type: 'popmouse', x: 20, y: 25 },
         gather('ore', 'g_fire', 37, 14, 'forge', on('forge')),                                                                          // 火銅
         { type: 'chest', id: 'c_valley_heart', item: 'peachbit', x: 13, y: 26 },
         { type: 'chest', id: 'c_valley_gold', item: 'money', amount: 80, x: 37, y: 3 },
@@ -859,7 +861,7 @@
     //   (1,0) J 火鴉王（火山口）
     //   (0,1) H 大鑰匙房   (1,1) I 火口前（靈泉、最快的熔岩潮）
     //   (0,2) E 燭台房     (1,2) F 寶物房（火葫蘆）  (2,2) G 木柵後的岩洞（小鑰匙②、羅盤）
-    //   (0,3) A 山腳入口   (1,3) B 熔岩潮走廊        (2,3) C 火蝠房（小鑰匙①）  (3,3) D 熔岩池（地圖，用水龍珠）
+    //   (0,3) A 山腳入口   (1,3) B 熔岩潮走廊        (2,3) C 爆竹房（小鑰匙①）  (3,3) D 熔岩池（地圖，用水龍珠）
     lavacave: {
       name: '熔岩窟', indoor: true, dungeon: true, tier: 1, bossHp: 48, theme: 'lava', lava: true, cool: true, ver: 2, spring: [1, 1, 16, 9],
       // 熔岩潮的節奏：[一輪幾秒, 漲潮幾秒, 'x' 從西往東一波波推過去／'y' 從北邊的火山口往下漫, 預兆幾秒]
@@ -888,7 +890,7 @@
             'll55555555555555ll',
             'llll5555555555llll',
             'llllllllllllllllll'],
-          '2,3': [ // C 火蝠房：清房拿小鑰匙①；北邊的裂牆通到木柵後的岩洞
+          '2,3': [ // C 爆竹房：清房拿小鑰匙①；北邊的裂牆通到木柵後的岩洞
             '.ll.............ll',
             '.ll..ww....ww...ll',
             '..................',
@@ -928,7 +930,7 @@
             '.....w......w.....',
             '.ll............ll.',
             '.ll............ll.'],
-          '2,2': [ // G 木柵後的岩洞：藍罐裡有小鑰匙②，寶箱裡是羅盤；往下的裂牆炸開接回火蝠房
+          '2,2': [ // G 木柵後的岩洞：藍罐裡有小鑰匙②，寶箱裡是羅盤；往下的裂牆炸開接回爆竹房
             'www.....llll......',
             'ww......llll....ww',
             '..........ll.....w',
@@ -978,8 +980,8 @@
         R(0, 3, 17, 10, { type: 'pot' }), R(0, 3, 1, 2, { type: 'pot' }), R(0, 3, 16, 2, { type: 'firebat' }),
         // B 熔岩潮走廊
         R(1, 3, 13, 3, { type: 'firebat' }),
-        // C 火蝠房：清房後出現寶箱（小鑰匙①）
-        R(2, 3, 12, 2, { type: 'firebat' }), R(2, 3, 15, 4, { type: 'firebat' }), R(2, 3, 14, 9, { type: 'firebat' }), R(2, 3, 13, 6, { type: 'salamander' }),
+        // C 爆竹房：清房後出現寶箱（小鑰匙①）
+        R(2, 3, 12, 2, { type: 'firebat' }), R(2, 3, 15, 4, { type: 'popmouse' }), R(2, 3, 14, 9, { type: 'popmouse' }), R(2, 3, 13, 6, { type: 'salamander' }),
         R(2, 3, 10, 9, { type: 'chest', id: 'c_lav_k1', item: 'key', clear: true }),
         // D 熔岩池：小島上的地圖（DUN_ITEMS）、兩個一定掉法力珠的罐子（免得法力用完回不去）
         R(3, 3, 9, 7, { type: 'pot', give: 'orb' }), R(3, 3, 11, 7, { type: 'pot', give: 'orb' }), R(3, 3, 2, 10, { type: 'pot' }),
@@ -987,7 +989,7 @@
         // E 燭台房
         R(0, 2, 4, 5, { type: 'wisp' }), R(0, 2, 13, 4, { type: 'salamander' }), R(0, 2, 15, 8, { type: 'magma' }),
         // F 寶物房：清房後出現寶箱（火葫蘆）
-        R(1, 2, 9, 3, { type: 'salamander' }), R(1, 2, 3, 6, { type: 'firebat' }), R(1, 2, 16, 6, { type: 'firebat' }), R(1, 2, 15, 3, { type: 'magma' }),
+        R(1, 2, 9, 3, { type: 'salamander' }), R(1, 2, 3, 6, { type: 'firebat' }), R(1, 2, 16, 6, { type: 'popmouse' }), R(1, 2, 15, 3, { type: 'magma' }),
         R(1, 2, 10, 6, { type: 'chest', id: 'c_lav_fire', item: 'fire', clear: true }),
         // G 木柵後的岩洞：藍罐裡有小鑰匙②，羅盤（DUN_ITEMS）
         R(2, 2, 17, 6, { type: 'pot', key: 'lav_k2' }), R(2, 2, 13, 10, { type: 'pot', grey: true }), R(2, 2, 14, 4, { type: 'pot' }),
@@ -1021,6 +1023,7 @@
         m.rect(2, 19, 10, 8, '~');                                                  // 西南的池塘
         m.rect(30, 20, 7, 6, 'o').put(33, 25, 'Q');                                 // 東南：一圈石頭（下面中間那顆是假的）
         m.scatter('E', 30, 1401).scatter('o', 8, 1402);
+        m.rect(7, 12, 5, 4, '.').rect(26, 14, 5, 3, '.');                            // 雪獾推雪球的空地
         m.put(35, 6, '_').put(35, 7, '_');                                          // 山崖東邊的窄縫（木閂門從北邊才拉得開）
         m.rect(5, 21, 3, 3, '.').rect(4, 17, 5, 2, '_').rect(31, 21, 5, 4, '.').rect(30, 26, 7, 2, '.').rect(18, 19, 4, 1, '.').rect(19, 20, 2, 10, '_').rect(21, 25, 1, 2, '.'); // 往南到暖泉村的路；池塘中的小島、池邊的空地、石圈裡面和前面（最後才放，免得長出樹）
         return m;
@@ -1029,8 +1032,8 @@
       ents: [
         { type: 'sign', x: 35, y: 11, text: ['【寒霜嶺】', '湖面結了冰，走上去會一直滑。'] },
         { type: 'bargate', x: 35, y: 7, from: 'n', msg: '從山崖上拉開了門閂！以後從東邊的入口就能直接上山了。' },
-        { type: 'snowman', x: 9, y: 13 }, { type: 'snowman', x: 30, y: 16 }, { type: 'snowman', x: 25, y: 21 },
-        { type: 'icebat', x: 30, y: 4 }, { type: 'icebat', x: 8, y: 3 }, { type: 'icebat', x: 19, y: 13 },
+        { type: 'snowbadger', x: 9, y: 13 }, { type: 'snowman', x: 32, y: 17 }, { type: 'snowman', x: 25, y: 21 },
+        { type: 'icebat', x: 30, y: 4 }, { type: 'icebat', x: 8, y: 3 }, { type: 'snowbadger', x: 27, y: 15 },
         { type: 'snowwolf', x: 14, y: 22 }, { type: 'snowwolf', x: 34, y: 9 }, { type: 'snowwolf', x: 26, y: 26 },
         { type: 'icecrystal', x: 5, y: 10 }, { type: 'icecrystal', x: 37, y: 18 }, { type: 'icecrystal', x: 11, y: 4 },
         { type: 'sign', x: 21, y: 26, text: ['【往南：暖泉村】', '村裡的泉水終年都是熱的，走累了去泡一泡。', '（下面有一行新寫的小字：泉眼結冰，澡堂暫停。）'] },
@@ -1178,9 +1181,9 @@
         // C 中央圓廳
         R(2, 2, 2, 3, { type: 'pot' }), R(2, 2, 17, 3, { type: 'pot' }),
         // D 雪人房：清房後西邊的柵門打開
-        R(1, 2, 3, 4, { type: 'snowman' }), R(1, 2, 4, 9, { type: 'snowwolf' }), R(1, 2, 10, 3, { type: 'snowwolf' }), R(1, 2, 9, 10, { type: 'snowman' }),
+        R(1, 2, 3, 4, { type: 'snowman' }), R(1, 2, 4, 9, { type: 'snowwolf' }), R(1, 2, 10, 3, { type: 'snowwolf' }), R(1, 2, 9, 10, { type: 'snowbadger' }),
         // E 冰晶①：地圖（DUN_ITEMS）
-        R(0, 2, 16, 9, { type: 'icecrystal' }), R(0, 2, 12, 3, { type: 'icebat' }),
+        R(0, 2, 16, 9, { type: 'icecrystal' }), R(0, 2, 12, 3, { type: 'snowbadger' }),
         // G 寶物房：清房後出現寶箱（寒冰珠）
         R(2, 1, 6, 3, { type: 'snowman' }), R(2, 1, 16, 4, { type: 'snowwolf' }), R(2, 1, 3, 8, { type: 'snowwolf' }), R(2, 1, 16, 8, { type: 'icecrystal' }),
         R(2, 1, 10, 3, { type: 'chest', id: 'c_ice_orb', item: 'ice', clear: true }),
@@ -1190,7 +1193,7 @@
         R(3, 2, 17, 3, { type: 'chest', id: 'c_ice_k2', item: 'key' }), R(3, 2, 8, 6, { type: 'pot' }), R(3, 2, 9, 7, { type: 'pot' }),
         R(3, 2, 6, 3, { type: 'icebat' }), R(3, 2, 12, 9, { type: 'icebat' }),
         // I 冰晶③：清房後出現寶箱（大鑰匙）
-        R(4, 2, 12, 3, { type: 'snowwolf' }), R(4, 2, 14, 9, { type: 'snowman' }), R(4, 2, 16, 7, { type: 'icecrystal' }),
+        R(4, 2, 12, 3, { type: 'snowwolf' }), R(4, 2, 14, 9, { type: 'snowbadger' }), R(4, 2, 16, 7, { type: 'icecrystal' }),
         R(4, 2, 11, 6, { type: 'chest', id: 'c_ice_bk', item: 'bigkey', clear: true }),
         // J 魔王房（地下一層）：霜狼；打倒後掉蟠桃，出現寶箱（照妖鏡）。四個藍罐可以補法力
         R(5, 4, 10, 5, { type: 'boss', kind: 'wolf', name: '霜狼' }),
@@ -1217,14 +1220,14 @@
         m.rect(1, 23, 8, 6, '.').rect(2, 24, 5, 4, 'o').rect(3, 25, 3, 2, '.').put(4, 24, 'v'); // 西南：小石室（北邊那顆是裂石）
         m.rect(28, 21, 10, 8, '.').rect(29, 24, 8, 5, 'o').rect(30, 25, 6, 3, '.').put(32, 24, 'M').put(33, 24, 'M'); // 東南：石圈的入口被陰氣擋住
         m.rect(16, 23, 7, 6, '.').rect(17, 24, 5, 5, 'o').rect(18, 25, 3, 3, '.').put(19, 24, 'a'); // 南邊：一圈石頭，入口冒著毒瘴（後期：淨瓶）
-        for (const [x, y] of GRAVE_FOES.concat([[3, 12]])) m.put(x, y, '.');
+        for (const [x, y] of GRAVE_FOES.map(q => q.slice(1)).concat([[3, 12]])) m.put(x, y, '.');
         return m;
       },
       heights: { abyss: [[0, 1, 1, 29], [39, 1, 1, 29], [0, 29, 40, 1]], cliff: [[0, 0, 40, 1], [17, 1, 8, 3]], steps: [[20, 5, 2, 3, 17], [20, 11, 2, 3, 17]] }, // 高低落差的畫法（cliffs.js）
       lamps: [{ need: [[18, 4], [23, 4]], set: [[20, 3, 'S']], msg: '石板緩緩移開，露出往下的石階！' }],
       ents: [
         { type: 'sign', x: 3, y: 12, text: ['【荒墳坡】', '入夜後一片漆黑，殭屍和鬼火四處遊蕩。'] },
-        ...GRAVE_FOES.map(([x, y], i) => ({ type: ['zombie', 'lanternghost', 'skeleton', 'ghosthand'][i % 4], x, y })),
+        ...GRAVE_FOES.map(([type, x, y]) => ({ type, x, y })),
         { type: 'chest', id: 'c_grave_gold', item: 'money', amount: 100, x: 4, y: 26 },
         { type: 'chest', id: 'c_grave_toxic', item: 'money', amount: 150, x: 19, y: 26 },
         { type: 'chest', id: 'c_grave_heart', item: 'peachbit', x: 33, y: 26 }
@@ -1393,18 +1396,18 @@
         // D 壁畫房：地圖（DUN_ITEMS）在假牆後面
         R(0, 1, 14, 4, { type: 'lanternghost' }), R(0, 1, 15, 9, { type: 'skeleton' }),
         // E 墓室大廳
-        R(1, 1, 7, 7, { type: 'ghosthand' }), R(1, 1, 13, 9, { type: 'skeleton' }),
+        R(1, 1, 7, 7, { type: 'ghosthand' }), R(1, 1, 13, 9, { type: 'paperdoll' }),
         // F 魔王房：殭屍將軍；打倒後掉蟠桃，出現寶箱（隱身衣）。四個藍罐可以補法力
         R(2, 1, 10, 6, { type: 'boss', kind: 'general', name: '殭屍將軍' }),
         R(2, 1, 10, 2, { type: 'chest', id: 'c_tomb_cloak', item: 'cloak', clear: true }),
         R(2, 1, 2, 2, { type: 'pot' }), R(2, 1, 17, 2, { type: 'pot' }), R(2, 1, 2, 10, { type: 'pot' }), R(2, 1, 17, 10, { type: 'pot' }),
         // G 骸骨房
-        R(0, 2, 4, 6, { type: 'skeleton' }), R(0, 2, 12, 9, { type: 'zombie' }),
+        R(0, 2, 4, 6, { type: 'paperdoll' }), R(0, 2, 12, 9, { type: 'zombie' }),
         // H 寶物房：清房後出現寶箱（長明燈），西邊的柵門打開
         R(1, 2, 9, 3, { type: 'skeleton' }), R(1, 2, 4, 6, { type: 'zombie' }), R(1, 2, 15, 6, { type: 'zombie' }), R(1, 2, 9, 9, { type: 'lanternghost' }),
         R(1, 2, 10, 6, { type: 'chest', id: 'c_tomb_lamp', item: 'lamp', clear: true }),
         // I 落坑房
-        R(2, 2, 12, 4, { type: 'skeleton' }), R(2, 2, 2, 10, { type: 'skeleton' }),
+        R(2, 2, 12, 4, { type: 'paperdoll' }), R(2, 2, 2, 10, { type: 'skeleton' }),
         // J 黑暗迷宮：寶箱（小鑰匙②）、羅盤（DUN_ITEMS）
         R(0, 3, 1, 10, { type: 'chest', id: 'c_tomb_k2', item: 'key' }), R(0, 3, 15, 5, { type: 'ghosthand' }), R(0, 3, 17, 10, { type: 'lanternghost' }),
         // K 陰氣墓室：清房後出現寶箱（大鑰匙）
@@ -1619,8 +1622,8 @@
         R(0, 0, 13, 4, { type: 'block' }),
         R(0, 0, 17, 3, { type: 'pot', key: 'sand_k1' }), R(0, 0, 16, 5, { type: 'pot' }), R(0, 0, 8, 3, { type: 'pot' }), R(0, 0, 2, 9, { type: 'pot' }),
         R(0, 0, 6, 3, { type: 'scorpion' }), R(0, 0, 15, 9, { type: 'mirage' }),
-        // G 大街一：一隻禿鷲
-        R(1, 1, 15, 3, { type: 'vulture' }),
+        // G 大街一：一隻沙狐賊
+        R(1, 1, 15, 3, { type: 'sandfox' }),
         // H 噴泉廣場
         R(2, 1, 16, 3, { type: 'scorpion' }), R(2, 1, 3, 9, { type: 'mirage' }), R(2, 1, 16, 9, { type: 'scorpion' }),
         // C 地下水道：小島上的地圖（DUN_ITEMS）
@@ -1633,7 +1636,7 @@
         // J 大街四
         R(4, 1, 13, 3, { type: 'vulture' }), R(4, 1, 6, 6, { type: 'scorpion' }),
         // F 風車塔
-        R(4, 0, 15, 5, { type: 'vulture' }), R(4, 0, 4, 9, { type: 'pot' }), R(4, 0, 15, 9, { type: 'pot' }),
+        R(4, 0, 15, 5, { type: 'sandfox' }), R(4, 0, 4, 9, { type: 'pot' }), R(4, 0, 15, 9, { type: 'pot' }),
         // E 市集：兩座石墩、兩塊紅踩板 → 寶箱（小鑰匙②）；羅盤（DUN_ITEMS）
         R(4, 2, 4, 4, { type: 'block' }), R(4, 2, 15, 7, { type: 'block' }),
         R(4, 2, 4, 9, { type: 'plate', heavy: true }), R(4, 2, 11, 9, { type: 'plate', heavy: true }),

@@ -307,6 +307,14 @@
       hook(k, R) { const x = buf(0.45); add(x, inst('ruan', 62, 0.8), 0, 0.8); whoosh(x, 0, 0.2, 900, 2300, 1600, 0.4, 0.5, R); fade(x, 0.15, 0.43); return room(x, 0.3); },
       // 收線：喀喀
       click(k, R) { const x = buf(0.05), w = [1, 1.1][k]; tap(x, 0, [[2300 * w, 0.7, 0.005], [3700 * w, 0.4, 0.003]], 1, 0, 0, R); return x; },
+      // 引線：滋滋滋地燒
+      fuse(k, R) { const x = buf(1.1); air(x, 0, 1, t => 5200 + 900 * Math.sin(t * 60), env([[0, 0], [0.04, 0.7], [0.7, 0.5], [1, 0]]), 0.6, 0.5, R); bits(x, 0, 0.95, 46, 3200, 12000, 0.004, 1, R); return x; },
+      // 紙片抖動：沙沙
+      rustle(k, R) { const x = buf(0.32), w = [1, 1.12, 0.9][k]; bits(x, 0, 0.2, 22, 1800 * w, 8000, 0.005, 0.9, R); whoosh(x, 0, 0.2, 1800 * w, 3600 * w, 2200 * w, 0.9, 0.35, R); return x; },
+      // 老鼠：吱
+      squeak(k, R) { const x = buf(0.3), w = [1, 1.12][k]; voice(x, 0, 0.13, env([[0, 1250 * w], [0.05, 1900 * w], [0.13, 1500 * w]]), env([[0, 0], [0.015, 1], [0.09, 0.7], [0.13, 0]]), [[2600 * w, 0.3, 1], [4200, 0.3, 0.4]], 0.15, 0.1, R); return room(x, 0.25); },
+      // 狐狸：嘻嘻兩聲
+      yip(k, R) { const x = buf(0.5), w = [1, 1.08][k]; for (const [t, f] of [[0, 1], [0.15, 1.12]]) voice(x, t, 0.12, env([[0, 560 * w * f], [0.04, 880 * w * f], [0.12, 640 * w * f]]), env([[0, 0], [0.012, 1], [0.08, 0.6], [0.12, 0]]), [[1100 * w, 0.3, 1], [2300 * w, 0.3, 0.6], [3600, 0.4, 0.2]], 0.2, 0.2, R); return room(x, 0.35); },
       // 線斷了：啪
       snapLine(k, R) { const x = buf(0.5); snap(x, 0, 0.006, 900, 12000, 1.5, R); add(x, inst('pipa', 88, 0.9), 0, 0.6); fade(x, 0.06, 0.3); whoosh(x, 0.02, 0.2, 3500, 2200, 900, 0.4, 0.5, R, 0.1); return room(x, 0.4); }
     };
@@ -318,7 +326,7 @@
       land: [1, -26], jump: [1, -26], cloud: [1, -23, 1], warp: [1, -22, 1], dash: [1, -22], slide: [1, -30], fallDown: [1, -24], put: [1, -26], boom: [2, -16], pole: [1, -26], tap: [1, -27], shotWater: [2, -23],
       shotFire: [2, -22], shotIce: [2, -24], pure: [1, -23], gust: [1, -22], gale: [1, -20], cloak: [1, -26], ring: [1, -24], mirror: [1, -24, 1], lamp: [1, -22, 1], magic: [1, -24], vanish: [1, -25], zap: [2, -22],
       thunder: [1, -16], burn: [1, -21], steam: [1, -24], freeze: [1, -24], icebreak: [1, -21], iceTick: [3, -33], splash: [2, -23], plop: [1, -27], bubble: [2, -26], drip: [3, -31], sand: [2, -23], shotSand: [1, -25],
-      puff: [2, -28], spore: [1, -24], poison: [1, -28], crystal: [1, -23, 1], string: [1, -26], clatter: [1, -23], clack: [2, -26], ratchet: [1, -29], squish: [2, -26], bonk: [1, -23], gong: [1, -23], lunge: [3, -26], swipe: [2, -23],
+      puff: [2, -28], spore: [1, -24], poison: [1, -28], crystal: [1, -23, 1], string: [1, -26], clatter: [1, -23], clack: [2, -26], ratchet: [1, -29], squish: [2, -26], bonk: [1, -23], gong: [1, -23], fuse: [1, -29], rustle: [3, -31], squeak: [2, -29], yip: [2, -26], lunge: [3, -26], swipe: [2, -23],
       arrow: [2, -26], pop: [2, -28], spit: [1, -26], ghost: [1, -26], ghostShot: [1, -26], buzz: [1, -28], hop: [2, -32], moan: [1, -25], ray: [1, -24], spike: [2, -24], spikeIce: [1, -24], spikes: [1, -31], growl: [2, -24],
       howl: [1, -22], roar: [1, -19], caw: [1, -22], hiss: [1, -22], croak: [2, -23], inhale: [1, -24], lash: [1, -23], gulp: [1, -22], swoop: [1, -22], shotLeaf: [2, -24], bamboo: [2, -24], rumble: [1, -22], drums: [1, -19, 1],
       drum3: [1, -18, 1], drumHit: [1, -19], bossIn: [1, -17, 1], rage: [1, -17, 1], bossFall: [1, -18], wake: [1, -24], stomp: [2, -19], spin: [1, -22], launch: [1, -20], gather: [1, -21], omen: [1, -22, 1], bossDown: [1, -16, 1],

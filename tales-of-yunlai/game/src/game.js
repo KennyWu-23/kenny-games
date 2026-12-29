@@ -252,7 +252,7 @@
   // ───────────── 迷宮的房間 ─────────────
   // 迷宮地圖（dungeon: true）由 20x12 格的房間拼成；鏡頭固定在主角所在的房間，走出房門時畫面滑到隔壁房間
   // 妖怪只在主角所在的房間出現，離開房間再回來會重新出現（原作規則）；「清房」（房裡妖怪全部打倒）會記下來
-  const RW = G.ROOM.w, RH = G.ROOM.h, ENEMY = { ghost: 1, archer: 1, turret: 1, boss: 1, kappa: 1, crab: 1, jelly: 1, carp: 1, stormlet: 1, leech: 1, marionette: 1, tiangou: 1, mirrorboy: 1, kitbot: 1, gongman: 1, hopper: 1, mole: 1, hopz: 1, bee: 1, twister: 1, salamander: 1, firebat: 1, wisp: 1, magma: 1, snowman: 1, icebat: 1, snowwolf: 1, icecrystal: 1, zombie: 1, lanternghost: 1, skeleton: 1, ghosthand: 1, sandworm: 1, scorpion: 1, vulture: 1, mirage: 1, tbird: 1, guard: 1, ballspark: 1, puppet: 1, xbow: 1, roller: 1, frog: 1, mud: 1, shroom: 1, tsoldier: 1, cloudbeast: 1, mistghost: 1 };
+  const RW = G.ROOM.w, RH = G.ROOM.h, ENEMY = { ghost: 1, archer: 1, turret: 1, boss: 1, kappa: 1, crab: 1, jelly: 1, carp: 1, stormlet: 1, leech: 1, marionette: 1, tiangou: 1, mirrorboy: 1, kitbot: 1, gongman: 1, popmouse: 1, snowbadger: 1, paperdoll: 1, sandfox: 1, hopper: 1, mole: 1, hopz: 1, bee: 1, twister: 1, salamander: 1, firebat: 1, wisp: 1, magma: 1, snowman: 1, icebat: 1, snowwolf: 1, icecrystal: 1, zombie: 1, lanternghost: 1, skeleton: 1, ghosthand: 1, sandworm: 1, scorpion: 1, vulture: 1, mirage: 1, tbird: 1, guard: 1, ballspark: 1, puppet: 1, xbow: 1, roller: 1, frog: 1, mud: 1, shroom: 1, tsoldier: 1, cloudbeast: 1, mistghost: 1 };
   const dun = () => !!(st.map && G.maps[st.map].dungeon);
   // 迷宮難度曲線：地圖的 tier（0 教學、1 前段、2 中段、3 後段）決定小妖怪的傷害（半顆心為單位，最多 1.5 顆心）、多加的血量、出招間隔縮短多少；野外一律照 0 算
   const MOB_DMG = [1, 2, 2, 3], MOB_HP = [0, 0, 1, 1], MOB_CD = [1, 1, 1 / 0.85, 1 / 0.75];
@@ -320,7 +320,7 @@
     if (d.type === 'mud') Object.assign(e, { hp: 3, enemy: true, poison: true, under: true, state: 'hide', st: 0 });                                                  // 泥怪：平常是一灘爛泥，有人靠近才站起來
     if (d.type === 'shroom') Object.assign(e, { hp: 2, enemy: true, poison: true, fixed: true, cd: 1.2 + Math.random(), swell: 0 });                                    // 毒菇：鼓起菌傘、噴出一圈毒孢子
     // 第 9 區的妖怪（mech：機關做的，被乾坤圈打中會卡住一下，動彈不得）
-    G.foes.make(d, e); // 木人、機關弩、滾輪、拼裝兵、銅哨兵（foes.js）
+    G.foes.make(d, e); // 木人、機關弩、滾輪、拼裝兵、銅哨兵、爆竹鼠、雪獾、紙人、沙狐賊（foes.js）
     if (d.type === 'trap') Object.assign(e, { trap: true, per: d.per || 2.4, off: d.off || 0, man: !!d.man, fire: 0 });                                  // 地刺機關（不是妖怪）：定時冒出尖刺；man 的只有魔王啟動時才會冒
     // 第 10 區的妖怪（天兵的金盾擋得住正面；雲獸化成雲霧時打不到，芭蕉扇一搧就散）
     if (d.type === 'tsoldier') Object.assign(e, { hp: 3, enemy: true, state: 'walk', st: 0, face: -1, turn: 0, cd: 1, wx: 0, wy: 0, wt: 0 });      // 天兵：舉著金盾慢慢逼近，對齊時收槍往前一刺
@@ -639,7 +639,7 @@
   // 問問題：choices 是選項（直排，上下選）；沒給就是「是／否」，回呼拿到 true／false，有給就拿到選了第幾個
   function ask(pages, cb, choices, o) { say(pages, cb, Object.assign({ choices: choices || ['是', '否'], yesNo: !choices }, o)); }
   function talkTo(id) { st.talker = id; try { if (!G.quests.talk(id) && !G.folk.talk(id) && TALK[id]) TALK[id](); } finally { st.talker = null; } }
-  G.dev = { say, ask, talkTo, syncEnts, warpTo, canStand: (x, y) => canStand(st.p, x, y), tryInteract, attack, swingAt, hurt, startEnding, useItem, playerDown, pickFish, startFishing, loadMap, enterRoom, roomAt, loadSlot, spawn }; // 測試用：直接開對話、抽一條魚、換地圖、進房間
+  G.dev = { damage, say, ask, talkTo, syncEnts, warpTo, canStand: (x, y) => canStand(st.p, x, y), tryInteract, attack, swingAt, hurt, startEnding, useItem, playerDown, pickFish, startFishing, loadMap, enterRoom, roomAt, loadSlot, spawn }; // 測試用：直接開對話、抽一條魚、換地圖、進房間
   // 鎮民講話時轉向主角（一次轉四分之一圈），講完過一下再轉回正面；講話時遊戲其他東西是停的，只有正在講話的人繼續動
   const RING = [0, 3, 1, 2]; // 下 → 右 → 上 → 左
   function faceNpcs(dt) {
@@ -1089,7 +1089,7 @@
     if (e.type === 'bpart') { if (!(e.flash > 0)) partHit(e, n); return; }
     if ((e.flash > 0 && !KEY) || e.under || e.dying || e.mist) return; // mist：雲獸化成雲霧的時候打不到
     if (e.fake) { if (e.type === 'dclone' && !e.dead) demonPop(e); mirageVanish(e); return; } // 蜃影的分身（還有幻天魔君的分身）：一打就散掉
-    if (e.mech && !e.boss) { const r = G.foes.hit(e, n, fromX, fromY, src); if (r === true) return; if (r != null) n = r; } // 千機城的機關：打背後的鑰匙、打弩、打滾輪都不是單純扣血
+    if ((e.mech || e.trick) && !e.boss) { const r = G.foes.hit(e, n, fromX, fromY, src); if (r === true) return; if (r != null) n = r; } // 千機城的機關：打背後的鑰匙、打弩、打滾輪都不是單純扣血
     if (e.type === 'mirrorboy' && src !== 'bomb' && src !== 'thunder' && fromX != null && mbFront(e, fromX, fromY)) { // 捧鏡仙童：正面打來的攻擊被銅鏡擋掉（炸彈、雷擋不住）
       mbTink(e); if (!st.flags.mbhint) { st.flags.mbhint = true; toast('銅鏡擋住了攻擊！繞到仙童的側面或背後打！', 2.6); }
       return;
@@ -1131,7 +1131,7 @@
       return;
     }
     if (e.hp <= 0 && src === 'flame' && e.type === 'zombie') { zombieBurn(e); return; }
-    if (e.hp <= 0 && e.mech && G.foes.down(e)) return;
+    if (e.hp <= 0 && (e.mech || e.trick) && G.foes.down(e)) return;
     if (e.hp <= 0) { e.dead = true; countKill(e); fall_(e); fx_(e.x, e.y - 10, 'bloom', 0.7); drop(e.x, e.y, true); snd('defeat'); hitStop(0.08); st.quake = Math.max(st.quake || 0, 0.08); }
   }
   // ── 木閂門：只有站在門閂那一邊（from）撞上去才拉得開；打開後記在 flags，之後就是一條捷徑 ──
@@ -1834,6 +1834,7 @@
   // 打得到嗎：一般敵人看身體中心；魔王很高，看「從腳到頭的那條直線」離攻擊點多遠
   function reach(e, cx, cy, r, round) {
     if (e.type === 'bpart') return Math.abs(e.x - cx) < r + e.r && Math.abs(e.y - 7 - cy) < r + e.r;
+    if (e.type === 'snowroll') return Math.hypot(e.x - cx, e.y - e.r * 0.7 - cy) < r + e.r * 0.8; // 雪球：越滾越大
     if ((e.boss && e.kind === 'demon') || e.type === 'dclone') { const a = e.type === 'dclone' ? (e.owner ? e.owner.air : 12) : e.air || 0, h = e.state === 'stun' || e.dying ? 50 : 62; return Math.abs(e.x - cx) < r + 15 && cy > e.y - a - h - r && cy < e.y - a + 4 + r; } // 幻天魔君（和分身）：又高又瘦，飄在半空
     if (e.boss && e.kind === 'catfish') { const w = e.state === 'stun' || e.state === 'fly' || e.state === 'hop' ? 22 : 18, h = e.state === 'stun' ? 18 : 24; return Math.abs(e.x - cx) < r + w && cy > e.y - h - r && cy < e.y + r; }
     if (e.boss && e.kind === 'mecha') return e.state === 'prone' ? Math.abs(e.x - cx) < r + 26 && cy > e.y - 34 - r && cy < e.y + 8 + r : Math.abs(e.x - cx) < r + 20 && cy > e.y - 58 - r && cy < e.y + r; // 木甲將軍：又高又寬（撲倒時看整個背）
@@ -4055,16 +4056,20 @@
     ['mistghost', '霧鬼', '迷霧竹林等', '藏在霧裡打不到，撲完喘氣時才現形；芭蕉扇、照妖鏡逼得出來。'],
     ['kappa', '河童', '赤沙河', '慢慢晃；跟你對齊時先蹲一下，再直直衝過來。'], ['crab', '螃蟹', '赤沙河', '只會橫著走，追著你的左右位置跑。'], ['carp', '鯉魚精', '赤沙河等', '潛在水裡，躍出水面往影子的位置砸下來；摔在岸上喘氣時才打得到，水面凍住就出不來。'], ['jelly', '水母', '河底水府', '斜斜地飄，碰到牆就反彈，飄得過水面。'], ['twister', '沙塵旋風', '赤沙河等', '亂飄，碰到會受傷，打得散。'],
     ['salamander', '火蜥', '赤焰谷', '在地上亂竄，對齊時衝過來。怕寒冰珠。'], ['firebat', '火蝠', '赤焰谷', '繞圈飛、會俯衝。怕寒冰珠。'], ['wisp', '炎靈', '赤焰谷', '穿過石頭飄過來追人。怕寒冰珠。'], ['magma', '熔岩怪', '赤焰谷', '一跳一跳，落地時往外噴火球。怕寒冰珠。'],
+    ['popmouse', '爆竹鼠', '赤焰谷', '背著一捆爆竹，靠近了就點著引線追過來。打一下會點著飛出去，把牠打到別的妖怪或裂石旁邊炸開；水龍珠澆得熄。'],
     ['snowman', '雪球兵', '寒霜嶺', '跟你對齊時丟雪球。怕火。'], ['icebat', '冰蝠', '寒霜嶺', '繞圈飛、會俯衝。怕火。'], ['snowwolf', '雪狼崽', '寒霜嶺', '對齊時衝過來。怕火。'], ['icecrystal', '冰晶怪', '寒霜嶺', '一跳一跳，落地時往外噴冰碴。怕火。'],
+    ['snowbadger', '雪獾', '寒霜嶺', '推著雪球走，越滾越大再放出去輾人。趁雪球還小打碎它，牠會嚇一跳；大的可以打回去輾牠。怕火，火也融得掉雪球。'],
     ['zombie', '殭屍', '荒墳坡', '打倒後過一陣子會爬起來，要用火燒掉。'], ['lanternghost', '燈籠鬼', '荒墳坡', '吐出慢慢飄的鬼火。怕照妖鏡和長明燈。'], ['skeleton', '骷髏弓兵', '荒墳坡', '對齊時射箭。怕火。'], ['ghosthand', '鬼手', '荒墳坡', '從土裡伸出來抓人。怕火。'],
+    ['paperdoll', '紙人', '荒墳坡', '面對著它，它就貼成一張薄紙，怎麼砍都砍不到；一轉身它就靠過來。引到身邊再回頭揮，或用集氣斬掃背後。火一燒就沒了。'],
     ['sandworm', '沙蟲', '蜃氣沙漠', '在沙底下鑽過來，到了腳下才竄出來咬人。'], ['scorpion', '沙蠍', '蜃氣沙漠', '大螯擋住正面，要繞到側面或背後打。'], ['vulture', '禿鷲', '蜃氣沙漠', '繞圈飛、會俯衝。'], ['mirage', '蜃影', '蜃氣沙漠', '分出分身繞著你轉；照妖鏡一照，分身全散。'],
+    ['sandfox', '沙狐賊', '蜃氣沙漠', '不傷人，摸走你十兩就跑，跑一段要停下來喘氣。逃掉了還會在附近冒出來數錢；打倒牠，偷走的錢全部還來。'],
     ['tbird', '雷雀', '鳴雷山等', '繞圈飛，帶著電俯衝下來。'], ['guard', '石像兵', '鳴雷山', '石殼打不動，被雷劈或炸一下才裂開。'], ['ballspark', '雷球', '鳴雷山', '彈來彈去，不時往四周放出電花。'], ['stormlet', '雷雲崽', '鳴雷山等', '飄到你頭頂跟著走，越來越黑就劈一道雷；甩開它、站到雷樁旁，或用芭蕉扇吹散。'],
     ['frog', '毒蛙', '幽影沼澤', '一跳一跳，鼓起肚子就吐毒液。怕淨水。'], ['mud', '泥怪', '幽影沼澤', '被打散會分成兩團小泥怪。怕淨水。'], ['shroom', '毒菇', '幽影沼澤', '菌傘一鼓起來就噴出一圈毒孢子。'], ['leech', '水蛭精', '幽影沼澤等', '躲在毒沼裡，彈出來黏在你身上吸法力、讓你走得慢；旋轉斬或淨瓶甩得掉，沒黏到時攤在岸上最好打。'],
     ['puppet', '木人', '千機城', '對齊你就上緊發條衝過來。背後插著發條鑰匙，從背後打它，發條會倒轉，幾秒內改幫你撞別的機關；再打它就換方向走。'], ['xbow', '機關弩', '千機城', '對準你就射出弩箭。打它一下會轉四分之一圈、馬上射一箭；弩箭傷得到別的機關，也射得開開關。'], ['roller', '滾輪', '千機城', '沿著一條線來回滾。順著你打的方向滾出去，一路輾過別的機關，撞到牆才會壞。'], ['kitbot', '拼裝兵', '千機城', '頭、身體、腳分開亂跑，過一會兒湊起來變成一隻砸地的大塊頭；打散了又會再組。趁散開的時候一塊一塊打掉。'],
     ['gongman', '銅哨兵', '千機城', '背對著你敲三下銅鑼再回頭，回頭時看到有人在動就放箭。趁它敲鑼時靠近、打它，回頭了就別動，或躲到柱子後面。'], ['marionette', '提線木偶', '千機城等', '跟你反著走：你靠近它就退。被打時絲線一拉就躲開，逼到牆邊才打得到；乾坤圈打斷絲線就癱在地上。'],
     ['tsoldier', '天兵', '雲海天路', '金盾擋得住正面，要繞到側面或背後打。'], ['cloudbeast', '雲獸', '雲海天路', '化成雲霧時打不到，芭蕉扇一搧就散。'], ['mirrorboy', '捧鏡仙童', '雲海天路等', '捧著銅鏡，正面打來的月牙、火球、冰氣都原路彈回來，刀棍也被擋開；牠會一直轉身面向你，趁轉身的空檔從側面或背後打。'], ['tiangou', '天狗', '雲海天路等', '一發現你就把光吞掉，躲在暗處撲過來咬人；暗處的牠打不到。用長明燈照牠，牠就把光吐出來逃開，這時打得到。']
   ];
-  const ICON_POSE = { mole: { under: false }, carp: { state: 'flop', under: false }, leech: { state: 'crawl', under: false }, marionette: { state: 'idle' }, tiangou: { state: 'idle' }, mirrorboy: { dir: 0 }, kitbot: { state: 'walk', under: false }, gongman: { state: 'watch', face: 0 }, puppet: { face: 0 }, xbow: { face: 0 }, stormlet: { state: 'drift' }, sandworm: { state: 'bite', st: 0.1, under: false }, turret: { up: true, st: 0.5 }, ghosthand: { state: 'grab', st: 0.2, under: false }, mud: { state: 'walk', up: 1 }, mistghost: { state: 'tired', mist: false, vis: 1 } }; // 平常躲著看不到的，圖鑑裡畫牠現身的樣子
+  const ICON_POSE = { mole: { under: false }, carp: { state: 'flop', under: false }, leech: { state: 'crawl', under: false }, marionette: { state: 'idle' }, tiangou: { state: 'idle' }, mirrorboy: { dir: 0 }, kitbot: { state: 'walk', under: false }, gongman: { state: 'watch', face: 0 }, puppet: { face: 0 }, xbow: { face: 0 }, stormlet: { state: 'drift' }, sandworm: { state: 'bite', st: 0.1, under: false }, turret: { up: true, st: 0.5 }, ghosthand: { state: 'grab', st: 0.2, under: false }, mud: { state: 'walk', up: 1 }, mistghost: { state: 'tired', mist: false, vis: 1 }, sandfox: { state: 'gloat', got: 10 } }; // 平常躲著看不到的，圖鑑裡畫牠現身的樣子
   const iconCache = {}; Object.assign(G.dev, { BESTIARY, ICON_POSE }); // 文件工具用
   function enemyIcon(type) {
     if (iconCache[type]) return iconCache[type];
@@ -4690,7 +4695,7 @@
     reload() { const p = st.p, x = p.x, y = p.y; loadMap(st.map, Math.floor(x / T), Math.floor((y - 14) / T), p.dir); p.x = x; p.y = y; unstick(); camTarget(true); st.toast = null; },
     go(map, x, y, dir) { loadMap(map, x, y, dir); unstick(); autoSave(); } });
 
-  G.foes.init({ snd, toast, fx: fx_, move, moveB, canStand, tileAt, aimTile, isSw, hitSwitch, shotBlocked, reach, damage, drop, countKill, fall_, hitStop,
+  G.foes.init({ snd, toast, fx: fx_, move, moveB, canStand, tileAt, aimTile, isSw, hitSwitch, shotBlocked, reach, damage, drop, countKill, fall_, hitStop, explode, hurt: (n, x, y) => hurt(mobHurt(n), x, y),
     moving: () => { const p = st.p; return down.left || down.right || down.up || down.down || p.atk > 0 || p.whirl > 0 || !!p.dash || !!p.leap || !!p.pole; } });
   G.folk.init({ beat: bossesBeaten, byHero, say, snd, toast, fx: fx_, tile: tileAt, stand: canStand, dream: dreamStart, list: L => { st.list = L; }, boss: m => (G.maps[m].ents.find(e => e.type === 'boss' && !e.guard) || {}).name,
     ask: (pages, cb, choices, o) => ask(pages, choices && choices.length < 3 ? c => cb(c === 0) : cb, choices, o) });

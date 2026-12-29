@@ -8,7 +8,7 @@ for (const n in C.LIST) for (let k = 0; k < C.LIST[n][0]; k++) {
   console.log(`${(n + k).padEnd(12)}${(x.length / sr).toFixed(2)} 秒  最大 ${m.toFixed(2)}  聽起來 ${l.toFixed(1)}  重心 ${mid(x).toFixed(0)} Hz  算 ${ms} 毫秒`);
   if (dir) { const b = Buffer.alloc(44 + x.length * 2); b.write('RIFF'); b.writeUInt32LE(36 + x.length * 2, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(sr, 24); b.writeUInt32LE(sr * 2, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(x.length * 2, 40); x.forEach((v, i) => b.writeInt16LE(Math.round(v * 32000), 44 + i * 2)); fs.writeFileSync(path.join(dir, n + k + '.wav'), b); }
 }
-const g = src('game.js'), used = new Set(); for (const m of g.matchAll(/snd\(([^()]*?)[,)]/g)) for (const q of m[1].matchAll(/'(\w+)'/g)) used.add(q[1]);
+const g = src('game.js') + src('foes.js'), used = new Set(); for (const m of g.matchAll(/snd\(([^()]*?)[,)]/g)) for (const q of m[1].matchAll(/'(\w+)'/g)) used.add(q[1]);
 for (const n of used) if (!C.LIST[n]) bad.push('game.js 用到沒有的音效：' + n); for (const n in C.LIST) if (!used.has(n)) bad.push('沒有用到：' + n); if (/\bsfx\(/.test(g)) bad.push('game.js 還有舊的 sfx');
 const doc = src('../../docs/game_guide.html').split('const SFX = [')[1].split('\n  ];')[0]; for (const n in C.LIST) if (!new RegExp('[{,] ' + n + ': ').test(doc)) bad.push('設定集的音效沒有列到：' + n); for (const m of doc.matchAll(/[{,] (\w+): '/g)) if (!C.LIST[m[1]]) bad.push('設定集列了沒有的音效：' + m[1]);
 console.log(`共 ${Object.keys(C.LIST).length} 種，全部算完 ${all} 毫秒，${(bytes / 1e6).toFixed(1)} MB\n` + (bad.join('\n') || '沒有問題'));
