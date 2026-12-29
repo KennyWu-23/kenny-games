@@ -1622,6 +1622,31 @@
     e.state = 'flop'; e.st = 0; e.under = false; fx_(e.x, e.y - 4, 'puff'); snd('squish', 1.1);
     if (!st.flags.carphint2) { st.flags.carphint2 = true; toast('鯉魚精摔在岸上喘氣——快打！', 2.4); }
   }
+  // 妖怪跳、彈的落點：沿著直線往前看，碰到牆就停在牆前面；wet(x, y)＝可以落進去的水
+  function hopTo(e, tx, ty, wet) {
+    let to = [e.x, e.y]; const n = Math.ceil(Math.hypot(tx - e.x, ty - e.y) / 2), b = e.bounds;
+    for (let i = 1; i <= n; i++) {
+      const x = e.x + (tx - e.x) * i / n, y = e.y + (ty - e.y) * i / n, c = tileAt(Math.floor(x / T), Math.floor((y - 3) / T));
+      if (!c || (tiles[c].solid && !tiles[c].water) || (b && (x < b[0] || x > b[2] || y < b[1] || y > b[3]))) break;
+      if (wet(x, y) || canStand(e, x, y)) to = [x, y];
+    }
+    return to;
+  }
+  // 繞過牆和罐子，一格一格走到最近的 goal(x, y)；都到不了就挑附近一格晃過去
+  function crawlPath(e, goal) {
+    const sx = Math.floor(e.x / T), sy = Math.floor((e.y - 3) / T), from = { [sx + ',' + sy]: null }, q = [[sx, sy]], b = e.bounds; let end = null;
+    for (let i = 0; i < q.length && i < 400 && !end; i++) {
+      const [x, y] = q[i];
+      for (const [u, v] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const nx = x + u, ny = y + v, k = nx + ',' + ny, X = nx * T + 8, Y = ny * T + 12; if (k in from || (b && (X < b[0] || X > b[2] || Y < b[1] || Y > b[3]))) continue;
+        const g = goal(X, Y); if (!g && !canStand(e, X, Y)) continue;
+        from[k] = [x, y]; q.push([nx, ny]); if (g) { end = [nx, ny]; break; }
+      }
+    }
+    if (!end) end = q[Math.floor(Math.random() * Math.min(q.length, 25))];
+    const out = []; for (let c = end; c && from[c[0] + ',' + c[1]]; c = from[c[0] + ',' + c[1]]) out.unshift([c[0] * T + 8, c[1] * T + 12]);
+    return out;
+  }
   // 水蛭精被甩下來（p＝從主角身上甩下來；null＝藏身的毒沼被淨化）：縮成一團、頭昏，打得到
   function leechOff(e, p) {
     if (p) { const D = DIRS[p.dir]; for (const k of [14, 8, 0]) { const x = p.x - D[0] * k, y = p.y - D[1] * k; if (canStand(e, x, y)) { e.x = x; e.y = y; break; } } }
@@ -3584,7 +3609,7 @@
               if (dist < 120 && dist > 18) { const nx = e.x + dx / dist * 18 * dt, ny = e.y + dy / dist * 18 * dt; if (bog(nx, e.y)) e.x = nx; if (bog(e.x, ny)) e.y = ny; }
               if (e.cd <= 0 && dist < 66) { e.state = 'coil'; e.st = 0; e.face = dx < 0 ? -1 : 1; snd('squish', 1.3, 0.5); if (!st.flags.lchint) { st.flags.lchint = true; toast('毒沼裡有東西在扭……小心牠彈出來！', 2.6); } }
             }
-          } else if (e.state === 'coil') { if (e.st >= 0.5) { e.state = 'spring'; e.st = 0; e.x0 = e.x; e.y0 = e.y; const d = dist || 1, k = Math.min(1, 80 / d); e.tx = e.x + dx * k; e.ty = e.y + dy * k; e.face = dx < 0 ? -1 : 1; fx_(e.x, e.y - 4, 'mudsplat'); snd('squish', 1.6); } }
+          } else if (e.state === 'coil') { if (e.st >= 0.5) { e.state = 'spring'; e.st = 0; e.x0 = e.x; e.y0 = e.y; const d = dist || 1, k = Math.min(1, 80 / d); [e.tx, e.ty] = hopTo(e, e.x + dx * k, e.y + dy * k, bog); e.face = dx < 0 ? -1 : 1; fx_(e.x, e.y - 4, 'mudsplat'); snd('squish', 1.6); } }
           else if (e.state === 'spring') {
             const k = Math.min(1, e.st / 0.42); e.x = e.x0 + (e.tx - e.x0) * k; e.y = e.y0 + (e.ty - e.y0) * k; e.air = Math.sin(k * Math.PI) * 18;
             if (!p.leap && !p.dash && Math.hypot(p.x - e.x, p.y - e.y) < 11 && k > 0.4) { e.state = 'latched'; e.st = 0; e.lt = 0; e.air = 0; e.under = true; snd('squish', 0.7); if (!st.flags.lchint2) { st.flags.lchint2 = true; toast('水蛭精黏在身上吸法力！集氣使出旋轉斬，或用淨瓶把牠甩掉！', 3); } }
@@ -3594,10 +3619,12 @@
             if (p.mp > 0) { p.mp = Math.max(0, p.mp - 9 * dt); if (Math.random() < dt * 5) fx_(p.x + (Math.random() - 0.5) * 10, p.y - 10, 'spore'); }
             if (e.lt >= 7) leechOff(e, p);
           } else if (e.state === 'curl') { if (e.st >= 1.6) { e.state = 'crawl'; e.st = 0; e.dazed = false; } } // 被甩下來：縮成一團（頭昏）
-          else if (e.state === 'crawl') { // 爬回藏身的毒沼
-            const hx = e.hx - e.x, hy = e.hy - e.y, hd = Math.hypot(hx, hy) || 1; e.face = hx < 0 ? -1 : 1;
-            if (hd < 4 || (bog(e.x, e.y) && e.st > 0.3)) { if (bog(e.x, e.y)) { e.state = 'lurk'; e.st = 0; e.under = true; e.cd = 1.8; fx_(e.x, e.y - 4, 'mudsplat'); } else { e.hx = e.x; e.hy = e.y; e.st = 0; } } // 原本的毒沼被淨化了：就地待著
-            else { const sp = (18 + Math.sin(e.t * 9) * 8) * dt, nx = e.x + hx / hd * sp, ny = e.y + hy / hd * sp, c = tileAt(Math.floor(nx / T), Math.floor((ny - 3) / T)); if (c && (!tiles[c].solid || tiles[c].water)) { e.x = nx; e.y = ny; } else { e.hx = e.x; e.hy = e.y; } }
+          else if (e.state === 'crawl') { // 爬回最近的毒沼（會繞過牆）；毒沼都被淨化了就在附近慢慢爬
+            if (bog(e.x, e.y) && e.st > 0.3) { e.state = 'lurk'; e.st = 0; e.under = true; e.cd = 1.8; e.path = null; fx_(e.x, e.y - 4, 'mudsplat'); }
+            else {
+              if (!e.path || !e.path.length || e.pathT < st.t) { e.path = crawlPath(e, bog); e.pathT = st.t + 1.5; } // 毒沼可能剛被淨化，隔一下重新找路
+              const w = e.path[0]; if (w) { const hx = w[0] - e.x, hy = w[1] - e.y, hd = Math.hypot(hx, hy), sp = (18 + Math.sin(e.t * 9) * 8) * dt; if (Math.abs(hx) > 1) e.face = hx < 0 ? -1 : 1; if (hd <= sp) { e.x = w[0]; e.y = w[1]; e.path.shift(); } else { e.x += hx / hd * sp; e.y += hy / hd * sp; } }
+            }
           }
         } else if (e.type === 'stormlet') { // 雷雲崽：發現主角就飄到他頭頂跟著走（比人走路慢一點）；待在頭頂越久越黑（預兆），蓄滿就劈一道雷（地上先出現光圈）；跑開時慢慢消氣
           e.st += dt;
@@ -3620,7 +3647,7 @@
               if (dist < 150 && dist > 1) { if (Math.abs(dx) > 2) e.face = dx < 0 ? -1 : 1; const v = dist > 72 ? 34 : dist < 52 ? -24 : 0; if (v) swim(dx / dist * v, dy / dist * v); } // 保持四、五格的距離，跳起來才看得到一道弧線
               else { e.wt -= dt; if (e.wt <= 0) { const a = Math.random() * 6.283; e.wx = Math.cos(a) * 16; e.wy = Math.sin(a) * 16; e.wt = 1.2 + Math.random() * 2; if (Math.abs(e.wx) > 2) e.face = Math.sign(e.wx); } if (!swim(e.wx, e.wy)) e.wt = 0; }
               if (e.cd <= 0 && e.st > 0.6 && dist < 104) {
-                const k = Math.min(1, 92 / (dist || 1)); e.tx = e.x + dx * k; e.ty = e.y + dy * k; e.face = dx < 0 ? -1 : 1; e.hx = e.x; e.hy = e.y;
+                const k = Math.min(1, 92 / (dist || 1)); [e.tx, e.ty] = hopTo(e, e.x + dx * k, e.y + dy * k, (x, y) => at(x, y) === '~'); e.face = dx < 0 ? -1 : 1; e.hx = e.x; e.hy = e.y;
                 e.state = 'aim'; e.st = 0; snd('bubble', 1.1, 0.7);
                 if (!st.flags.carphint) { st.flags.carphint = true; toast('水面下有東西……地上的影子，就是牠要落下來的地方！', 2.8); }
               }
