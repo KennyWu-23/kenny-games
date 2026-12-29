@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>封翼之詩</title>
+<style>
+html,body{margin:0;height:100%;background:#050308;overflow:hidden;color:#e9dfcf;font-family:"Noto Serif TC","Source Han Serif TC","PMingLiU",serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#hud{position:fixed;left:22px;bottom:18px;font-size:15px;line-height:1.75;letter-spacing:.06em;text-shadow:0 1px 3px #000,0 0 8px #000;opacity:.82;pointer-events:none}
+#hud b{font-weight:600;color:#ffd99a}
+#say{position:fixed;left:50%;bottom:12%;transform:translateX(-50%);max-width:min(620px,86vw);padding:14px 26px;border-radius:14px;background:rgba(18,12,20,.78);border:1px solid rgba(233,205,150,.45);font-size:19px;letter-spacing:.06em;line-height:1.7;opacity:0;transition:opacity .25s;pointer-events:none}
+#say.on{opacity:1}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:#050308;font-size:20px;letter-spacing:.3em;transition:opacity 1.2s}
+#load.off{opacity:0;pointer-events:none}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud"></div>
+<div id="say" role="status"></div>
+<div id="load">封 翼 之 詩</div>
+<script src="app.js"></script>
+</body>
+</html>
