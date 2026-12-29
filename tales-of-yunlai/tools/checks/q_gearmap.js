@@ -5,7 +5,7 @@ await go('gearcity',23,2);p.inv=0;const X=st.ents.find(e=>e.type==='xbow'&&e.hol
 at(25,2,3);while(k<3){p.x=X.x-14;p.y=X.y;p.dir=3;p.inv=9;D.attack();k++;await W(700)}A('弩打三下朝下 '+X.face+' 沒壞 '+X.hp,X.face===0&&X.hp===3);
 await until(()=>f().sw_gearcity_26_10,3000);A('箭射開溝底的開關 '+(st.toast&&st.toast.s),f().sw_gearcity_26_10&&st.grid[10][26]==='J');A('只開一個：大門還關著 '+st.grid[6][8],st.grid[6][8]==='#');
 at(23,3,1);st.p.items.includes('pole')||st.p.items.push('pole');
-const N=st.ents.find(e=>e.type==='puppet'&&e.keep);A('木人在西岸 '+Math.round(N.x/16)+','+Math.round(N.y/16),!!N);
+const N=st.ents.find(e=>e.type==='puppet'&&e.keep);A('木人在西岸 '+Math.round(N.x/16)+','+Math.round(N.y/16)+' 活動範圍 '+(N.bounds||[]).map(v=>Math.round(v/16)),!!N&&!!N.bounds);
 at(13,24,0);await W(200);A('自己站上去：橋暫時升起 '+st.grid[24][16]+' '+(st.toast&&st.toast.s),st.grid[24][16]==='=');at(13,26,0);await W(200);A('離開就沉下去 '+st.grid[24][16],st.grid[24][16]==='~');
 // 真的把木人趕過去：先打背後，再看它在踩板的哪一邊
 const behind=async(d)=>{const D0=DV[d];p.x=N.x-D0[0]*13;p.y=N.y-D0[1]*13;p.dir=d;p.inv=9;p.atk=0;D.attack();await W(40)};

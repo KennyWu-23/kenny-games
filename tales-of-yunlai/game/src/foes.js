@@ -342,7 +342,8 @@
     else if (d.type === 'paperdoll') Object.assign(e, { hp: 2, trick: true, fixed: true, state: 'stalk', st: 0, seen: 0, un: 0, wt: 0, wx: 0, wy: 0 });
     else if (d.type === 'sandfox') Object.assign(e, { hp: 2, trick: true, state: 'prowl', st: 0, cd: 1, wt: 0, wx: 0, wy: 0, got: 0, home: S().map + '_' + d.x + '_' + d.y });
     else return false;
-    e.enemy = true; if (!e.trick) e.mech = true; // trick：不是機關、但也有自己的一套 if (d.area) e.bounds = [d.area[0] * 16 + 6, d.area[1] * 16 + 8, (d.area[2] + 1) * 16 - 6, (d.area[3] + 1) * 16 - 1]; // 野外的：不走出這個範圍
+    e.enemy = true; if (!e.trick) e.mech = true; // trick：不是機關、但也有自己的一套
+    if (d.area) e.bounds = [d.area[0] * 16 + 6, d.area[1] * 16 + 8, (d.area[2] + 1) * 16 - 6, (d.area[3] + 1) * 16 - 1]; // 野外的：不走出這個範圍
     return true;
   };
   F.lean = { xbow: 1, roller: 1, gongman: 1, kitbot: 1, popmouse: 1, paperdoll: 1, sandfox: 1 }; // 迷宮後段加的體力不算在這些身上（打它們本來就要多花工夫）
