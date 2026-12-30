@@ -23,7 +23,8 @@ export async function scene1(g) {
   await dS('……女人？一個人，在這種地方？', 'calm', 'think');
   await pS('嗯？那邊好像有東西……', 'calm'); look(3.3, -.4); await walk(pa, [[3.9, -1.5]], 3.8); await jump(pa); await pS('是寶箱！嘿嘿，這一趟總算沒白跑。', 'grin');
   // ── 玩家操作派蒂亞去開箱子
-  g.play(pa, null, '走到寶箱旁邊，按 <b>Z</b> 打開它'); await until(() => g.opened); g.mode = 'cut';
+  g.play(pa, null, '走到寶箱旁邊，按 <b>Z</b> 打開它', { keep: { x: 1.2, z: -5 } });       // 開箱子前不要走遠，會撞見躲著的多倫
+   await until(() => g.opened); g.mode = 'cut';
   look(3.0, .7); const right = pa.x >= CX - .2; await walk(pa, right ? (pa.z > CZ ? [[4.35, 2.2], [4.3, .95]] : [4.3, .95]) : pa.z > CZ ? [[2.3, 2.3], [2.3, .8], [4.0, .75], [4.3, .95]] : [[pa.x, .7], [4.3, .95]], 3.8); turn(pa, 'left');
   cave.rattle(); sfx('rattle'); await wait(.9); await pS('……咦？裡面好像有東西在動？', 'shock');
   cave.rattle(); sfx('rattle'); await wait(.55); sfx('lid'); await tween(.22, k => cave.open(k)); shake(.25);
@@ -56,8 +57,8 @@ export async function scene1(g) {
   await wait(.5); await dS('喂！等、等我一下！', 'shout'); await pS('嘿嘿。', 'grin'); await dS('……我遲早會瘋掉。', 'annoyed'); await dS('…………', 'annoyed'); await gone;
   // ── 玩家操作多倫，派蒂亞跟在後面
   g.spawn(-4.9, .5, 0xffd66e, .6, ['blue', 'gold', 'blue']); g.spawn(-8.9, -.3, 0xff8f7a, .64, ['red', 'blue']);
-  g.play(du, pa, '寶箱裡好像還有東西。看完就往<b>左邊</b>的通道走'); await until(() => g.exit); g.mode = 'cut'; look(-10.6, -.2);
+  g.play(du, pa, '寶箱裡好像還有東西。看完就往<b>左邊</b>的通道走', { leave: h => h.x < -11.4 }); await until(() => g.exit); g.mode = 'cut'; look(-10.6, -.2);
   pa.moving = false; pa.sync(0); await walk(pa, [du.x + 1.15, du.z + .1], 3.8); turn(du, 'right'); turn(pa, 'left'); await dS('跟緊，別走丟了。', 'calm'); await pS('是是是，大哥～', 'smile'); await dS('……叫我多倫。', 'annoyed');
-  all(walk(du, [-15, -.6], 1.6), wait(.4).then(() => walk(pa, [-14, -.6], 1.6))); await wait(1); await fade(1, 1.2); g.end();
+  all(walk(du, [-15, -.6], 1.6), wait(.4).then(() => walk(pa, [-14, -.6], 1.6))); await wait(1); await fade(1, 1.2);
 }
 function land({ clam, air }) { clam.hop = 0; clam.sync(); clam.squash = 1; sfx('land'); shake(.22); dust(air, clam.x, clam.z + .1); tween(.25, k => { clam.squash = 1 - k; clam.sync(); }); }

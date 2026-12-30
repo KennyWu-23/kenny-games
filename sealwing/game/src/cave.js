@@ -1,4 +1,4 @@
-// 巴宜的巢穴：寶箱相遇的房間。單位：1 = 一步左右；y 往上，z 往畫面下方。
+// 巴宜的巢穴：寶箱相遇的房間，還有各張洞窟地圖共用的零件（地面、樹幹牆、火把、箱子、蜘蛛網、枯葉、灰塵）。單位：1 = 一步左右；y 往上，z 往畫面下方。
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { rng, lerp, clamp, smooth, noise, fbm, polyDist, lineDist, pixTex, canvas } from './util.js';
@@ -24,19 +24,20 @@ export function walkable(x, z) {
   return !SOLIDS.some(([a, b, r]) => Math.hypot(x - a, (z - b) * 1.25) < r);
 }
 
-function groundMesh(tx) {
-  const X0 = -17, X1 = 13, Z0 = -14, Z1 = 9, W = (X1 - X0) * PXU, H = (Z1 - Z0) * PXU;
+// 地面：floor 地板範圍、path 泥土路（path2 是岔路）、box [左,右,上,下]、height 地面高低
+export function groundMesh(tx, { floor: FLOOR, path: PATH, path2, box: [X0, X1, Z0, Z1], height }) {
+  const W = (X1 - X0) * PXU, H = (Z1 - Z0) * PXU;
   const [c, g] = canvas(W, H), tile = (img, dst) => { for (let y = 0; y < H; y += img.height) for (let x = 0; x < W; x += img.width) dst.drawImage(img, x, y); };
   tile(tx.floor, g);
   const [cs, gs] = canvas(W, H); tile(tx.sand, gs);
   const A = g.getImageData(0, 0, W, H), B = gs.getImageData(0, 0, W, H), a = A.data, b = B.data;
   const bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
   for (let y = 0; y < H; y += 1) for (let x = 0; x < W; x += 1) {
-    const wx = X0 + x / PXU, wz = Z0 + y / PXU, i = (y * W + x) * 4;
-    const n = fbm(wx * .9 + 3, wz * .9 + 5), p = lineDist(PATH, wx, wz);
+    const wx = X0 + x / PXU, wz = Z0 + y / PXU, i = (y * W + x) * 4, pd = polyDist(FLOOR, wx, wz); if (pd < -2.4 && wz > -3.5) continue;      // 懸崖底下整片是黑的，不用畫
+    const n = fbm(wx * .9 + 3, wz * .9 + 5), p = path2 ? Math.min(lineDist(PATH, wx, wz), lineDist(path2, wx, wz)) : lineDist(PATH, wx, wz);
     let m = smooth(1.25, .55, p + (n - .5) * 1.9) + smooth(.62, .74, fbm(wx * .42 + 40, wz * .55 + 11)) * .8 * smooth(2.0, 1.1, p);
     m = m + (bayer[(y & 3) * 4 + (x & 3)] / 16 - .5) * .55 > .5 ? 1 : 0;        // 網點過渡，不用半透明
-    const sh = lerp(.72, 1.12, fbm(wx * .33 + 9, wz * .33 + 2)) * (1 - .55 * smooth(1.3, .1, polyDist(FLOOR, wx, wz) + (n - .5) * .5));
+    const sh = lerp(.72, 1.12, fbm(wx * .33 + 9, wz * .33 + 2)) * (1 - .55 * smooth(1.3, .1, pd + (n - .5) * .5));
     for (let k = 0; k < 3; k++) a[i + k] = clamp((m ? b[i + k] * [.74, .66, .60][k] : a[i + k] * [1.55, 1.75, 2.1][k] + 4) * sh, 0, 255);
   }
   g.putImageData(A, 0, 0);
@@ -74,9 +75,10 @@ export function trunk(seed, r, h, hollow = 0) {
   g.setIndex(idx); g.computeVertexNormals(); return g;
 }
 
-function walls(mat) {
-  const R = rng(77), list = [];
-  for (const w of WALLS) {
+// 一排排樹幹圍成的牆：lines 牆的走向，out 是牆往哪邊疊厚
+export function wallTrunks(lines, seed = 77) {
+  const R = rng(seed), list = [];
+  for (const w of lines) {
     let left = 0;
     for (let i = 1; i < w.line.length; i++) {
       const [ax, az] = w.line[i - 1], [bx, bz] = w.line[i], L = Math.hypot(bx - ax, bz - az), nx = (bz - az) / L, nz = -(bx - ax) / L;
@@ -93,16 +95,22 @@ function walls(mat) {
       }
     }
   }
+  return list;
+}
+export function trunkMesh(list, mat) { const m = new THREE.Mesh(mergeGeometries(list), mat); m.castShadow = m.receiveShadow = true; return m; }
+export function wallMaterial(tx) { const t = pixTex(tx.wall, { repeat: true }); return new THREE.MeshStandardMaterial({ map: t, roughness: .9, vertexColors: true, side: THREE.DoubleSide, bumpMap: t, bumpScale: 1.6 }); }
+function walls(mat) {
+  const list = wallTrunks(WALLS);
   // 前景：站在懸崖下面、離鏡頭很近的樹幹，會被景深糊掉，拉開遠近
   for (const [x, z, r, h, y] of [[-12.4, 7.2, 1.1, 5.2, -4.6], [-10.4, 8.4, .8, 4.3, -4.8], [11.4, 7.6, 1.2, 5.6, -4.4], [12.6, 5.6, .9, 6.6, -4.4], [1.0, 9.3, .8, 3.0, -5.2]]) {
     const g = trunk((x * 37 + 900) | 0, r, h); g.translate(x, y, z); list.push(g);
   }
   const stump = trunk(4242, 1.12, 2.15, .8); stump.translate(-4.6, -.2, -2.2); list.push(stump);
   const s2 = trunk(515, .52, 1.0, .7); s2.translate(7.3, -.15, -1.9); list.push(s2);
-  const m = new THREE.Mesh(mergeGeometries(list), mat); m.castShadow = m.receiveShadow = true; return m;
+  return trunkMesh(list, mat);
 }
 
-function chest() {
+export function chest(cx, cz, height) {
   // 綠漆舊木箱：木板和黃銅包角都畫在小張像素貼圖上，箱蓋可以掀
   const paint = (w, h, f) => { const [c, g] = canvas(w, h); f(g, w, h); return pixTex(c); }, R = rng(5);
   const planks = (g, w, h) => {
@@ -120,15 +128,15 @@ function chest() {
   const inT = paint(40, 40, (g, w, h) => { g.fillStyle = '#4a2f1f'; g.fillRect(0, 0, w, h); g.fillStyle = '#5d3d28'; for (let x = 2; x < w; x += 7) g.fillRect(x, 0, 4, h); brass(g, 0, 0, w, 3); brass(g, 0, h - 3, w, 3); }), inM = M(inT); inM.side = THREE.BackSide; const inn = new THREE.Mesh(new THREE.CylinderGeometry(.385, .385, 1.2, 14, 1, true, 0, Math.PI), inM); inn.rotation.z = Math.PI / 2; inn.scale.x = .82; inn.position.z = .41; lid.add(inn);   // 箱蓋打開後看得到的內側
   lid.position.set(0, .66, -.41);
   o.add(box, lid); o.traverse(m => { if (m.isMesh) m.castShadow = m.receiveShadow = true; });
-  o.position.set(CHEST[0], height(...CHEST) - .02, CHEST[1]); o.rotation.y = -.16; o.userData.lid = lid; return o;
+  o.position.set(cx, height(cx, cz) - .02, cz); o.rotation.y = -.16; o.scale.setScalar(.78); o.userData.lid = lid; return o;
 }
 
 // 立著的紙片：植物、骨頭、香菇
-export function card(tex, w, h, x, z, { y = 0, emissive = 0, tint = 0xffffff, flip = false, shadow = true } = {}) {
+export function card(tex, w, h, x, z, { y = 0, emissive = 0, tint = 0xffffff, flip = false, shadow = true, ground = height } = {}) {
   const g = new THREE.PlaneGeometry(w, h); g.translate(0, h / 2, 0); const N = g.attributes.normal; for (let i = 0; i < N.count; i++) N.setXYZ(i, 0, .72, .69);
   const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: tex, alphaTest: .5, roughness: 1, color: tint, side: THREE.DoubleSide }));
   if (emissive) { m.material.emissiveMap = tex; m.material.emissive.set(0xffffff); m.material.emissiveIntensity = emissive; }
-  m.position.set(x, height(x, z) + y - .03, z); if (flip) m.scale.x = -1; m.castShadow = shadow; m.receiveShadow = true; return m;
+  m.position.set(x, ground(x, z) + y - .03, z); if (flip) m.scale.x = -1; m.castShadow = shadow; m.receiveShadow = true; return m;
 }
 
 const SHAFT_V = 'varying vec2 vUv; varying vec3 vP; void main(){ vUv = uv; vP = (modelMatrix * vec4(position,1.)).xyz; gl_Position = projectionMatrix * viewMatrix * vec4(vP,1.); }';
@@ -145,7 +153,7 @@ void main(){ vec2 p = vP.xz*.35 + vP.y; float a = n(p+time*vec2(.06,.02))*.6 + n
  a = smoothstep(.34,.9,a) * (1.-smoothstep(.5,1.,q.x)) * (1.-smoothstep(.3,1.,q.y)); gl_FragColor = vec4(color * a * k, 1.); }`;
 export const addMat = (f, color, k) => new THREE.ShaderMaterial({ vertexShader: SHAFT_V, fragmentShader: f, uniforms: { time: { value: 0 }, k: { value: k }, color: { value: new THREE.Color(color) } }, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, side: THREE.DoubleSide });
 
-function flame() {
+export function flame() {
   const [c] = canvas(8, 8), t = new THREE.PlaneGeometry(.62, 1.05); t.translate(0, .46, 0);
   const m = new THREE.ShaderMaterial({ vertexShader: SHAFT_V, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { time: { value: 0 } },
     fragmentShader: `varying vec2 vUv; varying vec3 vP; uniform float time;
@@ -157,12 +165,44 @@ function flame() {
   return new THREE.Mesh(t, m);
 }
 
+// 插在地上的火把：木桿、火、一盞會跳動的燈
+export function torch(S, x, z, height, { k = 46, far = 15, shadow = true } = {}) {
+  const o = new THREE.Group(), pole = new THREE.Mesh(new THREE.CylinderGeometry(.045, .06, 1.5, 6), new THREE.MeshStandardMaterial({ color: 0x4a2f1c, roughness: 1 })); pole.position.y = .75; pole.castShadow = true;
+  const cup = new THREE.Mesh(new THREE.CylinderGeometry(.13, .07, .2, 7), new THREE.MeshStandardMaterial({ color: 0x6b5130, roughness: .5, metalness: .5 })); cup.position.y = 1.5;
+  const fire = flame(); fire.position.y = 1.5; o.add(pole, cup, fire); o.position.set(x, height(x, z), z); S.add(o);
+  const l = new THREE.PointLight(0xff9a45, k, far, 1.75); l.position.set(x, 2.15, z + .35); if (shadow) { l.castShadow = true; l.shadow.mapSize.set(512, 512); l.shadow.bias = -.004; l.shadow.normalBias = .05; l.shadow.radius = 3; } S.add(l);
+  return t => { fire.material.uniforms.time.value = t + x; const f = .86 + .10 * noise(t * 7 + x + 7.4, 1) + .12 * noise(t * 2.3 + x + 7.4, 8); l.intensity = k * f; l.position.x = x + (noise(t * 5, 3) - .5) * .06; l.position.y = 2.15 + (noise(t * 6, 5) - .5) * .06; };
+}
+// 從 from 照到 to 的光柱，三片交疊
+export function shaftBeams(S, from, to, { w = 4.4, step = .8, k = .15, dk = .05, color = 0xa9c4ff } = {}) {
+  const a = new THREE.Vector3(...from), b = new THREE.Vector3(...to), dir = b.clone().sub(a), len = dir.length();
+  return [0, 1, 2].map(i => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w - i * step, len), addMat(SHAFT_F, color, k + i * dk)); m.position.copy(a).add(b).multiplyScalar(.5); m.position.x += (i - 1) * .35; m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize().negate()); m.rotateY(i * .16 - .16); S.add(m); return m; });
+}
+export const mistSheets = (S, list) => list.map(([x, y, z, w, h, k, c]) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), addMat(FOG_F, c, k)); m.position.set(x, y + h * .2, z); m.rotation.x = -.35; S.add(m); return m; });
+export function webs(S, tx, list) {
+  for (const [x, y, z, w, ry, f] of list) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w), new THREE.MeshStandardMaterial({ map: tx.web, transparent: true, opacity: .8, depthWrite: false, side: THREE.DoubleSide, roughness: 1, emissive: 0x9aa0c8, emissiveMap: tx.web, emissiveIntensity: .12 })); m.position.set(x, y, z); m.rotation.y = ry; if (f) m.scale.x = -1; S.add(m); }
+}
+// 散在地上、微微翹起來的枯葉
+export function leaves(S, leafN, { floor: FLOOR, height, box: [x0, x1, z0, z1], seed = 31 }) {
+  const [lc, lg] = canvas(6, 4); ['.xxx..', 'xxxxx.', '.xxxxx', '..xx..'].forEach((r, y) => [...r].forEach((c, x) => { if (c === 'x') { lg.fillStyle = y === 1 && x > 0 ? '#fff' : '#c8c0b8'; lg.fillRect(x, y, 1, 1); } }));
+  const leaf = new THREE.InstancedMesh(new THREE.PlaneGeometry(.19, .125), new THREE.MeshStandardMaterial({ map: pixTex(lc), alphaTest: .5, roughness: .9, side: THREE.DoubleSide }), leafN), L = rng(seed), o = new THREE.Object3D(), pal = [0x6a2a1c, 0x7c3a20, 0x522019, 0x8a5230, 0x5c3422].map(c => new THREE.Color(c));
+  for (let i = 0; i < leafN;) { const x = x0 + L() * (x1 - x0), z = z0 + L() * (z1 - z0); if (polyDist(FLOOR, x, z) < .15) continue; o.position.set(x, height(x, z) + .025 + L() * .03, z); o.rotation.set(-Math.PI / 2 + (L() - .5) * .9, (L() - .5) * .7, L() * 6.3); o.scale.setScalar(.55 + L() * .6); o.updateMatrix(); leaf.setMatrixAt(i, o.matrix); leaf.setColorAt(i, pal[L() * pal.length | 0]); i++; }
+  leaf.castShadow = leaf.receiveShadow = true; S.add(leaf);
+}
+// 飄在空中的灰塵：前 near 顆聚在光柱附近（from），lit、lean 是光柱照到的地方和斜度，area 是整張地圖 [左, 寬, 上, 深]
+export function motes(air, { n: N = 320, near: K = 170, seed = 9, from = [3.6, .2], lit = [3.1, 1], lean = [2, -5.2], area = [-13, 23, -5, 10] } = {}) {
+  const R = rng(seed), dp = new Float32Array(N * 3), ds = new Float32Array(N); for (let i = 0; i < N; i++) { const near = i < K; dp.set(near ? [from[0] + (R() - .5) * 3.6, R() * 6, from[1] + (R() - .5) * 3.4] : [area[0] + R() * area[1], R() * 5, area[2] + R() * area[3]], i * 3); ds[i] = R(); }
+  const dg = new THREE.BufferGeometry(); dg.setAttribute('position', new THREE.BufferAttribute(dp, 3)); dg.setAttribute('s', new THREE.BufferAttribute(ds, 1));
+  const dust = new THREE.Points(dg, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { time: { value: 0 }, px: { value: 1 } },
+    vertexShader: `attribute float s; uniform float time, px; varying float a; void main(){ vec3 p = position; p.y = mod(p.y - time*(.05+.07*s), 6.); p.x += sin(time*.3+s*40.)*.35; p.z += cos(time*.23+s*70.)*.3;
+      float d = length((p.xz - vec2(${lit.map(v => v.toFixed(2))}) - vec2(${lean.map(v => v.toFixed(2))})*(p.y/12.))); a = (.05 + .75*(1.-smoothstep(.6,1.9,d))) * (.35+.65*sin(time*(.6+s)+s*50.)*.5+.3) * smoothstep(0.,.5,p.y)*smoothstep(6.,5.,p.y);
+      vec4 v = viewMatrix*vec4(p,1.); gl_Position = projectionMatrix*v; gl_PointSize = max(1., (s>.8?2.:1.)*px); }`,
+    fragmentShader: 'varying float a; void main(){ gl_FragColor = vec4(vec3(.85,.92,1.2)*a, 1.); }' })); dust.frustumCulled = false; air.add(dust); return dust;
+}
 export function buildCave(scene, tx) {
   const S = new THREE.Group(); scene.add(S);
   scene.fog = new THREE.FogExp2(0x0b0812, .021); scene.background = new THREE.Color(0x040306);
-  const wallTex = pixTex(tx.wall, { repeat: true });
-  const wallMat = new THREE.MeshStandardMaterial({ map: wallTex, roughness: .9, vertexColors: true, side: THREE.DoubleSide, bumpMap: wallTex, bumpScale: 1.6 });
-  S.add(groundMesh(tx), walls(wallMat)); const box = chest(); box.scale.setScalar(.78); S.add(box);
+  S.add(groundMesh(tx, { floor: FLOOR, path: PATH, box: [-17, 13, -14, 9], height }), walls(wallMaterial(tx))); const box = chest(...CHEST, height); S.add(box);
 
   // 洞頂裂縫照下來的光：全場的主角，剛好落在寶箱上
   const sun = new THREE.SpotLight(0xd8e4ff, 1500, 40, .19, .55, 1.7); sun.position.set(5.6, 14, -5.4); sun.target.position.set(3.1, 0, 1.0);
@@ -172,25 +212,14 @@ export function buildCave(scene, tx) {
   const back = new THREE.SpotLight(0x8fb4ff, 120, 26, .5, .9, 1.7); back.position.set(4, 9, -14); back.target.position.set(4, 0, -8); S.add(back, back.target); // 北邊通道透進來的冷光
 
   // 騎士留下的火把
-  const torch = new THREE.Group(), pole = new THREE.Mesh(new THREE.CylinderGeometry(.045, .06, 1.5, 6), new THREE.MeshStandardMaterial({ color: 0x4a2f1c, roughness: 1 })); pole.position.y = .75; pole.castShadow = true;
-  const cup = new THREE.Mesh(new THREE.CylinderGeometry(.13, .07, .2, 7), new THREE.MeshStandardMaterial({ color: 0x6b5130, roughness: .5, metalness: .5 })); cup.position.y = 1.5;
-  const fire = flame(); fire.position.y = 1.5; torch.add(pole, cup, fire); torch.position.set(-7.4, height(-7.4, -3.1), -3.1); S.add(torch);
-  const tl = new THREE.PointLight(0xff9a45, 46, 15, 1.75); tl.position.set(-7.4, 2.15, -2.75); tl.castShadow = true; tl.shadow.mapSize.set(512, 512); tl.shadow.bias = -.004; tl.shadow.normalBias = .05; tl.shadow.radius = 3; S.add(tl);
+  const torchTick = torch(S, -7.4, -3.1, height);
 
   // 光柱
-  const shafts = []; const from = new THREE.Vector3(5.1, 12, -4.2), to = new THREE.Vector3(3.1, -.1, 1.0), dir = to.clone().sub(from), len = dir.length();
-  for (let i = 0; i < 3; i++) { const g = new THREE.PlaneGeometry(4.4 - i * .8, len), m = new THREE.Mesh(g, addMat(SHAFT_F, 0xa9c4ff, .15 + i * .05)); m.position.copy(from).add(to).multiplyScalar(.5); m.position.x += (i - 1) * .35; m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize().negate()); m.rotateY(i * .16 - .16); shafts.push(m); S.add(m); }
+  const shafts = shaftBeams(S, [5.1, 12, -4.2], [3.1, -.1, 1.0]);
   // 地上的薄霧
-  const mists = []; for (const [x, y, z, w, h, k, c] of [[-3, .5, -3.4, 22, 3, .05, 0x7a86c8], [4, .8, -8.5, 8, 5, .16, 0x86a8ff], [0, -1.6, 6.8, 30, 4, .20, 0x5a5a9a], [2, .35, 3.6, 16, 2.4, .035, 0x8a90d0]]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), addMat(FOG_F, c, k)); m.position.set(x, y + h * .2, z); m.rotation.x = -.35; mists.push(m); S.add(m); }
+  const mists = mistSheets(S, [[-3, .5, -3.4, 22, 3, .05, 0x7a86c8], [4, .8, -8.5, 8, 5, .16, 0x86a8ff], [0, -1.6, 6.8, 30, 4, .20, 0x5a5a9a], [2, .35, 3.6, 16, 2.4, .035, 0x8a90d0]]);
 
-  // 灰塵：光柱裡最亮
-  const N = 320, R = rng(9), dp = new Float32Array(N * 3), ds = new Float32Array(N); for (let i = 0; i < N; i++) { const near = i < 170; dp.set(near ? [3.6 + (R() - .5) * 3.6, R() * 6, .2 + (R() - .5) * 3.4] : [-13 + R() * 23, R() * 5, -5 + R() * 10], i * 3); ds[i] = R(); }
-  const dg = new THREE.BufferGeometry(); dg.setAttribute('position', new THREE.BufferAttribute(dp, 3)); dg.setAttribute('s', new THREE.BufferAttribute(ds, 1));
-  const dust = new THREE.Points(dg, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { time: { value: 0 }, px: { value: 1 } },
-    vertexShader: `attribute float s; uniform float time, px; varying float a; void main(){ vec3 p = position; p.y = mod(p.y - time*(.05+.07*s), 6.); p.x += sin(time*.3+s*40.)*.35; p.z += cos(time*.23+s*70.)*.3;
-      float d = length((p.xz - vec2(3.1,1.) - vec2(2.,-5.2)*(p.y/12.))); a = (.05 + .75*(1.-smoothstep(.6,1.9,d))) * (.35+.65*sin(time*(.6+s)+s*50.)*.5+.3) * smoothstep(0.,.5,p.y)*smoothstep(6.,5.,p.y);
-      vec4 v = viewMatrix*vec4(p,1.); gl_Position = projectionMatrix*v; gl_PointSize = max(1., (s>.8?2.:1.)*px); }`,
-    fragmentShader: 'varying float a; void main(){ gl_FragColor = vec4(vec3(.85,.92,1.2)*a, 1.); }' })); dust.frustumCulled = false; const air = new THREE.Scene(); air.add(dust);
+  const air = new THREE.Scene(), dust = motes(air);
 
   // 植物和擺設
   const P = tx.props, sway = [];
@@ -201,21 +230,16 @@ export function buildCave(scene, tx) {
   const RK = { tint: 0xc8b08c };
   put('bones', .95, 5.9, 2.9, {}); put('bones', .8, -9.6, -2.4, { flip: true }); put('rock', 1.25, 7.2, 3.2, RK); put('rock', .8, -6.3, 1.9, { ...RK, flip: true }); put('rock', .6, .2, 4.6, RK);
   // 蜘蛛網
-  for (const [x, y, z, w, ry, f] of [[-6.05, 1.75, -3.35, 2.1, .25, 0], [1.75, 3.0, -4.65, 2.3, -.3, 1], [6.55, 2.9, -5.1, 2.4, .35, 0], [9.25, 2.0, 1.4, 2.2, -1.0, 1]]) {
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w), new THREE.MeshStandardMaterial({ map: tx.web, transparent: true, opacity: .8, depthWrite: false, side: THREE.DoubleSide, roughness: 1, emissive: 0x9aa0c8, emissiveMap: tx.web, emissiveIntensity: .12 })); m.position.set(x, y, z); m.rotation.y = ry; if (f) m.scale.x = -1; S.add(m); }
-  // 散在地上、微微翹起來的枯葉
-  const [lc, lg] = canvas(6, 4); ['.xxx..', 'xxxxx.', '.xxxxx', '..xx..'].forEach((r, y) => [...r].forEach((c, x) => { if (c === 'x') { lg.fillStyle = y === 1 && x > 0 ? '#fff' : '#c8c0b8'; lg.fillRect(x, y, 1, 1); } }));
-  const leafN = 620, leaf = new THREE.InstancedMesh(new THREE.PlaneGeometry(.19, .125), new THREE.MeshStandardMaterial({ map: pixTex(lc), alphaTest: .5, roughness: .9, side: THREE.DoubleSide }), leafN), L = rng(31), o = new THREE.Object3D(), pal = [0x6a2a1c, 0x7c3a20, 0x522019, 0x8a5230, 0x5c3422].map(c => new THREE.Color(c));
-  for (let i = 0; i < leafN;) { const x = -14 + L() * 24, z = -12 + L() * 18; if (polyDist(FLOOR, x, z) < .15) continue; o.position.set(x, height(x, z) + .025 + L() * .03, z); o.rotation.set(-Math.PI / 2 + (L() - .5) * .9, (L() - .5) * .7, L() * 6.3); o.scale.setScalar(.55 + L() * .6); o.updateMatrix(); leaf.setMatrixAt(i, o.matrix); leaf.setColorAt(i, pal[L() * pal.length | 0]); i++; }
-  leaf.castShadow = leaf.receiveShadow = true; S.add(leaf);
+  webs(S, tx, [[-6.05, 1.75, -3.35, 2.1, .25, 0], [1.75, 3.0, -4.65, 2.3, -.3, 1], [6.55, 2.9, -5.1, 2.4, .35, 0], [9.25, 2.0, 1.4, 2.2, -1.0, 1]]);
+  leaves(S, 620, { floor: FLOOR, height, box: [-14, 10, -12, 6] });
 
   let shake = 0, lid = 0;
   return {
-    air, chest: box, rattle() { shake = 1; }, open(k) { lid = k; },
+    scene, air, height, walkable, view: { x: [-8.6, 5.2], z: [-7.5, 1.6] }, chest: box, rattle() { shake = 1; }, open(k) { lid = k; },
     update(t, dt, px) {
-      for (const m of [...shafts, ...mists, fire, dust]) m.material.uniforms.time.value = t;
+      for (const m of [...shafts, ...mists, dust]) m.material.uniforms.time.value = t;
       dust.material.uniforms.px.value = px;
-      const f = .86 + .10 * noise(t * 7, 1) + .12 * noise(t * 2.3, 8); tl.intensity = 46 * f; tl.position.x = -7.4 + (noise(t * 5, 3) - .5) * .06; tl.position.y = 2.15 + (noise(t * 6, 5) - .5) * .06;
+      torchTick(t);
       sun.intensity = 1500 * (.94 + .06 * Math.sin(t * .4)); glows.forEach((l, i) => l.intensity = [5.2, 4, 3.6][i] * (.85 + .15 * Math.sin(t * .9 + i * 2)));
       sway.forEach((m, i) => m.rotation.z = Math.sin(t * .8 + i * 1.7) * .02);
       shake = Math.max(0, shake - dt * .9); const j = shake > 0 ? Math.sin(t * 46) * shake : 0; box.rotation.z = j * .035; box.userData.lid.rotation.x = -lid * 1.75 - Math.abs(Math.sin(t * 31)) * shake * .22;

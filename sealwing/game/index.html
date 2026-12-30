@@ -26,8 +26,8 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #dlg .text{font-size:calc(22px*var(--k));line-height:1.55;letter-spacing:.03em;font-weight:500}
 #dlg .text i{font-style:normal;opacity:0}#dlg .text i.s{opacity:1}
 #dlg::before,#dlg::after{content:"";position:absolute;left:var(--t,50%);width:0;height:0;border-style:solid;border-color:transparent}
-#dlg::before{top:100%;margin-left:calc(-12px*var(--k));border-width:calc(26px*var(--k)) calc(13px*var(--k)) 0 calc(9px*var(--k));border-top-color:var(--edge)}
-#dlg::after{top:calc(100% - 1px);margin-left:calc(-9.5px*var(--k));border-width:calc(21px*var(--k)) calc(10.5px*var(--k)) 0 calc(6.5px*var(--k));border-top-color:#eadfc3}
+#dlg::before{top:100%;margin-left:calc(-12px*var(--k));border-width:calc(26px*var(--k) + var(--l,0px)) calc(13px*var(--k)) 0 calc(9px*var(--k));border-top-color:var(--edge)}
+#dlg::after{top:calc(100% - 1px);margin-left:calc(-9.5px*var(--k));border-width:calc(21px*var(--k) + var(--l,0px)) calc(10.5px*var(--k)) 0 calc(6.5px*var(--k));border-top-color:#eadfc3}
 #dlg .next{position:absolute;right:calc(17px*var(--k));bottom:calc(9px*var(--k));width:0;height:0;border:calc(7px*var(--k)) solid transparent;border-top-color:#8a3f1f;border-bottom:0;opacity:0}
 #dlg.end .next{opacity:1;animation:bob .8s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(calc(4px*var(--k)))}}
@@ -96,7 +96,7 @@ html{--k:1}
 <div id="hint"></div>
 <div id="say" role="status"></div>
 <div id="dlg" aria-live="polite"><img class="face" alt=""><div class="name"></div><div class="text"></div><span class="next"></span></div>
-<div id="end"><h1>第一段　完</h1><p>接下來：和騎士團在空地碰頭<br>按 Z 從頭再看一次</p></div>
+<div id="end"><h1>第二段　完</h1><p>接下來：通道盡頭的吊橋<br>按 Z 從頭再看一次</p></div>
 <div id="load"><h1>封翼之詩</h1><h2>SEALWING</h2><div id="go">載入中</div></div>
 <script src="app.js"></script>
 </body>

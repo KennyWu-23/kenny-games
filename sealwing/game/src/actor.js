@@ -29,6 +29,7 @@ vec4 pix(sampler2D t, vec2 uv) { vec2 s = vec2(textureSize(t, 0)), p = uv * s, i
   }
   cell(c, r) { this.tex.offset.set(c / this.cols, 1 - (r + 1) / this.rows); }
   place() { const y = this.ground(this.x, this.z), k = 1 / (1 + this.hop * .5); this.mesh.position.set(this.x, y - .03 + this.hop, this.z + this.fwd); this.shadow.position.set(this.x, y + .035, this.z + .02); this.shadow.scale.setScalar(k); }
+  enter(map) { map.scene.add(this.mesh, this.shadow); this.ground = map.height; }                 // 換到另一張地圖
   show(on) { this.mesh.visible = this.shadow.visible = on; }
 }
 export class Actor extends Sprite {

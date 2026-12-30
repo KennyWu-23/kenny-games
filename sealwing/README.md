@@ -2,11 +2,11 @@
 
 改編自童年回憶《封印物語》（Seal，2000）的 HD-2D 網頁 RPG，自己玩的作品。主線照原作，台詞、圖和音樂都重新做。
 
-目前進度：**序章第一段「寶箱相遇」**＋**集氣條戰鬥**（箱子裡的大巴宜，還有往左邊通道路上的兩群小巴宜）。
+目前進度：**序章第一段「寶箱相遇」**、**第二段「空地會合」**（騎士團和阿路思第一次出場）＋**集氣條戰鬥**（箱子裡的大巴宜，還有通道上走動的小巴宜）。
 
 ## 怎麼玩
 
-點兩下 `game/index.html`，不用架伺服器。只想看角色、動作、台詞、音樂，開 `docs/game_guide.html`（設定集）就好。標題畫面按任意鍵開始，音樂也是這時候才會響（瀏覽器的規定）。
+點兩下 `game/index.html`，不用架伺服器。只想看角色、動作、台詞、音樂，開 `docs/game_guide.html`（設定集）就好。標題畫面按任意鍵開始，音樂也是這時候才會響（瀏覽器的規定）。網址後面加 `#2` 可以直接從第二段開始。
 
 | 按鍵 | 作用 |
 |---|---|
@@ -30,11 +30,13 @@ bash tools/shot.sh '[{"wait":1500},{"shot":"a"}]'   # 用真的 Chrome 截圖、
 
 - 角色圖集：`tools/art/actors.py`（三面底圖 → 站姿、24 格走路、24 格跑步，四個方向；一格 96×152）。動作是照原作實機影片逐格量的關鍵格，寫在 `KEYS`（八個關鍵格，中間用曲線補；踩地的腳由 `Gait` 固定在地面上；正面、背面用有前後深度的骨架擺，腳收到中線、手肘貼身；底圖的手偏長，每個人的 `armk` 是手臂縮短成幾倍）（每格的大腿、膝蓋、腳掌、手臂、手肘角度），四個方向和每個人共用；一輪前進多少在 `game/src/data.js` 的 `GAIT`、速度在 `RUN`／`STROLL`
 - 角色底圖和站姿：在 `ai-draw/sw/st/`，用本機繪圖模型畫。`tools/art/pose.py` 用部位擺出姿勢草稿（多倫抱胸、派蒂亞叉腰……），`pose_job.py` 圖生圖畫自然，挑好的存成 `名字S.png`，再跑 `actors.py`
+- 新角色：`tools/art/rough.py` 把已經通過的垂手底圖塗成新的頭髮、盔甲、披風當草稿，這樣比例和站位才會一樣；`pose_job.py` 畫細，再到 `actors.py` 的 `PEOPLE` 寫座標表。披風用 `cape`（正面）、`over`＋`flow`（側面，跑起來往後飄）
 - 戰鬥小人：`tools/art/battle.py`（用走路圖的部位擺出揮刀、防禦、倒下等 28 格）
 - 戰鬥本體 `game/src/battle.js`、數值（人物、敵人、特技、道具）`data.js`、戰場 `arena.js`
 - 設定集 `docs/game_guide.html`：外殼在 html，內容由 `game/src/guide.js` 產生，圖、數值、台詞、音效都直接讀遊戲的檔案，`npm run build` 會一起更新。新角色加在 `guide.js` 的 `MEN`；改完跑 `bash tools/guide.sh` 檢查
 - 對話頭像和表情：`tools/art/faces.py`（底圖＋只換臉的表情差分）
-- 劇本：`game/src/scene1.js`（一行一步，`say` 說話、`walk` 走路、`look` 移鏡頭）；演出工具在 `director.js`、對話泡泡在 `dialog.js`
+- 地圖：`game/src/cave.js` 是寶箱那間，也放各張地圖共用的零件（地面、樹幹牆、火把、光柱、箱子……）；`hall.js` 是空地。每張地圖回傳自己的場景、地面高低 `height`、能不能走 `walkable`、鏡頭範圍 `view`，劇本裡用 `g.enter(地圖)` 切換；走到哪裡算離開由 `g.play(…, { leave })` 決定
+- 劇本：`game/src/scene1.js`、`scene2.js`（一行一步，`say` 說話、`walk` 走路、`look` 移鏡頭）；演出工具在 `director.js`、對話泡泡在 `dialog.js`
 - 貼圖和擺設：`tools/art/props.py`
 - 音樂：`tools/music/cave.py` 洞穴、`battle.py` 戰鬥和勝利（MIDI → FluidSynth → 無縫循環）
 - 劇情骨架 `docs/story.md`、戰鬥規則 `docs/battle.md`

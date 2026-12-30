@@ -4,7 +4,8 @@ export const lerp = (a, b, t) => a + (b - a) * t;
 export const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 export const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 // 平滑雜訊（0～1）
-const hash = (x, y) => { let n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return n - Math.floor(n); };
+const TAB = new Float64Array(1 << 18).fill(-1), raw = (x, y) => { const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return n - Math.floor(n); };      // 常用的格子點算過就記起來，畫地面時快很多
+const hash = (x, y) => { if (x < -256 || x > 255 || y < -256 || y > 255) return raw(x, y); const k = (x + 256) * 512 + y + 256, v = TAB[k]; return v >= 0 ? v : TAB[k] = raw(x, y); };
 export function noise(x, y) {
   const i = Math.floor(x), j = Math.floor(y), f = x - i, g = y - j, u = f * f * (3 - 2 * f), v = g * g * (3 - 2 * g);
   return lerp(lerp(hash(i, j), hash(i + 1, j), u), lerp(hash(i, j + 1), hash(i + 1, j + 1), u), v);
@@ -17,18 +18,18 @@ export function polyDist(poly, x, y) {
     const [ax, ay] = poly[i], [bx, by] = poly[j];
     if ((ay > y) !== (by > y) && x < (bx - ax) * (y - ay) / (by - ay) + ax) ins = !ins;
     const vx = bx - ax, vy = by - ay, t = clamp(((x - ax) * vx + (y - ay) * vy) / (vx * vx + vy * vy), 0, 1);
-    d = Math.min(d, Math.hypot(x - ax - vx * t, y - ay - vy * t));
+    const px = x - ax - vx * t, py = y - ay - vy * t, q = px * px + py * py; if (q < d) d = q;
   }
-  return ins ? d : -d;
+  d = Math.sqrt(d); return ins ? d : -d;
 }
 export function lineDist(line, x, y) {
   let d = 1e9;
   for (let i = 1; i < line.length; i++) {
     const [ax, ay] = line[i - 1], [bx, by] = line[i], vx = bx - ax, vy = by - ay;
     const t = clamp(((x - ax) * vx + (y - ay) * vy) / (vx * vx + vy * vy), 0, 1);
-    d = Math.min(d, Math.hypot(x - ax - vx * t, y - ay - vy * t));
+    const px = x - ax - vx * t, py = y - ay - vy * t, q = px * px + py * py; if (q < d) d = q;
   }
-  return d;
+  return Math.sqrt(d);
 }
 export const loadImage = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
 // 像素風貼圖：放大不糊；縮小用 mipmap，免得遠處閃爍
