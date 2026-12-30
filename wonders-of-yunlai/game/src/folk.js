@@ -109,7 +109,7 @@
     { ids: ['fatkid', 'polegirl'], sets: () => [[[1, '站住！你是妖怪！'], [0, '為什麼每次都是我！']], [[0, '換你當妖怪啦！'], [1, '不要，我是大英雄！']], [[1, '看我的旋轉大竹竿！'], [0, '哇啊啊啊——！']]] }
   ];
   const near = (a, b, x, y) => Math.abs(a.x - b.x) < x && Math.abs(a.y - b.y) < (y == null ? x : y);
-  const talk = (e, s, t) => { e.say = s; e.sayT = t || 1.3 + s.length * 0.11; };
+  const talk = (e, s, t) => { e.say = s; e.sayT = t || 1.3 + s.length * (G.lang === 'en' ? 0.055 : 0.11); };
   // 往 (x, y) 走一步；碰到主角、碰到東西就停。回傳 'go'、'hero'（主角擋著）、'wall'、'there'
   function stepTo(e, x, y, v, dt) {
     const dx = x - e.x, dy = y - e.y, d = Math.hypot(dx, dy), p = S().p; if (d < 1) return 'there'; const n = Math.min(d, v * dt), nx = e.x + dx / d * n, ny = e.y + dy / d * n, want = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 3 : 2) : dy > 0 ? 0 : 1;
@@ -223,11 +223,12 @@
   }
   // 太長的話分成兩行：先找靠近中間的標點，標點不放在行首
   function halve(s) {
+    if (G.lang === 'en') { if (G.tw(s) <= 11) return [s]; const W = s.split(' '); let b = [s]; W.forEach((_, i) => { if (!i) return; const q = [W.slice(0, i).join(' '), W.slice(i).join(' ')], m = Math.max(...q.map(G.tw)); if (b.length < 2 || m < Math.max(...b.map(G.tw))) b = q; }); return b; } // 英文：在空格斷成一樣長的兩行
     if (s.length <= 11) return [s]; const m = s.length / 2; let k = 0; for (let i = 1; i < s.length; i++) if ('，。！？、…～'.includes(s[i - 1]) && !'，。！？、…～'.includes(s[i]) && Math.abs(i - m) < Math.abs(k - m)) k = i;
     if (Math.abs(k - m) > 3) { k = Math.ceil(m); while (k < s.length - 1 && '，。！？、…～'.includes(s[k])) k++; } return [s.slice(0, k), s.slice(k)];
   }
   function bubble(b, U, x, y, s) {
-    const L = halve(s), z = 7.5, w = Math.max(...L.map(q => [...q].reduce((n, c) => n + (c.charCodeAt(0) < 256 ? 0.6 : 1), 0))) * z + 9, h = L.length * 10 + 5, x0 = Math.max(4, Math.min(316 - w, x - w / 2)), y0 = y - h - 4; if (y0 < 25) return;
+    const L = halve(s), z = 7.5, w = Math.max(...L.map(q => G.lang === 'en' ? G.tw(q) : [...q].reduce((n, c) => n + (c.charCodeAt(0) < 256 ? 0.6 : 1), 0))) * z + 9, h = L.length * 10 + 5, x0 = Math.max(4, Math.min(316 - w, x - w / 2)), y0 = y - h - 4; if (y0 < 25) return;
     const box = (g, c) => { b.fillStyle = c; b.beginPath(); b.roundRect(x0 - g, y0 - g, w + g * 2, h + g * 2, 4); b.fill(); const u = Math.max(x0 + 6, Math.min(x0 + w - 6, x)); b.beginPath(); b.moveTo(u - 3 - g, y0 + h - 0.5); b.lineTo(u + 3 + g, y0 + h - 0.5); b.lineTo(u, y0 + h + 4 + g * 1.4); b.fill(); };
     box(0.9, '#3a2440'); box(0, '#fffaf0'); L.forEach((q, i) => U.text(q, x0 + w / 2, y0 + 3 + i * 10, { size: z, align: 'center', color: '#3a2440', outline: false }));
   }

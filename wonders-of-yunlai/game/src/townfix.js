@@ -55,7 +55,7 @@
     for (let x = 0; x < 232; x++) { const u = x / 231 * 2 - 1, up = Math.pow(Math.abs(u), 3) * 15, y0 = 26 - up * 0.9, H = 34 - Math.abs(u) * 3, f = x % 9; for (let y = 0; y < H; y++) Q.set(14 + x, y0 + y, pick(TILE, 0.72 - y / H * 0.3 - u * 0.1 + (f < 2 ? -0.24 : f < 5 ? 0.1 : 0) + (y > H - 5 ? 0.18 : 0) - (y % 11 < 1 ? 0.16 : 0))); }
     for (let x = 0; x < 200; x++) { const u = x / 199 * 2 - 1, y0 = 23 - Math.pow(Math.abs(u), 4) * 12; for (let y = 0; y < 6; y++) Q.set(30 + x, y0 + y, pick(TILE, 0.86 - y * 0.12)); } ball(Q, 130, 17, 6, 7, GOLD, 0.74);
     for (const x of [82, 178]) redLantern(Q, x, 124);
-    const c = Q.edge().cv(), g = c.getContext('2d'); g.font = '900 20px "DFKai-SB","Noto Serif TC",serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#ffe08a'; g.fillText('雲來鎮', 130, 88); return c;
+    const c = Q.edge().cv(), g = c.getContext('2d'); G.signText(g, '雲來鎮', 130, 88, 20, '#ffe08a', 60); return c;
   }
   Object.assign(G.townDecor, { bed1: [() => flowerBed(1), false, -1, -27, [12, 21, 11, 3]], bed2: [() => flowerBed(2), false, -1, -27, [12, 21, 11, 3]], bed3: [() => flowerBed(4), false, -1, -27, [12, 21, 11, 3]],
     lotus1: [() => lotus(1), false, -13, -30, null, 1], lotus2: [() => lotus(5), false, -13, -30, null, 1], lanternLine: [lanternLine, false, -3, -57, null], arch: [arch, false, -14, -93, null] });
