@@ -867,23 +867,27 @@
     const f = st.flags, all = MISSED.filter(q => f[q[0]] && !f[q[1]]), k = all.length > 2 ? (st.missI || 0) % all.length : 0;
     return [all.concat(all).slice(k, k + Math.min(2, all.length)), k];
   }
-  function tudiAfter() { // 破關以後：補滿元氣，順便問漏掉的東西
-    const [miss, k] = tudiMiss(); if (!miss.length) return say(['天上亮堂堂的，老夫每天都要多看幾眼。', '元氣已經替你補滿了。路上小心啊！'], healAll);
-    ask(['天上亮堂堂的，老夫每天都要多看幾眼。有什麼想知道的嗎？'], i => { healAll(); if (i) { st.missI = k + 2; say(['老夫想想……', ...miss.map(q => q[2])]); } else say(['元氣已經替你補滿了。路上小心啊！']); }, ['補滿元氣就好', '我漏掉了什麼？']);
+  // 土地公只在這些時候補滿元氣：第一次見面、每打倒一隻魔王後第一次回去找他（慶功）；平常要補滿就去客棧
+  function tudiFresh() { const f = st.flags, n = BOSSES.filter(([b]) => f[b]).length, y = n > (f.tudiHeal || 0); if (y) f.tudiHeal = n; return y; }
+  const TUDI_BYE = '路上小心啊！累了，就去客棧歇一晚。';
+  function tudiAfter() { // 破關以後：順便問漏掉的東西
+    const [miss, k] = tudiMiss(); if (!miss.length) return say(['天上亮堂堂的，老夫每天都要多看幾眼。', TUDI_BYE]);
+    ask(['天上亮堂堂的，老夫每天都要多看幾眼。有什麼想知道的嗎？'], i => { if (i) { st.missI = k + 2; say(['老夫想想……', ...miss.map(q => q[2])]); } else say([TUDI_BYE]); }, ['沒事，打個招呼', '我漏掉了什麼？']);
   }
   function tudiGuide() {
-    const f = st.flags, g = GUIDE.find(q => !f[q[0]]); if (!g) return;
-    if (f.tudiSaid !== g[0]) { f.tudiSaid = g[0]; const pearl = g[0] === 'boss_cloudpalace' && shardCount() >= 9 ? ['九片碎片都回來了！你看，鎮雲珠又合成一顆了。', '珠子的光直直照向天上——黑雲的源頭就在那裡！'] : []; return say([...pearl, ...g[1], '元氣已經替你補滿了。要是找不到路，再回來問老夫。'], healAll); }
-    const [miss, k] = tudiMiss(), opt = [['補滿元氣就好', null], ['路怎麼走？', g[3]]]; if (g[4]) opt.push(['那裡有什麼妖怪？', g[4]]); if (miss.length) opt.push(['我漏掉了什麼？', ['老夫想想……', ...miss.map(q => q[2])]]);
-    ask([g[2] + '有什麼想知道的嗎？'], i => { healAll(); if (opt[i][0] === '我漏掉了什麼？') st.missI = k + 2; if (opt[i][1]) say(opt[i][1]); else say(['元氣已經替你補滿了。路上小心啊！']); }, opt.map(q => q[0]));
+    const f = st.flags, g = GUIDE.find(q => !f[q[0]]); if (!g) return; const fresh = tudiFresh();
+    if (f.tudiSaid !== g[0]) { f.tudiSaid = g[0]; const pearl = g[0] === 'boss_cloudpalace' && shardCount() >= 9 ? ['九片碎片都回來了！你看，鎮雲珠又合成一顆了。', '珠子的光直直照向天上——黑雲的源頭就在那裡！'] : []; return say([...pearl, ...g[1], fresh ? '這一趟辛苦了，元氣已經替你補滿了。要是找不到路，再回來問老夫。' : '要是找不到路，再回來問老夫。'], fresh ? healAll : null); }
+    const [miss, k] = tudiMiss(), opt = [['沒事，打個招呼', null], ['路怎麼走？', g[3]]]; if (g[4]) opt.push(['那裡有什麼妖怪？', g[4]]); if (miss.length) opt.push(['我漏掉了什麼？', ['老夫想想……', ...miss.map(q => q[2])]]);
+    if (fresh) healAll(); // 沒照順序打的時候，下一站還是同一個，一樣要慶功
+    ask([...(fresh ? ['這一趟辛苦了，元氣已經替你補滿了。'] : []), g[2] + '有什麼想知道的嗎？'], i => { if (opt[i][0] === '我漏掉了什麼？') st.missI = k + 2; if (opt[i][1]) say(opt[i][1]); else say([TUDI_BYE]); }, opt.map(q => q[0]));
   }
   const TALK = {
     tudi() {
       const f = st.flags, stage = BOSSES.filter(([b]) => f[b]).length;
       if (stage > (f.tudiGift || 0) && st.p.gourds.includes('e')) st.talkThen = () => tudiGift(stage); // 每打倒一隻魔王，有空瓶就送一瓶仙泉（講完話之後才問）
-      if (!f.met) { f.met = true; say([byHero('你來得正好！老夫是此地的土地公。瞧你頭上這只金箍，想必身手不凡。你也看見天上那團黑雲了吧？', '你來得正好！老夫是此地的土地公。姑娘一身龍氣，想必不是凡人。你也看見天上那團黑雲了吧？'), '大半年前，供在廣場上、保佑雲來鎮的寶物「鎮雲珠」，被黑雲裡的妖魔奪走，碎成了九片。', '碎片落到各地，被當地的妖怪撿了去，牠們一個個變得兇暴起來。打倒那些妖怪，碎片就會自己飛回廣場的供台上。', byHero('＠嘿，原來是一群撿了碎片就逞威風的小妖。老爺爺放心，九片我全拿回來！', '＠我明白了。土地公公，九片碎片，我會一片一片找回來。'), '南邊赤沙河有水妖作亂，通往河岸的路已經被石獅封住了。', '要讓石獅讓路，得出示我的令牌——可惜令牌被遊魂偷走，藏進了東邊迷霧竹林底下的地窖深處。', '地窖的入口，聽說被竹林裡茂密的草叢蓋住了。來，老夫先替你補滿元氣！要是找不到路，再回來問老夫。'], healAll); f.tudiSaid = 'token'; }
+      if (!f.met) { f.met = true; tudiFresh(); say([byHero('你來得正好！老夫是此地的土地公。瞧你頭上這只金箍，想必身手不凡。你也看見天上那團黑雲了吧？', '你來得正好！老夫是此地的土地公。姑娘一身龍氣，想必不是凡人。你也看見天上那團黑雲了吧？'), '大半年前，供在廣場上、保佑雲來鎮的寶物「鎮雲珠」，被黑雲裡的妖魔奪走，碎成了九片。', '碎片落到各地，被當地的妖怪撿了去，牠們一個個變得兇暴起來。打倒那些妖怪，碎片就會自己飛回廣場的供台上。', byHero('＠嘿，原來是一群撿了碎片就逞威風的小妖。老爺爺放心，九片我全拿回來！', '＠我明白了。土地公公，九片碎片，我會一片一片找回來。'), '南邊赤沙河有水妖作亂，通往河岸的路已經被石獅封住了。', '要讓石獅讓路，得出示我的令牌——可惜令牌被遊魂偷走，藏進了東邊迷霧竹林底下的地窖深處。', '地窖的入口，聽說被竹林裡茂密的草叢蓋住了。來，老夫先替你補滿元氣！要是找不到路，再回來問老夫。'], healAll); f.tudiSaid = 'token'; }
       else if (f.boss_cloudpalace && f.tudiEnd) tudiAfter();
-      else if (f.boss_cloudpalace) { f.tudiEnd = true; say(['你打倒了幻天魔君！天上的黑雲散開了，鎮雲珠又在廣場上發光，雲來鎮總算恢復太平了。', '老夫代雲來鎮的百姓謝謝你。有空常回來走走啊！', byHero('＠嘿嘿，小事一樁！以後再有妖怪作亂，叫我一聲就行！', '＠能幫上大家的忙，我就安心了。土地公公，您也要保重。'), '元氣已經替你補滿了。'], healAll); }
+      else if (f.boss_cloudpalace) { f.tudiEnd = true; tudiFresh(); say(['你打倒了幻天魔君！天上的黑雲散開了，鎮雲珠又在廣場上發光，雲來鎮總算恢復太平了。', '老夫代雲來鎮的百姓謝謝你。有空常回來走走啊！', byHero('＠嘿嘿，小事一樁！以後再有妖怪作亂，叫我一聲就行！', '＠能幫上大家的忙，我就安心了。土地公公，您也要保重。'), '元氣已經替你補滿了。'], healAll); }
       else tudiGuide();
     },
     merchant() {
@@ -1515,7 +1519,7 @@
       const D = DIRS[p.dir]; st.ents.push({ type: 'bomb', x: p.x + D[0] * 7, y: p.y + D[1] * 5 + 1, t: 0, fuse: 2.8, flash: 0 }); snd('put');
     } },
     pole: { name: '伸縮棍', icon: 'itemPole', mp: 0, desc: '按 {magic} 往前伸長。打得到遠處的妖怪和隔著水的機關，還能把東西勾回來。', use(p) { if (p.pole) return; p.pole = { dir: p.dir, len: 0, out: true, grab: null }; stopCharge(p); snd('pole'); } },
-    water: { name: '水龍珠', icon: 'itemWater', mp: 25, desc: '按 {magic} 射出水彈。澆得熄火、沖得動水車；熔岩淋到水，會暫時變成石頭。', use(p) { const D = DIRS[p.dir]; st.ents.push({ type: 'shot', kind: 'bolt', friendly: true, x: p.x + D[0] * 8, y: p.y - 7 + D[1] * 8, vx: D[0] * 170, vy: D[1] * 170, life: 1.2 }); snd('shotWater'); } },
+    water: { name: '水龍珠', icon: 'itemWater', mp: 20, desc: '按 {magic} 射出水彈。澆得熄火、沖得動水車；熔岩淋到水，會暫時變成石頭。', use(p) { const D = DIRS[p.dir]; st.ents.push({ type: 'shot', kind: 'bolt', friendly: true, x: p.x + D[0] * 8, y: p.y - 7 + D[1] * 8, vx: D[0] * 170, vy: D[1] * 170, life: 1.2 }); snd('shotWater'); } },
     fire: { name: '火葫蘆', icon: 'itemFire', mp: 20, desc: '按 {magic} 噴出火球。燒得掉木柵、草叢和巨大毒菇，也燒得傷妖怪。', use(p) { const D = DIRS[p.dir]; st.ents.push({ type: 'shot', kind: 'flame', friendly: true, burn: true, dmg: 2, x: p.x + D[0] * 8, y: p.y - 7 + D[1] * 8, vx: D[0] * 150, vy: D[1] * 150, life: 0.9, t: 0 }); snd('shotFire'); } },
     cloud: { name: '飛雲履', icon: 'itemCloud', mp: 0, desc: '按 {magic} 往前躍過大約 3 格。越得過熔岩和水面，越不過牆。', use(p) { leap(p); } },
     ice: { name: '寒冰珠', icon: 'itemIce', mp: 15, desc: '按 {magic} 射出寒氣。水面會結冰，走上去會滑；妖怪會凍住，火系的特別怕。', use(p) { const D = DIRS[p.dir]; st.ents.push({ type: 'shot', kind: 'iceShot', friendly: true, freeze: true, dmg: 1, x: p.x + D[0] * 8, y: p.y - 7 + D[1] * 8, vx: D[0] * 160, vy: D[1] * 160, life: 0.85, t: 0 }); snd('shotIce'); } },

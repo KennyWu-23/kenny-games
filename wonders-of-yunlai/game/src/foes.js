@@ -246,7 +246,7 @@
     if (!e.mine && !p.leap && !p.dash && len(p.x - e.x, (p.y - e.y) * 1.2) < e.r + 4) { K.hurt(e.r > 8 ? 2 : 1, e.x, e.y); splat(e); return; }
     if (!s) return;
     const q = s.v * dt; s.t += dt; e.spin += dt * 16; e.r = Math.min(13, e.r + dt * 1.5); if (Math.random() < dt * 14) K.fx(e.x - s.x * e.r, e.y - 2, 'puff', 0.3);
-    for (const o of others(e, e.r + 8, o => o.type !== 'snowroll' && !s.hits.includes(o))) { s.hits.push(o); K.damage(o, 3, e.x - s.x * 12, e.y - s.y * 12, 'snow'); S().quake = Math.max(S().quake || 0, 0.12); }
+    if (e.mine) for (const o of others(e, e.r + 8, o => o.type !== 'snowroll' && !s.hits.includes(o))) { s.hits.push(o); K.damage(o, 3, e.x - s.x * 12, e.y - s.y * 12, 'snow'); S().quake = Math.max(S().quake || 0, 0.12); } // 打回去的才輾妖怪；牠自己放的不算（牠就貼在球後面，會輾到自己）
     if (!K.moveB(e, s.x * q, s.y * q) || s.t > 2.6) { if (s.t <= 2.6) { K.snd('thud', 1.1); S().quake = Math.max(S().quake || 0, 0.1); } splat(e); }
   }
   function rollHit(e, x, y, src) {

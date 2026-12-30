@@ -615,8 +615,8 @@
       [['camelWall', 1, 1], ['bed', 1, 4], ['bed', 4, 4], ['bed', 13, 4], ['bed', 16, 4], ['diningTable', 3, 7], ['diningTable', 14, 7], ['plant', 18, 9]],
       [{ type: 'npc', id: 'innhost', spr: 'innhost', x: 9.5, y: 5.4 }, { type: 'npc', id: 'inngirl', spr: 'caravan2', x: 6.4, y: 8, when: done('lampPoplar') }, { type: 'npc', id: 'innelder', spr: 'caravan3', x: 13, y: 8, when: done('lampPoplar') },
        { type: 'pot', x: 1, y: 9 }, { type: 'sign', x: 9, y: 3, text: f => ['（牆上貼著一張路線圖，畫滿了線）', '「胡楊驛 → 雲來鎮，三天。」'].concat(f.s_lampPoplar === 2 ? ['「雲來鎮 → 蘆灣村，半天。」', '紅叉的旁邊，又重新畫上了新的線。'] : ['「雲來鎮 → 蘆灣村，半天。」每一條線都被人用紅筆打了叉。']) }]),
-    pp_tea: room('茶館', 'poplar', 27, 10, m => m.rect(8, 4, 4, 1, ')').rect(1, 4, 4, 1, '+').rect(15, 4, 4, 1, '+').rect(2, 7, 3, 1, '+').rect(15, 7, 3, 1, '+').put(1, 9, '+').put(18, 9, '+'),
-      [['teaWall', 1, 1], ['teaCounter', 8, 4], ['storyMat', 8, 6], ['jarShelf', 1, 4], ['jarShelf', 3, 4], ['wineJars', 15, 4], ['wineJars', 17, 4], ['diningTable', 2, 7], ['diningTable', 15, 7], ['plant', 1, 9], ['plant', 18, 9]],
+    pp_tea: room('茶館', 'poplar', 27, 10, m => m.rect(8, 4, 4, 1, ')').rect(1, 4, 4, 1, '+').rect(16, 4, 3, 1, '+').rect(2, 7, 3, 1, '+').rect(15, 7, 3, 1, '+').put(1, 9, '+').put(18, 9, '+'),
+      [['teaWall', 1, 1], ['teaCounter', 8, 4], ['storyMat', 8, 6], ['jarShelf', 1, 4], ['jarShelf', 3, 4], ['wineJars', 16, 4], ['diningTable', 2, 7], ['diningTable', 15, 7], ['plant', 1, 9], ['plant', 18, 9]],
       [{ type: 'npc', id: 'teller', spr: 'teller', x: 9, y: 3 }, // 商隊回來以後，聽眾一個一個變多
         { type: 'npc', id: 'teaman', spr: 'caravan1', x: 6, y: 7.2, when: done('lampPoplar') }, { type: 'npc', id: 'teaelder', spr: 'caravan3', x: 13, y: 7.2, when: f => f.s_lampPoplar === 2 && f.mb15 }, { type: 'npc', id: 'teagirl', spr: 'caravan2', x: 12.6, y: 9, when: f => f.s_lampPoplar === 2 && f.mb30 }]),
     pp_home: room('民家', 'poplar', 13, 7, m => m.rect(1, 4, 3, 1, '+').rect(5, 4, 2, 1, '+').rect(15, 4, 4, 1, '+').rect(8, 7, 3, 1, '+').put(18, 9, '+'),
@@ -656,10 +656,10 @@
       ]
     },
     bw_forge: room('打鐵鋪', 'bellwork', 7, 9, m => m.rect(8, 4, 4, 1, ')').rect(2, 4, 3, 1, '+').put(6, 6, '+').rect(15, 4, 2, 1, '+').put(18, 4, '+').rect(14, 7, 2, 1, '+'),
-      [['forgeWall', 1, 1], ['forgeCounter', 8, 4], ['furnace', 2, 4], ['anvil', 6, 6], ['oreCart', 15, 4], ['gearPile', 18, 4], ['lumber', 14, 7]],
+      [['forgeWall', 1, 1], ['forgeCounter', 8, 4], ['furnace', 2, 4], ['anvil', 6, 6], ['oreCart', 15, 4], ['gearPile', 17.7, 4], ['lumber', 14, 7]],
       [{ type: 'npc', id: 'smith', spr: 'smith', x: 9, y: 3 }, { type: 'pot', x: 18, y: 9 }]),
     bw_shop: room('機關鋪', 'bellwork', 25, 9, m => m.rect(7, 4, 6, 1, ')').rect(1, 4, 3, 1, '+').put(16, 4, '+').put(18, 4, '+').put(2, 7, '+').rect(14, 7, 3, 1, '+'),
-      [['gearWall', 1, 1], ['gearCounter', 7, 4], ['workbench', 1, 4], ['gearPile', 16, 4], ['gearPile', 18, 4], ['gearPile', 2, 7], ['workbench', 14, 7]],
+      [['gearWall', 1, 1], ['gearCounter', 7, 4], ['workbench', 1, 4], ['gearPile', 15.7, 4], ['gearPile', 17.7, 4], ['gearPile', 2, 7], ['workbench', 14, 7]],
       [{ type: 'npc', id: 'gearmaid', spr: 'gearmaid', x: 9, y: 3 }]),
     bw_home: room('阿齒家', 'bellwork', 9, 28, m => m.rect(1, 4, 3, 1, '+').rect(15, 4, 4, 1, '+').rect(8, 7, 3, 1, '+').put(5, 4, '+').put(18, 9, '+'),
       [['bellWall', 1, 1], ['bed', 1, 4], ['gearPile', 5, 4], ['jarShelf', 15, 4], ['sacks', 17, 4], ['diningTable', 8, 7], ['plant', 18, 9]],

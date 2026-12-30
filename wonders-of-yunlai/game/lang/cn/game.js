@@ -867,23 +867,27 @@
     const f = st.flags, all = MISSED.filter(q => f[q[0]] && !f[q[1]]), k = all.length > 2 ? (st.missI || 0) % all.length : 0;
     return [all.concat(all).slice(k, k + Math.min(2, all.length)), k];
   }
+
+  function tudiFresh() { const f = st.flags, n = BOSSES.filter(([b]) => f[b]).length, y = n > (f.tudiHeal || 0); if (y) f.tudiHeal = n; return y; }
+  const TUDI_BYE = '路上小心啊！累了，就去客栈歇一晚。';
   function tudiAfter() {
-    const [miss, k] = tudiMiss(); if (!miss.length) return say(['天上亮堂堂的，老夫每天都要多看几眼。', '元气已经替你补满了。路上小心啊！'], healAll);
-    ask(['天上亮堂堂的，老夫每天都要多看几眼。有什么想知道的吗？'], i => { healAll(); if (i) { st.missI = k + 2; say(['老夫想想……', ...miss.map(q => q[2])]); } else say(['元气已经替你补满了。路上小心啊！']); }, ['补满元气就好', '我漏掉了什么？']);
+    const [miss, k] = tudiMiss(); if (!miss.length) return say(['天上亮堂堂的，老夫每天都要多看几眼。', TUDI_BYE]);
+    ask(['天上亮堂堂的，老夫每天都要多看几眼。有什么想知道的吗？'], i => { if (i) { st.missI = k + 2; say(['老夫想想……', ...miss.map(q => q[2])]); } else say([TUDI_BYE]); }, ['没事，打个招呼', '我漏掉了什么？']);
   }
   function tudiGuide() {
-    const f = st.flags, g = GUIDE.find(q => !f[q[0]]); if (!g) return;
-    if (f.tudiSaid !== g[0]) { f.tudiSaid = g[0]; const pearl = g[0] === 'boss_cloudpalace' && shardCount() >= 9 ? ['九片碎片都回来了！你看，镇云珠又合成一颗了。', '珠子的光直直照向天上——黑云的源头就在那里！'] : []; return say([...pearl, ...g[1], '元气已经替你补满了。要是找不到路，再回来问老夫。'], healAll); }
-    const [miss, k] = tudiMiss(), opt = [['补满元气就好', null], ['路怎么走？', g[3]]]; if (g[4]) opt.push(['那里有什么妖怪？', g[4]]); if (miss.length) opt.push(['我漏掉了什么？', ['老夫想想……', ...miss.map(q => q[2])]]);
-    ask([g[2] + '有什么想知道的吗？'], i => { healAll(); if (opt[i][0] === '我漏掉了什么？') st.missI = k + 2; if (opt[i][1]) say(opt[i][1]); else say(['元气已经替你补满了。路上小心啊！']); }, opt.map(q => q[0]));
+    const f = st.flags, g = GUIDE.find(q => !f[q[0]]); if (!g) return; const fresh = tudiFresh();
+    if (f.tudiSaid !== g[0]) { f.tudiSaid = g[0]; const pearl = g[0] === 'boss_cloudpalace' && shardCount() >= 9 ? ['九片碎片都回来了！你看，镇云珠又合成一颗了。', '珠子的光直直照向天上——黑云的源头就在那里！'] : []; return say([...pearl, ...g[1], fresh ? '这一趟辛苦了，元气已经替你补满了。要是找不到路，再回来问老夫。' : '要是找不到路，再回来问老夫。'], fresh ? healAll : null); }
+    const [miss, k] = tudiMiss(), opt = [['没事，打个招呼', null], ['路怎么走？', g[3]]]; if (g[4]) opt.push(['那里有什么妖怪？', g[4]]); if (miss.length) opt.push(['我漏掉了什么？', ['老夫想想……', ...miss.map(q => q[2])]]);
+    if (fresh) healAll();
+    ask([...(fresh ? ['这一趟辛苦了，元气已经替你补满了。'] : []), g[2] + '有什么想知道的吗？'], i => { if (opt[i][0] === '我漏掉了什么？') st.missI = k + 2; if (opt[i][1]) say(opt[i][1]); else say([TUDI_BYE]); }, opt.map(q => q[0]));
   }
   const TALK = {
     tudi() {
       const f = st.flags, stage = BOSSES.filter(([b]) => f[b]).length;
       if (stage > (f.tudiGift || 0) && st.p.gourds.includes('e')) st.talkThen = () => tudiGift(stage);
-      if (!f.met) { f.met = true; say([byHero('你来得正好！老夫是此地的土地公。瞧你头上这只金箍，想必身手不凡。你也看见天上那团黑云了吧？', '你来得正好！老夫是此地的土地公。姑娘一身龙气，想必不是凡人。你也看见天上那团黑云了吧？'), '大半年前，供在广场上、保佑云来镇的宝物“镇云珠”，被黑云里的妖魔夺走，碎成了九片。', '碎片落到各地，被当地的妖怪捡了去，牠们一个个变得凶暴起来。打倒那些妖怪，碎片就会自己飞回广场的供台上。', byHero('＠嘿，原来是一群捡了碎片就逞威风的小妖。老爷爷放心，九片我全拿回来！', '＠我明白了。土地公公，九片碎片，我会一片一片找回来。'), '南边赤沙河有水妖作乱，通往河岸的路已经被石狮封住了。', '要让石狮让路，得出示我的令牌——可惜令牌被游魂偷走，藏进了东边迷雾竹林底下的地窖深处。', '地窖的入口，听说被竹林里茂密的草丛盖住了。来，老夫先替你补满元气！要是找不到路，再回来问老夫。'], healAll); f.tudiSaid = 'token'; }
+      if (!f.met) { f.met = true; tudiFresh(); say([byHero('你来得正好！老夫是此地的土地公。瞧你头上这只金箍，想必身手不凡。你也看见天上那团黑云了吧？', '你来得正好！老夫是此地的土地公。姑娘一身龙气，想必不是凡人。你也看见天上那团黑云了吧？'), '大半年前，供在广场上、保佑云来镇的宝物“镇云珠”，被黑云里的妖魔夺走，碎成了九片。', '碎片落到各地，被当地的妖怪捡了去，牠们一个个变得凶暴起来。打倒那些妖怪，碎片就会自己飞回广场的供台上。', byHero('＠嘿，原来是一群捡了碎片就逞威风的小妖。老爷爷放心，九片我全拿回来！', '＠我明白了。土地公公，九片碎片，我会一片一片找回来。'), '南边赤沙河有水妖作乱，通往河岸的路已经被石狮封住了。', '要让石狮让路，得出示我的令牌——可惜令牌被游魂偷走，藏进了东边迷雾竹林底下的地窖深处。', '地窖的入口，听说被竹林里茂密的草丛盖住了。来，老夫先替你补满元气！要是找不到路，再回来问老夫。'], healAll); f.tudiSaid = 'token'; }
       else if (f.boss_cloudpalace && f.tudiEnd) tudiAfter();
-      else if (f.boss_cloudpalace) { f.tudiEnd = true; say(['你打倒了幻天魔君！天上的黑云散开了，镇云珠又在广场上发光，云来镇总算恢复太平了。', '老夫代云来镇的百姓谢谢你。有空常回来走走啊！', byHero('＠嘿嘿，小事一桩！以后再有妖怪作乱，叫我一声就行！', '＠能帮上大家的忙，我就安心了。土地公公，您也要保重。'), '元气已经替你补满了。'], healAll); }
+      else if (f.boss_cloudpalace) { f.tudiEnd = true; tudiFresh(); say(['你打倒了幻天魔君！天上的黑云散开了，镇云珠又在广场上发光，云来镇总算恢复太平了。', '老夫代云来镇的百姓谢谢你。有空常回来走走啊！', byHero('＠嘿嘿，小事一桩！以后再有妖怪作乱，叫我一声就行！', '＠能帮上大家的忙，我就安心了。土地公公，您也要保重。'), '元气已经替你补满了。'], healAll); }
       else tudiGuide();
     },
     merchant() {
@@ -1515,7 +1519,7 @@
       const D = DIRS[p.dir]; st.ents.push({ type: 'bomb', x: p.x + D[0] * 7, y: p.y + D[1] * 5 + 1, t: 0, fuse: 2.8, flash: 0 }); snd('put');
     } },
     pole: { name: '伸缩棍', icon: 'itemPole', mp: 0, desc: '按 {magic} 往前伸长。打得到远处的妖怪和隔着水的机关，还能把东西勾回来。', use(p) { if (p.pole) return; p.pole = { dir: p.dir, len: 0, out: true, grab: null }; stopCharge(p); snd('pole'); } },
-    water: { name: '水龙珠', icon: 'itemWater', mp: 25, desc: '按 {magic} 射出水弹。浇得熄火、冲得动水车；熔岩淋到水，会暂时变成石头。', use(p) { const D = DIRS[p.dir]; st.ents.push({ type: 'shot', kind: 'bolt', friendly: true, x: p.x + D[0] * 8, y: p.y - 7 + D[1] * 8, vx: D[0] * 170, vy: D[1] * 170, life: 1.2 }); snd('shotWater'); } },
+    water: { name: '水龙珠', icon: 'itemWater', mp: 20, desc: '按 {magic} 射出水弹。浇得熄火、冲得动水车；熔岩淋到水，会暂时变成石头。', use(p) { const D = DIRS[p.dir]; st.ents.push({ type: 'shot', kind: 'bolt', friendly: true, x: p.x + D[0] * 8, y: p.y - 7 + D[1] * 8, vx: D[0] * 170, vy: D[1] * 170, life: 1.2 }); snd('shotWater'); } },
     fire: { name: '火葫芦', icon: 'itemFire', mp: 20, desc: '按 {magic} 喷出火球。烧得掉木栅、草丛和巨大毒菇，也烧得伤妖怪。', use(p) { const D = DIRS[p.dir]; st.ents.push({ type: 'shot', kind: 'flame', friendly: true, burn: true, dmg: 2, x: p.x + D[0] * 8, y: p.y - 7 + D[1] * 8, vx: D[0] * 150, vy: D[1] * 150, life: 0.9, t: 0 }); snd('shotFire'); } },
     cloud: { name: '飞云履', icon: 'itemCloud', mp: 0, desc: '按 {magic} 往前跃过大约 3 格。越得过熔岩和水面，越不过墙。', use(p) { leap(p); } },
     ice: { name: '寒冰珠', icon: 'itemIce', mp: 15, desc: '按 {magic} 射出寒气。水面会结冰，走上去会滑；妖怪会冻住，火系的特别怕。', use(p) { const D = DIRS[p.dir]; st.ents.push({ type: 'shot', kind: 'iceShot', friendly: true, freeze: true, dmg: 1, x: p.x + D[0] * 8, y: p.y - 7 + D[1] * 8, vx: D[0] * 160, vy: D[1] * 160, life: 0.85, t: 0 }); snd('shotIce'); } },
