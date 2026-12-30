@@ -2960,6 +2960,14 @@
       ctx.drawImage(g, hx + D[0] * (len + 1) - 7, hy + D[1] * (len + 1) - 7);
     };
     const back = (wA !== null ? show : p.dir) === 1 || F.under; if (back) weapon();
+
+    const fi = st.fishing, rod = () => {
+      const pull = mn === 'reel' ? Math.sin(st.t * 14) * 1.5 + 4 : 0, fx = Math.round(fi.vx * K) - camX, fy = Math.round((fi.vy - fi.vh) * K) - camY, bx = Math.round(hx), by = Math.round(hy);
+      const tx = bx + Math.round(D[0] * (13 - pull)), ty = Math.round(D[1] > 0 ? Math.max(hy + 5, Math.min(hy + 15 - pull, fy - 4)) : D[1] ? Math.min(hy - 12, Math.max(hy - 31 + pull, fy + 5)) : hy - 17 + pull);
+      line(bx, by, tx, ty, '#c9a24a'); if (D[1]) line(bx + 1, by, tx + 1, ty, '#7a5424'); else line(bx, by + 1, tx, ty, '#7a5424');
+      line(tx, ty, fx, fy, 'rgba(240,240,240,0.8)'); if (D[1] > 0) grip();
+    };
+    if (fi && fi.phase !== 'caught' && D[1] < 0) rod();
     ctx.drawImage(im2, x - ax, y - ay);
     if (!back) weapon(); glow();
     if (wA !== null) {
@@ -2976,13 +2984,9 @@
       ctx.fillStyle = g; ctx.fillRect(x - r, hy + G.ih(im) / 2 - r, r * 2, r * 2); ctx.globalCompositeOperation = 'source-over';
       ctx.drawImage(im, hx, hy);
     }
-    const fi = st.fishing;
     if (fi && fi.phase === 'caught') { const F1 = G.fishFrame(fi.fish, 1, Math.floor(st.t * 10)); ctx.drawImage(F1.im, Math.round((x - F1.at[0]) * R) / R, Math.round((y - 48 - F1.at[1] + Math.sin(st.t * 4)) * R) / R); }
     else if (fi) {
-      const pull = mn === 'reel' ? Math.sin(st.t * 14) * 1.5 + 4 : 0, tx = Math.round(hx + D[0] * (13 - pull) + (D[1] > 0 ? pull - 10 : D[1] ? 3 : 0)), ty = Math.round(hy - (D[1] > 0 ? 6 : 17) + pull);
-      line(Math.round(hx), Math.round(hy), tx, ty, '#c9a24a'); line(Math.round(hx), Math.round(hy) + 1, tx, ty, '#7a5424');
-      const fx = Math.round(fi.vx * K) - camX, fy = Math.round((fi.vy - fi.vh) * K) - camY;
-      line(tx, ty, fx, fy, 'rgba(240,240,240,0.8)');
+      if (D[1] >= 0) rod(); const fx = Math.round(fi.vx * K) - camX, fy = Math.round((fi.vy - fi.vh) * K) - camY;
       if (fi.phase !== 'cast') { ctx.fillStyle = 'rgba(210,235,255,0.75)'; const r = 4 + Math.floor((st.t * (fi.phase === 'wait' ? 3 : 8)) % 3) * 2, wy = Math.round(fi.vy * K) - camY + 2; ctx.fillRect(fx - r, wy, r * 2 + 1, 1); ctx.fillRect(fx - r + 2, wy + 1, r * 2 - 3, 1); }
       if (fi.vh > -3) { ctx.fillStyle = '#e8402f'; ctx.fillRect(fx - 2, fy - 3, 4, 3); ctx.fillStyle = '#ffffff'; ctx.fillRect(fx - 2, fy, 4, 2); ctx.fillStyle = '#1a1020'; ctx.fillRect(fx - 1, fy - 5, 1, 2); }
     }

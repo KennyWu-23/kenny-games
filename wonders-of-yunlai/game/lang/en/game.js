@@ -3699,7 +3699,8 @@
     for (const d of [36, 28, 44, 20, 52, 14, 9]) {
       const x = p.x + D[0] * d, y = p.y - 6 + D[1] * d;
       if (tileAt(Math.floor(x / T), Math.floor(y / T)) !== '~' && (D[1] || tileAt(Math.floor(x / T), Math.floor(p.y / T)) !== '~')) continue;
-      const c = castSpot(p.x, p.y - 6, D) || [x, y, -1]; st.fishing = { phase: 'cast', t: 0, bx: c[0], by: c[1], m: c[2], nib: 0, vx: p.x, vy: p.y, vh: 12 };
+      const h = D[1] > 0 ? -4 : D[1] ? 4.7 : 0;
+      const c = castSpot(p.x + h, p.y - 6, D) || [x, y, -1]; st.fishing = { phase: 'cast', t: 0, bx: c[0], by: c[1], m: c[2], nib: 0, vx: p.x + h, vy: p.y, vh: 12 };
       snd('cast'); return;
     }
     toast('Face the water to cast your line.'); snd('no');
