@@ -70,7 +70,7 @@
   }));
   // 愛心 [0] 空、[1] 半顆（左半邊滿）、[2] 滿
   const heartShape = (g, c) => { ell(g, 8, 8.5, 6.5, 6.2, c); ell(g, 18, 8.5, 6.5, 6.2, c); tri(g, [2.2, 10.5], [23.8, 10.5], [13, 22.8], c); };
-  S.heart = [0, 1, 2].map(mode => sprite(26, 24, { heart: ['#e8283c', 5, 0.44], empty: ['#4a2a44', 3, 0.16], pink: ['#ffc0cc', 1] }, (g, M) => {
+  const hearts = (hue, lite) => [0, 1, 2].map(mode => sprite(26, 24, { heart: [hue, 5, 0.44], empty: ['#4a2a44', 3, 0.16], pink: [lite, 1] }, (g, M) => {
     heartShape(g, '@');
     if (mode < 2) for (let y = 0; y < 24; y++) for (let x = mode === 1 ? 13 : 0; x < 26; x++) if (g[y][x] === '@') g[y][x] = '%';
     tone(g, '@', M.heart, 2, { shine: (x, y) => Math.hypot(x - 7, y - 6) < 2.4 }); tone(g, '%', M.empty, 1);
@@ -78,6 +78,7 @@
     if (mode) { set(g, 5, 5, M.wht[0]); set(g, 6, 4, M.wht[0]); set(g, 5, 6, M.pink[0]); set(g, 7, 4, M.pink[0]); set(g, 4, 7, M.pink[0]); }
     else { set(g, 6, 5, M.empty[2]); set(g, 7, 5, M.empty[2]); }
   }));
+  S.heart = hearts('#e8283c', '#ffc0cc'); S.heartGold = hearts('#f0b428', '#fff4c4');
   // 掉落的回血藥瓶：一大一小，看輪廓就分得出來
   // 大紅水（回一顆心）：扁圓的大肚子、一小截透明的瓶頸、金色束帶，頂上一顆圓瓶塞
   S.hpick = sprite(26, 29, { red: ['#e0283a', 6, 0.46], glass: ['#cfe2f2', 4, 0.3], cork: ['#d8a868', 4, 0.36], gold: ['#e8b028', 3, 0.4], pink: ['#ffb8c0', 1] }, (g, M) => {
