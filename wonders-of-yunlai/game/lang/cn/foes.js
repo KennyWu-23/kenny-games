@@ -309,9 +309,9 @@
   }
   const bolt = (e, dx, dy) => { e.state = 'run'; e.st = 0; e.wt = 0.3; e.a = Math.atan2(-dy, -dx) + (Math.random() - 0.5) * 0.8; };
   function foxDown(e) {
-    const f = S().flags, k = 'fox_' + e.home, n = f.foxLoot || 0, m = f[k] ? 0 : 10; f[k] = true; f.foxLoot = 0; if (!n && !m) return; P().money += n + m; K.snd('coin'); K.snd('coin', 1.15, 0.8, 0.12);
-    for (let i = 0; i < (n && m ? 4 : 2); i++) K.fx(e.x + (i - 1.5) * 5, e.y - 8 - (i % 2) * 4, 'coinfly', 0.5 + i * 0.08);
-    K.toast(n && m ? `抢回 ${n} 两，还多了 ${m} 两私房钱！` : n ? `抢回了 ${n} 两！` : `沙狐贼掉了 ${m} 两私房钱！`, 2.6);
+    const f = S().flags, n = f.foxLoot || 0; f.foxLoot = 0; if (!n) return; P().money += n; K.snd('coin'); K.snd('coin', 1.15, 0.8, 0.12);
+    for (let i = 0; i < 2; i++) K.fx(e.x + (i - 1.5) * 5, e.y - 8 - i * 4, 'coinfly', 0.5 + i * 0.08);
+    K.toast(`抢回了 ${n} 两！`, 2.6);
   }
 
 
@@ -490,7 +490,7 @@
     else if (d.type === 'popmouse') Object.assign(e, { hp: 1, trick: true, st: 0, cd: 0.8 + Math.random(), wt: 0, wx: 0, wy: 0, lit: false, fuse: 0, wet: 0 });
     else if (d.type === 'snowbadger') Object.assign(e, { hp: 3, trick: true, cold: true, state: 'walk', st: 0, cd: 0.8 + Math.random(), face: 0, wt: 0, wx: 0, wy: 0 });
     else if (d.type === 'paperdoll') Object.assign(e, { hp: 2, trick: true, fixed: true, state: 'stalk', st: 0, seen: 0, un: 0, wt: 0, wx: 0, wy: 0 });
-    else if (d.type === 'sandfox') Object.assign(e, { hp: 2, trick: true, state: 'prowl', st: 0, cd: 1, wt: 0, wx: 0, wy: 0, got: 0, home: S().map + '_' + d.x + '_' + d.y });
+    else if (d.type === 'sandfox') Object.assign(e, { hp: 2, trick: true, state: 'prowl', st: 0, cd: 1, wt: 0, wx: 0, wy: 0, got: 0 });
     else if (d.type === 'boltkid') Object.assign(e, { hp: 2, trick: true, state: 'walk', st: 0, twin: 0, wt: 0, wx: 0, wy: 0 });
     else if (d.type === 'webspider') Object.assign(e, { hp: 3, trick: true, fixed: true, state: 'new', st: 0, cd: 0.5, wt: 0, wx: 0, wy: 0 });
     else if (d.type === 'cloudram') Object.assign(e, { hp: 4, trick: true, state: 'walk', st: 0, cd: 0.8 + Math.random(), face: 0, full: 0, dry: 0, wt: 0, wx: 0, wy: 0 });

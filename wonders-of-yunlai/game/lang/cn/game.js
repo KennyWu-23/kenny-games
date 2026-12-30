@@ -411,7 +411,7 @@
     st.copyOf = null; syncDoors(); buildQuick(); st.sentryT = 0; st.stairLock = null; st.stormT = 1.5; st.flash = 0; st.galeT = 0; st.galeHint2 = false; st.fogClear = 0;
     st.match = null; G.quests.stop(); G.games.stop(); st.ents = d.ents.filter(e => !(d.dungeon && ENEMY[e.type]) && (!e.when || e.when(st.flags))).map(e => { const o = spawn(e); if (e.when) o.def = e; return o; }).filter(e => !e.dead);
     const bd = d.ents.find(e => e.type === 'boss'); if (bd && name !== 'cloudpalace' && st.flags['boss_' + name] && !st.flags['pk_peach_' + name]) { const at = st.flags['peachAt_' + name] || [bd.x * T + 8, bd.y * T + 14]; st.ents.push(peachPick(at[0], at[1])); }
-    const p = st.p; p.x = tx * T + 8; p.y = ty * T + 14; if (dir != null) p.dir = dir; p.atk = 0; p.kt = 0; stopCharge(p); p.whirl = 0; p.pole = null; p.leap = null; p.air = 0; p.ivx = 0; p.ivy = 0; p.cloak = 0; p.safe = [p.x, p.y]; p.blow = 0; p.sinkT = 0; p.dash = p.glide = null; p.psnT = 0; p.psnTick = 0; p.hole = null; p.dropY = 0;
+    const p = st.p; p.x = tx * T + 8; p.y = ty * T + 14; if (dir != null) p.dir = dir; p.atk = 0; p.kt = 0; stopCharge(p); p.whirl = 0; p.pole = null; p.leap = null; p.air = 0; p.ivx = 0; p.ivy = 0; p.cloak = 0; p.safe = [p.x, p.y]; p.blow = 0; p.sinkT = 0; p.dash = p.glide = null; p.psnT = 0; p.psnTick = 0; p.hole = null; p.climb = null; p.dropY = 0;
     if (d.dungeon) { st.room = roomAt(p.x, p.y); enterRoom(); } else keepAway();
     G.quests.addPup(); warmTown(st.ents);
     if (!st.arrive || st.arrive.map !== name) st.arrive = { map: name, tx, ty, dir };
@@ -685,7 +685,7 @@
 
   function ask(pages, cb, choices, o) { say(pages, cb, Object.assign({ choices: choices || ['是', '否'], yesNo: !choices }, o)); }
   function talkTo(id) { st.talker = id; try { if (!G.quests.talk(id) && !G.folk.talk(id) && TALK[id]) TALK[id](); } finally { st.talker = null; } }
-  G.dev = { damage, say, ask, talkTo, syncEnts, warpTo, canStand: (x, y) => canStand(st.p, x, y), tryInteract, attack, swingAt, hurt, startEnding, useItem, playerDown, pickFish, startFishing, loadMap, enterRoom, roomAt, loadSlot, spawn };
+  G.dev = { damage, say, ask, talkTo, syncEnts, warpTo, canStand: (x, y) => canStand(st.p, x, y), tryInteract, attack, swingAt, hurt, startEnding, useItem, playerDown, pickFish, startFishing, loadMap, enterRoom, roomAt, loadSlot, spawn, lightBrazier };
 
   const RING = [0, 3, 1, 2];
   function faceNpcs(dt) {
@@ -847,7 +847,7 @@
     ['boss_palace', ['石狮让路了吧？赤沙河的河心小岛底下有座河伯的水府，鲇鱼大王占了那里作怪。'], '下一站是赤沙河底下的水府。', ['从南岸踩着浅滩就上得了河心小岛。', '岛上的石阶被裂开的大石头挡住了，你的霹雳弹应该派得上用场。', '不过河水会把东西冲走，要放在哪里，得动动脑筋。'], ['那条鲇鱼嘴巴一张就什么都吞，皮又厚又滑……', '说不定能让牠吞点“不好消化”的东西。']],
     ['boss_lavacave', ['连鲇鱼大王都打倒了！河水总算恢复清澈了。', '下一片碎片，在赤沙河往西的赤焰谷。那里到处是熔岩，千万小心。'], '下一站是赤焰谷的熔岩窟。', ['谷中间有条熔岩河，听说对岸有一根机关柱。', '你的伸缩棍隔着熔岩也打得到吧？'], ['熔岩窟深处住着火鸦王，牠全身是火，刀棍打上去不痛不痒……', '水龙珠的水，或许浇得熄牠的火。']],
     ['boss_icepalace', ['连火鸦王都打倒了！', '赤焰谷再往西是寒霜岭，山上的冰晶宫也有妖气。'], '下一站是寒霜岭的冰晶宫。', ['赤焰谷西边有一道熔岩沟，沟的对面就是上山的路。', '穿着飞云履，跳得过去。'], ['冰晶宫里住着霜狼，听说牠披着一身冰甲……', '火葫芦的火，或许融得掉。', '牠老是横冲直撞，殿里的柱子也许派得上用场。']],
-    ['boss_tomb', ['连霜狼都打倒了！', '接下来是赤沙河东边的荒坟坡。那里入夜就黑漆漆的，坡上有一座古墓。'], '下一站是荒坟坡的古墓。', ['往荒坟坡的路被几颗阴森森的石头堵住了。那是妖怪设下的障眼法，用照妖镜照照看。', '古墓的门封着石板。两旁的烛台，用火葫芦点得亮。'], ['僵尸将军怕光，会一座一座把烛火吹熄。', '把牠引到烛光底下打。烛火熄了，就用火葫芦再点起来。']],
+    ['boss_tomb', ['连霜狼都打倒了！', '接下来是赤沙河东边的荒坟坡。那里入夜就黑漆漆的，坡上有一座古墓。'], '下一站是荒坟坡的古墓。', ['往荒坟坡的路被几颗石头堵住了。石头头上怎么会长叶子呢？用照妖镜照照看。', '古墓的门封着石板。两旁的烛台，用火葫芦点得亮。', '火要是被什么东西叼走了，别急，黑漆漆的坟地里，火光最好认。'], ['僵尸将军怕光，会一座一座把烛火吹熄。', '把牠引到烛光底下打。烛火熄了，就用火葫芦再点起来。']],
     ['boss_sandcity', ['连僵尸将军都打倒了！', '云来镇往西是蜃气沙漠，传说有一座古城沉在沙底下。'], '下一站是蜃气沙漠底下的古城。', ['峡谷口蹲着两只守门石兽，谁被看见就会被狂沙吹回来。披上隐身衣，牠们就看不见你了。', '古城在沙漠西北边那个最大的流沙漩涡底下。陷下去，就到了。'], ['沙蝎女王全身硬壳，只有尾巴是软的。', '牠那一记尾刺又猛又急，要是刺空了，尾巴可是会插在沙里拔不出来。']],
     ['boss_tower', ['连沙蝎女王都打倒了！', '迷雾竹林再往北是鸣雷山，山顶的雷音塔整天打雷，八成有古怪。'], '下一站是鸣雷山顶的雷音塔。', ['山口刮着狂风，带着定风珠就不怕了。', '塔门被雷门锁住了。雷桩吸饱了雷，门就会开……站在雷桩旁边，雷就会被雷桩吸过去。'], ['雷鼓兽一打背上的鼓，雷就跟着打下来。', '塔顶有几根雷桩，吸饱了雷就会发蓝光。牠冲起来又不看路……']],
     ['boss_bogcave', ['连雷鼓兽都打倒了！', '迷雾竹林再往东是幽影沼泽，那里终年起雾、到处是毒沼。'], '下一站是幽影沼泽的毒瘴洞。', ['入口那两道毒沼又宽又长，用走的过不去。踩着风火轮，一口气冲过去吧。', '雾太浓看不清楚的话，用芭蕉扇搧一搧就散了。'], ['蟾蜍王泡在毒水里，皮又厚又滑，怎么打都不痛不痒。', '先用净瓶把牠脚下的毒水冲掉再说。']],
@@ -1200,6 +1200,7 @@
     if (src === 'iceShot' && !e.boss) { e.ice = 2.5; e.kt = 0; }
     if (src === 'ring' && e.mech && !e.boss) { e.jam = 2.5; e.kt = 0; fx_(e.x, e.y - 10, 'spark'); }
     if (src === 'pureShot' && e.poison) n = 3;
+    if (e.eater && !e.n) n = Math.min(n, e.hp - 1);
     e.hp -= n; e.flash = e.boss ? 0.35 : 0.2; if (e.boss) fx_(e.x, e.y - 22, 'spark'); hitFx(e, e.hp <= 0 && !e.boss); snd(st.p.hero ? 'hitSword' : 'hitStaff'); hitStop(e.boss ? 0.07 : 0.045);
     if (e.boss) { if (e.hp <= 0) bossDown(e); return; }
     if (e.type === 'mirage') mirageHurt(e);
@@ -1212,7 +1213,8 @@
     }
     if (e.hp <= 0 && src === 'flame' && e.type === 'zombie') { zombieBurn(e); return; }
     if (e.hp <= 0 && (e.mech || e.trick) && G.foes.down(e)) return;
-    if (e.hp <= 0) { e.dead = true; countKill(e); fall_(e); fx_(e.x, e.y - 10, 'bloom', 0.7); drop(e.x, e.y, true); snd('defeat'); hitStop(0.08); st.quake = Math.max(st.quake || 0, 0.08); }
+    if (e.eater && e.hp > 0 && e.hp <= 2 && !e.n) { eaterFlee(e, 1); return; }
+    if (e.hp <= 0) { e.dead = true; if (e.eater) eaterBack(e); countKill(e); fall_(e); fx_(e.x, e.y - 10, 'bloom', 0.7); drop(e.x, e.y, true); snd('defeat'); hitStop(0.08); st.quake = Math.max(st.quake || 0, 0.08); }
   }
 
   function tryGate(p, dx, dy) {
@@ -1523,7 +1525,7 @@
     fire: { name: '火葫芦', icon: 'itemFire', mp: 20, desc: '按 {magic} 喷出火球。烧得掉木栅、草丛和巨大毒菇，也烧得伤妖怪。', use(p) { const D = DIRS[p.dir]; st.ents.push({ type: 'shot', kind: 'flame', friendly: true, burn: true, dmg: 2, x: p.x + D[0] * 8, y: p.y - 7 + D[1] * 8, vx: D[0] * 150, vy: D[1] * 150, life: 0.9, t: 0 }); snd('shotFire'); } },
     cloud: { name: '飞云履', icon: 'itemCloud', mp: 0, desc: '按 {magic} 往前跃过大约 3 格。越得过熔岩和水面，越不过墙。', use(p) { leap(p); } },
     ice: { name: '寒冰珠', icon: 'itemIce', mp: 15, desc: '按 {magic} 射出寒气。水面会结冰，走上去会滑；妖怪会冻住，火系的特别怕。', use(p) { const D = DIRS[p.dir]; st.ents.push({ type: 'shot', kind: 'iceShot', friendly: true, freeze: true, dmg: 1, x: p.x + D[0] * 8, y: p.y - 7 + D[1] * 8, vx: D[0] * 160, vy: D[1] * 160, life: 0.85, t: 0 }); snd('shotIce'); } },
-    mirror: { name: '照妖镜', icon: 'itemMirror', mp: 10, desc: '按 {magic} 照出障眼法，假石头会消失。游魂、炎灵、灯笼鬼被照到，会现形受重伤。', use(p) { mirror(p); } },
+    mirror: { name: '照妖镜', icon: 'itemMirror', mp: 10, desc: '按 {magic} 照出真面目，小狸妖变的石头会吓得逃走。游魂、炎灵、灯笼鬼被照到，会现形受重伤。', use(p) { mirror(p); } },
     lamp: { name: '长明灯', icon: 'itemLamp', mp: 15, desc: '带着就看得比较远。按 {magic} 放出强光：驱散阴气、点亮烛台，也照得伤鬼怪。', use(p) { flare(p); } },
     cloak: { name: '隐身衣', icon: 'itemCloak', mp: 30, desc: '按 {magic} 披上，妖怪暂时看不见你，还能穿过牠们。但瞒不过魔王，飞来的东西也躲不掉。', use(p) {
       if (p.cloak > 0) { p.mp += 30; snd('no'); return; }
@@ -1599,7 +1601,7 @@
     fx_(p.x, p.y - 8, 'mirror'); snd('mirror'); stopCharge(p);
     for (let ty = cy - 5; ty <= cy + 5; ty++) for (let tx = cx - 6; tx <= cx + 6; tx++) {
       if (tileAt(tx, ty) !== 'Q' || Math.hypot((tx - cx) * T, (ty - cy) * T * 1.3) > 96) continue;
-      st.grid[ty][tx] = floor; st.flags['qz_' + st.map + '_' + tx + '_' + ty] = true; fx_(tx * T + 8, ty * T + 8, 'puff'); fx_(tx * T + 8, ty * T + 4, 'spark'); n++;
+      st.grid[ty][tx] = floor; st.flags['qz_' + st.map + '_' + tx + '_' + ty] = true; st.ents.push({ type: 'tanuki', x: tx * T + 8, y: ty * T + 14, tx, ty, st: 0, t: 0, dir: 1 }); n++;
     }
 
     let oasis = 0;
@@ -1611,8 +1613,19 @@
     for (const e of st.ents) if (e.enemy && !e.dead && SPIRIT[e.type] && Math.hypot(e.x - p.x, e.y - p.y) < 90) damage(e, 2, p.x, p.y, 'mirror');
     for (const e of st.ents) if (e.type === 'qfake' && !e.dead && Math.hypot(e.x - p.x, e.y - p.y) < 140) { e.dead = true; fx_(e.x, e.y - 4, 'shimmer'); }
     for (const e of st.ents) if (e.boss && e.kind === 'demon' && !e.dead && !e.dying && e.state === 'circle') { if (!bossGuarded(e)) demonExpose(e, true); break; }
-    if (n) { snd('solve', 1, 1, 0.25); toast('照妖镜照出了障眼法！石头消失了！', 2.4); }
+    if (n) { snd('solve', 1, 1, 0.25); toast(n > 1 ? '照妖镜照出了真面目！原来是一群小狸妖变的！' : '照妖镜照出了真面目！原来是小狸妖变的！', 2.6); }
     else if (oasis) { snd('solve', 1, 1, 0.25); toast('照妖镜照出了真相：绿洲是海市蜃楼，底下是流沙！', 2.8); }
+  }
+
+  function tanukiStep(e, dt) {
+    const a = e.st; e.st += dt; const at = v => a < v && e.st >= v;
+    if (at(0.55)) { fx_(e.x, e.y - 8, 'puff'); snd('puff'); snd('yip', 1.35, 1, 0.08); }
+    if (at(1.45)) {
+      const ok = (x, y) => { const c = tiles[tileAt(x, y)]; return !!c && !c.solid && !c.water && !c.lava && !c.fall; }, p = st.p; let best = -1; e.n = 0; e.vy = 0;
+      for (const v of [0, 1, -1]) { if (v && !ok(e.tx, e.ty + v)) continue; for (const h of [1, -1]) { let n = 0; while (n < 7 && ok(e.tx + h * (n + 1), e.ty + v)) n++; const s = n + ((e.tx * T + 8 - p.x) * h > 0 ? 0.6 : 0) - (v ? 0.5 : 0); if (n && s > best) { best = s; e.n = n; e.vy = v; e.dir = h; } } }
+      e.gx = e.x + e.dir * Math.max(0, e.n * T - 4); e.gy = e.y + e.vy * T;
+    }
+    if (e.st > 1.45) { const v = 120 * dt; e.y += Math.max(-v, Math.min(v, e.gy - e.y)); if (Math.abs(e.gy - e.y) < 7) e.x += Math.max(-v, Math.min(v, e.gx - e.x)); if (Math.abs(e.gx - e.x) < 1) { e.dead = true; fx_(e.x, e.y - 8, 'puff'); fx_(e.x, e.y - 14, 'leaf'); snd('puff', 1.1, 0.7); } }
   }
 
   function flare(p) {
@@ -1629,13 +1642,31 @@
     if (n) { snd('solve', 1, 1, 0.25); toast('强光驱散了阴气！', 2.2); }
   }
 
-  function lightBrazier(tx, ty) {
+
+
+  const eatOf = (tx, ty) => (G.maps[st.map].lamps || []).flatMap(g => g.eat || []).find(q => q.lamp[0] === tx && q.lamp[1] === ty), eaterOf = (tx, ty) => st.ents.find(e => e.eater && !e.dead && e.eater.lamp[0] === tx && e.eater.lamp[1] === ty);
+  function eaterRise(tx, ty, q) {
+    const e = spawn({ type: 'mistghost', x: tx, y: ty }); st.grid[ty][tx] = 'V'; fx_(tx * T + 8, ty * T - 6, 'spark'); snd('zap');
+    Object.assign(e, { eater: q, hp: 4, state: 'rise', st: 0, vis: 0, y: ty * T + 15, n: 0 }); st.ents.push(e);
+  }
+  function eaterFlee(e, n) { e.n = n; e.state = 'flee'; e.st = 0; e.mist = true; fx_(e.x, e.y - 10, 'puff'); snd('ghost', 1.15); }
+  function eaterStep(e, dt, dist) {
+    if (e.state === 'rise') { e.vis = Math.min(0.9, e.st); if (e.st < 0.9) return true; const [x, y] = e.eater.lamp; st.grid[y][x] = 'U'; e.flame = true; eaterFlee(e, 0); toast(st.flags.eathint ? '又一只雾鬼把烛火叼走了！' : '雾鬼把烛火吞掉，飘进坟地里了！', 2.8); st.flags.eathint = true; return true; }
+    const [hx, hy] = e.eater.at[e.n], gx = hx * T + 8 - e.x, gy = hy * T + 14 - e.y, g = Math.hypot(gx, gy);
+    if (e.state === 'flee') { e.vis = Math.max(0.1, e.vis - dt); if (g < 4) { e.state = 'hide'; e.st = 0; } else { const v = Math.min(g, 100 * dt); e.x += gx / g * v; e.y += gy / g * v + Math.sin(e.t * 5) * 0.2; } return true; }
+    if (e.state !== 'hide') return false;
+    e.vis = Math.max(0.1, e.vis - dt * 1.5); if (g > 3) { e.x += gx / g * 26 * dt; e.y += gy / g * 26 * dt; }
+    return !(e.st >= 0.7 && dist < 52);
+  }
+  function eaterBack(e) { const [x, y] = e.eater.lamp; if (!e.flame) st.grid[y][x] = 'U'; toast('烛火飘回烛台上了！', 2.2); lightBrazier(x, y, true); }
+  function lightBrazier(tx, ty, back) {
     if (tileAt(tx, ty) !== 'U') return;
+    const eq = !back && eatOf(tx, ty); if (eq) { if (eaterOf(tx, ty)) { snd('no'); fx_(tx * T + 8, ty * T - 6, 'puff'); toast('点不着……火被雾鬼叼走了，追着火光去找！', 2.4); } else eaterRise(tx, ty, eq); return; }
     const d = G.maps[st.map], r = roomAt(tx * T + 8, ty * T + 8); st.grid[ty][tx] = 'V'; fx_(tx * T + 8, ty * T - 6, 'spark'); snd('zap');
     if (!(d.dungeon && d.ents.some(o => o.type === 'boss' && rkey(roomOfDef(o)) === rkey(r)))) st.flags['lt_' + st.map + '_' + tx + '_' + ty] = true;
     const jingle = () => snd('solve', 1, 1, 0.2);
     (d.lamps || []).forEach((g, i) => {
-      if (st.flags['lg_' + st.map + i] || !g.need.every(([x, y]) => tileAt(x, y) === 'V')) return;
+      if (st.flags['lg_' + st.map + i] || !g.need.every(([x, y]) => tileAt(x, y) === 'V' && !eaterOf(x, y))) return;
       st.flags['lg_' + st.map + i] = true; for (const [x, y, c] of g.set) { st.grid[y][x] = c; fx_(x * T + 8, y * T + 8, 'puff'); fx_(x * T + 8, y * T + 4, 'rubble'); }
       jingle(); toast(g.msg, 2.4);
     });
@@ -3503,6 +3534,11 @@
       if (h.t >= 0.6 && !st.fade) startFade(() => { p.hole = null; warpTo(h.to[0], h.to[1], null); p.dropY = 56; });
       return;
     }
+    if (p.climb) {
+      const c = p.climb; c.t += dt; const k = Math.min(1, c.t / c.dur); p.x += (c.x - p.x) * Math.min(1, dt * 14); p.y = c.y0 + (c.y1 - c.y0) * (c.slip ? k * k : k);
+      if (c.slip) { p.walk = 0; if (Math.random() < dt * 30) fx_(p.x - 7 + Math.random() * 14, p.y - 1, 'sand'); } else { p.dir = 1; p.walk += dt * 7; c.s = (c.s || 0) - dt; if (c.s <= 0) { c.s = 0.22; snd('steps', 1.3, 0.4); } }
+      if (k >= 1) { p.climb = null; p.walk = 0; c.end(); } camTarget(false); return;
+    }
     G.quests.tick(dt); if (st.dialog || st.fade) return;
     if (G.games.on()) { if (G.games.tick(dt, pressed)) { camTarget(false); return; } if (st.dialog || st.fade) return; }
     G.folk.tick(dt); if (st.dream) { dreamStep(dt); if (st.fade) return; }
@@ -3619,9 +3655,23 @@
     for (const ex of G.maps[st.map].exits) {
       if (tx < ex.x || ty < ex.y || tx >= ex.x + ex.w || ty >= ex.y + ex.h) continue;
       if (ex.tile && tileAt(ex.x, ex.y) !== ex.tile) continue;
+      if (ex.when && !st.flags[ex.when]) continue;
+      if (ex.slope) { goSlope(ex); return; }
       snd('steps'); startFade(() => { loadMap(ex.to, ex.tx, ex.ty, ex.dir); autoSave(); }); return;
     }
     updateEnts(dt); if (G.ult.step(st, dt)) { snd('ult'); st.quake = Math.max(st.quake || 0, 0.12); } if (dun()) checkClear(); if (G.maps[st.map].plates) updatePlates(); if (G.maps[st.map].mechs) updateMechs(false); regrowShoots(dt); updateCool(dt); camTarget(false);
+  }
+
+
+  function goSlope(ex) {
+    const p = st.p, first = !st.flags.dvRope, down = ex.slope > 0; stopCharge(p); p.dash = p.leap = p.glide = null; p.air = 0; p.atk = 0; p.whirl = 0; p.kt = 0; st.flags.dvRope = true; if (first) snd('sand');
+    p.climb = { t: 0, dur: down ? 0.35 : 0.7, x: down ? p.x : ex.x * T + 8, y0: p.y, y1: down ? p.y + 14 : 6, slip: first, end: () => startFade(() => {
+      loadMap(ex.to, ex.tx, ex.ty, ex.dir); autoSave(); if (!down) return; const y = p.y;
+      p.y = 8; p.climb = { t: 0, dur: first ? 0.55 : 0.8, x: p.x, y0: 8, y1: y, slip: first, end: () => {
+        p.dir = 0; if (!first) return; fx_(p.x, p.y - 2, 'puff'); fx_(p.x - 8, p.y - 2, 'sand'); fx_(p.x + 8, p.y - 2, 'sand'); st.quake = 0.15; snd('land');
+        say(['坡好陡，一路滑到了谷底！', '还好滑下来之前，先把绳子绑在坡顶的木桩上了。以后抓着绳子，就爬得回沙漠。']);
+      } };
+    }) };
   }
 
 
@@ -3745,6 +3795,7 @@
       if (e.type === 'fx') { if (e.t > (e.life || 0.45)) e.dead = true; continue; }
       if (e.type === 'block') { const m = e.mv; if (m) { m.t = Math.min(1, m.t + dt / (m.fast ? 0.1 : 0.28)); e.x = m.x0 + (m.x1 - m.x0) * m.t; e.y = m.y0 + (m.y1 - m.y0) * m.t; if (m.t >= 1) { const bx = Math.floor(e.x / T), by = Math.floor(e.y / T); if (m.dx != null && tileAt(bx, by) === '7' && blockFree(e, bx + m.dx, by + m.dy)) e.mv = { x0: e.x, y0: e.y, x1: (bx + m.dx) * T + 8, y1: (by + m.dy) * T + 14, t: 0, dx: m.dx, dy: m.dy, fast: true }; else { e.mv = null; snd('thud'); } } } continue; }
       if (e.type === 'plate') continue;
+      if (e.type === 'tanuki') { tanukiStep(e, dt); continue; }
       if (QUESTY[e.type]) { G.quests.step(e, dt); if (st.dialog) break; continue; }
       if (e.type === 'pick') {
         if (st.flags.tbell && e.life < 9000 && e.t > 0.35 && !e.dead) { const dx = p.x - e.x, dy = p.y - 4 - e.y, D = Math.hypot(dx, dy); if (D < 62 && D > 1) { const v = Math.min(D, (70 + (62 - D) * 3) * dt); e.x += dx / D * v; e.y += dy / D * v; } }
@@ -4108,6 +4159,7 @@
           }
         } else if (e.type === 'mistghost') {
           e.st += dt;
+          if (e.eater && eaterStep(e, dt, dist)) continue;
           if (e.state === 'hide') {
             e.vis = Math.max(0.1, e.vis - dt * 1.5);
             if (dist < 150 && dist > 1) move(e, dx / dist * 20 * dt, dy / dist * 20 * dt);

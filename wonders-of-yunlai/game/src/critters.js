@@ -1,4 +1,4 @@
-// 小鎮和野外的動物、擺設（小狼、駱駝、上發條的銅雞、雪人、石獅、礦石、青竹、泉眼、石棺……）：跟主角、妖怪同一套畫筆（G.rig）
+// 小鎮和野外的動物、擺設（小狼、小狸妖、駱駝、上發條的銅雞、雪人、石獅、礦石、青竹、泉眼、石棺……）：跟主角、妖怪同一套畫筆（G.rig）
 // G.critters.get(代號, 第幾格) → { im, at:[腳底x, 腳底y] }；G.critters.fit(代號, 格數, 寬, 高, 腳x, 腳y) → 固定大小的圖（給地圖擺設用，.fr 是全部的格子）
 (function () {
   const { Pen, penOf, R, TAU, clamp, lerp, dim, spike } = G.rig, sin = Math.sin, cos = Math.cos, DK = '#241a2c';
@@ -35,6 +35,35 @@
     const w = sin(t * TAU) * 1.8; pupTail(p, [[-9, y0 - 2], [-13, y0 - 5], [-16, y0 - 9.4], [-16.6 + w * 0.6, y0 - 14], [-14 + w, y0 - 17.4]]); const D = dim(FUR, 0.84); leg(-5, t, D, 1); leg(8, t + 0.5, D); p.begin().poly([[-11.4, y0 - 1], [-8, y0 - 6.6], [0, y0 - 6], [6, y0 - 7.4], [11, y0 - 2], [8, y0 + 5.4], [0, y0 + 4.4], [-8, y0 + 5]], true).fill(FUR, { r: 6 }); p.begin().poly([[-11.4, y0 - 1], [-8, y0 - 6.6], [0, y0 - 6], [6, y0 - 7.4], [7, y0 - 3], [2, y0 - 1.4], [-4, y0 - 0.4], [-9, y0]], true).fill(MASK, { r: 3.8, edge: 0 }); leg(-7, t + 0.5, FUR, 1); leg(5.6, t, FUR);
     for (const [x, y, tx, ty] of [[6, 0, 8, 7], [9, -2, 13, 4.6]]) spike(p, x, y0 + y - 1, 3, tx, y0 + ty, FUR, { b: 0.05, edge: 0.86 }); pupHead(p, 11, y0 - 9.6 + sin(t * TAU * 2 - 0.8) * 0.7, { ear: 0 }); return p.done(false);
   }
+
+  // ═════ 小狸妖：頭上頂一片葉子就能變成石頭（一葉障目）；葉子、眼睛、尾巴會露餡，被照妖鏡照到就嚇得逃走 ═════
+  const tnk = (() => { const DK = '#1c1220';
+    const F=R('#4a3222 #7a5638 #ac8054 #d4ac78 #f4d8ac'),D=R('#20161a #3a2828 #5a4038 #7e6050 #a4866e'),B=R('#b4946a #dcc096 #f6e6c0 #fff8e2 #ffffff'),IN=R('#8c4c4c #c47c70 #ecb09c #ffd4c0 #fff0e4'),L=R('#1c5a24 #34882e #5cb840 #98dc64 #d8f8a4');
+    const leaf=(p,x,y,a)=>{const u=cos(a),v=sin(a),q=(i,j)=>[x+u*i-v*j,y+v*i+u*j];p.begin().poly([q(-1,0),q(2.4,-3.4),q(6.4,-3.4),q(11,0),q(6.4,3),q(2.4,2.8)],true).fill(L,{r:3,b:0.04});for(let i=0;i<9;i++){const c=q(i,-0.1);p.px(c[0],c[1],L[1]);}const s=q(-2.4,0.2);p.px(s[0],s[1],L[0]);const s2=q(-3.4,0.6);p.px(s2[0],s2[1],L[0]);};
+    const tail=(p,A,w)=>{p.begin().chain(A.slice(0,4),3.4,w).fill(F,{r:4});p.begin().chain(A.slice(3),w,2).fill(D,{r:4,edge:0.8});};
+    const eye=(p,x,y,e,q)=>{x=Math.round(x);y=Math.round(y);if(e==='shut'){for(let k=-1;k<3;k++)p.px(x+k,y+1,'#f8e8c8');return;}if(e==='wide'){p.begin().ell(x+0.5,y+0.5,3.1,3.4).fill([[255,255,255]],{r:2,edge:0});for(const[a,b]of[[0,0],[1,0],[0,1],[1,1]])p.px(x+a,y+b,DK);return;}p.stamp(x-1,y-1,['.KK.','KWKK','KKKK','.KK.'],{K:'#0e0810',W:'#ffffff'});};
+    // 正臉
+    const head=(p,x,y,e,o={})=>{const er=o.ear||0;for(const q of[-1,1]){p.begin().ell(x+q*8.2,y-7.4+er,4,4).fill(D,{r:3});p.begin().ell(x+q*8,y-6.8+er,2.2,2.2).fill(IN,{r:2,edge:0});}
+    p.begin().ell(x,y,10.4,8.6).poly([[x-8,y-4],[x-13.4,y+3.6],[x-7,y+7]]).poly([[x+8,y-4],[x+13.4,y+3.6],[x+7,y+7]]).fill(F,{r:6});p.begin().poly([[x-11.6,y+2.6],[x-6,y+3],[x,y+0.4],[x+6,y+3],[x+11.6,y+2.6],[x+7,y+7.4],[x,y+8.6],[x-7,y+7.4]],true).fill(B,{r:4,edge:0});
+    for(const q of[-1,1])p.begin().ell(x+q*5.4,y+0.4,3.9,3,q*0.5).fill(D,{r:3,edge:0});for(const q of[-1,1])p.begin().cap(x+q*3.4,y-4.4,1,x+q*7,y-3.8,1).fill(B,{r:1.2,edge:0});
+    for(const q of[-1,1])eye(p,x+q*4.6-(q>0?0:1),y,e,q);p.begin().ell(x,y+3.4,1.9,1.4).fill([[30,20,32],[86,66,80]],{r:1.4,edge:0});
+    if(o.mouth==='o'){p.begin().ell(x,y+6.6,1.7,1.7).fill([[120,40,50]],{r:1,edge:0});}else{for(const[a,b]of[[-2,5.4],[-1,6],[0,6],[1,6],[2,5.4]])p.px(x+a,y+b,DK);}
+    if(o.leaf!==0)leaf(p,x-1,y-9+(o.lift||0),-0.62+(o.tilt||0));};
+    function front(p,f,m){const a=f/12*TAU,shock=m==='shock',up=shock?0:sin(a)*0.5,by=-10.6-up,j=shock?(f&1?0.6:-0.6):0;
+    tail(p,shock?[[4,-6],[11,-7],[16,-13],[17,-20],[15,-27]]:[[4,-5],[11,-4],[16.5,-7],[18.6+sin(a)*0.8,-13],[16.6+sin(a)*1.6,-19]],shock?5.6:4.8);
+    for(const q of[-1,1])p.begin().ell(q*5,-1.8,3.9,2.1).fill(D,{r:2});p.begin().ell(j,by,10.6,9.6+up*0.4).fill(F,{r:7});p.begin().ell(j,by+1,7.4,7.2).fill(B,{r:5,edge:0});
+    for(const q of[-1,1])if(shock)p.begin().cap(j+q*8,by-4,2.9,j+q*13.4,by-12.6,2.5).fill(D,{r:2.6});
+    head(p,j,by-14.6-up*0.4,shock?'wide':f===8?'shut':'',{mouth:shock?'o':'',ear:shock?-1:0,lift:shock?-4-(f%3):0,tilt:shock?-0.3:sin(a)*0.05});
+    if(!shock)for(const q of[-1,1])p.begin().cap(q*8,by-4.4,2.8,q*4.4,by+2,2.4).fill(D,{r:2.6});}
+    function run(p,f){const t=f/8,h=Math.abs(sin(t*TAU)),by=-11-h*2.6,ft=u=>{u=((u%1)+1)%1;return u<0.5?[1-u*4,0]:[-1+(u-0.5)*4,sin((u-0.5)*TAU)];},leg=(x,u,C)=>{const[k,l]=ft(u);p.begin().cap(x,by+3,3.2,x+k*5.4,-2-l*3.6,2.2).ell(x+k*5.4+1,-1.7-l*3.6,2.9,1.8).fill(C,{r:2.6});};
+    tail(p,[[-9,by-1],[-14,by-3],[-19,by-2+sin(t*TAU)*1.6],[-24,by-3+sin(t*TAU-0.8)*2.4],[-29,by-5+sin(t*TAU-1.4)*3]],4.8);const Q=dim(D,0.8);leg(-5,t,Q);leg(7,t+0.45,Q);p.begin().ell(0,by-0.4,11.6,8.6,-0.08).fill(F,{r:6});p.begin().ell(2,by+3.6,8,3.4).fill(B,{r:3,edge:0});leg(-7,t+0.5,D);leg(5,t+0.95,D);
+    const x=13,y=by-6-h*0.6;for(const[u,c]of[[3.4,0.84],[-4,1]]){p.begin().ell(x+u,y-7.6,3.7,3.9).fill(dim(D,c),{r:3});p.begin().ell(x+u+0.3,y-7,2,2.1).fill(IN,{r:2,edge:0});}
+    p.begin().ell(x,y,9.6,8.2).poly([[x-5,y-3],[x-10.4,y+4.6],[x-3,y+7]]).fill(F,{r:5.6});p.begin().ell(x+7,y+3,3.8,3.2).fill(B,{r:3,edge:0.84});p.begin().poly([[x-8,y+4],[x-1,y+3],[x+5,y+4],[x+5,y+6.4],[x-1,y+7.6]],true).fill(B,{r:3,edge:0});p.begin().ell(x+4,y+0.2,4,2.9,0.3).fill(D,{r:3,edge:0});eye(p,x+4,y,'',1);p.begin().cap(x+2,y-4.4,1,x+5.6,y-4,1).fill(B,{r:1.2,edge:0});p.begin().ell(x+10.2,y+1.6,1.7,1.4).fill([[30,20,32],[86,66,80]],{r:1.4,edge:0});for(const k of[5,6,7,8])p.px(x+k,y+5-(k===8?0.8:0),DK);
+    leaf(p,x-3,y-8.6,-2.5+sin(t*TAU)*0.16);for(const[u,v]of[[-1,0],[2,-2.4]])p.px(x+10+u*2+4,y-6+v,'#9cdcff');}
+    // 露餡：石頭上的葉子、眼睛、尾巴（分開畫，疊在石頭上）
+    function part(p,k){if(k==='leaf')leaf(p,-4,-2,-0.35);else if(k==='tail'){tail(p,[[0,-3],[4,-4],[8,-7],[10,-12],[8.4,-17]],4.4);}else for(const q of[-1,1]){const x=q*4.4-(q>0?0:1);if(k==='half')for(let i=-2;i<4;i++)p.px(x+i,0,'#fff2b0');else{p.begin().ell(x+0.5,0.5,2.9,2.7).fill([[255,242,176]],{r:2,edge:0.6});for(const[a,b]of[[0,0],[1,0],[0,1],[1,1]])p.px(x+a+(k==='eyeL'?-1:k==='eyeR'?1:0),b,DK);}}}
+    return (m, f) => { const p = new Pen(); if (m === 'run') run(p, f % 8); else if (m === 'stand' || m === 'shock') front(p, f % 12, m); else part(p, m); return p.done(false); };
+  })();
 
   // ═════ 駱駝：雙峰、垂著長毛、半閉的大眼睛；慢慢嚼草、眨眼、甩尾巴 ═════
   const CP = penOf(164, 136, 74, 126);
@@ -157,7 +186,7 @@
     const m = p.m.slice(), W = p.W; return (SH[i] = (a, b) => { const x = Math.round(a * 2) + p.ax0, y = Math.round(b * 2 - 26) + p.ay0; return x >= 0 && y >= 0 && x < W && y < p.H && !!m[y * W + x]; });
   }
 
-  const S = { wolf: f => pup('walk', f), sit: f => pup('sit', f), nap: f => pup('nap', f), camel: f => camel(false, f), camelLie: f => camel(true, f), wind: windhen, snow0: f => snowman(false, f), snow1: f => snowman(true, f), ore0: f => ore(0, f), ore1: f => ore(1, f), ore2: f => ore(2, f), bamboo, spring0: f => spring(false, f), spring1: f => spring(true, f), coffin,
+  const S = { tnkRun: f => tnk('run', f), tnkShock: f => tnk('shock', f), tnkStand: f => tnk('stand', f), tnkLeaf: () => tnk('leaf'), tnkEye: () => tnk('eye'), tnkEyeL: () => tnk('eyeL'), tnkEyeR: () => tnk('eyeR'), tnkHalf: () => tnk('half'), tnkTail: () => tnk('tail'), wolf: f => pup('walk', f), sit: f => pup('sit', f), nap: f => pup('nap', f), camel: f => camel(false, f), camelLie: f => camel(true, f), wind: windhen, snow0: f => snowman(false, f), snow1: f => snowman(true, f), ore0: f => ore(0, f), ore1: f => ore(1, f), ore2: f => ore(2, f), bamboo, spring0: f => spring(false, f), spring1: f => spring(true, f), coffin,
     gate: f => lion({ C: GREY, w: 27, h: 9, face: f, ribbon: 1, ball: 1 }), carve: () => lion({ C: GREY, w: 23, h: 14, face: 0, rough: 1 }), sentry: f => lion({ C: SAND, w: 28, h: 20, open: 1, glow: f, eye: '#3a2018' }) };
   const memo = {}, get = (k, f = 0) => memo[k + f] || (memo[k + f] = S[k](f));
   const place = (F, w, h, ax, ay) => { const c = G.mk(w, h); c.getContext('2d').drawImage(F.im, Math.round(ax - F.at[0] * 2), Math.round(ay - F.at[1] * 2), F.im.width, F.im.height); c.hd = 2; return c; };

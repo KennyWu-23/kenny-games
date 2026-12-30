@@ -388,7 +388,7 @@
     for (let y = 0; y < d.h; y++) for (let x = 0; x < d.w; x++) if ('nN'.includes(st.grid[y][x]) && st.flags['dr_' + name + '_' + x + '_' + y]) st.grid[y][x] = 'k'; // 已經打開的門
     for (let y = 0; y < d.h; y++) for (let x = 0; x < d.w; x++) if (st.grid[y][x] === 'v' && st.flags['cr_' + name + '_' + x + '_' + y]) st.grid[y][x] = d.indoor ? 'k' : '_'; // 已經炸開的裂石
     for (let y = 0; y < d.h; y++) for (let x = 0; x < d.w; x++) if ('zI('.includes(st.grid[y][x]) && st.flags['bz_' + name + '_' + x + '_' + y]) st.grid[y][x] = d.indoor ? 'k' : '_'; // 已經燒掉的木柵、融掉的冰塊
-    for (let y = 0; y < d.h; y++) for (let x = 0; x < d.w; x++) if (st.grid[y][x] === 'Q' && st.flags['qz_' + name + '_' + x + '_' + y]) st.grid[y][x] = d.indoor ? 'k' : '_'; // 已經被照妖鏡照破的障眼法
+    for (let y = 0; y < d.h; y++) for (let x = 0; x < d.w; x++) if (st.grid[y][x] === 'Q' && st.flags['qz_' + name + '_' + x + '_' + y]) st.grid[y][x] = d.indoor ? 'k' : '_'; // 已經被照妖鏡照跑的小狸妖
     for (let y = 0; y < d.h; y++) for (let x = 0; x < d.w; x++) if (st.grid[y][x] === 'M' && st.flags['mz_' + name + '_' + x + '_' + y]) st.grid[y][x] = d.indoor ? 'k' : '_'; // 已經被長明燈驅散的陰氣
     for (let y = 0; y < d.h; y++) for (let x = 0; x < d.w; x++) if (st.grid[y][x] === 'U' && st.flags['lt_' + name + '_' + x + '_' + y]) st.grid[y][x] = 'V'; // 點亮過的燭台
     for (let y = 0; y < d.h; y++) for (let x = 0; x < d.w; x++) if (st.grid[y][x] === '8' && st.flags['sw_' + name + '_' + x + '_' + y]) st.grid[y][x] = '9'; // 打亮過的冰晶
@@ -411,7 +411,7 @@
     st.copyOf = null; syncDoors(); buildQuick(); st.sentryT = 0; st.stairLock = null; st.stormT = 1.5; st.flash = 0; st.galeT = 0; st.galeHint2 = false; st.fogClear = 0;
     st.match = null; G.quests.stop(); G.games.stop(); st.ents = d.ents.filter(e => !(d.dungeon && ENEMY[e.type]) && (!e.when || e.when(st.flags))).map(e => { const o = spawn(e); if (e.when) o.def = e; return o; }).filter(e => !e.dead);
     const bd = d.ents.find(e => e.type === 'boss'); if (bd && name !== 'cloudpalace' && st.flags['boss_' + name] && !st.flags['pk_peach_' + name]) { const at = st.flags['peachAt_' + name] || [bd.x * T + 8, bd.y * T + 14]; st.ents.push(peachPick(at[0], at[1])); }
-    const p = st.p; p.x = tx * T + 8; p.y = ty * T + 14; if (dir != null) p.dir = dir; p.atk = 0; p.kt = 0; stopCharge(p); p.whirl = 0; p.pole = null; p.leap = null; p.air = 0; p.ivx = 0; p.ivy = 0; p.cloak = 0; p.safe = [p.x, p.y]; p.blow = 0; p.sinkT = 0; p.dash = p.glide = null; p.psnT = 0; p.psnTick = 0; p.hole = null; p.dropY = 0;
+    const p = st.p; p.x = tx * T + 8; p.y = ty * T + 14; if (dir != null) p.dir = dir; p.atk = 0; p.kt = 0; stopCharge(p); p.whirl = 0; p.pole = null; p.leap = null; p.air = 0; p.ivx = 0; p.ivy = 0; p.cloak = 0; p.safe = [p.x, p.y]; p.blow = 0; p.sinkT = 0; p.dash = p.glide = null; p.psnT = 0; p.psnTick = 0; p.hole = null; p.climb = null; p.dropY = 0;
     if (d.dungeon) { st.room = roomAt(p.x, p.y); enterRoom(); } else keepAway();
     G.quests.addPup(); warmTown(st.ents);
     if (!st.arrive || st.arrive.map !== name) st.arrive = { map: name, tx, ty, dir }; // 這次從哪裡走進來的（倒下後從這裡再來）
@@ -685,7 +685,7 @@
   // 問問題：choices 是選項（直排，上下選）；沒給就是「是／否」，回呼拿到 true／false，有給就拿到選了第幾個
   function ask(pages, cb, choices, o) { say(pages, cb, Object.assign({ choices: choices || ['是', '否'], yesNo: !choices }, o)); }
   function talkTo(id) { st.talker = id; try { if (!G.quests.talk(id) && !G.folk.talk(id) && TALK[id]) TALK[id](); } finally { st.talker = null; } }
-  G.dev = { damage, say, ask, talkTo, syncEnts, warpTo, canStand: (x, y) => canStand(st.p, x, y), tryInteract, attack, swingAt, hurt, startEnding, useItem, playerDown, pickFish, startFishing, loadMap, enterRoom, roomAt, loadSlot, spawn }; // 測試用：直接開對話、抽一條魚、換地圖、進房間
+  G.dev = { damage, say, ask, talkTo, syncEnts, warpTo, canStand: (x, y) => canStand(st.p, x, y), tryInteract, attack, swingAt, hurt, startEnding, useItem, playerDown, pickFish, startFishing, loadMap, enterRoom, roomAt, loadSlot, spawn, lightBrazier }; // 測試用：直接開對話、抽一條魚、換地圖、進房間
   // 鎮民講話時轉向主角（一次轉四分之一圈），講完過一下再轉回正面；講話時遊戲其他東西是停的，只有正在講話的人繼續動
   const RING = [0, 3, 1, 2]; // 下 → 右 → 上 → 左
   function faceNpcs(dt) {
@@ -847,7 +847,7 @@
     ['boss_palace', ['石獅讓路了吧？赤沙河的河心小島底下有座河伯的水府，鯰魚大王佔了那裡作怪。'], '下一站是赤沙河底下的水府。', ['從南岸踩著淺灘就上得了河心小島。', '島上的石階被裂開的大石頭擋住了，你的霹靂彈應該派得上用場。', '不過河水會把東西沖走，要放在哪裡，得動動腦筋。'], ['那條鯰魚嘴巴一張就什麼都吞，皮又厚又滑……', '說不定能讓牠吞點「不好消化」的東西。']],
     ['boss_lavacave', ['連鯰魚大王都打倒了！河水總算恢復清澈了。', '下一片碎片，在赤沙河往西的赤焰谷。那裡到處是熔岩，千萬小心。'], '下一站是赤焰谷的熔岩窟。', ['谷中間有條熔岩河，聽說對岸有一根機關柱。', '你的伸縮棍隔著熔岩也打得到吧？'], ['熔岩窟深處住著火鴉王，牠全身是火，刀棍打上去不痛不癢……', '水龍珠的水，或許澆得熄牠的火。']],
     ['boss_icepalace', ['連火鴉王都打倒了！', '赤焰谷再往西是寒霜嶺，山上的冰晶宮也有妖氣。'], '下一站是寒霜嶺的冰晶宮。', ['赤焰谷西邊有一道熔岩溝，溝的對面就是上山的路。', '穿著飛雲履，跳得過去。'], ['冰晶宮裡住著霜狼，聽說牠披著一身冰甲……', '火葫蘆的火，或許融得掉。', '牠老是橫衝直撞，殿裡的柱子也許派得上用場。']],
-    ['boss_tomb', ['連霜狼都打倒了！', '接下來是赤沙河東邊的荒墳坡。那裡入夜就黑漆漆的，坡上有一座古墓。'], '下一站是荒墳坡的古墓。', ['往荒墳坡的路被幾顆陰森森的石頭堵住了。那是妖怪設下的障眼法，用照妖鏡照照看。', '古墓的門封著石板。兩旁的燭台，用火葫蘆點得亮。'], ['殭屍將軍怕光，會一座一座把燭火吹熄。', '把牠引到燭光底下打。燭火熄了，就用火葫蘆再點起來。']],
+    ['boss_tomb', ['連霜狼都打倒了！', '接下來是赤沙河東邊的荒墳坡。那裡入夜就黑漆漆的，坡上有一座古墓。'], '下一站是荒墳坡的古墓。', ['往荒墳坡的路被幾顆石頭堵住了。石頭頭上怎麼會長葉子呢？用照妖鏡照照看。', '古墓的門封著石板。兩旁的燭台，用火葫蘆點得亮。', '火要是被什麼東西叼走了，別急，黑漆漆的墳地裡，火光最好認。'], ['殭屍將軍怕光，會一座一座把燭火吹熄。', '把牠引到燭光底下打。燭火熄了，就用火葫蘆再點起來。']],
     ['boss_sandcity', ['連殭屍將軍都打倒了！', '雲來鎮往西是蜃氣沙漠，傳說有一座古城沉在沙底下。'], '下一站是蜃氣沙漠底下的古城。', ['峽谷口蹲著兩隻守門石獸，誰被看見就會被狂沙吹回來。披上隱身衣，牠們就看不見你了。', '古城在沙漠西北邊那個最大的流沙漩渦底下。陷下去，就到了。'], ['沙蠍女王全身硬殼，只有尾巴是軟的。', '牠那一記尾刺又猛又急，要是刺空了，尾巴可是會插在沙裡拔不出來。']],
     ['boss_tower', ['連沙蠍女王都打倒了！', '迷霧竹林再往北是鳴雷山，山頂的雷音塔整天打雷，八成有古怪。'], '下一站是鳴雷山頂的雷音塔。', ['山口颳著狂風，帶著定風珠就不怕了。', '塔門被雷門鎖住了。雷樁吸飽了雷，門就會開……站在雷樁旁邊，雷就會被雷樁吸過去。'], ['雷鼓獸一打背上的鼓，雷就跟著打下來。', '塔頂有幾根雷樁，吸飽了雷就會發藍光。牠衝起來又不看路……']],
     ['boss_bogcave', ['連雷鼓獸都打倒了！', '迷霧竹林再往東是幽影沼澤，那裡終年起霧、到處是毒沼。'], '下一站是幽影沼澤的毒瘴洞。', ['入口那兩道毒沼又寬又長，用走的過不去。踩著風火輪，一口氣衝過去吧。', '霧太濃看不清楚的話，用芭蕉扇搧一搧就散了。'], ['蟾蜍王泡在毒水裡，皮又厚又滑，怎麼打都不痛不癢。', '先用淨瓶把牠腳下的毒水沖掉再說。']],
@@ -1200,6 +1200,7 @@
     if (src === 'iceShot' && !e.boss) { e.ice = 2.5; e.kt = 0; }                     // 寒冰珠：把妖怪凍住一下
     if (src === 'ring' && e.mech && !e.boss) { e.jam = 2.5; e.kt = 0; fx_(e.x, e.y - 10, 'spark'); } // 乾坤圈：機關做的妖怪被卡住一下
     if (src === 'pureShot' && e.poison) n = 3;                                        // 淨瓶的淨水：毒系的妖怪特別怕
+    if (e.eater && !e.n) n = Math.min(n, e.hp - 1); // 第一個躲的地方打不死
     e.hp -= n; e.flash = e.boss ? 0.35 : 0.2; if (e.boss) fx_(e.x, e.y - 22, 'spark'); hitFx(e, e.hp <= 0 && !e.boss); snd(st.p.hero ? 'hitSword' : 'hitStaff'); hitStop(e.boss ? 0.07 : 0.045); // 打中的瞬間畫面停一下，打擊才有份量
     if (e.boss) { if (e.hp <= 0) bossDown(e); return; }
     if (e.type === 'mirage') mirageHurt(e);
@@ -1212,7 +1213,8 @@
     }
     if (e.hp <= 0 && src === 'flame' && e.type === 'zombie') { zombieBurn(e); return; }
     if (e.hp <= 0 && (e.mech || e.trick) && G.foes.down(e)) return;
-    if (e.hp <= 0) { e.dead = true; countKill(e); fall_(e); fx_(e.x, e.y - 10, 'bloom', 0.7); drop(e.x, e.y, true); snd('defeat'); hitStop(0.08); st.quake = Math.max(st.quake || 0, 0.08); }
+    if (e.eater && e.hp > 0 && e.hp <= 2 && !e.n) { eaterFlee(e, 1); return; } // 吞火的霧鬼：打掉一半，換個地方躲
+    if (e.hp <= 0) { e.dead = true; if (e.eater) eaterBack(e); countKill(e); fall_(e); fx_(e.x, e.y - 10, 'bloom', 0.7); drop(e.x, e.y, true); snd('defeat'); hitStop(0.08); st.quake = Math.max(st.quake || 0, 0.08); }
   }
   // ── 木閂門：只有站在門閂那一邊（from）撞上去才拉得開；打開後記在 flags，之後就是一條捷徑 ──
   function tryGate(p, dx, dy) {
@@ -1523,7 +1525,7 @@
     fire: { name: '火葫蘆', icon: 'itemFire', mp: 20, desc: '按 {magic} 噴出火球。燒得掉木柵、草叢和巨大毒菇，也燒得傷妖怪。', use(p) { const D = DIRS[p.dir]; st.ents.push({ type: 'shot', kind: 'flame', friendly: true, burn: true, dmg: 2, x: p.x + D[0] * 8, y: p.y - 7 + D[1] * 8, vx: D[0] * 150, vy: D[1] * 150, life: 0.9, t: 0 }); snd('shotFire'); } },
     cloud: { name: '飛雲履', icon: 'itemCloud', mp: 0, desc: '按 {magic} 往前躍過大約 3 格。越得過熔岩和水面，越不過牆。', use(p) { leap(p); } },
     ice: { name: '寒冰珠', icon: 'itemIce', mp: 15, desc: '按 {magic} 射出寒氣。水面會結冰，走上去會滑；妖怪會凍住，火系的特別怕。', use(p) { const D = DIRS[p.dir]; st.ents.push({ type: 'shot', kind: 'iceShot', friendly: true, freeze: true, dmg: 1, x: p.x + D[0] * 8, y: p.y - 7 + D[1] * 8, vx: D[0] * 160, vy: D[1] * 160, life: 0.85, t: 0 }); snd('shotIce'); } },
-    mirror: { name: '照妖鏡', icon: 'itemMirror', mp: 10, desc: '按 {magic} 照出障眼法，假石頭會消失。遊魂、炎靈、燈籠鬼被照到，會現形受重傷。', use(p) { mirror(p); } },
+    mirror: { name: '照妖鏡', icon: 'itemMirror', mp: 10, desc: '按 {magic} 照出真面目，小狸妖變的石頭會嚇得逃走。遊魂、炎靈、燈籠鬼被照到，會現形受重傷。', use(p) { mirror(p); } },
     lamp: { name: '長明燈', icon: 'itemLamp', mp: 15, desc: '帶著就看得比較遠。按 {magic} 放出強光：驅散陰氣、點亮燭台，也照得傷鬼怪。', use(p) { flare(p); } },
     cloak: { name: '隱身衣', icon: 'itemCloak', mp: 30, desc: '按 {magic} 披上，妖怪暫時看不見你，還能穿過牠們。但瞞不過魔王，飛來的東西也躲不掉。', use(p) {
       if (p.cloak > 0) { p.mp += 30; snd('no'); return; } // 已經穿著：不重複扣法力
@@ -1593,13 +1595,13 @@
     }
     snd('sand'); snd('get', 1, 1, 0.3); toast('沙堆被吹開了！');
   }
-  // ── 照妖鏡：一圈光往外擴散；附近的假石頭（Q）消失變成路（記在 flags），鬼魂類的妖怪受傷 ──
+  // ── 照妖鏡：一圈光往外擴散；小狸妖變的石頭（Q）現出原形、逃走，路就通了（記在 flags），鬼魂類的妖怪受傷 ──
   function mirror(p) {
     const floor = G.maps[st.map].indoor ? 'k' : '_', cx = Math.floor(p.x / T), cy = Math.floor((p.y - 6) / T); let n = 0;
     fx_(p.x, p.y - 8, 'mirror'); snd('mirror'); stopCharge(p);
     for (let ty = cy - 5; ty <= cy + 5; ty++) for (let tx = cx - 6; tx <= cx + 6; tx++) {
       if (tileAt(tx, ty) !== 'Q' || Math.hypot((tx - cx) * T, (ty - cy) * T * 1.3) > 96) continue;
-      st.grid[ty][tx] = floor; st.flags['qz_' + st.map + '_' + tx + '_' + ty] = true; fx_(tx * T + 8, ty * T + 8, 'puff'); fx_(tx * T + 8, ty * T + 4, 'spark'); n++;
+      st.grid[ty][tx] = floor; st.flags['qz_' + st.map + '_' + tx + '_' + ty] = true; st.ents.push({ type: 'tanuki', x: tx * T + 8, y: ty * T + 14, tx, ty, st: 0, t: 0, dir: 1 }); n++;
     }
     // 海市蜃樓的綠洲（O）：照到其中一格，整片現出原形——底下是流沙（y）
     let oasis = 0;
@@ -1611,8 +1613,19 @@
     for (const e of st.ents) if (e.enemy && !e.dead && SPIRIT[e.type] && Math.hypot(e.x - p.x, e.y - p.y) < 90) damage(e, 2, p.x, p.y, 'mirror');
     for (const e of st.ents) if (e.type === 'qfake' && !e.dead && Math.hypot(e.x - p.x, e.y - p.y) < 140) { e.dead = true; fx_(e.x, e.y - 4, 'shimmer'); } // 沙蠍女王的假沙浪
     for (const e of st.ents) if (e.boss && e.kind === 'demon' && !e.dead && !e.dying && e.state === 'circle') { if (!bossGuarded(e)) demonExpose(e, true); break; } // 幻天魔君的分身：照妖鏡一照全部現形
-    if (n) { snd('solve', 1, 1, 0.25); toast('照妖鏡照出了障眼法！石頭消失了！', 2.4); }
+    if (n) { snd('solve', 1, 1, 0.25); toast(n > 1 ? '照妖鏡照出了真面目！原來是一群小狸妖變的！' : '照妖鏡照出了真面目！原來是小狸妖變的！', 2.6); }
     else if (oasis) { snd('solve', 1, 1, 0.25); toast('照妖鏡照出了真相：綠洲是海市蜃樓，底下是流沙！', 2.8); }
+  }
+  // 小狸妖現形以後：發抖、嚇一跳，再往空的那一邊跑掉（躲開主角），跑幾格就「噗」一聲不見。不傷人、不擋路
+  function tanukiStep(e, dt) {
+    const a = e.st; e.st += dt; const at = v => a < v && e.st >= v;
+    if (at(0.55)) { fx_(e.x, e.y - 8, 'puff'); snd('puff'); snd('yip', 1.35, 1, 0.08); }
+    if (at(1.45)) {
+      const ok = (x, y) => { const c = tiles[tileAt(x, y)]; return !!c && !c.solid && !c.water && !c.lava && !c.fall; }, p = st.p; let best = -1; e.n = 0; e.vy = 0;
+      for (const v of [0, 1, -1]) { if (v && !ok(e.tx, e.ty + v)) continue; for (const h of [1, -1]) { let n = 0; while (n < 7 && ok(e.tx + h * (n + 1), e.ty + v)) n++; const s = n + ((e.tx * T + 8 - p.x) * h > 0 ? 0.6 : 0) - (v ? 0.5 : 0); if (n && s > best) { best = s; e.n = n; e.vy = v; e.dir = h; } } }
+      e.gx = e.x + e.dir * Math.max(0, e.n * T - 4); e.gy = e.y + e.vy * T;
+    }
+    if (e.st > 1.45) { const v = 120 * dt; e.y += Math.max(-v, Math.min(v, e.gy - e.y)); if (Math.abs(e.gy - e.y) < 7) e.x += Math.max(-v, Math.min(v, e.gx - e.x)); if (Math.abs(e.gx - e.x) < 1) { e.dead = true; fx_(e.x, e.y - 8, 'puff'); fx_(e.x, e.y - 14, 'leaf'); snd('puff', 1.1, 0.7); } }
   }
   // ── 長明燈的強光：整個畫面亮起來一陣子；附近的陰氣（M）散掉（記在 flags），附近的燭台點亮，鬼魂類的妖怪受傷 ──
   function flare(p) {
@@ -1629,13 +1642,31 @@
     if (n) { snd('solve', 1, 1, 0.25); toast('強光驅散了陰氣！', 2.2); }
   }
   // ── 點亮燭台（U → V）：記在 flags（魔王房的燭台不記，每次進來都重新開始）；燭台組全部點亮時觸發機關；房間裡的燭台全部點亮時燭台寶箱出現 ──
-  function lightBrazier(tx, ty) {
+  // 吞火的霧鬼（荒墳坡的墓門）：燭台頭一次點亮，霧鬼冒出來把火吞掉，飄到墳地裡躲著；肚子裡的火光在黑暗中看得到。
+  // 靠近牠會撲過來（跟一般霧鬼一樣，撲完喘氣才打得到；照妖鏡照得出來），打掉一半會再逃到另一個地方；打倒了，火就飄回燭台上，不會再熄
+  const eatOf = (tx, ty) => (G.maps[st.map].lamps || []).flatMap(g => g.eat || []).find(q => q.lamp[0] === tx && q.lamp[1] === ty), eaterOf = (tx, ty) => st.ents.find(e => e.eater && !e.dead && e.eater.lamp[0] === tx && e.eater.lamp[1] === ty);
+  function eaterRise(tx, ty, q) {
+    const e = spawn({ type: 'mistghost', x: tx, y: ty }); st.grid[ty][tx] = 'V'; fx_(tx * T + 8, ty * T - 6, 'spark'); snd('zap');
+    Object.assign(e, { eater: q, hp: 4, state: 'rise', st: 0, vis: 0, y: ty * T + 15, n: 0 }); st.ents.push(e);
+  }
+  function eaterFlee(e, n) { e.n = n; e.state = 'flee'; e.st = 0; e.mist = true; fx_(e.x, e.y - 10, 'puff'); snd('ghost', 1.15); }
+  function eaterStep(e, dt, dist) { // 回傳 true＝這一格已經處理好
+    if (e.state === 'rise') { e.vis = Math.min(0.9, e.st); if (e.st < 0.9) return true; const [x, y] = e.eater.lamp; st.grid[y][x] = 'U'; e.flame = true; eaterFlee(e, 0); toast(st.flags.eathint ? '又一隻霧鬼把燭火叼走了！' : '霧鬼把燭火吞掉，飄進墳地裡了！', 2.8); st.flags.eathint = true; return true; }
+    const [hx, hy] = e.eater.at[e.n], gx = hx * T + 8 - e.x, gy = hy * T + 14 - e.y, g = Math.hypot(gx, gy);
+    if (e.state === 'flee') { e.vis = Math.max(0.1, e.vis - dt); if (g < 4) { e.state = 'hide'; e.st = 0; } else { const v = Math.min(g, 100 * dt); e.x += gx / g * v; e.y += gy / g * v + Math.sin(e.t * 5) * 0.2; } return true; }
+    if (e.state !== 'hide') return false;
+    e.vis = Math.max(0.1, e.vis - dt * 1.5); if (g > 3) { e.x += gx / g * 26 * dt; e.y += gy / g * 26 * dt; }
+    return !(e.st >= 0.7 && dist < 52); // 夠近了：交給一般霧鬼的打法（現形、撲、喘氣）
+  }
+  function eaterBack(e) { const [x, y] = e.eater.lamp; if (!e.flame) st.grid[y][x] = 'U'; toast('燭火飄回燭台上了！', 2.2); lightBrazier(x, y, true); }
+  function lightBrazier(tx, ty, back) {
     if (tileAt(tx, ty) !== 'U') return;
+    const eq = !back && eatOf(tx, ty); if (eq) { if (eaterOf(tx, ty)) { snd('no'); fx_(tx * T + 8, ty * T - 6, 'puff'); toast('點不著……火被霧鬼叼走了，追著火光去找！', 2.4); } else eaterRise(tx, ty, eq); return; }
     const d = G.maps[st.map], r = roomAt(tx * T + 8, ty * T + 8); st.grid[ty][tx] = 'V'; fx_(tx * T + 8, ty * T - 6, 'spark'); snd('zap');
     if (!(d.dungeon && d.ents.some(o => o.type === 'boss' && rkey(roomOfDef(o)) === rkey(r)))) st.flags['lt_' + st.map + '_' + tx + '_' + ty] = true;
     const jingle = () => snd('solve', 1, 1, 0.2);
     (d.lamps || []).forEach((g, i) => {
-      if (st.flags['lg_' + st.map + i] || !g.need.every(([x, y]) => tileAt(x, y) === 'V')) return;
+      if (st.flags['lg_' + st.map + i] || !g.need.every(([x, y]) => tileAt(x, y) === 'V' && !eaterOf(x, y))) return;
       st.flags['lg_' + st.map + i] = true; for (const [x, y, c] of g.set) { st.grid[y][x] = c; fx_(x * T + 8, y * T + 8, 'puff'); fx_(x * T + 8, y * T + 4, 'rubble'); }
       jingle(); toast(g.msg, 2.4);
     });
@@ -3503,6 +3534,11 @@
       if (h.t >= 0.6 && !st.fade) startFade(() => { p.hole = null; warpTo(h.to[0], h.to[1], null); p.dropY = 56; });
       return;
     }
+    if (p.climb) { // 滑下沙坡、抓著繩子爬上爬下（其他東西先停住）
+      const c = p.climb; c.t += dt; const k = Math.min(1, c.t / c.dur); p.x += (c.x - p.x) * Math.min(1, dt * 14); p.y = c.y0 + (c.y1 - c.y0) * (c.slip ? k * k : k);
+      if (c.slip) { p.walk = 0; if (Math.random() < dt * 30) fx_(p.x - 7 + Math.random() * 14, p.y - 1, 'sand'); } else { p.dir = 1; p.walk += dt * 7; c.s = (c.s || 0) - dt; if (c.s <= 0) { c.s = 0.22; snd('steps', 1.3, 0.4); } }
+      if (k >= 1) { p.climb = null; p.walk = 0; c.end(); } camTarget(false); return;
+    }
     G.quests.tick(dt); if (st.dialog || st.fade) return; // 釣魚賽的時間、花燈的光
     if (G.games.on()) { if (G.games.tick(dt, pressed)) { camTarget(false); return; } if (st.dialog || st.fade) return; } // 滑冰比賽、踩雲（games.js）
     G.folk.tick(dt); if (st.dream) { dreamStep(dt); if (st.fade) return; } // 鎮民走動、聊天；碗裡的夢
@@ -3619,9 +3655,23 @@
     for (const ex of G.maps[st.map].exits) {
       if (tx < ex.x || ty < ex.y || tx >= ex.x + ex.w || ty >= ex.y + ex.h) continue;
       if (ex.tile && tileAt(ex.x, ex.y) !== ex.tile) continue;
+      if (ex.when && !st.flags[ex.when]) continue;
+      if (ex.slope) { goSlope(ex); return; }
       snd('steps'); startFade(() => { loadMap(ex.to, ex.tx, ex.ty, ex.dir); autoSave(); }); return;
     }
     updateEnts(dt); if (G.ult.step(st, dt)) { snd('ult'); st.quake = Math.max(st.quake || 0, 0.12); } if (dun()) checkClear(); if (G.maps[st.map].plates) updatePlates(); if (G.maps[st.map].mechs) updateMechs(false); regrowShoots(dt); updateCool(dt); camTarget(false);
+  }
+
+  // 蜃氣沙漠 ↔ 赤焰谷的陡沙坡（出口的 slope：1 往下、-1 往上）：第一次是滑下去的，下去前把繩子綁在坡頂的木樁上，以後抓著繩子兩邊都能走
+  function goSlope(ex) {
+    const p = st.p, first = !st.flags.dvRope, down = ex.slope > 0; stopCharge(p); p.dash = p.leap = p.glide = null; p.air = 0; p.atk = 0; p.whirl = 0; p.kt = 0; st.flags.dvRope = true; if (first) snd('sand');
+    p.climb = { t: 0, dur: down ? 0.35 : 0.7, x: down ? p.x : ex.x * T + 8, y0: p.y, y1: down ? p.y + 14 : 6, slip: first, end: () => startFade(() => {
+      loadMap(ex.to, ex.tx, ex.ty, ex.dir); autoSave(); if (!down) return; const y = p.y;
+      p.y = 8; p.climb = { t: 0, dur: first ? 0.55 : 0.8, x: p.x, y0: 8, y1: y, slip: first, end: () => {
+        p.dir = 0; if (!first) return; fx_(p.x, p.y - 2, 'puff'); fx_(p.x - 8, p.y - 2, 'sand'); fx_(p.x + 8, p.y - 2, 'sand'); st.quake = 0.15; snd('land');
+        say(['坡好陡，一路滑到了谷底！', '還好滑下來之前，先把繩子綁在坡頂的木樁上了。以後抓著繩子，就爬得回沙漠。']);
+      } };
+    }) };
   }
 
   // ───────────── 釣魚 ─────────────
@@ -3745,6 +3795,7 @@
       if (e.type === 'fx') { if (e.t > (e.life || 0.45)) e.dead = true; continue; }
       if (e.type === 'block') { const m = e.mv; if (m) { m.t = Math.min(1, m.t + dt / (m.fast ? 0.1 : 0.28)); e.x = m.x0 + (m.x1 - m.x0) * m.t; e.y = m.y0 + (m.y1 - m.y0) * m.t; if (m.t >= 1) { const bx = Math.floor(e.x / T), by = Math.floor(e.y / T); if (m.dx != null && tileAt(bx, by) === '7' && blockFree(e, bx + m.dx, by + m.dy)) e.mv = { x0: e.x, y0: e.y, x1: (bx + m.dx) * T + 8, y1: (by + m.dy) * T + 14, t: 0, dx: m.dx, dy: m.dy, fast: true }; else { e.mv = null; snd('thud'); } } } continue; } // 石墩：滑一格（在鏡冰上會一路滑到撞到東西）
       if (e.type === 'plate') continue;
+      if (e.type === 'tanuki') { tanukiStep(e, dt); continue; }
       if (QUESTY[e.type]) { G.quests.step(e, dt); if (st.dialog) break; continue; }
       if (e.type === 'pick') {
         if (st.flags.tbell && e.life < 9000 && e.t > 0.35 && !e.dead) { const dx = p.x - e.x, dy = p.y - 4 - e.y, D = Math.hypot(dx, dy); if (D < 62 && D > 1) { const v = Math.min(D, (70 + (62 - D) * 3) * dt); e.x += dx / D * v; e.y += dy / D * v; } } // 聚寶鈴：附近的掉落物自己滾過來
@@ -4108,6 +4159,7 @@
           }
         } else if (e.type === 'mistghost') { // 霧鬼：藏在霧裡（幾乎看不見、打不到）慢慢飄近；靠近時現形（預兆）往前一撲，撲完喘口氣（這時打得到），再隱回霧裡
           e.st += dt;
+          if (e.eater && eaterStep(e, dt, dist)) continue;
           if (e.state === 'hide') {
             e.vis = Math.max(0.1, e.vis - dt * 1.5);
             if (dist < 150 && dist > 1) move(e, dx / dist * 20 * dt, dy / dist * 20 * dt);

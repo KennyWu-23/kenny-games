@@ -30,7 +30,7 @@
     { id: 'herbs', t: 2, name: 'Three Remedies', who: 'Granny Herb', list: f => [['Snow Lotus (Frost Ridge)', f.g_lotus ? 1 : 0, 1], ['Desert Date (Poplar Station)', f.g_date ? 1 : 0, 1], ['Toxic Mushroom (Shadow Swamp)', f.g_shroom ? 1 : 0, 1]], tip: f => !f.g_lotus && f.a_lotus ? 'Snow Lotus grows on the north cliffs of Frost Ridge, over toward Crystal Palace.' : !f.g_date && f.a_date ? 'Desert Dates: by the lake, at Poplar Station.' : !f.g_shroom && f.a_shroom ? 'Toxic Mushroom grows in Shadow Swamp, between the two bogs.' : !f.g_lotus ? 'Where on Frost Ridge is the Snow Lotus? Ask around Warmspring.' : !f.g_date ? 'Where are Desert Dates found? Ask in Poplar Station.' : !f.g_shroom ? 'Where\'s the Toxic Mushroom? Ask around Thunderstead.' : 'You have all three! Go see Granny Herb in Thunderstead.', pay: 'Cheaper spring water' },
     { id: 'lampSpring', t: 3, lamp: 3, name: 'Frozen Springs', who: 'Spring Lady', list: () => [['Springs thawed', got('g_ice', 3), 3]], tip: () => got('g_ice', 3) < 3 ? 'Three springs on Frost Ridge are frozen over. Thaw them with the Fire Gourd.' : 'All the springs are thawed! See Spring Lady in Warmspring.', pay: 'Plum Lantern, bathhouse, Waystation' },
     { id: 'snowman', t: 3, name: 'Dress the Snowman', who: 'Xueniu', list: f => [['Straw hat (Old Fisherman)', f.g_hat ? 1 : 0, 1], ['Carrot (Auntie Cai)', f.g_carrot ? 1 : 0, 1], ['Scarf (Innkeeper)', f.g_scarf ? 1 : 0, 1]], tip: f => f.g_hat && f.g_carrot && f.g_scarf ? 'You have it all! Take it to Xueniu.' : 'Go to Yunlai and borrow from Old Fisherman, Auntie Cai, and the Innkeeper.', pay: '30 silver' },
-    { id: 'wolf', t: 3, name: 'The Lone Wolf Pup', who: 'Hunter', tip: f => f.pup ? 'Lead the pup back to the Hunter in Warmspring.' : beat('icepalace') ? f.a_wolf ? 'There\'s a lone wolf pup by the road south of Frost Ridge.' : 'Ask around Warmspring to see if anyone has spotted a lone wolf pup.' : 'The wolves fear the Frost Wolf in Crystal Palace. Beat him first.', pay: 'Lucky Bell' },
+    { id: 'wolf', t: 3, name: 'The Lone Wolf Pup', who: 'Hunter', tip: f => f.pup ? 'Lead the pup back to the Hunter in Warmspring.' : beat('icepalace') ? f.pupN ? f.pupN > 1 ? 'The pup\'s tracks go past the melted ice, up the north cliffs of Frost Ridge.' : 'The pup is shy and runs when you get close. Follow its tracks in the snow on Frost Ridge.' : f.a_wolf ? 'There are pup tracks by the road south from Frost Ridge.' : 'Ask around Warmspring to see if anyone has spotted a lone wolf pup.' : 'The wolves fear the Frost Wolf in Crystal Palace. Beat him first.', pay: 'Lucky Bell' },
     { id: 'skate', t: 3, name: 'The Skating Race', who: 'Snowball', tip: f => `Race Snowball on the ice in Warmspring. Touch seven flags in order, two laps. He gets faster each time he loses. (Won ${f.skateWin || 0}/3)`, pay: '20 silver per win, 60 in all' },
     { id: 'lamb', t: 6, name: 'Cloud Lamb', who: 'Cloud Lamb', tip: f => `On the cloud island in the south of Cloudsea Path, hop along behind the Cloud Lamb for a full lap. (Done ${f.lambWin || 0}/3)`, pay: '20 silver per win, 60 in all' },
     { id: 'lampPoplar', t: 4, lamp: 4, name: 'The Lost Camels', who: 'Caravan Leader', list: () => [['Camels found', got('g_camel', 3), 3]], tip: f => got('g_camel', 3) < 3 ? heard(f, 'camel', 'In Mirage Desert: ', ['the stone ring up north', 'the middle of the southwest quicksand', 'the little temple in the northeast'], 'Three camels are lost in Mirage Desert.', 'Poplar Station') : 'All the camels are home! See the Caravan Leader.', pay: 'Camel Bell Lantern, Waystation' },
@@ -358,13 +358,39 @@
     if (o.type === 'gather') return false;
     if (o.type === 'icespring') { K.say(F()[o.id] ? ['Steaming hot water comes bubbling up.'] : ['The spring is frozen solid, but water still moves under the ice.', 'Could fire melt it?'], null, { who: null }); return true; }
     if (o.type === 'wolfcub') { K.snd('hop'); o.up = 2.4; K.fx(o.x, o.y - 14, 'spark'); K.toast('The pup wags its tail.', 1.6); return true; }
-    if (o.type === 'pup') { F().pup = true; o.dead = true; K.snd('get'); K.say(['(The wolf pup huddles by a rock. Its tummy is rumbling.)', hero('＠Hey, little guy, come with me. There\'s hot food where we\'re going.', '＠Don\'t be scared. I\'ll take you somewhere warm.'), '(The pup sniffs your hand, gets up, and follows you.)'], addPup, { who: null }); return true; }
+    if (o.type === 'pup') {
+      if ((F().pupN || 0) < 2) { pupRun(o); return true; }
+      if (pupFoe(o)) { K.say(['(The pup is shaking, its eyes fixed on the monster nearby.)', hero('＠Don\'t be scared. I\'ll chase them off first!', '＠Wait here. I\'ll drive the monsters away first.')], null, { who: null }); return true; }
+      F().pup = true; o.dead = true; K.snd('get'); K.say(['(The pup is backed against the cliff with nowhere left to run. Its tummy is rumbling.)', hero('＠Hey, little guy, come with me. There\'s hot food where we\'re going.', '＠Don\'t be scared. I\'ll take you somewhere warm.'), '(The pup sniffs your hand, gets up, and follows you.)'], addPup, { who: null }); return true;
+    }
     if (o.type === 'camel') {
       if (!o.lost) { K.snd('squish', 0.7, 0.5); K.toast('The camel chews its grass, in no hurry at all.', 1.6); return true; }
       F()[o.id] = true; const c = got('g_camel', 3); K.snd('get'); K.say(['(You pat the camel\'s neck. It blinks, then slowly gets to its feet.)', 'Ding, dong... The camel heads home to Poplar Station by itself.' + `（${c}／3）`, ...(c === 3 ? ['You found all three! Go see the Caravan Leader.'] : [])], () => { o.dead = true; K.fx(o.x, o.y - 8, 'puff'); K.fx(o.x + 8, o.y - 4, 'sand'); }, { who: null }); return true;
     }
     if (o.type === 'npc' && GUEST[o.id]) { const g = GUEST[o.id]; o.want = 0; o.k = ((o.k || 0) + 1) % 2; K.say([`（${g[0]}）\n「${g[1][o.k]}」`], null, { who: null }); return true; }
     return false;
+  }
+
+
+  const PUPW = [[[16, 25], [13.6, 23.4], [13.4, 19], [12.4, 17], [10, 16.8], [6, 16.4], [2.2, 16]], [[2.2, 16], [1.8, 13], [1.9, 9], [5.6, 9], [8, 8], [17.6, 8], [18.5, 7], [18.5, 5], [16, 4], [9, 3.8], [2.2, 3]]];
+  const PUPL = PUPW.map(W => { const L = []; let d = 0; for (let i = 1; i < W.length; i++) { const a = W[i - 1], b = W[i], n = Math.hypot(b[0] - a[0], b[1] - a[1]) * T; L.push([d, n, a[0] * T + 8, a[1] * T + 14, (b[0] - a[0]) * T / n, (b[1] - a[1]) * T / n]); d += n; } L.len = d; return L; });
+  const pupAt = (n, d) => { const L = PUPL[n], q = L.find(v => d <= v[0] + v[1]) || L[L.length - 1], k = Math.min(q[1], d - q[0]); return [q[2] + q[4] * k, q[3] + q[5] * k, q[4], q[5]]; };
+  const pupFoe = e => S().ents.some(o => o.enemy && !o.dead && Math.hypot(o.x - e.x, o.y - e.y) < 120);
+  function pupRun(e) { const n = F().pupN || 0; F().pupN = n + 1; e.run = n; e.d = 0; e.solid = false; e.mov = 1; K.snd('yip', 1.25); K.fx(e.x, e.y - 14, 'spark'); K.toast(n ? 'It ran again! The tracks lead to the north cliffs.' : 'The pup got scared and ran! It left tracks.', 2.8); }
+  function pupStep(e, p, dt) {
+    const n = F().pupN || 0; if (!e.set) { e.set = 1; if (n) [e.x, e.y] = pupAt(n - 1, 1e9); }
+    const far = Math.hypot(e.x - p.x, e.y - p.y);
+    if (e.run == null) { if (n < 2 && far < 44) pupRun(e); return; }
+    e.d = far > 260 ? 1e9 : e.d + 165 * dt; const q = pupAt(e.run, e.d); if (Math.abs(q[2]) > 0.2) e.face = q[2] > 0 ? 1 : -1; e.x = q[0]; e.y = q[1];
+    if (e.d >= PUPL[e.run].len && Math.hypot(e.x - p.x, e.y - p.y) > 16) { e.run = null; e.solid = true; }
+  }
+
+  function ground(c, st, camX, camY) {
+    if (st.map !== 'frost' || !F() || s('wolf') !== 1 || !beat('icepalace') || F().pup) return; const e = st.ents.find(o => o.type === 'pup' && !o.dead), n = F().pupN || 0, KK = G.K || 1.5;
+    const paw = (x, y, u, v) => { const g = (st.grid[Math.floor(y / T)] || '')[Math.floor(x / T)]; if (g !== '.' && g !== '_') return; const X = x * KK - camX, Y = y * KK - camY; if (X < -8 || Y < -8 || X > 488 || Y > 308) return; const f = (a, b, w, h) => c.fillRect(Math.round((X + a) * R) / R, Math.round((Y + b) * R) / R, w, h); c.fillStyle = 'rgba(58,76,136,0.62)'; f(-1, -0.5, 2.5, 2); for (const k of [-1, 0, 1]) f(u * 2.4 - v * k * 1.5 - 0.25, v * 2 + u * k * 1.5, 1, 1); c.fillStyle = 'rgba(255,255,255,0.5)'; f(-1, 1.5, 2.5, 0.5); };
+    const row = (n, max) => { for (let d = 6, i = 0; d < Math.min(max, PUPL[n].len - 6); d += 7.5, i++) { const [x, y, u, v] = pupAt(n, d), o = (i & 1 ? 1 : -1) * 2.2; paw(x - v * o, y + u * o, u, v); } };
+    [[19, 27.6], [17.6, 27.2], [16.6, 26.4], [17.4, 25.6], [16.8, 24.4], [15.4, 24.8], [16, 25.6]].forEach((a, i, A) => { const b = A[i + 1]; if (!b) return; const m = Math.hypot(b[0] - a[0], b[1] - a[1]), u = (b[0] - a[0]) / m, v = (b[1] - a[1]) / m; for (let d = 0, j = 0; d < m * T; d += 7.5, j++) { const o = (j & 1 ? 1 : -1) * 2.2; paw(a[0] * T + 8 + u * d - v * o, a[1] * T + 14 + v * d + u * o, u, v); } });
+    for (let i = 0; i < n; i++) row(i, e && e.run === i ? e.d : 1e9);
   }
 
   function addPup() { const st = S(); if (!F().pup || s('wolf') !== 1 || G.maps[st.map].indoor || st.ents.some(e => e.type === 'pupf' && !e.dead)) return; const p = st.p; st.ents.push({ type: 'pupf', x: p.x, y: p.y, t: 0, tr: [], face: 1, go: 0 }); }
@@ -375,6 +401,7 @@
     else if (e.type === 'pupf') { const L = e.tr, q = L[L.length - 1]; if (!q || Math.hypot(q[0] - p.x, q[1] - p.y) > 2) L.push([p.x, p.y]); const far = L.length > 12; e.go = Math.max(0, e.go - dt); if (far) { const a = L[0], d = Math.hypot(a[0] - e.x, a[1] - e.y), v = (L.length > 20 ? 130 : 88) * dt; e.go = 0.15; if (Math.abs(a[0] - e.x) > 0.4) e.face = a[0] > e.x ? 1 : -1; if (d <= v) { e.x = a[0]; e.y = a[1]; L.shift(); } else { e.x += (a[0] - e.x) / d * v; e.y += (a[1] - e.y) / d * v; } } if (Math.hypot(e.x - p.x, e.y - p.y) > 150) { e.x = p.x; e.y = p.y; e.tr = []; } }
     else if (e.type === 'wind') { if (e.hx == null) { e.hx = e.x; e.hy = e.y; e.w = 0; e.v = 1; } if ((e.w -= dt) <= 0) { e.w = 1 + Math.random() * 2.2; e.mv = Math.random() < 0.6; if (Math.abs(e.x - e.hx) > e.r * T) e.v = e.x > e.hx ? -1 : 1; else if (Math.random() < 0.5) e.v = -e.v; } if (e.mv) { const x = e.x + e.v * 16 * dt; if (Math.abs(x - p.x) > 12 || Math.abs(e.y - p.y) > 10) { if (Math.abs(x - e.hx) < e.r * T + 4) e.x = x; else e.v = -e.v; } } }
     else if (e.type === 'wolfcub' && e.up > 0) e.up -= dt;
+    else if (e.type === 'pup') pupStep(e, p, dt);
   }
 
   const once = {}, BE = {};
@@ -391,7 +418,7 @@
       case 'qpick': { const im = G.spr[e.k], z = Math.abs(sin(t * 2.6 + e.x)) * 2.4; c.drawImage(im, x - G.iw(im) / 2, y - G.ih(im) - z); shine(c, t + e.x, x, y - 8 - z); break; }
       case 'plank': { const im = FR('planks'); c.drawImage(im, x - G.iw(im) / 2 + sin(t * 0.9 + e.x) * 2, y - G.ih(im) + 4 + Math.round(sin(t * 1.7 + e.x) * R) / R); shine(c, t + e.x, x, y - 8); break; }
       case 'camel': live(c, e.lost ? 'camelLie' : 'camel', Math.floor(t * 5 + e.x) % 16, x, y, (e.x >> 4) % 2 === 1); break;
-      case 'pup': live(c, 'sit', Math.floor(t * 8) % 16, x, y, true); break;
+      case 'pup': if (e.run != null) live(c, 'wolf', Math.floor(t * 24) % 12, x, y, e.face < 0); else live(c, 'sit', Math.floor(t * 4) % 12 === 7 ? 11 : Math.floor(t * 4) % 12 === 3 ? 13 : 10, x + (F().pupN > 1 && pupFoe(e) ? Math.round(Math.sin(t * 40)) * 0.5 : 0), y, !F().pupN); break;
       case 'pupf': live(c, e.go > 0 ? 'wolf' : 'sit', e.go > 0 ? Math.floor(t * 18) % 12 : Math.floor(t * 8) % 16, x, y, e.face < 0); break;
       case 'wolfcub': live(c, e.up > 0 ? 'sit' : 'nap', Math.floor(t * (e.up > 0 ? 9 : 5)) % 16, x, y); break;
       case 'wind': live(c, 'wind', e.mv ? Math.floor(t * 11) % 8 : 8, x, y, e.v < 0); break;
@@ -409,7 +436,7 @@
   }
 
   const LC = [[255, 236, 200], [150, 210, 255], [255, 150, 90], [255, 170, 190], [255, 206, 110], [255, 190, 120]];
-  function lightOf(st, e) { if (e.type === 'lampstand') return s(LQ[e.n]) === 2 ? [76, LC[e.n], 1] : null; if (e.type === 'glowlamp') return [96, [255, 170, 90], 0.9]; if (e.type === 'runlamp') return [110, [255, 200, 110], 1]; if (e.type === 'gather') return [34, e.k === 'ore' ? [255, 220, 160] : [150, 255, 140], 0.6]; return null; }
+  function lightOf(st, e) { if (e.eater && e.flame) return [66, [255, 176, 90], 1]; if (e.type === 'lampstand') return s(LQ[e.n]) === 2 ? [76, LC[e.n], 1] : null; if (e.type === 'glowlamp') return [96, [255, 170, 90], 0.9]; if (e.type === 'runlamp') return [110, [255, 200, 110], 1]; if (e.type === 'gather') return [34, e.k === 'ore' ? [255, 220, 160] : [150, 255, 140], 0.6]; return null; }
 
 
   function sky(b, t) { for (let i = 0; i < 16; i++) { const u = (t * (0.035 + (i % 5) * 0.006) + i * 0.137) % 1, z = 0.6 + (i % 4) * 0.22, x = 14 + (i * 61.7) % 296 + sin(t * 0.5 + i) * 7, y = 196 - u * 215, a = Math.min(1, u * 6, (1 - u) * 5); if (a <= 0) continue; const g = b.createRadialGradient(x, y, 0, x, y, 15 * z); g.addColorStop(0, `rgba(255,190,96,${0.5 * a})`); g.addColorStop(1, 'rgba(255,170,80,0)'); b.fillStyle = g; b.fillRect(x - 15 * z, y - 15 * z, 30 * z, 30 * z); b.globalAlpha = a; b.fillStyle = '#7a2c18'; b.fillRect(x - 3.6 * z, y - 5 * z, 7.2 * z, 9.4 * z); b.fillStyle = '#ffb04a'; b.fillRect(x - 3 * z, y - 4.4 * z, 6 * z, 8 * z); b.fillStyle = '#ffe9a0'; b.fillRect(x - 1.6 * z, y - 0.4 * z, 3.2 * z, 3.4 * z); b.globalAlpha = 1; } }
@@ -466,7 +493,7 @@
   const hook = id => { const L = HOOK[id]; return L && K && L.find(h => h.c(F())); };
   let mk = {}, mt = -9;
   G.quests = {
-    init(k) { K = k; }, QUEST, LQ, crowd, endEnts, endLines, rescue, burn, hit, use, step, addPup, drawEnt, lightOf, overlay, sky, areaOk, areaDraw, pageStep, pageDraw, s, wager, drumGame, bowlGame, festival, HOOK, GUEST,
+    init(k) { K = k; }, QUEST, LQ, crowd, endEnts, endLines, rescue, burn, hit, use, step, addPup, ground, drawEnt, lightOf, overlay, sky, areaOk, areaDraw, pageStep, pageDraw, s, wager, drumGame, bowlGame, festival, HOOK, GUEST,
     mark(id) { const st = S(); if (!K || !st.p || st.mode !== 'play' || st.dialog || st.fest || !HOOK[id]) return false; if (Math.abs(st.t - mt) > 0.3) { mt = st.t; mk = {}; } if (mk[id] == null) { const h = hook(id); mk[id] = !!(h && h.m) || (id === 'fishkid' && !F().kidFish && !!st.p.basket.catfish); } return mk[id]; },
     talk(id) { const h = hook(id); mt = -9; if (!h) return false; h.run(F()); return true; },
     busy: () => !!game, game: () => game, gameStep(dt, press) { if (game.kind === 'drum') drumStep(dt, press); else bowlStep(dt, press); }, gameDraw(b, U) { if (game.kind === 'drum') drumDraw(b, U); else bowlDraw(b, U); }, stop() { game = null; mini = null; },

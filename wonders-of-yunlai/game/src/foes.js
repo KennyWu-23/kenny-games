@@ -308,10 +308,10 @@
     } else if (e.state === 'gloat') { e.face = dx < 0 ? -1 : 1; if (e.st > 0.7 && dist < 42 || e.st > 2.4) bolt(e, dx, dy); } // 坐下來數錢：先愣一下才會跑
   }
   const bolt = (e, dx, dy) => { e.state = 'run'; e.st = 0; e.wt = 0.3; e.a = Math.atan2(-dy, -dx) + (Math.random() - 0.5) * 0.8; };
-  function foxDown(e) { // 偷過的錢全部還來；每一隻第一次被打倒時，自己藏的 10 兩也掉出來（只有一次，不能拿來刷錢）
-    const f = S().flags, k = 'fox_' + e.home, n = f.foxLoot || 0, m = f[k] ? 0 : 10; f[k] = true; f.foxLoot = 0; if (!n && !m) return; P().money += n + m; K.snd('coin'); K.snd('coin', 1.15, 0.8, 0.12);
-    for (let i = 0; i < (n && m ? 4 : 2); i++) K.fx(e.x + (i - 1.5) * 5, e.y - 8 - (i % 2) * 4, 'coinfly', 0.5 + i * 0.08);
-    K.toast(n && m ? `搶回 ${n} 兩，還多了 ${m} 兩私房錢！` : n ? `搶回了 ${n} 兩！` : `沙狐賊掉了 ${m} 兩私房錢！`, 2.6);
+  function foxDown(e) { // 偷過的錢全部還來；沒偷到就沒有錢，不能拿來刷錢
+    const f = S().flags, n = f.foxLoot || 0; f.foxLoot = 0; if (!n) return; P().money += n; K.snd('coin'); K.snd('coin', 1.15, 0.8, 0.12);
+    for (let i = 0; i < 2; i++) K.fx(e.x + (i - 1.5) * 5, e.y - 8 - i * 4, 'coinfly', 0.5 + i * 0.08);
+    K.toast(`搶回了 ${n} 兩！`, 2.6);
   }
 
   // ───── 雷電雙童（鳴雷山）：一雷一電，把人夾在中間拉起一條電線。打倒一個，另一個會跑去救；兩個都打倒才算贏。電線碰到雷樁就被吸走 ─────
@@ -490,7 +490,7 @@
     else if (d.type === 'popmouse') Object.assign(e, { hp: 1, trick: true, st: 0, cd: 0.8 + Math.random(), wt: 0, wx: 0, wy: 0, lit: false, fuse: 0, wet: 0 });
     else if (d.type === 'snowbadger') Object.assign(e, { hp: 3, trick: true, cold: true, state: 'walk', st: 0, cd: 0.8 + Math.random(), face: 0, wt: 0, wx: 0, wy: 0 });
     else if (d.type === 'paperdoll') Object.assign(e, { hp: 2, trick: true, fixed: true, state: 'stalk', st: 0, seen: 0, un: 0, wt: 0, wx: 0, wy: 0 });
-    else if (d.type === 'sandfox') Object.assign(e, { hp: 2, trick: true, state: 'prowl', st: 0, cd: 1, wt: 0, wx: 0, wy: 0, got: 0, home: S().map + '_' + d.x + '_' + d.y });
+    else if (d.type === 'sandfox') Object.assign(e, { hp: 2, trick: true, state: 'prowl', st: 0, cd: 1, wt: 0, wx: 0, wy: 0, got: 0 });
     else if (d.type === 'boltkid') Object.assign(e, { hp: 2, trick: true, state: 'walk', st: 0, twin: 0, wt: 0, wx: 0, wy: 0 });
     else if (d.type === 'webspider') Object.assign(e, { hp: 3, trick: true, fixed: true, state: 'new', st: 0, cd: 0.5, wt: 0, wx: 0, wy: 0 });
     else if (d.type === 'cloudram') Object.assign(e, { hp: 4, trick: true, state: 'walk', st: 0, cd: 0.8 + Math.random(), face: 0, full: 0, dry: 0, wt: 0, wx: 0, wy: 0 });

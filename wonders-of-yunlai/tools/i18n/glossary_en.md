@@ -34,7 +34,7 @@
 客人（燈會、商隊）Visitor from Reedbay 這樣寫。
 
 ## 妖怪
-遊魂 Wisp｜弓箭手 Archer｜砲台 Turret｜竹筍精 Shoot Sprite｜跳跳花 Hopbloom｜地鼠 Mole｜跳屍 Hopping Corpse｜大黃蜂 Hornet｜霧鬼 Mist Ghost｜河童 Kappa｜螃蟹 Crab｜鯉魚精 Carp Sprite｜水母 Jellyfish｜沙塵旋風 Dust Devil｜火蜥 Fire Lizard｜火蝠 Fire Bat｜炎靈 Flame Spirit｜熔岩怪 Lava Blob｜爆竹鼠 Firecracker Rat｜雪球兵 Snowball Imp｜冰蝠 Ice Bat｜雪狼崽 Snow Pup｜冰晶怪 Ice Crystal｜雪獾 Snow Badger｜殭屍 Jiangshi｜燈籠鬼 Lantern Ghost｜骷髏弓兵 Bone Archer｜鬼手 Grave Hand｜紙人 Paper Doll｜沙蟲 Sandworm｜沙蠍 Scorpion｜禿鷲 Vulture｜蜃影 Mirage｜沙狐賊 Fox Thief｜雷雀 Thunder Sparrow｜石像兵 Stone Soldier｜雷球 Ball Lightning｜雷雲崽 Stormlet｜雷電雙童 Thunder Twins｜毒蛙 Poison Frog｜泥怪 Mud Blob｜水蛭精 Leech｜結網蛛 Web Spider｜木人 Wooden Dummy｜機關弩 Auto-Crossbow｜滾輪 Roller｜拼裝兵 Scrap Soldier｜銅哨兵 Bronze Sentry｜提線木偶 Marionette｜天兵 Sky Soldier｜雲獸 Cloud Beast｜捧鏡仙童 Mirror Page｜天狗 Tiangou｜啃雲羊 Cloud Sheep
+遊魂 Wisp｜弓箭手 Archer｜砲台 Turret｜竹筍精 Shoot Sprite｜跳跳花 Hopbloom｜地鼠 Mole｜跳屍 Hopping Corpse｜大黃蜂 Hornet｜霧鬼 Mist Ghost｜河童 Kappa｜螃蟹 Crab｜鯉魚精 Carp Sprite｜水母 Jellyfish｜沙塵旋風 Dust Devil｜火蜥 Fire Lizard｜火蝠 Fire Bat｜炎靈 Flame Spirit｜熔岩怪 Lava Blob｜爆竹鼠 Firecracker Rat｜雪球兵 Snowball Imp｜冰蝠 Ice Bat｜雪狼崽 Snow Pup｜冰晶怪 Ice Crystal｜雪獾 Snow Badger｜小狸妖 Tanuki Imp｜殭屍 Jiangshi｜燈籠鬼 Lantern Ghost｜骷髏弓兵 Bone Archer｜鬼手 Grave Hand｜紙人 Paper Doll｜沙蟲 Sandworm｜沙蠍 Scorpion｜禿鷲 Vulture｜蜃影 Mirage｜沙狐賊 Fox Thief｜雷雀 Thunder Sparrow｜石像兵 Stone Soldier｜雷球 Ball Lightning｜雷雲崽 Stormlet｜雷電雙童 Thunder Twins｜毒蛙 Poison Frog｜泥怪 Mud Blob｜水蛭精 Leech｜結網蛛 Web Spider｜木人 Wooden Dummy｜機關弩 Auto-Crossbow｜滾輪 Roller｜拼裝兵 Scrap Soldier｜銅哨兵 Bronze Sentry｜提線木偶 Marionette｜天兵 Sky Soldier｜雲獸 Cloud Beast｜捧鏡仙童 Mirror Page｜天狗 Tiangou｜啃雲羊 Cloud Sheep
 妖怪、鬼怪泛稱 monster；魔王 boss（人物口中說 demon）
 
 ## 魚

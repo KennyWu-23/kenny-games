@@ -51,7 +51,7 @@
   const GRAVE_FOES = [['zombie', 10, 10], ['lanternghost', 8, 6], ['skeleton', 25, 10], ['paperdoll', 16, 9], ['zombie', 28, 14], ['lanternghost', 30, 5], ['paperdoll', 12, 25], ['ghosthand', 24, 18],
     ['zombie', 14, 17], ['paperdoll', 34, 15], ['skeleton', 37, 12], ['ghosthand', 9, 16]];
 
-  const DESERT_FOES = [['sandworm', 16, 7], ['sandworm', 22, 17], ['sandworm', 12, 23], ['scorpion', 19, 13], ['scorpion', 11, 26], ['scorpion', 25, 11],
+  const DESERT_FOES = [['sandworm', 15, 9], ['sandworm', 22, 17], ['sandworm', 12, 23], ['scorpion', 19, 13], ['scorpion', 11, 26], ['scorpion', 25, 11],
     ['vulture', 15, 4], ['sandfox', 19, 26], ['sandfox', 26, 21], ['mirage', 17, 12], ['mirage', 25, 27], ['twister', 18, 16], ['twister', 24, 13]];
 
   const MOUNT_FOES = [['boltkid', 12, 13], ['tbird', 30, 19], ['tbird', 25, 4], ['guard', 9, 18], ['guard', 26, 11], ['guard', 13, 5], ['boltkid', 32, 12], ['ballspark', 13, 19], ['stormlet', 4, 14], ['twister', 6, 18], ['stormlet', 35, 19]];
@@ -853,7 +853,8 @@
       exits: [
         { x: 39, y: 21, w: 1, h: 2, to: 'river', tx: 1, ty: 21, dir: 3 },
         { x: 0, y: 12, w: 1, h: 2, to: 'frost', tx: 38, ty: 12, dir: 2 },
-        { x: 5, y: 4, w: 1, h: 1, to: 'lavacave', tx: 3, ty: 44, dir: 1, tile: 'S' }
+        { x: 5, y: 4, w: 1, h: 1, to: 'lavacave', tx: 3, ty: 44, dir: 1, tile: 'S' },
+        { x: 35, y: 1, w: 1, h: 1, to: 'desert', tx: 13, ty: 27, dir: 1, slope: -1, when: 'dvRope' }
       ]
     },
 
@@ -1225,7 +1226,7 @@
         return m;
       },
       heights: { abyss: [[0, 1, 1, 29], [39, 1, 1, 29], [0, 29, 40, 1]], cliff: [[0, 0, 40, 1], [17, 1, 8, 3]], steps: [[20, 5, 2, 3, 17], [20, 11, 2, 3, 17]] },
-      lamps: [{ need: [[18, 4], [23, 4]], set: [[20, 3, 'S']], msg: 'The stone slab slid aside, revealing steps down!' }],
+      lamps: [{ need: [[18, 4], [23, 4]], eat: [{ lamp: [18, 4], at: [[9, 10], [6, 21]] }, { lamp: [23, 4], at: [[31, 10], [31, 18.5]] }], set: [[20, 3, 'S']], msg: 'The stone slab slid aside, revealing steps down!' }],
       ents: [
         { type: 'sign', x: 3, y: 12, text: ['[Graveyard Hill]', 'Pitch dark after nightfall. Jiangshi and ghost fires roam about.'] },
         ...GRAVE_FOES.map(([type, x, y]) => ({ type, x, y })),
@@ -1441,12 +1442,12 @@
         m.rect(15, 19, 8, 6, '.').rect(16, 20, 6, 4, 'O'); for (const [x, y] of [[16, 20], [21, 20], [16, 23], [21, 23]]) m.put(x, y, '.');
         m.rect(18, 9, 3, 3, 'y').rect(23, 24, 4, 3, 'y');
         m.rect(29, 12, 10, 6, '.').rect(29, 14, 11, 2, '_');
-        m.rect(0, 11, 9, 1, '#').rect(0, 18, 9, 1, '#').rect(1, 12, 7, 6, '&').rect(8, 12, 1, 6, '.').rect(0, 14, 1, 2, '_').rect(8, 14, 1, 2, '_');
+        m.rect(0, 11, 9, 2, '#').rect(0, 17, 9, 2, '#').rect(1, 13, 8, 4, '.').rect(0, 14, 9, 2, '_').rect(4, 13, 4, 1, '&').rect(3, 14, 4, 2, '&').rect(2, 16, 4, 1, '&');
         m.rect(31, 4, 7, 5, '.').rect(36, 9, 2, 2, '.').put(36, 11, '%').put(37, 11, '%');
         m.rect(27, 25, 13, 2, '_').rect(27, 23, 2, 2, '.').rect(26, 27, 3, 2, '.');
         m.rect(15, 5, 4, 4, '.').rect(15, 5, 3, 3, 'o').put(16, 6, '.').put(16, 7, 'Q');
         for (const [, x, y] of DESERT_FOES) m.put(x, y, '.');
-        for (const [x, y] of [[37, 12], [11, 11], [21, 9], [12, 19], [15, 27], [8, 12]]) m.put(x, y, '.');
+        for (const [x, y] of [[37, 12], [11, 9], [21, 9], [12, 19], [15, 27], [8, 16]]) m.put(x, y, '.');
         return m;
       },
       sentry: { x0: 30, x1: 36, y0: 12, y1: 17, back: 37.5 },
@@ -1455,9 +1456,9 @@
         { type: 'sign', x: 37, y: 12, text: ['[Mirage Desert]', 'Not every oasis in this desert is real...'] },
         { type: 'chest', id: 'c_desert_vault', item: 'money', amount: 150, x: 34, y: 5 },
         { type: 'sentry', x: 33, y: 12 }, { type: 'sentry', x: 33, y: 17 },
-        { type: 'sign', x: 11, y: 11, text: ['[Sunken City]', 'They say an entire city sank beneath this whirlpool of quicksand.'] },
-        { type: 'sign', x: 8, y: 12, text: ['West: Clockwork City', 'The poison runoff from the city is deep and thick. Step in and you\'re done for.'] },
-        { type: 'sign', x: 15, y: 27, text: ['South is a steep sand slope down to Blazing Valley.', 'But once you slide down, you can\'t climb back up.'] },
+        { type: 'sign', x: 11, y: 9, text: ['[Sunken City]', 'They say an entire city sank beneath this whirlpool of quicksand.'] },
+        { type: 'sign', x: 8, y: 16, text: ['West: Clockwork City', 'The poison runoff from the city is deep and thick. Step in and you\'re done for.'] },
+        { type: 'sign', x: 15, y: 27, text: ['[South: Blazing Valley]', 'A very steep sand slope lies ahead. One step and you slide right down!'] },
         { type: 'sign', x: 28, y: 24, text: ['[East: Poplar Station]'] },
         ...DESERT_FOES.map(([type, x, y]) => ({ type, x, y })),
         ...[[16, 6], [5, 23], [24, 6]].map(([x, y], i) => ({ type: 'camel', id: 'g_camel' + i, x, y, lost: true, when: f => f.s_lampPoplar === 1 && !f['g_camel' + i] })),
@@ -1466,7 +1467,7 @@
       ],
       exits: [
         { x: 39, y: 14, w: 1, h: 2, to: 'hub', tx: 1, ty: 14, dir: 3 },
-        { x: 13, y: 29, w: 2, h: 1, to: 'valley', tx: 35, ty: 2, dir: 0 },
+        { x: 13, y: 29, w: 2, h: 1, to: 'valley', tx: 35, ty: 2, dir: 0, slope: 1 },
         { x: 39, y: 25, w: 1, h: 2, to: 'poplar', tx: 1, ty: 17, dir: 3 },
         { x: 0, y: 14, w: 1, h: 2, to: 'gearcity', tx: 38, ty: 14, dir: 2 }
       ]

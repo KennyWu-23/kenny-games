@@ -177,7 +177,7 @@ G.rng = function (seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 
   t('i', { ice: true });                      // 冰面：走得上去，但會滑（寒冰珠把水凍住也會變成冰面）
   t('I', { solid: true, shot: true, burn: true }); // 冰塊：用火葫蘆融得掉
   t('E', { solid: true, shot: true });        // 積雪的松樹（寒霜嶺）
-  t('Q', { solid: true, shot: true, fake: true }); // 障眼法變出來的假石頭：用照妖鏡一照就消失
+  t('Q', { solid: true, shot: true, fake: true }); // 小狸妖變的石頭：用照妖鏡一照就現形、逃走
   t('U', { solid: true, shot: true });        // 還沒點的燭台：用火葫蘆的火球（或長明燈的強光）點亮
   t('V', { solid: true, shot: true });        // 點著的燭台：在黑暗的地方照亮四周
   t('M', { solid: true, shot: true });        // 陰氣：一團黑霧擋住去路，用長明燈的強光驅散

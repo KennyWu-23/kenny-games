@@ -1546,6 +1546,52 @@
     }
     return [im.img, im.dx, im.dy, 0, 0];
   }
+
+  const TOPS = new Map(); function topOf(im) {
+    if (TOPS.has(im)) return TOPS.get(im); const w = im.width, h = im.height, d = im.getContext('2d').getImageData((w >> 1) - 2, 0, 5, h).data; let y = 0; while (y < h - 1 && d[(y * 5 + 2) * 4 + 3] < 128) y++;
+    const r = y * G.ih(im) / h; TOPS.set(im, r); return r;
+  }
+
+  const SLOPE = {};
+  function slopeArt(st, camX, camY) {
+    const m = st.map, S = SLOPE[m] || (SLOPE[m] = slopeMake(m)), rope = st.flags && st.flags.dvRope;
+    for (const o of S) { if (o.rope && !rope) continue; const X = o.x * AT - camX, Y = o.y * AT - camY; if (X > VW || Y > VH || X + o.im.width / R < 0 || Y + o.im.height / R < 0) continue; ctx.drawImage(o.im, X, Y, o.im.width / R, o.im.height / R); }
+  }
+  function slopeMake(map) {
+    const hex = L => L.map(h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16))), BY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], cl = (v, a, b) => Math.max(a, Math.min(b, v));
+    const vn = (x, y, s) => { const X = Math.floor(x), Y = Math.floor(y), f = x - X, g = y - Y, u = f * f * (3 - 2 * f), v = g * g * (3 - 2 * g), h = (a, b) => hash2(a, b, s); return (h(X, Y) * (1 - u) + h(X + 1, Y) * u) * (1 - v) + (h(X, Y + 1) * (1 - u) + h(X + 1, Y + 1) * u) * v; };
+    const make = (tw, th, fn) => { const c = G.mk(Math.round(tw * AT * R), Math.round(th * AT * R)), g = c.getContext('2d'), D = g.createImageData(c.width, c.height); for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) { const q = fn(x / (AT * R), y / (AT * R), x, y); if (!q) continue; const i = (y * c.width + x) * 4; D.data[i] = q[0]; D.data[i + 1] = q[1]; D.data[i + 2] = q[2]; D.data[i + 3] = q[3] == null ? 255 : q[3]; } g.putImageData(D, 0, 0); return c; };
+    const tone = (P, v, x, y) => P[cl(Math.floor(v * (P.length - 1) + (BY[(y & 3) * 4 + (x & 3)] + 0.5) / 16), 0, P.length - 1)];
+    const ROPE = hex(['#3a2418', '#7a5430', '#b88a4c', '#e6c480']);
+
+    const rope = (tw, th, pts, knots) => { const k = AT * R, L = [0]; for (let i = 1; i < pts.length; i++) L.push(L[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]) * k); return make(tw, th, (a, b, x, y) => { let best = 99, at = 0, sd = 0; for (let i = 1; i < pts.length; i++) { const ax = pts[i - 1][0] * k, ay = pts[i - 1][1] * k, ux = pts[i][0] * k - ax, uy = pts[i][1] * k - ay, ll = ux * ux + uy * uy, t = cl(((x - ax) * ux + (y - ay) * uy) / ll, 0, 1), d = Math.hypot(x - ax - ux * t, y - ay - uy * t); if (d < best) { best = d; at = L[i - 1] + Math.sqrt(ll) * t; sd = (ux * (y - ay) - uy * (x - ax)) / Math.sqrt(ll); } } const kn = knots && at > 8 && Math.abs(((at + 6) % knots) - knots / 2) < 4 ? 2 : 0, w = 2.6 + kn; if (best > w + 1.2) return null; if (best > w) return ROPE[0]; return ROPE[kn ? (sd > 1.5 ? 3 : sd < -2 ? 1 : 2) : ((at + sd * 1.4) % 7 + 7) % 7 < 1.6 ? 1 : sd > 0.8 ? 3 : 2]; }); };
+    if (map === 'valley') {
+      const P = hex(['#3c241e', '#5c3a2a', '#805438', '#a47448', '#c4945c', '#dcb47c']), cx = 1.9;
+      const sand = make(3.8, 2.9, (a, b, x, y) => {
+        const n = vn(a * 5, b * 5, 91), top = b < 0.95, hw = top ? 0.5 + b * 0.22 : 0.71 + 0.95 * Math.sin(cl((b - 0.95) / 0.75, 0, 1) * 1.57), dx = (a - cx) / hw, low = top ? 0 : Math.hypot(dx, (b - 1.15) / 1.35); const e = (top ? Math.abs(dx) : Math.max(Math.abs(dx) * 0.98, low)) + (n - 0.5) * 0.34; if (e > 1 || (e > 0.88 && (BY[(y & 3) * 4 + (x & 3)] / 16) > (1 - e) / 0.12)) return null;
+        const st1 = Math.sin(a * 34 + vn(a * 3, b * 2, 92) * 5) * 0.09, rip = Math.sin(low * 24 + n * 4) * 0.07; return tone(P, top ? 0.42 + b * 0.16 + st1 - dx * 0.16 : 0.66 - low * 0.24 + rip - dx * 0.14 + (n - 0.5) * 0.14, x, y); });
+      return [{ im: sand, x: 33.6, y: 0 }, { im: rope(1.6, 2, [[0.8, -0.1], [0.76, 0.4], [0.82, 0.9], [0.78, 1.28], [0.9, 1.44], [1.12, 1.46], [1.2, 1.36], [1.06, 1.28], [0.92, 1.36]], 26), x: 34.7, y: 0, rope: 1 }];
+    }
+    const P = hex(['#4e2c20', '#74442c', '#9a6238', '#bf8448', '#dca45c', '#f0c47e']);
+    const sand = make(2.5, 2.7, (a, b, x, y) => {
+      const n = vn(a * 4, b * 4, 95), dx = (a - 1.25) / 1.12, e = Math.max(Math.abs(dx), 1 - b / 0.55) + (n - 0.5) * 0.3; if (e > 1 || (e > 0.82 && (BY[(y & 3) * 4 + (x & 3)] / 16) > (1 - e) / 0.18)) return null;
+      const w = b * (2.6 + b * 0.5) + dx * dx * 0.9 + n * 0.5, f = w - Math.floor(w); return tone(P, 0.8 - b * 0.2 + (f < 0.16 ? -0.2 : f < 0.34 ? 0.1 : 0.05 - f * 0.12) - Math.max(0, Math.abs(dx) - 0.75) * 0.5 + (n - 0.5) * 0.1, x, y); });
+    const W = hex(['#2c1a14', '#5a3824', '#84583a', '#ac7c50', '#d0a472']);
+    const peg = make(0.6, 1.2, (a, b, x, y) => { const cx = 0.3, u = (a - cx) / 0.13, sh = Math.hypot((a - 0.36) / 0.22, (b - 1.06) / 0.08); if (b < 1.08 && b > 0.08 && Math.abs(u) < 1) { if (Math.abs(u) > 0.72 || b < 0.12 || b > 1.05) return W[0]; if (b < 0.2) return W[4]; const s = (a * 48 + 0) % 5 < 1 ? -0.15 : 0; return tone(W, 0.62 - u * 0.4 + s, x, y); } return sh < 1 ? [30, 14, 12, 110] : null; });
+    return [{ im: sand, x: 12.75, y: 27.3 }, { im: peg, x: 12.2, y: 28.65 }, { im: rope(1.6, 1.4, [[0.3, 0.42], [0.55, 0.46], [0.36, 0.52], [0.56, 0.56], [0.75, 0.74], [1, 0.9], [1.1, 1.15], [1.08, 1.5]], 26), x: 12.2, y: 28.65, rope: 1 }];
+  }
+  function tanukiPeek(list, st, tx, ty, bx, by, o) {
+    const add = (k, x, y, z) => { const F = G.critters.get(k); list.push({ y: by + z, img: F.im, tuft: true, x: bx + x - F.at[0], yy: by + y - F.at[1] }); }, t = (st.t + hash2(tx, ty, 31) * 7) % 7;
+    add('tnkLeaf', 1, topOf(o[0]) - o[2] + 1, 0.02);
+    if (t > 4 && t < 5.4) add('tnkTail', o[3] - 5, Math.sin(st.t * 9) * 0.5, -0.01);
+    if (t > 3.2 && t < 5.8) add(t < 3.32 || t > 5.68 || (t > 4.5 && t < 4.62) ? 'tnkHalf' : t < 3.9 ? 'tnkEyeL' : t < 4.9 ? 'tnkEyeR' : 'tnkEye', 0, -8, 0.03);
+  }
+  function drawTanuki(st, e, x, y) {
+    const cr = (k, f, X, Y, left) => { const F = G.critters.get(k, f), q = v => Math.round(v * R) / R; if (!left) { ctx.drawImage(F.im, q(X) - F.at[0], q(Y) - F.at[1]); return; } ctx.save(); ctx.translate(q(X), q(Y)); ctx.scale(-1, 1); ctx.drawImage(F.im, -F.at[0], -F.at[1]); ctx.restore(); };
+    if (e.st < 0.55) { const at = (a, b) => (st.grid[b] || '')[a] || ' ', o = objAt('Q', e.tx, e.ty, at), j = Math.sin(st.t * 70) * 1.2; ctx.drawImage(o[0], x - o[1] + j, y - o[2]); cr('tnkLeaf', 0, x + 1 + j, y + topOf(o[0]) - o[2] + 1); cr('tnkEye', 0, x + j, y - 8); return; }
+    const u = e.st - 0.55; if (u < 0.9) { cr('tnkShock', Math.floor(st.t * 12) % 12, x, y - Math.max(0, Math.sin(Math.min(1, u / 0.35) * Math.PI)) * 9); return; }
+    cr('tnkRun', Math.floor(st.t * 16) % 8, x, y, e.dir < 0);
+  }
   function objAt(c, tx, ty, at) {
     if ((c === 'K' || c === 'o') && G.heights.hidden(MAPD, tx, ty, c)) return null;
     const v = hash2(tx, ty, 77);
@@ -1906,6 +1952,7 @@
       const o = objAt(at(tx, ty), tx, ty, at); if (!o) continue;
       const bx = tx * AT + 12, by = ty * AT + 21;
       list.push({ y: by, img: o[0], x: bx - o[1], yy: by - o[2], sh: o[3] ? [bx, by, o[3], o[4]] : null, sway: o[5], bx, by });
+      if (at(tx, ty) === 'Q') tanukiPeek(list, st, tx, ty, bx, by, o);
     }
     for (const o of DEC.obj) list.push({ y: o.y, img: o.img.fr ? o.img.fr[Math.floor(st.t * 6 + o.x) % o.img.fr.length] : o.img, x: o.x, yy: o.yy + (o.bob ? Math.round(Math.sin(st.t * 1.5 + o.x) * 0.8 * R) / R : 0), sh: o.sh });
     for (const hs of M.houses) {
@@ -1923,6 +1970,8 @@
     list.sort((a, b) => a.y - b.y);
     if (!opt.noFx) for (const e of st.ents) if (e.boss && !e.dead && !e.dying && !e.under && (e.wake > 0 || e.tough > 0)) bossRing(ctx, e, Math.round(e.x * K) - camX, Math.round(e.y * K) - camY, st.t);
     if (!opt.noFx) genPools(st, camX, camY);
+    if (G.quests && st.flags) G.quests.ground(ctx, st, camX, camY);
+    if (st.map === 'desert' || st.map === 'valley') slopeArt(st, camX, camY);
     if (!opt.noFx) G.ult.under(ctx, st, camX, camY);
     const MD = G.light.moodOf(st), SH = G.light.shade, lamps = [];
 
@@ -1978,11 +2027,6 @@
     const SP = opt.noLight ? null : G.light.spell(st); if (SP) for (const [x, y, r, c, a] of SP.lights) LT(A(x), A(y), r, c, a, 0, 0, true);
     if (!opt.noLight) G.light.lightUp(ctx, st, MD, lamps, lava, camX, camY, SP.dim, M.depth);
     ctx.globalCompositeOperation = 'lighter';
-
-    for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) {
-      if (at(tx, ty) !== 'Q') continue; const ph = (st.t * 0.7 + hash2(tx, ty, 3)) % 1; if (ph > 0.12) continue;
-      const k = Math.sin(ph / 0.12 * Math.PI), X = tx * AT + 12 - camX, Y = ty * AT + 8 - camY; ctx.fillStyle = `rgba(200,150,255,${0.5 * k})`; ctx.fillRect(X - 9, Y - 1, 18, 2); ctx.fillRect(X - 1, Y - 7, 2, 14);
-    }
     ctx.globalCompositeOperation = 'source-over';
     if (wet > 0.02) rainFx(st, wet, camX, camY); else if (!opt.noFx) particles(st, lavaMap ? 'ember' : theme === 'grave' || theme === 'tomb' ? 'spirit' : theme === 'snow' || theme === 'ice' ? 'snow' : theme === 'desert' ? 'sand' : theme === 'storm' ? 'rain' : theme === 'swamp' || theme === 'bog' ? 'spore' : theme === 'mech' || theme === 'works' ? 'ember' : theme === 'sky' || theme === 'heaven' ? 'gleam' : theme === 'water' ? 'bubble' : indoor ? 'dust' : st.map === 'forest' ? 'leaf' : 'petal', camX, camY);
     if (theme === 'storm') { ctx.fillStyle = 'rgba(16,20,44,0.08)'; ctx.fillRect(0, 0, VW, VH); }
@@ -2036,6 +2080,7 @@
     for (const e of st.ents) {
       if (e.dead || e.hidden) continue; const X = Math.round(e.x * K) - camX, Y = Math.round(e.y * K) - camY;
       if (e.type === 'lanternghost') light(X, Y - 20, 40, 0.95);
+      else if (e.eater && e.flame) light(X, Y - 14, 34, 0.95);
       else if (e.type === 'wisp') light(X, Y - 18, 34, 0.9);
       else if (e.type === 'shot' && (e.kind === 'flame' || e.kind === 'fire' || e.kind === 'ghostfire')) light(X, Y, 26, 0.9);
       else if (e.type === 'fx' && (e.kind === 'boom' || e.kind === 'flare')) light(X, Y, e.kind === 'flare' ? 130 : 50, 1 - e.t / 0.45);
@@ -2053,6 +2098,7 @@
         for (const ox of [-4, 3]) { ctx.fillStyle = `rgba(255,50,30,${0.9 * blink})`; ctx.fillRect(X + ox, Y - 48, 3, 2); ctx.fillStyle = `rgba(255,60,40,${0.25 * blink})`; ctx.fillRect(X + ox - 2, Y - 50, 7, 6); }
       }
       if (e.type === 'tiangou' && e.shade) { const red = e.state === 'crouch' || e.state === 'lunge', ex = X + e.face * 10, ey = Y - 13 - (e.state === 'crouch' ? -3 : 0); ctx.fillStyle = red ? 'rgba(255,60,40,0.95)' : 'rgba(255,220,90,0.8)'; ctx.fillRect(ex - 1, ey - 1, 3, 2); ctx.fillStyle = red ? 'rgba(255,60,40,0.3)' : 'rgba(255,220,90,0.22)'; ctx.fillRect(ex - 3, ey - 3, 7, 6); }
+      if (e.eater && e.flame) { const q = Math.floor(st.t * 9) % 3, s = Math.sin(st.t * 7) * 0.5, F = (c, a, b, w, h) => { ctx.fillStyle = c; ctx.fillRect(Math.round((X + a) * R) / R, Math.round((Y + b) * R) / R, w, h); }; F('#e8561c', -3, -15, 6, 5); F('#e8561c', -2, -18 - (q > 0), 4, 4); F('#ff9a2c', -2, -15, 4, 5); F('#ff9a2c', -1 + s, -20 - q * 0.5, 1.5, 4); F('#ffe07a', -1, -14, 2, 3.5); F('#fff8d8', -0.5, -12.5, 1, 1.5); }
       if (e.type === 'lanternghost') { ctx.fillStyle = 'rgba(120,255,200,0.5)'; ctx.fillRect(X - 1, Y - 22 - Math.round(Math.sin(e.t * 3) * 3), 3, 3); }
     }
     ctx.globalCompositeOperation = 'source-over';
@@ -2400,6 +2446,7 @@
     const put = (im, ax, ay) => ctx.drawImage(im, x - ax, y - ay);
     switch (e.type) {
       case 'npc': { const F = G.npc(e.spr, e.t, e.face, e.mov ? e.walkN : null); put(F.im, F.at[0], F.at[1]); if (G.quests && !e.fest && G.quests.mark(e.id)) bang(x, y - F.at[1] - 5 + Math.round(Math.sin(st.t * 4) * 1.4 * R) / R, 1); break; }
+      case 'tanuki': drawTanuki(st, e, x, y); break;
       case 'gflag': case 'lamb': G.games.drawEnt(ctx, st, e, x, y); break;
       case 'pet': case 'stall': case 'toy': G.folk.drawEnt(ctx, st, e, x, y); break;
       case 'sign': put(once('sign', sign), 13, 29); break;

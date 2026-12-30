@@ -58,7 +58,7 @@
   // 傳送：出入口、登雲台、樓梯、升降台、掉洞、流沙漩渦
   function exitsAt(m, x, y) {
     const r = [], d = M[m];
-    for (const e of d.exits || []) if (x >= e.x && y >= e.y && x < e.x + (e.w || 1) && y < e.y + (e.h || 1)) r.push([e.to, e.tx, e.ty]);
+    for (const e of d.exits || []) if (!e.when && x >= e.x && y >= e.y && x < e.x + (e.w || 1) && y < e.y + (e.h || 1)) r.push([e.to, e.tx, e.ty]);
     return r;
   }
   // 每一輪先把所有傳送點整理成表（地圖|x|y → 目的地），走路時直接查

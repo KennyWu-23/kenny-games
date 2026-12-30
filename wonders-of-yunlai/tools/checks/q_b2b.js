@@ -15,8 +15,8 @@ var n;
 // ── 沙狐賊 ──
 clear();p.money=37;f().foxLoot=0;e=put('sandfox',9,3);e.cd=0;at(5,3,3);await until(6000,()=>e.got);A('沙狐賊：偷了 '+e.got+' 兩，剩 '+p.money+'，主角扣血 '+(20-p.hp),e.got===10&&p.money===27&&p.hp===20);A('提示：'+(st.toast&&st.toast.s),!!st.toast);
 let seen={};{const a=st.t;let far=0;while(st.t-a<14){seen[e.state]=1;far=Math.max(far,Math.hypot(e.x-p.x,e.y-p.y));await W(60)}A('之後的樣子 '+Object.keys(seen).join('、')+' 最遠 '+Math.round(far)+' 錢 '+p.money,seen.run&&seen.dig&&seen.gloat&&p.money===27)}
-await until(8000,()=>!e.under);e.state='pant';e.st=0;D.damage(e,1,p.x,p.y,'swing');e.flash=0;n=kills('sandfox');D.damage(e,1,p.x,p.y,'swing');A('打倒：錢 27→'+p.money+'（偷的 10＋私房錢 10）'+(st.toast&&st.toast.s),e.dead&&p.money===47&&kills('sandfox')===n+1);
-clear();e=put('sandfox',9,3);D.damage(e,3,p.x,p.y,'swing');A('同一隻再打倒：不再多給 '+p.money,p.money===47);
+await until(8000,()=>!e.under);e.state='pant';e.st=0;D.damage(e,1,p.x,p.y,'swing');e.flash=0;n=kills('sandfox');D.damage(e,1,p.x,p.y,'swing');A('打倒：錢 27→'+p.money+'（只還偷走的 10）'+(st.toast&&st.toast.s),e.dead&&p.money===37&&kills('sandfox')===n+1);
+clear();e=put('sandfox',9,3);D.damage(e,3,p.x,p.y,'swing');A('沒偷到錢就打倒：一毛都不給 '+p.money,p.money===37);
 clear();p.money=4;e=put('sandfox',9,3);e.cd=0;at(5,3,3);await until(6000,()=>e.got);A('只有 4 兩就偷 4 兩 '+p.money,p.money===0&&e.got===4);
 clear();p.money=0;e=put('sandfox',9,3);e.cd=0;at(5,3,3);await W(2500);A('身上沒錢就不靠過來偷 '+e.state,e.state==='prowl');p.money=50;p.cloak=9;e.x=p.x+40;await W(1200);A('隱身衣：看不到人 '+e.state,e.state==='prowl'&&p.money===50);p.cloak=0;
 // 真的追得到嗎：主角用走的追（每秒 72），追上了才揮
