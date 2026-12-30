@@ -24,6 +24,11 @@ export function walkable(x, z) {
   return !SOLIDS.some(([a, b, r]) => Math.hypot(x - a, (z - b) * 1.25) < r);
 }
 
+// 變化很平緩的值（離邊緣多遠、雜訊）每 q 個像素才算一次，中間用內插，載入快很多
+function coarse(W, H, q, f) {
+  const w = Math.ceil(W / q) + 2, h = Math.ceil(H / q) + 2, V = []; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) f(x * q, y * q).forEach((v, k) => { (V[k] ||= new Float32Array(w * h))[y * w + x] = v; });
+  return { at(k, x, y) { const a = V[k], i = x / q | 0, j = y / q | 0, u = x / q - i, v = y / q - j, o = j * w + i; return (a[o] * (1 - u) + a[o + 1] * u) * (1 - v) + (a[o + w] * (1 - u) + a[o + w + 1] * u) * v; } };
+}
 // 地面：floor 地板範圍、path 泥土路（path2 是岔路）、box [左,右,上,下]、height 地面高低
 export function groundMesh(tx, { floor: FLOOR, path: PATH, path2, box: [X0, X1, Z0, Z1], height }) {
   const W = (X1 - X0) * PXU, H = (Z1 - Z0) * PXU;
@@ -32,12 +37,13 @@ export function groundMesh(tx, { floor: FLOOR, path: PATH, path2, box: [X0, X1, 
   const [cs, gs] = canvas(W, H); tile(tx.sand, gs);
   const A = g.getImageData(0, 0, W, H), B = gs.getImageData(0, 0, W, H), a = A.data, b = B.data;
   const bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+  const F = coarse(W, H, 4, (x, y) => { const wx = X0 + x / PXU, wz = Z0 + y / PXU; return [polyDist(FLOOR, wx, wz), fbm(wx * .9 + 3, wz * .9 + 5), path2 ? Math.min(lineDist(PATH, wx, wz), lineDist(path2, wx, wz)) : lineDist(PATH, wx, wz), fbm(wx * .42 + 40, wz * .55 + 11), fbm(wx * .33 + 9, wz * .33 + 2)]; });
   for (let y = 0; y < H; y += 1) for (let x = 0; x < W; x += 1) {
-    const wx = X0 + x / PXU, wz = Z0 + y / PXU, i = (y * W + x) * 4, pd = polyDist(FLOOR, wx, wz); if (pd < -2.4 && wz > -3.5) continue;      // 懸崖底下整片是黑的，不用畫
-    const n = fbm(wx * .9 + 3, wz * .9 + 5), p = path2 ? Math.min(lineDist(PATH, wx, wz), lineDist(path2, wx, wz)) : lineDist(PATH, wx, wz);
-    let m = smooth(1.25, .55, p + (n - .5) * 1.9) + smooth(.62, .74, fbm(wx * .42 + 40, wz * .55 + 11)) * .8 * smooth(2.0, 1.1, p);
+    const wz = Z0 + y / PXU, i = (y * W + x) * 4, pd = F.at(0, x, y); if (pd < -2.4 && wz > -3.5) continue;      // 懸崖底下整片是黑的，不用畫
+    const n = F.at(1, x, y), p = F.at(2, x, y);
+    let m = smooth(1.25, .55, p + (n - .5) * 1.9) + smooth(.62, .74, F.at(3, x, y)) * .8 * smooth(2.0, 1.1, p);
     m = m + (bayer[(y & 3) * 4 + (x & 3)] / 16 - .5) * .55 > .5 ? 1 : 0;        // 網點過渡，不用半透明
-    const sh = lerp(.72, 1.12, fbm(wx * .33 + 9, wz * .33 + 2)) * (1 - .55 * smooth(1.3, .1, pd + (n - .5) * .5));
+    const sh = lerp(.72, 1.12, F.at(4, x, y)) * (1 - .55 * smooth(1.3, .1, pd + (n - .5) * .5));
     for (let k = 0; k < 3; k++) a[i + k] = clamp((m ? b[i + k] * [.74, .66, .60][k] : a[i + k] * [1.55, 1.75, 2.1][k] + 4) * sh, 0, 255);
   }
   g.putImageData(A, 0, 0);

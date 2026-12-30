@@ -1,4 +1,4 @@
-// 深谷上的吊橋：左邊接空地的通道，右邊通到教徒躲的地方。照原作：木板一片片有縫、細繩串著，由左下往右上微微斜；後面是從黑暗裡立起來的巨大石化樹幹。
+// 深谷上的吊橋：左邊接空地的通道，右邊通到教徒躲的地方。snap(true)＝被爆炸震斷，只剩右岸掛著幾片木板。照原作：木板一片片有縫、細繩串著，由左下往右上微微斜；後面是從黑暗裡立起來的巨大石化樹幹。
 import * as THREE from 'three';
 import { smooth, fbm, polyDist, clamp, lerp, rng, canvas, pixTex } from './util.js';
 import { groundMesh, wallTrunks, trunk, trunkMesh, wallMaterial, card, torch, shaftBeams, mistSheets, webs, leaves, motes, addMat, FOG_F } from './cave.js';
@@ -13,10 +13,10 @@ const SOLIDS = [[-7.4, -3.3, .3], [20.0, -3.9, .3], [-10.8, 3.0, .7], [24.8, .2,
 const on = (x, z) => { const dx = x - A[0], dz = z - A[1]; return [(dx * UX + dz * UZ) / L, -dx * UZ + dz * UX]; };       // → 走了幾成、離橋中線多遠
 const deck = s => RISE * s - SAG * 4 * s * (1 - s) + .05;
 const ledge = (x, z) => { const l = polyDist(LEFT, x, z), r = polyDist(RIGHT, x, z), d = Math.max(l, r); return (fbm(x * .5 + 120, z * .5 + 33) - .5) * .2 - smooth(.1, -1.5, d + (fbm(x * 1.7 + 90, z * 1.7) - .5) * .7) * 6.5; };
-const live = { walk: [], t: 0, wild: 0 };                                                         // 橋上有誰、時間、晃得多厲害
+const live = { walk: [], t: 0, wild: 0, cut: false };                                                         // 橋上有誰、時間、晃得多厲害
 const bob = s => { let y = Math.sin(live.t * 1.1 + s * 9) * .022 * (1 + live.wild * 3) * 4 * s * (1 - s) * 2; for (const w of live.walk) { const d = (s - w) * L; y -= .085 * Math.exp(-d * d * .55); } return y; };
-export function height(x, z) { const [s, d] = on(x, z), g = ledge(x, z); return s > 0 && s < 1 && Math.abs(d) < WIDE + .3 ? Math.max(g, deck(s) + bob(s)) : g; }
-export const walkable = (x, z) => { const [s, d] = on(x, z); if (s > -.03 && s < 1.03 && Math.abs(d) < WIDE - .34) return true; return x > -12.6 && Math.max(polyDist(LEFT, x, z), polyDist(RIGHT, x, z)) > .62 && !SOLIDS.some(([a, b, r]) => Math.hypot(x - a, (z - b) * 1.25) < r); };
+export function height(x, z) { const [s, d] = on(x, z), g = ledge(x, z); return !live.cut && s > 0 && s < 1 && Math.abs(d) < WIDE + .3 ? Math.max(g, deck(s) + bob(s)) : g; }
+export const walkable = (x, z) => { const [s, d] = on(x, z); if (!live.cut && s > -.03 && s < 1.03 && Math.abs(d) < WIDE - .34) return true; return x > -12.6 && Math.max(polyDist(LEFT, x, z), polyDist(RIGHT, x, z)) > .62 && !SOLIDS.some(([a, b, r]) => Math.hypot(x - a, (z - b) * 1.25) < r); };
 export const wood = x => x > A[0] && x < B[0];                                                 // 踩在木板上：腳步聲不一樣
 
 function plankTex() {                                                                          // 木板：橘褐色、直的木紋、兩頭各一個繩孔
@@ -43,6 +43,14 @@ export function buildBridge(tx) {
   const rm = new THREE.MeshStandardMaterial({ color: 0x8a7858, roughness: 1, side: THREE.DoubleSide }), ropes = [-1, 1].map(() => ropeMesh(rm)); S.add(...ropes);
   const pm = new THREE.MeshStandardMaterial({ map: tx.wall && pixTex(tx.wall), color: 0xa08a72, roughness: 1 }), hemp = new THREE.MeshStandardMaterial({ color: 0xc2ad84, roughness: 1 });
   for (const [e, s] of [[A, -.012], [B, 1.012]]) for (const d of [-1, 1]) { const x = lerp(A[0], B[0], s) - UZ * d * (WIDE + .14), z = lerp(A[1], B[1], s) + UX * d * (WIDE + .14), y = ledge(x, z), p = new THREE.Mesh(new THREE.CylinderGeometry(.12, .15, 1.15, 8), pm); p.position.set(x, y + .45, z); p.rotation.z = (s < .5 ? 1 : -1) * .1; const w = new THREE.Mesh(new THREE.CylinderGeometry(.165, .165, .2, 8), hemp); w.position.set(x, y + .42, z); p.castShadow = w.castShadow = true; S.add(p, w); }
+  // 斷了以後：只剩幾片木板掛在右邊的崖邊，繩子散開
+  const wreck = new THREE.Group(); wreck.visible = false; wreck.position.set(B[0] - .5, 0, B[1]); S.add(wreck);
+  { const HANG = [[-.10, -.16, .16, .82, -.50, 1], [-.62, -.98, -.20, 1.36, .12, 1], [-1.36, -1.02, .30, 1.20, -.62, .62], [-1.46, -2.30, -.06, 1.44, .46, 1]], ends = [[], []];
+    for (const [x, y, z, rx, rz, len] of HANG) { const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: pc, roughness: .9, color: 0xe8c8a8 })); m.rotation.order = 'ZXY'; m.rotation.set(rx, 0, rz); m.position.set(x, y, z); m.scale.z = len; m.castShadow = m.receiveShadow = true; wreck.add(m); m.updateMatrix(); [-1, 1].forEach((d, k) => ends[k].push(new THREE.Vector3(0, .05, d * WIDE * .9).applyMatrix4(m.matrix))); }
+    const line = pts => { const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), pts.length * 8, .02, 4), rm); m.castShadow = true; wreck.add(m); };
+    line([new THREE.Vector3(.72, .42, -1.32), ...ends[0], new THREE.Vector3(-2.3, -2.3, -.5), new THREE.Vector3(-2.2, -3.4, -.3)]); line([new THREE.Vector3(.42, .42, 1.25), ...ends[1], new THREE.Vector3(-2.0, -4.0, .3), new THREE.Vector3(-1.8, -4.8, .2)]);
+    line([new THREE.Vector3(.72, .40, -1.32), new THREE.Vector3(.1, .30, -1.5), new THREE.Vector3(-.5, .46, -1.3), new THREE.Vector3(-.9, .2, -1.6)]); }
+  const cold = new THREE.SpotLight(0xc6d8ff, 0, 40, .22, .8, 1.7); cold.position.set(13.4, 12, 5); cold.target.position.set(16.4, -.6, -1.4); S.add(cold, cold.target);
   let fall = -1; const lost = { y: 0, vy: 0, rx: 0, rz: 0 };
   function lay() {
     for (let i = 0; i < N; i++) { const s = (i + .5) / N, q = j[i]; o.position.set(lerp(A[0], B[0], s) - UZ * q.off, deck(s) + bob(s) + q.y - .05, lerp(A[1], B[1], s) + UX * q.off); o.rotation.set(q.tilt + Math.sin(live.t * 1.3 + s * 7) * .012 * (1 + live.wild * 3), YAW + q.yaw, Math.atan((RISE - SAG * 4 * (1 - 2 * s)) / L)); if (i === GAP && fall >= 0) { o.position.y += lost.y; o.rotation.x += lost.rx; o.rotation.z += lost.rz; } o.updateMatrix(); planks.setMatrixAt(i, o.matrix); } planks.instanceMatrix.needsUpdate = true;
@@ -69,9 +77,10 @@ export function buildBridge(tx) {
   return {
     scene: S, air, height, walkable, view: { x: [-7.4, 22.6], z: [-2.0, 1.2] }, wood,
     weigh(list) { live.walk = list.filter(a => a.mesh.visible).map(a => on(a.x, a.z)).filter(([s, d]) => s > 0 && s < 1 && Math.abs(d) < WIDE).map(([s]) => s); },
-    crack() { fall = 0; live.wild = 1; }, reset() { fall = -1; live.wild = 0; Object.assign(lost, { y: 0, vy: 0, rx: 0, rz: 0 }); },
+    snap(on) { live.cut = on; wreck.visible = on; cold.intensity = on ? 420 : 0; planks.visible = !on; ropes.forEach(m => { m.visible = !on; }); },
+    crack() { fall = 0; live.wild = 1; }, reset() { this.snap(false); fall = -1; live.wild = 0; Object.assign(lost, { y: 0, vy: 0, rx: 0, rz: 0 }); },
     update(t, dt, px) {
-      live.t = t; live.wild = Math.max(0, live.wild - dt * .35); if (fall >= 0 && fall < 3) { fall += dt; lost.vy -= 11 * dt; lost.y += lost.vy * dt; lost.rx += dt * 2.6; lost.rz += dt * 1.3; } lay();
+      live.t = t; live.wild = Math.max(0, live.wild - dt * .35); if (fall >= 0 && fall < 3) { fall += dt; lost.vy -= 11 * dt; lost.y += lost.vy * dt; lost.rx += dt * 2.6; lost.rz += dt * 1.3; } if (live.cut) { wreck.rotation.z = Math.sin(t * .9) * .025; wreck.rotation.x = Math.sin(t * .7 + 1) * .02; } else lay();
       for (const m of [...beams, ...mists, dust]) m.material.uniforms.time.value = t; dust.material.uniforms.px.value = px; for (const f of fires) f(t);
       moon.intensity = 1500 * (.93 + .07 * Math.sin(t * .4)); deep.intensity = 300 * (.85 + .15 * Math.sin(t * .6)); glows.forEach((l, i) => { l.intensity = 4.6 * (.85 + .15 * Math.sin(t * .9 + i * 2)); }); sway.forEach((m, i) => { m.rotation.z = Math.sin(t * 1.4 + i * 1.7) * .05; });
     },

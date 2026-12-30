@@ -29,6 +29,7 @@ export function makeBattle({ arena, clamPic, party, fighters, cam }) {
   const pop = (cls, text, x, y, z, ms = 900) => { const e = document.createElement('div'), [X, Y] = at(x, y, z); e.className = 'pop ' + cls; e.textContent = text; e.style.left = X + 'px'; e.style.top = Y + 'px'; ui.append(e); setTimeout(() => e.remove(), ms); };
   // 誰說了什麼：頭像加一句話，浮在他頭上，不打斷戰鬥
   const note = (u, text, face = 'calm', ms = 1700) => { $(`#bt .note[data-u="${u.d.id}"]`)?.remove(); const e = document.createElement('div'), [X, Y] = at(u.home[0], u.s.tall + .15, u.home[1]); e.className = 'note'; e.dataset.u = u.d.id; e.innerHTML = `<img alt=""><b>${u.d.name}</b><p></p>`; e.querySelector('img').src = FACES[u.d.name][face] || FACES[u.d.name].calm; e.querySelector('p').textContent = text; e.style.left = Math.min(innerWidth - 20, X) + 'px'; e.style.top = Math.max(Y - innerHeight * .05, innerHeight * .285) + 'px'; ui.append(e); setTimeout(() => e.remove(), ms); };
+  const fallen = () => B.units.filter(u => u.d && u.state === 'down');
   const live = side => B.units.filter(u => u.side === side && u.hp > 0), over = () => !B || B.over;
 
   // ── 畫面上的資料
@@ -41,7 +42,7 @@ export function makeBattle({ arena, clamPic, party, fighters, cam }) {
   }
   const options = m => m.stage === 'root' ? [['攻擊', 1], ['防禦', 1], ['特技', 1], ['道具', Object.values(bag).some(n => n > 0)], ['逃跑', B.canFlee]]
     : m.stage === 'skill' ? m.u.d.skills.map(k => { const s = SKILLS[k]; return [s.name, m.u.d.ap >= s.ap && m.u.d.xp >= s.xp, `AP ${s.ap}　XP ${s.xp}`, s.tip, k]; })
-      : m.stage === 'item' ? Object.entries(bag).filter(([, n]) => n > 0).map(([k, n]) => [ITEMS[k].name, 1, `× ${n}`, ITEMS[k].tip, k]) : [];
+      : m.stage === 'item' ? Object.entries(bag).filter(([, n]) => n > 0).map(([k, n]) => [ITEMS[k].name, !ITEMS[k].up || fallen().length > 0, `× ${n}`, ITEMS[k].tip, k]) : [];
   function drawMenu() {
     const m = B.menu, c = $('#bt .cmd'), s = $('#bt .sub'), card = $('#bt .card'); c.classList.toggle('on', !!m); card.classList.toggle('on', !!m); s.classList.toggle('on', !!m && (m.stage === 'skill' || m.stage === 'item')); ui.classList.toggle('slow', !!m); $('#bt .ptr').hidden = !(m && m.stage === 'target'); if (!m) return;
     const d = m.u.d; card.querySelector('img').src = FACES[d.name].calm; card.querySelector('.st').innerHTML = `<b>${d.name}</b><span>LEVEL ${d.lv}</span><span>HP <i>${Math.ceil(m.u.hp)}</i>/ ${m.u.hpMax}</span><span>AP <i>${d.ap}</i>/ ${d.apMax}</span><span>XP <i>${d.xp}</i>/ 100</span>`;
@@ -52,14 +53,14 @@ export function makeBattle({ arena, clamPic, party, fighters, cam }) {
   function closeMenu() { if (!B.menu) return; B.menu.u.s.flash.value = 0; for (const u of B.units) paint(u, 0); B.menu = null; drawMenu(); $('#hint').classList.remove('on'); }
   const paint = (u, k) => { const c = u.s.mesh.material.color; c.set(u.tint); if (k) c.lerp(new THREE.Color(3, .25, .2), k); };
   function command(kind, t, key) { const u = B.menu.u; closeMenu(); B.queue.splice(B.queue.indexOf(u), 1); u.guard = false; ({ atk: () => attack(u, t), skill: () => SKILL[key](u, t), item: () => useItem(u, t, key), guard: () => guard(u), run: () => runAway(u) })[kind](); }
-  function target(m, side, then) { m.back = { stage: m.stage, i: m.i }; m.stage = 'target'; m.side = side; m.then = then; m.list = live(side).sort((a, b) => side ? a.s.z - b.s.z : a.s.x - b.s.x); m.i = Math.max(0, side ? m.list.indexOf(B.last) : m.list.indexOf(m.u)); drawMenu(); }
+  function target(m, side, then, dead = false) { m.back = { stage: m.stage, i: m.i }; m.stage = 'target'; m.side = side; m.then = then; m.dead = dead; m.list = (dead ? fallen() : live(side)).sort((a, b) => side ? a.s.z - b.s.z : a.s.x - b.s.x); m.i = Math.max(0, side ? m.list.indexOf(B.last) : m.list.indexOf(m.u)); drawMenu(); }
   function choose() {
     const m = B.menu; if (!m) return;
-    if (m.stage === 'target') { const t = m.list[m.i]; if (!t || t.hp <= 0) return; sfx('ok'); if (m.side) B.last = t; m.then(t); return; }
-    const o = options(m)[m.i]; if (!o) return; if (!o[1]) { sfx('no'); if (m.stage === 'root') toast(m.i === 4 ? '這一場不能逃！' : '身上沒有道具。', 1.2); else toast('AP 或 XP 不夠。', 1.2); return; }
+    if (m.stage === 'target') { const t = m.list[m.i]; if (!t || t.hp <= 0 !== m.dead) return; sfx('ok'); if (m.side) B.last = t; m.then(t); return; }
+    const o = options(m)[m.i]; if (!o) return; if (!o[1]) { sfx('no'); if (m.stage === 'root') toast(m.i === 4 ? '這一場不能逃！' : '身上沒有道具。', 1.2); else toast(m.stage === 'item' ? '沒有人倒下，用不到。' : 'AP 或 XP 不夠。', 1.2); return; }
     sfx('ok');
     if (m.stage === 'root') { m.root = m.i; if (m.i === 0) target(m, 1, t => command('atk', t)); else if (m.i === 1) command('guard'); else if (m.i === 4) command('run'); else { m.stage = m.i === 2 ? 'skill' : 'item'; m.i = 0; drawMenu(); } }
-    else if (m.stage === 'skill') { if (SKILLS[o[4]].self) command('skill', m.u, o[4]); else target(m, 1, t => command('skill', t, o[4])); } else target(m, 0, t => command('item', t, o[4]));
+    else if (m.stage === 'skill') { if (SKILLS[o[4]].self) command('skill', m.u, o[4]); else target(m, 1, t => command('skill', t, o[4])); } else target(m, 0, t => command('item', t, o[4]), !!ITEMS[o[4]].up);
   }
   function back() {
     const m = B.menu; if (!m) { if (B.queue.length) { openMenu(B.queue[0]); } return; } sfx('move');
@@ -94,7 +95,7 @@ export function makeBattle({ arena, clamPic, party, fighters, cam }) {
   function fall(t, by) {
     if (t.side) { reward(t, by); sfx('break'); shake(.5); const s = t.s; t.state = 'dead'; t.plate.remove(); s.show(false); burst(arena.air, s.x, s.mesh.position.y + .4 * s.size, s.z + .1, { n: 30, v: 3.6, up: 4.6, size: .12 * Math.max(.7, s.size), life: .95, glow: 1.1 }); dust(arena.air, s.x, s.z); }
     else { t.state = 'down'; t.gauge = 0; t.guard = false; const i = B.queue.indexOf(t); if (i >= 0) B.queue.splice(i, 1); if (B.menu?.u === t) closeMenu(); }
-    if (B.menu?.stage === 'target') { const m = B.menu; m.list = m.list.filter(u => u.hp > 0); if (!m.list.length) { closeMenu(); } else { m.i = Math.min(m.i, m.list.length - 1); drawMenu(); } }
+    if (B.menu?.stage === 'target') { const m = B.menu; m.list = m.list.filter(u => u.hp > 0 !== m.dead); if (!m.list.length) { closeMenu(); } else { m.i = Math.min(m.i, m.list.length - 1); drawMenu(); } }
     if (!live(1).length) B.over = 'win'; else if (!live(0).length) B.over = 'lose'; if (B.over) closeMenu();
   }
 
@@ -136,7 +137,7 @@ export function makeBattle({ arena, clamPic, party, fighters, cam }) {
     },
   };
   async function guard(u) { u.guard = true; u.gauge = 0; u.state = 'wait'; sfx('guard'); u.s.frame(F.guard); }
-  async function useItem(u, t, k) { begin(u); bag[k]--; u.s.frame(F.cast); await wait(.25); u.s.frame(F.use); sfx('heal'); const n = Math.min(ITEMS[k].hp, t.hpMax - t.hp); t.hp += n; t.d.hp = t.hp; pop('good', `+${Math.ceil(n)}`, t.s.x, t.s.mesh.position.y + t.s.tall * .8, t.s.z, 1000); for (let i = 0; i < 12; i++) burst(arena.air, t.s.x + rnd(-.45, .45), rnd(.1, 1), t.s.z + .1, { n: 1, v: .15, up: 1.8, g: -.6, size: .06, life: .8, color: [0xa8ffb8, 0xffffff], glow: 2 }); drawParty(); await wait(.5); end(u); }
+  async function useItem(u, t, k) { begin(u); bag[k]--; u.s.frame(F.cast); await wait(.25); u.s.frame(F.use); sfx('heal'); const up = ITEMS[k].up, n = up ? Math.ceil(t.hpMax * up) : Math.min(ITEMS[k].hp, t.hpMax - t.hp); if (up && t.state === 'down') { t.hp = 0; t.state = 'wait'; t.gauge = 0; } t.hp = Math.min(t.hpMax, t.hp + n); t.d.hp = t.hp; pop('good', `+${Math.ceil(n)}`, t.s.x, t.s.mesh.position.y + t.s.tall * .8, t.s.z, 1000); for (let i = 0; i < 12; i++) burst(arena.air, t.s.x + rnd(-.45, .45), rnd(.1, 1), t.s.z + .1, { n: 1, v: .15, up: 1.8, g: -.6, size: .06, life: .8, color: [0xa8ffb8, 0xffffff], glow: 2 }); drawParty(); await wait(.5); end(u); }
   async function runAway(u) {
     begin(u); if (Math.random() > .7 + B.tries++ * .3) { pop('name', '跑不掉！', u.s.x, u.s.tall + .3, u.s.z, 1000); sfx('no'); await wait(.5); end(u); return; }
     B.over = 'flee'; closeMenu(); sfx('flee'); end(u); await until(() => !B.busy); await Promise.all(live(0).map(a => { a.state = 'act'; a.s.flip = true; a.s.mesh.scale.x = -1; return dash(a, a.s.x + 6.5, a.s.z - .4, 9); }));

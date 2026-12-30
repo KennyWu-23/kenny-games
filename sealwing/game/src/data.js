@@ -9,8 +9,8 @@ export const SKILLS = {
   four: { name: '四連擊', ap: 10, xp: 30, tip: '蓄滿力氣，雙刀連斬四下' },
   focus: { name: '聚氣術', ap: 10, xp: 0, self: true, tip: '靜下心聚氣，XP 增加 50' },
 };
-export const ITEMS = { heal: { name: '恢復劑', hp: 30, tip: '恢復 30 點 HP' } };
-export const newParty = () => ({ money: 0, bag: { heal: 0 }, list: [
+export const ITEMS = { heal: { name: '恢復劑', hp: 30, tip: '恢復 30 點 HP' }, revive: { name: '甦生藥', up: .5, tip: '讓倒下的人站起來，恢復一半 HP' } };
+export const newParty = () => ({ money: 0, bag: { heal: 0, revive: 0 }, list: [
   { id: 'patia', name: '派蒂亞', lv: 4, exp: 0, hp: 35, hpMax: 35, ap: 20, apMax: 20, xp: 0, atk: 20, hits: 1, spd: .205, skills: ['steal'] },
   { id: 'doulun', name: '多倫', lv: 4, exp: 0, hp: 63, hpMax: 63, ap: 18, apMax: 18, xp: 0, atk: 13, hits: 2, spd: .178, skills: ['four', 'focus'] },
 ] });
