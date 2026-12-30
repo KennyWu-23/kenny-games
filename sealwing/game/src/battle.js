@@ -1,0 +1,189 @@
+// 集氣條戰鬥（規則照原作影片量出來的，見 docs/battle.md）：
+// 每人一條集氣條，滿了變紅、可以下指令。選指令的時候其他人和敵人的條不會停，只是慢成三分之一，像在屏氣凝神；出手的人跑回原位，自己的條才重新開始跑。
+// 兩個人接連打中同一隻，HIT 會一直往上加、傷害也跟著變大。敵人腳下的方格變成紅色驚嘆號＝牠快要出手了。
+import * as THREE from 'three';
+import { Sprite, Beast } from './actor.js';
+import { HOMES, SPOTS, floorY } from './arena.js';
+import { say, wait, tween, until, shake, fade, view, toast } from './director.js';
+import { slash, burst, dust, bolt } from './fx.js';
+import { stage } from './dialog.js';
+import { sfx, playMusic } from './audio.js';
+import { FACES } from './faces.js';
+import { F, DASH, SLOW, CHAIN, STEP, SKILLS, ITEMS, FOES, need } from './data.js';
+
+const $ = s => document.querySelector(s), BW = 192, BH = 176, COLS = 11, v = new THREE.Vector3(), rnd = (a, b) => a + Math.random() * (b - a);
+export class Fighter extends Sprite {                        // 戰鬥小人：一律面向左邊
+  constructor(scene, img, pitch) { super(scene, img, BW, BH, 0, 0, pitch, 1, floorY); this.tall = 1.75; this.scene = scene; this.f = -1; this.show(false); this.ghosts = []; this.gi = 0; this.gt = 0; }
+  frame(i) { if (i === this.f) return; this.f = i; this.cell(i % COLS, i / COLS | 0); }
+  ghost(tint = 0x8fa4e8, rot = 0) {                                    // 殘影
+    if (this.ghosts.length < 9) { const t = this.tex.clone(), m = new THREE.Mesh(this.mesh.geometry, new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, alphaTest: .02, side: THREE.DoubleSide })); t.needsUpdate = true; m.renderOrder = 2; this.scene.add(m); this.ghosts.push({ m, t, a: 0 }); }
+    const o = this.ghosts[this.gi++ % 9]; if (!o) return; o.t.offset.copy(this.tex.offset); o.m.position.copy(this.mesh.position); o.m.position.z -= .02; o.m.scale.copy(this.mesh.scale); o.m.rotation.z = rot; o.m.material.color.set(tint); o.a = .5; o.m.visible = true;
+  }
+  fadeGhosts(dt) { for (const o of this.ghosts) { o.a -= dt * 1.7; o.m.visible = o.a > 0; o.m.material.opacity = Math.max(0, o.a); } }
+}
+
+export function makeBattle({ arena, clamPic, party, fighters, cam }) {
+  const S = arena.scene, ui = $('#bt'), plates = $('#bt .plates'), bag = party.bag; let B = null;
+
+  const at = (x, y, z) => { v.set(x, y, z).project(cam); return [(v.x * .5 + .5) * innerWidth, (.5 - v.y * .5) * innerHeight]; };
+  const pop = (cls, text, x, y, z, ms = 900) => { const e = document.createElement('div'), [X, Y] = at(x, y, z); e.className = 'pop ' + cls; e.textContent = text; e.style.left = X + 'px'; e.style.top = Y + 'px'; ui.append(e); setTimeout(() => e.remove(), ms); };
+  // 誰說了什麼：頭像加一句話，浮在他頭上，不打斷戰鬥
+  const note = (u, text, face = 'calm', ms = 1700) => { $(`#bt .note[data-u="${u.d.id}"]`)?.remove(); const e = document.createElement('div'), [X, Y] = at(u.home[0], u.s.tall + .15, u.home[1]); e.className = 'note'; e.dataset.u = u.d.id; e.innerHTML = `<img alt=""><b>${u.d.name}</b><p></p>`; e.querySelector('img').src = FACES[u.d.name][face] || FACES[u.d.name].calm; e.querySelector('p').textContent = text; e.style.left = Math.min(innerWidth - 20, X) + 'px'; e.style.top = Math.max(Y - innerHeight * .05, innerHeight * .285) + 'px'; ui.append(e); setTimeout(() => e.remove(), ms); };
+  const live = side => B.units.filter(u => u.side === side && u.hp > 0), over = () => !B || B.over;
+
+  // ── 畫面上的資料
+  function drawParty() { for (const u of B.units) if (u.row) { u.row.querySelector('.hp').innerHTML = `<b>${Math.ceil(u.hp)}</b>/ ${u.hpMax}`; u.row.classList.toggle('low', u.hp <= u.hpMax * .3); } }
+  function bars() {
+    for (const u of B.units) {
+      if (u.row) { u.fill.style.transform = `scaleX(${u.hp > 0 ? u.gauge : 0})`; u.row.classList.toggle('full', u.state === 'ready'); u.row.classList.toggle('sel', B.menu?.u === u); }
+      else if (u.hp > 0) { const [x, y] = at(u.s.x, floorY(u.s.x, u.s.z) - .16, u.s.z); u.plate.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; u.bar.style.transform = `scaleX(${u.hp / u.hpMax})`; u.plate.classList.toggle('warn', u.state === 'warn'); }
+    }
+  }
+  const options = m => m.stage === 'root' ? [['攻擊', 1], ['防禦', 1], ['特技', 1], ['道具', Object.values(bag).some(n => n > 0)], ['逃跑', B.canFlee]]
+    : m.stage === 'skill' ? m.u.d.skills.map(k => { const s = SKILLS[k]; return [s.name, m.u.d.ap >= s.ap && m.u.d.xp >= s.xp, `AP ${s.ap}　XP ${s.xp}`, s.tip, k]; })
+      : m.stage === 'item' ? Object.entries(bag).filter(([, n]) => n > 0).map(([k, n]) => [ITEMS[k].name, 1, `× ${n}`, ITEMS[k].tip, k]) : [];
+  function drawMenu() {
+    const m = B.menu, c = $('#bt .cmd'), s = $('#bt .sub'), card = $('#bt .card'); c.classList.toggle('on', !!m); card.classList.toggle('on', !!m); s.classList.toggle('on', !!m && (m.stage === 'skill' || m.stage === 'item')); ui.classList.toggle('slow', !!m); $('#bt .ptr').hidden = !(m && m.stage === 'target'); if (!m) return;
+    const d = m.u.d; card.querySelector('img').src = FACES[d.name].calm; card.querySelector('.st').innerHTML = `<b>${d.name}</b><span>LEVEL ${d.lv}</span><span>HP <i>${Math.ceil(m.u.hp)}</i>/ ${m.u.hpMax}</span><span>AP <i>${d.ap}</i>/ ${d.apMax}</span><span>XP <i>${d.xp}</i>/ 100</span>`;
+    const list = (box, opts, on) => { box.innerHTML = ''; opts.forEach(([t, ok, r, tip], i) => { const e = document.createElement('div'); e.className = `${ok ? '' : 'no'} ${i === on ? 'on' : ''}`; e.innerHTML = `<span>${t}</span>${r ? `<em>${r}</em>` : ''}`; e.onpointerdown = q => { q.stopPropagation(); if (box === c && m.stage !== 'root') { for (const u of B.units) paint(u, 0); m.stage = 'root'; } m.i = i; choose(); }; e.onpointerenter = () => { if ((box === c) === (m.stage === 'root') && m.i !== i) { m.i = i; drawMenu(); } }; box.append(e); if (i === on && tip) { const p = document.createElement('p'); p.textContent = tip; e.after(p); } }); };
+    list(c, options({ ...m, stage: 'root' }), m.stage === 'root' ? m.i : m.root); if (m.stage === 'skill' || m.stage === 'item') list(s, options(m), m.i);
+  }
+  function openMenu(u) { B.menu = { u, stage: 'root', i: 0, root: 0 }; B.held = false; drawMenu(); if (B.tip) { $('#hint').innerHTML = B.tip; $('#hint').classList.add('on'); } }
+  function closeMenu() { if (!B.menu) return; B.menu.u.s.flash.value = 0; for (const u of B.units) paint(u, 0); B.menu = null; drawMenu(); $('#hint').classList.remove('on'); }
+  const paint = (u, k) => { const c = u.s.mesh.material.color; c.set(u.tint); if (k) c.lerp(new THREE.Color(3, .25, .2), k); };
+  function command(kind, t, key) { const u = B.menu.u; closeMenu(); B.queue.splice(B.queue.indexOf(u), 1); u.guard = false; ({ atk: () => attack(u, t), skill: () => SKILL[key](u, t), item: () => useItem(u, t, key), guard: () => guard(u), run: () => runAway(u) })[kind](); }
+  function target(m, side, then) { m.back = { stage: m.stage, i: m.i }; m.stage = 'target'; m.side = side; m.then = then; m.list = live(side).sort((a, b) => side ? a.s.z - b.s.z : a.s.x - b.s.x); m.i = Math.max(0, side ? m.list.indexOf(B.last) : m.list.indexOf(m.u)); drawMenu(); }
+  function choose() {
+    const m = B.menu; if (!m) return;
+    if (m.stage === 'target') { const t = m.list[m.i]; if (!t || t.hp <= 0) return; sfx('ok'); if (m.side) B.last = t; m.then(t); return; }
+    const o = options(m)[m.i]; if (!o) return; if (!o[1]) { sfx('no'); if (m.stage === 'root') toast(m.i === 4 ? '這一場不能逃！' : '身上沒有道具。', 1.2); else toast('AP 或 XP 不夠。', 1.2); return; }
+    sfx('ok');
+    if (m.stage === 'root') { m.root = m.i; if (m.i === 0) target(m, 1, t => command('atk', t)); else if (m.i === 1) command('guard'); else if (m.i === 4) command('run'); else { m.stage = m.i === 2 ? 'skill' : 'item'; m.i = 0; drawMenu(); } }
+    else if (m.stage === 'skill') { if (SKILLS[o[4]].self) command('skill', m.u, o[4]); else target(m, 1, t => command('skill', t, o[4])); } else target(m, 0, t => command('item', t, o[4]));
+  }
+  function back() {
+    const m = B.menu; if (!m) { if (B.queue.length) { openMenu(B.queue[0]); } return; } sfx('move');
+    if (m.stage === 'target') { for (const u of B.units) paint(u, 0); Object.assign(m, m.back); drawMenu(); } else if (m.stage !== 'root') { m.stage = 'root'; m.i = m.root; drawMenu(); } else { closeMenu(); B.held = true; }   // 先等等：讓條繼續跑，等另一個人也滿了再一起上
+  }
+  function key(code) {
+    if (B?.go) { if (['KeyZ', 'Enter', 'Space'].includes(code)) B.go(); return; } if (!B || B.over || B.talk) return;
+    const m = B.menu, d = { ArrowUp: -1, KeyW: -1, ArrowLeft: -1, KeyA: -1, ArrowDown: 1, KeyS: 1, ArrowRight: 1, KeyD: 1 }[code];
+    if (['KeyZ', 'Enter', 'Space'].includes(code)) { if (m) choose(); else if (B.queue.length) openMenu(B.queue[0]); } else if (code === 'KeyX' || code === 'Backspace') back();
+    else if (code === 'Tab' && m && B.queue.length > 1) { sfx('move'); B.queue.push(B.queue.shift()); closeMenu(); openMenu(B.queue[0]); }
+    else if (d && m) { const n = m.stage === 'target' ? m.list.length : options(m).length; if (m.stage === 'target') for (const u of B.units) paint(u, 0); if (n > 1) sfx('move'); m.i = (m.i + d + n) % n; drawMenu(); }
+  }
+
+  // ── 打中
+  const gainXp = (u, n) => { if (u.d) u.d.xp = Math.min(100, u.d.xp + n); };
+  function hit(u, t, base, o = {}) {
+    if (t.hp <= 0) return; const linked = B.clock - (t.hitAt ?? -9) < CHAIN; t.chain = linked ? t.chain + 1 : 1; t.hitAt = B.clock; const n = t.chain, mul = Math.min(2, 1 + STEP * (n - 1)), dmg = Math.max(1, Math.round(base * rnd(.88, 1.14) * mul * (t.guard ? .4 : 1)));
+    t.hp = Math.max(t.d && B.safe ? 1 : 0, t.hp - dmg); if (t.d) t.d.hp = t.hp; const s = t.s, y = s.tall * .55;
+    pop(t.side ? 'dmg' : 'dmg me', dmg, s.x + (t.side ? [-.42, .1, -.1, .4][n % 4] : 0), s.mesh.position.y + s.tall * .75, s.z); if (t.side && n > 1) { pop('hits', `${n} HIT!!`, s.x + .9, s.mesh.position.y + s.tall + .75, s.z, 1000); B.best = Math.max(B.best, n); }
+    tween(.16, k => { s.flash.value = (1 - k) * (t.side ? .42 : .8); }); shake(t.side ? .16 + Math.min(.3, n * .04) : .3); B.stop = .045 + Math.min(.05, n * .008); if (u.side === 0) gainXp(u, n > 1 ? 6 : 5); gainXp(t, 8);
+    if (t.side) { sfx('crack'); burst(arena.air, s.x + .2, s.mesh.position.y + y, s.z + .3, { n: 7 + n, glow: 1.3 }); if (t.hp > 0) tween(.18, k => { s.squash = .8 * (1 - k); }); }
+    else { sfx(t.guard ? 'guard' : 'hit'); burst(arena.air, s.x, s.mesh.position.y + y, s.z + .2, { n: 8, color: [0xffe2b8, 0xffffff], glow: 1.8 }); if (t.state !== 'act' && !t.guard) { t.hurt = .34; } }
+    drawParty(); if (t.hp <= 0) fall(t, u); return dmg;
+  }
+  // 打倒的當下就拿錢和經驗：下最後一刀的人拿全部，其他人一半；夠了當場升級
+  function reward(t, by) {
+    const K = t.k, money = Math.round(K.money * rnd(.85, 1.2)), drop = Math.random() < K.loot * .5; party.money += money; B.money += money; if (drop) { bag.heal++; B.drop++; } if (by?.d) { B.closer = by; note(by, `拿到 ${money} 賽格${drop ? '、恢復劑' : ''}。`); }
+    for (const u of live(0)) { const d = u.d; d.exp += u === by ? K.exp : Math.ceil(K.exp / 2); while (d.exp >= need(d.lv)) { d.exp -= need(d.lv); d.lv++; d.hpMax += 10; d.apMax += 5; d.ap += 5; d.atk += d.hits > 1 ? 2 : 3; u.hpMax = d.hpMax; u.hp = d.hp = Math.min(d.hpMax, u.hp + 10); levelUp(u); } }
+    drawParty();
+  }
+  async function levelUp(u) { await until(() => !B || u.state !== 'act'); await wait(.12); if (!B) return; sfx('item'); pop('lv', 'LEVEL UP', u.s.x, u.s.mesh.position.y + u.s.tall + .35, u.s.z, 1500); for (let i = 0; i < 26 && B; i++) { const a = i * .7; burst(arena.air, u.s.x + Math.cos(a) * .5, u.s.mesh.position.y + .1 + i * .02, u.s.z + .1 + Math.sin(a) * .2, { n: 1, v: .2, up: 2.6, g: -.4, size: .06, life: .7, color: [0x9fd0ff, 0xffffff], glow: 2.2 }); await wait(.025); } }
+  function fall(t, by) {
+    if (t.side) { reward(t, by); sfx('break'); shake(.5); const s = t.s; t.state = 'dead'; t.plate.remove(); s.show(false); burst(arena.air, s.x, s.mesh.position.y + .4 * s.size, s.z + .1, { n: 30, v: 3.6, up: 4.6, size: .12 * Math.max(.7, s.size), life: .95, glow: 1.1 }); dust(arena.air, s.x, s.z); }
+    else { t.state = 'down'; t.gauge = 0; t.guard = false; const i = B.queue.indexOf(t); if (i >= 0) B.queue.splice(i, 1); if (B.menu?.u === t) closeMenu(); }
+    if (B.menu?.stage === 'target') { const m = B.menu; m.list = m.list.filter(u => u.hp > 0); if (!m.list.length) { closeMenu(); } else { m.i = Math.min(m.i, m.list.length - 1); drawMenu(); } }
+    if (!live(1).length) B.over = 'win'; else if (!live(0).length) B.over = 'lose'; if (B.over) closeMenu();
+  }
+
+  // ── 我方行動
+  const pick = t => t?.hp > 0 ? t : live(1).sort((a, b) => Math.hypot(a.s.x - t.s.x, a.s.z - t.s.z) - Math.hypot(b.s.x - t.s.x, b.s.z - t.s.z))[0];
+  function dash(u, tx, tz, speed = 13) {                     // 跑到某一點，後面拖著殘影
+    const s = u.s; let run = 0; return until((o, dt) => { const dx = tx - s.x, dz = tz - s.z, d = Math.hypot(dx, dz), go = Math.min(d, speed * dt); if (d > .001) { s.x += dx / d * go; s.z += dz / d * go; } run += go; s.frame(F.run + (run / .21 | 0) % DASH); s.place(); if ((s.gt += dt) > .035) { s.gt = 0; s.ghost(); } return d - go < .02; });
+  }
+  async function approach(u, t) {                             // 跑過去；半路目標倒了，就自動換最近的一隻
+    sfx('dash'); for (; ;) { t = pick(t); if (!t) return null; const side = (t.slot = (t.slot || 0) + 1) % 2; await dash(u, t.s.x + .62 * t.s.size + .72, t.s.z + (side ? .14 : -.3)); if (t.hp > 0) return t; if (over()) return null; }
+  }
+  async function home(u) { const s = u.s, X = s.x, Z = s.z, [hx, hz] = u.home; s.frame(F.idle); sfx('leap'); await tween(.36, k => { s.x = X + (hx - X) * k; s.z = Z + (hz - Z) * k; s.hop = 3.2 * k * (1 - k); s.place(); if ((s.gt += .016) > .05) { s.gt = 0; s.ghost(); } }); s.hop = 0; s.place(); }
+  const begin = u => { u.state = 'act'; u.gauge = 0; B.busy++; }, end = u => { B.busy--; if (u.hp > 0) u.state = 'wait'; };
+  async function cut(u, t, set, base, o) {                    // 一刀：蓄勢 → 斬 → 收
+    const s = u.s; s.frame(set); await wait(.09); s.frame(set + 1); sfx(u.d.id === 'patia' ? 'knife' : 'slash'); if (t.hp > 0 || o.over) { if (o.bolt) { sfx('steal'); bolt(arena.air, t.s.x + .1, t.s.mesh.position.y + .5 * t.s.size + .15, t.s.z + .4); } slash(arena.air, t.s.x + .1, t.s.mesh.position.y + .6 * t.s.size + .1, t.s.z + .35, o); hit(u, t, base); } await wait(.13); s.frame(set + 2); await wait(.08);
+  }
+  const ARC = { patia: [{ size: 1.9, rot: .4, color: 0xb8ffd0 }, { size: 1.7, rot: 2.2, color: 0xb8ffd0 }], doulun: [{ size: 2.6, rot: .5 }, { size: 2.6, rot: -.7, flip: true }] };
+  async function attack(u, t) {
+    begin(u); t = await approach(u, t); if (t) { await cut(u, t, F.a, u.d.atk, ARC[u.d.id][0]); if (u.d.hits > 1 && t.hp > 0) await cut(u, t, F.b, u.d.atk, ARC[u.d.id][1]); } await home(u); end(u);
+  }
+  const pay = (u, k) => { u.d.ap -= SKILLS[k].ap; u.d.xp -= SKILLS[k].xp; };
+  const SKILL = {
+    async steal(u, t) {                                       // 神偷術：只偷，不扣血
+      begin(u); pay(u, 'steal'); t = await approach(u, t); let msg = '哎呀，撲了個空……', face = 'worry';
+      if (t) { u.s.frame(F.b); await wait(.16); u.s.frame(F.b + 1); sfx('steal'); burst(arena.air, t.s.x + .3, t.s.mesh.position.y + .5 * t.s.size, t.s.z + .3, { n: 9, v: 1.6, up: 2.4, size: .07, color: [0xffe08a, 0xffffff], glow: 2 }); tween(.18, k => { t.s.squash = .5 * (1 - k); }); await wait(.3);
+        if (t.stolen) msg = '牠身上已經空空如也了！'; else if (Math.random() < .2) msg = '什麼都沒有！'; else { t.stolen = true; face = 'grin'; if (Math.random() < .3 + (t.k.loot || 0)) { bag.heal++; msg = '哇，偷到了！是恢復劑！'; } else { const n = Math.round(t.k.money * rnd(.8, 1.3)); party.money += n; msg = `哇，偷到了！${n} 賽格！`; } } }
+      note(u, msg, face, 2000); await home(u); end(u);
+    },
+    async four(u, t) {                                        // 四連擊：衝到面前，刀影散開蓄勢，再四下閃電般的連斬
+      begin(u); pay(u, 'four'); t = await approach(u, t);
+      if (t) { const s = u.s; s.frame(F.a); sfx('charge'); for (let i = 0; i < 9; i++) { s.ghost(0xc4d4ff, (i - 4) * .11); s.flash.value = i * .03; await wait(.055); } s.flash.value = 0;
+        for (let i = 0; i < 4; i++) { if (t.hp <= 0) { const q = pick(t); if (q && i < 4) { t = q; await dash(u, t.s.x + .62 * t.s.size + .72, t.s.z + .14, 20); } } await cut(u, t, i % 2 ? F.b : F.a, u.d.atk, { size: 3, rot: [.5, -.7, 1.1, -.1][i], flip: i % 2 === 1, color: 0x5a6cc0, bolt: true, over: true }); await wait(i ? .06 : .14); } }
+      await home(u); end(u);
+    },
+    async focus(u) {                                          // 聚氣術：自己的 XP 增加
+      begin(u); pay(u, 'focus'); u.s.frame(F.cast); sfx('charge'); pop('name', '聚氣術', u.s.x, u.s.mesh.position.y + u.s.tall + .25, u.s.z, 1100);
+      for (let i = 0; i < 24; i++) { const a = i * 1.1, r = 1.1 - i * .035; burst(arena.air, u.s.x + Math.cos(a) * r, u.s.mesh.position.y + .15 + (i % 6) * .16, u.s.z + .1 + Math.sin(a) * r * .5, { n: 1, v: .1, up: .9, g: 0, size: .07, life: .5, color: [0x9fc4ff, 0xffffff], glow: 2.4 }); u.s.flash.value = .3 * i / 24; await wait(.035); }
+      u.s.flash.value = 0; u.s.frame(F.use); gainXp(u, 50); sfx('heal'); pop('good', 'XP +50', u.s.x, u.s.mesh.position.y + u.s.tall, u.s.z, 1200); await wait(.4); end(u);
+    },
+  };
+  async function guard(u) { u.guard = true; u.gauge = 0; u.state = 'wait'; sfx('guard'); u.s.frame(F.guard); }
+  async function useItem(u, t, k) { begin(u); bag[k]--; u.s.frame(F.cast); await wait(.25); u.s.frame(F.use); sfx('heal'); const n = Math.min(ITEMS[k].hp, t.hpMax - t.hp); t.hp += n; t.d.hp = t.hp; pop('good', `+${Math.ceil(n)}`, t.s.x, t.s.mesh.position.y + t.s.tall * .8, t.s.z, 1000); for (let i = 0; i < 12; i++) burst(arena.air, t.s.x + rnd(-.45, .45), rnd(.1, 1), t.s.z + .1, { n: 1, v: .15, up: 1.8, g: -.6, size: .06, life: .8, color: [0xa8ffb8, 0xffffff], glow: 2 }); drawParty(); await wait(.5); end(u); }
+  async function runAway(u) {
+    begin(u); if (Math.random() > .7 + B.tries++ * .3) { pop('name', '跑不掉！', u.s.x, u.s.tall + .3, u.s.z, 1000); sfx('no'); await wait(.5); end(u); return; }
+    B.over = 'flee'; closeMenu(); sfx('flee'); end(u); await until(() => !B.busy); await Promise.all(live(0).map(a => { a.state = 'act'; a.s.flip = true; a.s.mesh.scale.x = -1; return dash(a, a.s.x + 6.5, a.s.z - .4, 9); }));
+  }
+
+  // ── 敵方行動：合著殼縮一下，張口撲過去咬
+  async function bite(u, aim, dmg) {
+    begin(u); const s = u.s, a = live(0), rest = a.filter(q => q.state !== 'act'), t = aim || (rest.length ? rest : a)[Math.random() * (rest.length || a.length) | 0]; if (!t) { end(u); return; }
+    s.pose(1); await tween(.24, k => { s.squash = k; }); if (u.hp <= 0) { B.busy--; return; } sfx('leap'); const X = s.x, Z = s.z, gx = t.s.x - .55 - .5 * s.size, gz = t.s.z + .12; await tween(.34, k => { if (u.hp <= 0) return; s.squash = 1 - k * 1.5; s.x = X + (gx - X) * k; s.z = Z + (gz - Z) * k; s.hop = 5.2 * k * (1 - k); });
+    if (u.hp > 0) { s.squash = 0; if (t.hp > 0) hit(u, t, dmg || rnd(...u.k.atk)); await wait(.1); const x = s.x, z = s.z; await tween(.42, k => { if (u.hp <= 0) return; s.x = x + (u.home[0] - x) * k; s.z = z + (u.home[1] - z) * k; s.hop = 4 * k * (1 - k); }); if (u.hp > 0) { s.hop = 0; s.pose(0); sfx('land'); dust(arena.air, s.x, s.z); tween(.2, k => { s.squash = .7 * (1 - k); }); } }
+    end(u);
+  }
+
+  // ── 每一格
+  function tick(dt) {
+    if (!B) return; for (const u of B.units) u.s.fadeGhosts?.(dt); if (B.stop > 0) B.stop -= dt; B.t += dt; const run = !B.talk && !B.over, rt = dt * (B.menu ? SLOW : 1); if (run) B.clock += rt;
+    for (const u of B.units) {
+      const s = u.s; if (u.hurt > 0) u.hurt -= dt;
+      if (u.d) { if (u.state === 'down') s.frame(F.down); else if (u.state !== 'act' && !B.done) s.frame(u.hurt > 0 ? F.hurt : u.guard ? F.guard : F.idle + (B.t * 4.2 + u.i * 1.7 | 0) % 4); if (B.menu?.u === u) s.flash.value = .12 + .12 * Math.sin(B.t * 9); }
+      else if (u.hp > 0) { if (u.state !== 'act' && s.squash < .12) s.squash = .05 + .05 * Math.sin(B.t * 2.6 + u.i); s.sync(); }
+      if (!run || u.hp <= 0) continue;
+      if (u.state === 'wait') { u.gauge = Math.min(1, u.gauge + u.spd * rt); if (u.gauge >= 1) { if (u.d) { u.state = 'ready'; u.guard = false; B.queue.push(u); B.held = false; sfx('ready'); } else { u.state = 'warn'; u.warn = 1; sfx('warn'); } } }
+      else if (u.state === 'warn' && (u.warn -= rt) <= 0) bite(u);
+    }
+    if (B.menu?.stage === 'target') { const t = B.menu.list[B.menu.i]; if (t) { paint(t, .5 + .3 * Math.sin(B.t * 8)); const [x, y] = at(t.s.x, t.s.mesh.position.y + t.s.tall + .2, t.s.z); $('#bt .ptr').style.transform = `translate(${x}px,${y - 6 + Math.sin(B.t * 8) * 4}px)`; } }
+    if (run && !B.menu && B.queue.length && !B.held) openMenu(B.queue[0]); bars();
+  }
+
+  // ── 一場戰鬥：foes 敵人種類；intro、outro 是劇情；safe 不會被打倒（劇情戰）；回傳 win／flee／lose
+  async function run({ foes, who = ['patia', 'doulun'], canFlee = true, safe = false, intro, outro, tip }) {
+    B = { units: [], queue: [], menu: null, over: null, busy: 0, clock: 0, t: 0, stop: 0, best: 0, money: 0, drop: 0, closer: null, tries: 0, canFlee, safe, tip, talk: true, last: null }; plates.innerHTML = ''; $('#bt .party').innerHTML = ''; stage.old = stage.cast;
+    party.list.forEach((d, i) => { const s = fighters[d.id], [x, z] = HOMES[d.id === 'doulun' ? 0 : 1], row = document.createElement('div'); row.innerHTML = '<span class="nm"></span><span class="hp"></span><span class="g"><i></i></span>'; row.querySelector('.nm').textContent = d.name; $('#bt .party').append(row); const u = { d, i, side: 0, s, home: [x, z], hp: d.hp, hpMax: d.hpMax, spd: d.spd, gauge: rnd(.45, .6) - i * .12, state: 'wait', row, fill: row.querySelector('i'), tint: 0xffffff }; s.x = x; s.z = z; s.hop = 0; s.flip = false; s.mesh.scale.x = 1; s.flash.value = 0; s.frame(0); s.place(); s.show(who.includes(d.id)); row.hidden = !who.includes(d.id); B.units.push(u); });
+    foes.forEach((k, i) => { const K = FOES[k], [x, z] = SPOTS[foes.length][i], s = new Beast(S, clamPic, x, z, .60, { size: K.size, tint: K.tint, ground: floorY }), p = document.createElement('div'); p.className = 'plate'; p.innerHTML = '<span class="eye"></span><span class="b"><i></i></span><span class="w">!</span>'; plates.append(p); const u = { k: K, i, side: 1, s, home: [x, z], hp: K.hp, hpMax: K.hp, spd: K.spd, gauge: rnd(.1, .45), state: 'wait', plate: p, bar: p.querySelector('i'), tint: K.tint || 0xffffff }; p.onpointerdown = q => { q.stopPropagation(); const m = B.menu; if (m?.stage === 'target' && m.side && m.list.includes(u)) { paint(m.list[m.i], 0); m.i = m.list.indexOf(u); choose(); } }; B.units.push(u); });
+    stage.cast = B.units.filter(u => u.d).map(u => u.s); const by = id => B.units.find(u => u.d?.id === id); drawParty(); drawMenu(); ui.classList.add('on'); document.body.classList.add('fight');
+    const api = { du: by('doulun')?.s, pa: by('patia')?.s, foe: B.units.find(u => u.side)?.s, air: arena.air, F, async drop(s, h = 6) { s.hop = h; s.place(); s.show(true); await tween(.42, k => { s.hop = h * (1 - k * k); s.place(); }); s.hop = 0; s.place(); sfx('land'); shake(.3); dust(arena.air, s.x, s.z); },
+      join(id) { by(id).row.hidden = false; return api.drop(by(id).s); }, bite: id => bite(B.units.find(u => u.side), by(id), 2) };
+    view.zoom = .8; tween(1.0, k => { view.zoom = .8 + .2 * (1 - (1 - k) ** 3); }); await fade(0, .3); if (intro) await intro(api); else await wait(.55); B.talk = false;
+    await until(() => B.over); const res = B.over; await until(() => !B.busy); if (res === 'win') await victory(outro ? () => outro(api) : null); else if (res === 'lose') { await wait(.9); const r = $('#bt .res'); r.innerHTML = '<h3>被打倒了……</h3><p>歇口氣，再試一次。</p><span class="next"></span>'; r.classList.add('on'); await press(); }
+    await fade(1, .4); ui.classList.remove('on'); document.body.classList.remove('fight'); $('#bt .res').classList.remove('on'); ui.querySelectorAll('.pop,.note').forEach(e => e.remove()); for (const u of B.units) if (u.d) { u.d.hp = Math.max(1, Math.ceil(u.hp)); u.s.show(false); for (const o of u.s.ghosts) o.m.visible = false; } else u.s.dispose();
+    stage.cast = stage.old; view.zoom = 1; B = null; return res;
+  }
+  const press = async () => { await new Promise(ok => { B.go = ok; }); B.go = null; sfx('ok'); };
+  async function victory(outro) {
+    B.done = true; await wait(.45); playMusic('win', .3); const mine = live(0); for (const u of mine) { u.s.flash.value = 0; u.s.frame(F.win); } await wait(.35);
+    const who = B.closer?.hp > 0 ? B.closer : mine[0], L = who.d.id === 'patia' ? ['萬歲！贏了贏了！', '嘿嘿，我很厲害吧？', '哈哈哈，真好玩！'] : ['……結束了。', '哼，就這點本事？', '別擋在我前面。']; note(who, L[Math.random() * 3 | 0], who.d.id === 'patia' ? 'grin' : 'calm', 60000);
+    const r = $('#bt .res'); r.innerHTML = `<h3>打贏了</h3>${party.list.map(d => `<p class="ex"><span>${d.name}</span><span>LEVEL ${d.lv}</span><span>EXP <b>${d.exp}</b> / ${need(d.lv)}</span></p>`).join('')}<p>賽格 <b>+${B.money}</b>${B.drop ? `　恢復劑 <b>+${B.drop}</b>` : ''}${B.best > 1 ? `　最多 <b>${B.best} HIT</b>` : ''}</p><span class="next"></span>`; r.classList.add('on');
+    await wait(.5); await press(); r.classList.remove('on'); if (outro) await outro();
+  }
+  return { scene: arena.scene, air: arena.air, run, tick, key, get active() { return !!B; }, get waiting() { return !!B?.go; }, get talk() { return !!B?.talk; }, scale: () => B?.stop > 0 ? .06 : 1, state: () => B && ({ over: B.over, menu: B.menu && { u: B.menu.u.d.name, stage: B.menu.stage, i: B.menu.i }, talk: B.talk, go: !!B.go, clock: +B.clock.toFixed(2), busy: B.busy, best: B.best, units: B.units.map(u => [u.d?.name || u.k.name, +u.hp.toFixed(1), +u.gauge.toFixed(2), u.state]) }) };
+}

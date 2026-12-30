@@ -18,3 +18,11 @@ export function burst(scene, x, y, z, { n = 14, color = [0xe8d5bd, 0xc79a86], v 
 }
 export const dust = (s, x, z) => burst(s, x, .1, z, { n: 12, color: [0x6b5646, 0x8a6f58], v: 1.7, up: .9, size: .13, life: .55, g: 1.5, glow: .5 });
 export function fxTick(dt) { for (let i = live.length - 1; i >= 0; i--) { const o = live[i]; o.t += dt; if (o.t >= o.life) { o.m.parent?.remove(o.m); o.m.geometry.dispose(); o.m.material.dispose(); live.splice(i, 1); } else o.tick(o, dt); } }
+// 閃電般的爆光：中間一團白，往四周竄出參差的光舌
+const BOLT = `varying vec2 u; uniform float t, seed; float h(float n){ return fract(sin(n)*43758.5); } float nz(float x){ float i = floor(x), f = fract(x); f = f*f*(3.-2.*f); return mix(h(i), h(i+1.), f); }
+  void main(){ float r = length(u*vec2(.82, 1.25)), a = atan(u.y, u.x)/6.28318 + .5, s = seed + floor(t*9.)*7.3; float k = min(nz(a*11.+s), nz((1.-a)*11.+s+40.)*1.0+.25); float spike = .20 + 1.0*pow(k, 2.6) + .10*nz(a*47.+s*3.); float fade = 1.-smoothstep(.55, 1., t), rr = spike*(.55+.6*min(1., t*5.))*fade;
+  float core = 1.-smoothstep(rr*.55, rr*.8, r), halo = exp(-max(0., r-rr*.6)*13.)*fade*.8; vec3 c = mix(vec3(.30, .45, 1.), vec3(1.), core); gl_FragColor = vec4(c*(core*.62 + halo*.20)*(1.-smoothstep(.9, 1., length(u))), 1.); }`;
+export function bolt(scene, x, y, z, size = 3.1, life = .46) {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(size, size), new THREE.ShaderMaterial({ vertexShader: ARC.v, fragmentShader: BOLT, uniforms: { t: { value: 0 }, seed: { value: R() * 90 } }, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending }));
+  m.position.set(x, y, z); m.rotation.x = -.35; scene.add(m); live.push({ m, t: 0, life, tick(o) { o.m.material.uniforms.t.value = o.t / o.life; } });
+}

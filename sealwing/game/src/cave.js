@@ -50,7 +50,7 @@ function groundMesh(tx) {
 }
 
 // 一根石化樹幹：外皮一條一條的稜，頂端參差不齊，中間是黑的
-function trunk(seed, r, h, hollow = 0) {
+export function trunk(seed, r, h, hollow = 0) {
   const R = rng(seed), S = 22, V = 7, pos = [], uv = [], col = [], idx = [], ph = R() * 9, u0 = R(), lobes = 5 + (R() * 3 | 0);
   const top = Array.from({ length: S }, (_, i) => h * (1 - .10 * R()) + (noise(i * .8 + seed, 3) - .5) * .9);
   for (let j = 0; j <= V; j++) for (let i = 0; i <= S; i++) {
@@ -132,18 +132,18 @@ export function card(tex, w, h, x, z, { y = 0, emissive = 0, tint = 0xffffff, fl
 }
 
 const SHAFT_V = 'varying vec2 vUv; varying vec3 vP; void main(){ vUv = uv; vP = (modelMatrix * vec4(position,1.)).xyz; gl_Position = projectionMatrix * viewMatrix * vec4(vP,1.); }';
-const SHAFT_F = `varying vec2 vUv; varying vec3 vP; uniform float time, k; uniform vec3 color;
+export const SHAFT_F = `varying vec2 vUv; varying vec3 vP; uniform float time, k; uniform vec3 color;
 float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233)))*43758.5453); }
 float n(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x), mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x), f.y); }
 void main(){ float x = abs(vUv.x-.5)*2.; float s = n(vec2(vUv.x*9.+time*.05, 1.)) * .6 + n(vec2(vUv.x*23.-time*.07, 4.)) * .4;
  float a = (1.-smoothstep(.25,1.,x)) * mix(.35,1.,s) * smoothstep(0.,.07,vUv.y) * (.42+.58*vUv.y); a *= .8 + .2*n(vP.xy*.8+time*.12);
  gl_FragColor = vec4(color * a * k, 1.); }`;
-const FOG_F = `varying vec2 vUv; varying vec3 vP; uniform float time, k; uniform vec3 color;
+export const FOG_F = `varying vec2 vUv; varying vec3 vP; uniform float time, k; uniform vec3 color;
 float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233)))*43758.5453); }
 float n(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x), mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x), f.y); }
 void main(){ vec2 p = vP.xz*.35 + vP.y; float a = n(p+time*vec2(.06,.02))*.6 + n(p*2.3-time*vec2(.05,.04))*.4; vec2 q = abs(vUv-.5)*2.;
  a = smoothstep(.34,.9,a) * (1.-smoothstep(.5,1.,q.x)) * (1.-smoothstep(.3,1.,q.y)); gl_FragColor = vec4(color * a * k, 1.); }`;
-const addMat = (f, color, k) => new THREE.ShaderMaterial({ vertexShader: SHAFT_V, fragmentShader: f, uniforms: { time: { value: 0 }, k: { value: k }, color: { value: new THREE.Color(color) } }, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, side: THREE.DoubleSide });
+export const addMat = (f, color, k) => new THREE.ShaderMaterial({ vertexShader: SHAFT_V, fragmentShader: f, uniforms: { time: { value: 0 }, k: { value: k }, color: { value: new THREE.Color(color) } }, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, side: THREE.DoubleSide });
 
 function flame() {
   const [c] = canvas(8, 8), t = new THREE.PlaneGeometry(.62, 1.05); t.translate(0, .46, 0);

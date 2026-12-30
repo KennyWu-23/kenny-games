@@ -1,13 +1,14 @@
 // 演出：劇本是一個 async 函式，用 await 一步一步演；時間都走遊戲自己的時鐘，按住 X 就整段加速。
 import * as THREE from 'three';
 import { say } from './dialog.js';
+import { GAIT, STROLL } from './actor.js';
 const jobs = [], $ = s => document.querySelector(s);
-export const view = { x: 0, z: 0, vx: 0, vz: 0, tx: 0, tz: 0, ox: 0, oz: 0, shake: 0 };       // 鏡頭看的點；ox、oz：回到玩家手上時慢慢收掉的差距
+export const view = { x: 0, z: 0, vx: 0, vz: 0, tx: 0, tz: 0, ox: 0, oz: 0, shake: 0, zoom: 1 };       // 鏡頭看的點；ox、oz：回到玩家手上時慢慢收掉的差距
 export const wait = s => new Promise(ok => jobs.push({ t: s, tick(o, dt) { return (o.t -= dt) <= 0; }, ok }));
 export const tween = (s, f) => new Promise(ok => jobs.push({ t: 0, tick(o, dt) { o.t += dt; const k = Math.min(1, o.t / s); f(k); return k >= 1; }, ok }));
 export const until = f => new Promise(ok => jobs.push({ tick: f, ok }));
-export function walk(a, pts, speed = 2.7) {                  // 照著點走；走到就站好
-  const q = typeof pts[0] === 'number' ? [pts] : pts.slice(); return new Promise(ok => jobs.push({ ok, tick(o, dt) {
+export function walk(a, pts, speed = STROLL) {                  // 照著點走；走到就站好
+  const q = typeof pts[0] === 'number' ? [pts] : pts.slice(); a.gait = speed > 3 ? GAIT.run : GAIT.walk; return new Promise(ok => jobs.push({ ok, tick(o, dt) {
     let go = speed * dt, mv = 0; while (q.length && go > 0) { const [x, z] = q[0], dx = x - a.x, dz = z - a.z, d = Math.hypot(dx, dz); if (d < 1e-3) { q.shift(); continue; } const s = Math.min(d, go); a.face(dx, dz); a.x += dx / d * s; a.z += dz / d * s; mv += s; go -= s; }
     a.moving = q.length > 0; a.sync(mv); return !q.length; } }));
 }
