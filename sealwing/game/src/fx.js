@@ -10,14 +10,14 @@ export function slash(scene, x, y, z, { size = 2, rot = 0, color = 0x9fc4ff, lif
   const m = new THREE.Mesh(new THREE.PlaneGeometry(size, size), new THREE.ShaderMaterial({ vertexShader: ARC.v, fragmentShader: ARC.f, uniforms: { t: { value: 0 }, col: { value: new THREE.Color(color) } }, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
   m.position.set(x, y, z); m.rotation.set(-.35, 0, rot); if (flip) m.scale.x = -1; scene.add(m); live.push({ m, t: 0, life, tick(o) { o.m.material.uniforms.t.value = o.t / o.life; } });
 }
-export function burst(scene, x, y, z, { n = 14, color = [0xe8d5bd, 0xc79a86], v = 3, up = 3, size = .09, life = .7, g = 9, glow = 1 } = {}) {
-  const geo = new THREE.BufferGeometry(), p = new Float32Array(n * 3), c = new Float32Array(n * 3), vel = []; for (let i = 0; i < n; i++) { const a = R() * 6.28, s = v * (.35 + R() * .65); p.set([x, y, z], i * 3); vel.push([Math.cos(a) * s, up * (.3 + R() * .7), Math.sin(a) * s * .6]); const k = new THREE.Color(color[R() * color.length | 0]).multiplyScalar(glow); c.set([k.r, k.g, k.b], i * 3); }
+export function burst(scene, x, y, z, { n = 14, color = [0xe8d5bd, 0xc79a86], v = 3, up = 3, size = .09, life = .7, g = 9, glow = 1, dx = 0, front = 0 } = {}) {
+  const geo = new THREE.BufferGeometry(), p = new Float32Array(n * 3), c = new Float32Array(n * 3), vel = []; for (let i = 0; i < n; i++) { const a = R() * 6.28, s = v * (.35 + R() * .65); p.set([x, y, z], i * 3); vel.push([Math.cos(a) * s + dx * (.4 + R() * .6), up * (.3 + R() * .7), Math.sin(a) * s * .6]); const k = new THREE.Color(color[R() * color.length | 0]).multiplyScalar(glow); c.set([k.r, k.g, k.b], i * 3); }
   geo.setAttribute('position', new THREE.BufferAttribute(p, 3)); geo.setAttribute('color', new THREE.BufferAttribute(c, 3));
-  const m = new THREE.Points(geo, new THREE.PointsMaterial({ size: size * 2.6, vertexColors: true, transparent: true, depthWrite: false })); m.frustumCulled = false; scene.add(m);
+  const m = new THREE.Points(geo, new THREE.PointsMaterial({ size: size * 2.6, vertexColors: true, transparent: true, depthWrite: false })); m.frustumCulled = false; m.renderOrder = front; if (front) m.material.depthTest = false; scene.add(m);
   live.push({ m, t: 0, life, tick(o, dt) { for (let i = 0; i < n; i++) { const w = vel[i]; w[1] -= g * dt; p[i * 3] += w[0] * dt; p[i * 3 + 1] = Math.max(.04, p[i * 3 + 1] + w[1] * dt); p[i * 3 + 2] += w[2] * dt; } geo.attributes.position.needsUpdate = true; m.material.opacity = 1 - (o.t / o.life) ** 2; } });
 }
 export const dust = (s, x, z) => burst(s, x, .1, z, { n: 12, color: [0x6b5646, 0x8a6f58], v: 1.7, up: .9, size: .13, life: .55, g: 1.5, glow: .5 });
-export function fxTick(dt) { for (let i = live.length - 1; i >= 0; i--) { const o = live[i]; o.t += dt; if (o.t >= o.life) { o.m.parent?.remove(o.m); o.m.geometry.dispose(); o.m.material.dispose(); live.splice(i, 1); } else o.tick(o, dt); } }
+export function fxTick(dt) { for (let i = live.length - 1; i >= 0; i--) { const o = live[i]; o.t += dt; if (o.t >= o.life || o.end) { o.m.parent?.remove(o.m); o.m.geometry.dispose(); o.m.material.dispose(); live.splice(i, 1); } else o.tick(o, dt); } }
 // 閃電般的爆光：中間一團白，往四周竄出參差的光舌
 const BOLT = `varying vec2 u; uniform float t, seed; float h(float n){ return fract(sin(n)*43758.5); } float nz(float x){ float i = floor(x), f = fract(x); f = f*f*(3.-2.*f); return mix(h(i), h(i+1.), f); }
   void main(){ float r = length(u*vec2(.82, 1.25)), a = atan(u.y, u.x)/6.28318 + .5, s = seed + floor(t*9.)*7.3; float k = min(nz(a*11.+s), nz((1.-a)*11.+s+40.)*1.0+.25); float spike = .20 + 1.0*pow(k, 2.6) + .10*nz(a*47.+s*3.); float fade = 1.-smoothstep(.55, 1., t), rr = spike*(.55+.6*min(1., t*5.))*fade;
@@ -25,4 +25,31 @@ const BOLT = `varying vec2 u; uniform float t, seed; float h(float n){ return fr
 export function bolt(scene, x, y, z, size = 3.1, life = .46) {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(size, size), new THREE.ShaderMaterial({ vertexShader: ARC.v, fragmentShader: BOLT, uniforms: { t: { value: 0 }, seed: { value: R() * 90 } }, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending }));
   m.position.set(x, y, z); m.rotation.x = -.35; scene.add(m); live.push({ m, t: 0, life, tick(o) { o.m.material.uniforms.t.value = o.t / o.life; } });
+}
+
+const face = (w, h, f, u) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.ShaderMaterial({ vertexShader: ARC.v, fragmentShader: f, uniforms: u, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending })); m.rotation.x = -.6; return m; };
+// 教徒身上冒出來的紫白光：會一直閃，k＝多亮（0～1），grow() 慢慢變亮，out() 收掉
+const AURA = BOLT.replace('uniform float t, seed;', 'uniform float t, seed, k;').replace(/floor\(t\*9\.\)/, 'floor(t*11.)').replace('float k = min(', 'float q = min(').replace('.20 + 1.0*pow(k, 2.6)', '.34 + .60*pow(q, 2.2)').replace('float fade = 1.-smoothstep(.55, 1., t), rr = spike*(.55+.6*min(1., t*5.))*fade;', 'float fade = k, rr = spike*(.35+.75*k);').replace('vec3(.30, .45, 1.)', 'vec3(.52, .30, 1.)');
+export function aura(scene, x, y, z, size = 3.0) {
+  const m = face(size, size, AURA, { t: { value: 0 }, seed: { value: R() * 90 }, k: { value: 0 } }); m.position.set(x, y, z); scene.add(m);
+  const o = { m, t: 0, life: 1e9, want: 0, k: 0, grow(k) { o.want = k; }, out() { o.end = true; }, tick(q, dt) { o.k += (o.want - o.k) * Math.min(1, dt * 2.6); m.material.uniforms.t.value = o.t; m.material.uniforms.k.value = o.k; } }; live.push(o); return o;
+}
+// 爆炸從右上方衝過來：一整片白熱的火，前緣參差不齊
+const BLAST = `varying vec2 u; uniform float t; float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233)))*43758.5453); } float n(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x), mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x), f.y); }
+  void main(){ vec2 p = floor(u*vec2(150., 90.))/vec2(150., 90.); float d = -p.x*.86 - p.y*.5, r = n(p*3.2+vec2(t*9., t*4.))*.5 + n(p*8.+vec2(t*15., 2.))*.3 + n(p*19.+vec2(t*22., 7.))*.2; float v = mix(-1.5, 1.9, t) - d + (r-.5)*1.05;
+  vec3 c = v > .62 ? vec3(3.4, 3.1, 2.7) : v > .34 ? vec3(3., 1.9, .75) : v > .14 ? vec3(2.1, .72, .16) : v > .02 ? vec3(.8, .16, .05) : vec3(0.); if (c.r == 0.) discard; gl_FragColor = vec4(c, 1.); }`;
+export function blast(scene, x, y, z, life = 1.1) {
+  const m = face(26, 15, BLAST, { t: { value: 0 } }); m.position.set(x, y, z); scene.add(m); live.push({ m, t: 0, life: life + 1.4, tick(o) { m.material.uniforms.t.value = Math.min(1, o.t / life); } });
+  for (let i = 0; i < 3; i++) burst(scene, x + 7, y + 3.4, z - 1, { n: 70, color: [0x3a2018, 0x1c1010, 0x6a3018, 0xff8a3a], v: 5, up: 5, dx: -16 - i * 4, size: .055 + i * .035, life: 1.6, g: 6, glow: 1, front: 5 });
+}
+// 跟著派蒂亞的藍白光點：五顆在空中飄，會閃出星芒，地上有淡淡的影子
+const STAR = `varying vec2 u; uniform float t, s, k; void main(){ float r = length(u), g = .5+.5*sin(t*5.+s*9.), c = cos(t*.6+s), q = sin(t*.6+s); vec2 p = mat2(c,-q,q,c)*u; float core = exp(-r*r*46.), halo = exp(-r*7.)*.55, ray = (exp(-abs(p.x)*46.)*exp(-abs(p.y)*4.6)+exp(-abs(p.y)*46.)*exp(-abs(p.x)*4.6))*g; vec3 col = vec3(.36,.55,1.)*(halo+ray*.8)+vec3(1.2,1.3,1.5)*(core+ray*.35); gl_FragColor = vec4(col*k*(1.-smoothstep(.8,1.,r)), 1.); }`;
+export function wisps(map, x, y, z) {
+  const N = 5, o = { m: new THREE.Group(), t: 0, life: 1e9, x, y, z, k: 0, want: 1, tight: 1, vx: 0 }, all = [], shade = [];
+  for (let i = 0; i < N; i++) { const m = face(1.15, 1.15, STAR, { t: { value: 0 }, s: { value: i * 1.7 }, k: { value: 0 } }); map.air.add(m); all.push(m); const b = new THREE.Mesh(new THREE.CircleGeometry(.17, 14).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0, depthWrite: false })); b.scale.z = .6; b.renderOrder = 1; map.scene.add(b); shade.push(b); }
+  const lamp = new THREE.PointLight(0x7fa8ff, 0, 8, 1.6); map.scene.add(lamp); o.m.geometry = o.m.material = { dispose() { for (const q of [...all, ...shade]) { q.removeFromParent(); q.geometry.dispose(); q.material.dispose(); } lamp.removeFromParent(); } };
+  o.tick = (_, dt) => {
+    o.k += (o.want - o.k) * Math.min(1, dt * 2.2); all.forEach((m, i) => { const a = o.t * (.7 + i * .13) + i * 1.26, r = (.42 + .22 * Math.sin(o.t * .9 + i * 2)) * o.tight, X = o.x + Math.cos(a) * r * 1.25 + (o.tight < .7 ? i * .13 : 0), Y = o.y + Math.sin(a * 1.3 + i) * .34 * o.tight, Z = o.z + Math.sin(a) * r * .6; m.position.set(X, Y, Z); m.material.uniforms.t.value = o.t; m.material.uniforms.k.value = o.k; shade[i].position.set(X, map.height(X, Z) + .03, Z); shade[i].material.opacity = .30 * o.k; });
+    lamp.position.set(o.x, o.y, o.z + .3); lamp.intensity = 13 * o.k;
+  }; o.out = () => { o.end = true; }; live.push(o); return o;
 }

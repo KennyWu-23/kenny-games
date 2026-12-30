@@ -1,7 +1,7 @@
-// 設定集（docs/game_guide.html）的程式：圖直接用 game/assets，數值讀 data.js，台詞讀 scene1.js、scene2.js，音效用 audio.js。
+// 設定集（docs/game_guide.html）的程式：圖直接用 game/assets，數值讀 data.js，台詞讀 scene1.js～scene3.js，音效用 audio.js。
 import { F, DASH, STEPS, REST, GAIT, RUN, STROLL, SLOW, CHAIN, STEP, SKILLS, ITEMS, FOES, need, newParty } from './data.js';
 import { openAudio, sfx } from './audio.js';
-import scene1 from 'script:scene1.js'; import scene2 from 'script:scene2.js';
+import scene1 from 'script:scene1.js'; import scene2 from 'script:scene2.js'; import scene3 from 'script:scene3.js';
 
 const IMG = '../game/assets/', $ = s => document.querySelector(s), el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; };
 const pics = {}, pic = n => pics[n] ||= Object.assign(new Image(), { src: IMG + n });
@@ -43,15 +43,20 @@ const MEN = [
   ['ian', '宜安', '市民團員・多倫的同伴', '話比吉絲少一點，心比較軟，會幫派蒂亞說話。', '雙手叉在皮帶上，手肘往外'],
   ['alus', '阿路思', '聖麗慈騎士團新人・用劍', '認真、寡言、對人有禮，第一次出這種任務。原作的另一位主角，後面會輪到玩家跟著他走。', '站得筆直，雙手貼著身體'],
   ['knight', '騎士', '聖麗慈騎士團・三個人同一套裝備', '兩個老鳥滿腦子賞金和摸魚，隊長只管催人動。誰也說不清教徒的消息是誰報的。', '站得筆直，披風垂在背後'],
+  ['cult', '法莉亞教徒', '拜卡莉蓮恩的邪教徒・三個人', '從頭到腳纏著灰布，像石像一樣，只露出一雙粉紅色的眼睛。唸咒把自己的命獻出去，跟周圍的人同歸於盡。', '雙手合在胸前唸咒'],
 ];
+// 劇情裡才用到的姿勢：down.png 一格 136×112
+const POSE = { doulun: [[6, '護住派蒂亞']], alus: [[0, '昏倒'], [1, '醒來坐起']], knight: [[2, '倒下（仰著）'], [3, '倒下（披風蓋著）']], jis: [[4, '倒下']], ian: [[5, '倒下']] };
 function people() {
   for (const [id, name, job, text, pose] of MEN) {
     const c = el('article', 'man'); c.id = id; const h = el('div', 'who'); if (FACE[id]) h.append(Object.assign(new Image(), { src: `${IMG}face/${id}_calm.webp`, alt: name, className: 'big' }));
     const t = el('div'); t.append(el('h3', '', `${name}<small>${job}</small>`), el('p', '', text)); h.append(t); c.append(h);
+    if (id === 'cult') { const d = el('div', 'act stand'), r = el('div', 'stage'), f = el('figure'); d.append(el('h4', '', `站著<small>${pose}</small>`)); f.append(mover(CW, CH, 2, (g, t) => put(g, pic('cult.png'), CX + (t % 3.4 > 1.7 ? 96 : 0), CY, CW, CH)), el('figcaption', '', '正面')); r.append(f); d.append(r); c.append(d); $('#men').append(c); continue; }
     c.append(rowOf(id, 'stand', '站著', 2, pose)); const two = el('div', 'two'); two.append(rowOf(id, 'run', '跑', 1.5, '平常移動就是跑'), rowOf(id, 'walk', '走', 1.5, '按住 Shift，劇情裡也會用')); c.append(two);
     if (FIGHTER.includes(id)) {
       const b = el('div', 'act'); b.append(el('h4', '', '戰鬥<small>一律面向左邊，敵人在左</small>')); const r = el('div', 'fights'); for (const [n, f] of MOVES(id)) { const g = el('figure'); g.append(fight(id, f), el('figcaption', '', n)); r.append(g); } b.append(r); c.append(b);
     }
+    if (POSE[id]) { const d = el('div', 'act'), r = el('div', 'fights'); d.append(el('h4', '', '劇情姿勢<small>第三段用到的</small>')); for (const [k, n] of POSE[id]) { const f = el('figure'), y = k === 1 || k === 6 ? 0 : 56; f.append(mover(136, 112 - y, 2, g => put(g, pic('down.png'), k * 136, y, 136, 112 - y)), el('figcaption', '', n)); r.append(f); } d.append(r); c.append(d); }
     if (FACE[id]) {
       const e = el('div', 'act'); e.append(el('h4', '', '頭像表情')); const q = el('div', 'faces'); for (const [k, n] of Object.entries(FACE[id])) { const g = el('figure'); g.append(Object.assign(new Image(), { src: `${IMG}face/${id}_${k}.webp`, alt: name + n, loading: 'lazy' }), el('figcaption', '', n)); q.append(g); } e.append(q); c.append(e);
     }
@@ -81,11 +86,11 @@ function numbers() {
 
 // ── 台詞：把劇本裡的台詞照順序列出來
 function lines() {
-  const WHO = { dS: ['多倫', 'doulun'], pS: ['派蒂亞', 'patia'], jS: ['吉絲'], iS: ['宜安'], bd: ['多倫', 'doulun'], bp: ['派蒂亞', 'patia'], aS: ['阿路思', 'alus'], kaS: ['騎士'], kbS: ['騎士'], kcS: ['騎士隊長'] }, box = $('#lines');
-  for (const [title, src] of [['第一段　寶箱相遇', scene1], ['第二段　空地會合', scene2]]) {
-    const sec = el('details', 'scene'); sec.open = src === scene2;      // 最新的一段先打開
+  const WHO = { dS: ['多倫', 'doulun'], pS: ['派蒂亞', 'patia'], jS: ['吉絲'], iS: ['宜安'], bd: ['多倫', 'doulun'], bp: ['派蒂亞', 'patia'], aS: ['阿路思', 'alus'], kaS: ['騎士'], kbS: ['騎士'], kcS: ['騎士隊長'], lS: ['阿路思', 'alus'], hdS: ['多倫', 'doulun'], hpS: ['派蒂亞', 'patia'], c1S: ['法莉亞教徒'], c2S: ['法莉亞教徒'], c3S: ['法莉亞教徒'] }, box = $('#lines');
+  for (const [title, src] of [['第一段　寶箱相遇', scene1], ['第二段　空地會合', scene2], ['第三段　吊橋、自爆、倖存', scene3]]) {
+    const sec = el('details', 'scene'); sec.open = src === scene3;      // 最新的一段先打開
     sec.append(el('summary', '', title)); box.append(sec); let part;
-    for (const m of src.slice(src.indexOf('// ── ')).matchAll(/\/\/ ── (.+)|\b(dS|pS|jS|iS|bd|bp|aS|kaS|kbS|kcS)\('((?:[^'\\]|\\.)*)'(?:, '(\w+)')?(?:, '(\w+)')?\)|g\.play\([^']*'([^']*)'/g)) {
+    for (const m of src.slice(src.indexOf('// ── ')).matchAll(/\/\/ ── (.+)|\b(dS|pS|jS|iS|bd|bp|aS|lS|hdS|hpS|kaS|kbS|kcS|c1S|c2S|c3S)\('((?:[^'\\]|\\.)*)'(?:, '(\w+)')?(?:, '(\w+)')?\)|g\.play\([^']*'([^']*)'/g)) {
       if (m[1]) { sec.append(el('h3', '', m[1].split('：')[0])); part = el('div', 'talk'); sec.append(part); continue; }
       if (m[6]) { part.append(el('p', 'do', '玩家操作：' + m[6])); continue; }
       const [name, id] = WHO[m[2]], face = id ? m[4] || 'calm' : null, think = [m[4], m[5]].includes('think'), soft = [m[4], m[5]].includes('soft'), r = el('div', 'line' + (think ? ' think' : soft ? ' soft' : ''));
@@ -95,10 +100,10 @@ function lines() {
 }
 
 // ── 音效
-const SOUND = { 寶箱: { rattle: '寶箱晃動', lid: '箱蓋打開', item: '得到東西' }, 移動: { leap: '跳起來', land: '落地', dash: '衝過去', flee: '逃跑' }, 戰鬥: { start: '開打', slash: '多倫的刀', knife: '派蒂亞的短刀', hit: '打中', crack: '打在殼上', break: '敵人被打倒', guard: '防禦', warn: '敵人快出手', charge: '蓄力', steal: '偷東西', heal: '恢復' }, 選單: { ready: '集氣滿了', move: '移動', ok: '決定', no: '不行' } };
+const SOUND = { 寶箱: { rattle: '寶箱晃動', lid: '箱蓋打開', item: '得到東西' }, 移動: { leap: '跳起來', land: '落地', dash: '衝過去', flee: '逃跑' }, '第三段': { gust: '谷裡的風', creak: '橋吱吱響', snap: '木板斷掉', aura: '教徒發光', stop: '時間停住', back: '時間回來', boom: '自爆', wisp: '光點出現', away: '光點飛走', fall: '撐起身體' }, 戰鬥: { start: '開打', slash: '多倫的刀', knife: '派蒂亞的短刀', hit: '打中', crack: '打在殼上', break: '敵人被打倒', guard: '防禦', warn: '敵人快出手', charge: '蓄力', steal: '偷東西', heal: '恢復' }, 選單: { ready: '集氣滿了', move: '移動', ok: '決定', no: '不行' } };
 function sounds() { for (const [g, o] of Object.entries(SOUND)) { const d = el('div', 'snd'); d.append(el('h4', '', g)); for (const [k, n] of Object.entries(o)) { const b = el('button', '', n); b.type = 'button'; b.onclick = () => { openAudio(); setTimeout(() => sfx(k), 40); }; d.append(b); } $('#sounds').append(d); } }
 
-for (const n of ['clam.png', ...MEN.flatMap(([id]) => FIGHTER.includes(id) ? [id + '.png', id + '_b.png'] : [id + '.png'])]) pic(n);                          // 先載入，圖到齊才能一次畫完
+for (const n of ['clam.png', 'down.png', ...MEN.flatMap(([id]) => FIGHTER.includes(id) ? [id + '.png', id + '_b.png'] : [id + '.png'])]) pic(n);                          // 先載入，圖到齊才能一次畫完
 people(); foes(); numbers(); lines(); sounds();
 for (const m of movers) seen.observe(m.c);
 for (const b of document.querySelectorAll('#speed button')) b.onclick = () => { speed = +b.dataset.v; document.querySelectorAll('#speed button').forEach(x => x.setAttribute('aria-pressed', x === b)); };

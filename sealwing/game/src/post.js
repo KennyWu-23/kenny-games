@@ -33,7 +33,7 @@ void main(){
 const GRADE = /* glsl */`
 varying vec2 vUv;
 uniform sampler2D tColor;
-uniform float time, fade, expo;
+uniform float time, fade, expo, gray;
 uniform vec3 shadowTint, lightTint;
 float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 vec3 aces(vec3 x){ return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14), 0., 1.); }
@@ -42,6 +42,7 @@ void main(){
   float l = dot(c, vec3(.2126, .7152, .0722));
   c = mix(c * shadowTint, c * lightTint, smoothstep(.04, .55, l));
   c = mix(vec3(dot(c, vec3(.2126, .7152, .0722))), c, 1.12);
+  if (gray > 0.) { float m = dot(c, vec3(.30, .59, .11)); c = mix(c, vec3(m * .96, m * .99, m * 1.03) * 1.08, gray); }      // 時間停住：褪成黑白
   vec2 q = vUv - .5; q.x *= 1.05;
   c *= 1. - smoothstep(.30, .86, length(q)) * .62;
   c = pow(c, vec3(1. / 2.2));
@@ -61,7 +62,7 @@ export class Post {
         near: { value: 1 }, far: { value: 60 }, focus: { value: 14 }, range: { value: 1.6 }, maxBlur: { value: 7 }, on: { value: 1 } } }));
     this.bloom = new UnrealBloomPass(new THREE.Vector2(w, h), 0.55, 0.75, 0.85);
     this.grade = new FullScreenQuad(new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: GRADE, depthTest: false, depthWrite: false,
-      uniforms: { tColor: { value: this.mid.texture }, time: { value: 0 }, fade: { value: 0 }, expo: { value: 1 },
+      uniforms: { tColor: { value: this.mid.texture }, time: { value: 0 }, fade: { value: 0 }, expo: { value: 1 }, gray: { value: 0 },
         shadowTint: { value: new THREE.Color(0.86, 0.9, 1.12) }, lightTint: { value: new THREE.Color(1.06, 1.0, 0.92) } } }));
     this.size(w, h);
   }

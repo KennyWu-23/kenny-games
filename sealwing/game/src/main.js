@@ -1,26 +1,26 @@
-// 封翼之詩：序章（寶箱相遇 → 空地會合）。演出、對話、走動，碰到敵人就切到戰場打集氣條戰鬥（battle.js）。
+// 封翼之詩：序章（寶箱相遇 → 空地會合 → 吊橋、自爆、倖存）。演出、對話、走動，碰到敵人就切到戰場打集氣條戰鬥（battle.js）。
 import * as THREE from 'three';
 import { Post } from './post.js';
 import { buildCave, CHEST, START } from './cave.js';
-import { buildHall, CHEST2 } from './hall.js';
-import { Actor, Beast, GAIT, RUN, STROLL } from './actor.js';
+import { buildHall, CHEST2 } from './hall.js'; import { buildBridge } from './bridge.js'; import { buildLair } from './lair.js';
+import { Actor, Beast, Still, GAIT, RUN, STROLL } from './actor.js';
 import { buildArena } from './arena.js';
 import { makeBattle, Fighter } from './battle.js'; import { newParty } from './data.js';
-import { directorTick, view, viewTick, handOver, toast, fade, wait } from './director.js';
+import { directorTick, view, viewTick, handOver, toast, fade, wait, tween } from './director.js';
 import { advance, dialogTick, talking, stage } from './dialog.js';
 import { fxTick, fxCount } from './fx.js';
-import { scene1 } from './scene1.js'; import { scene2 } from './scene2.js';
+import { scene1 } from './scene1.js'; import { scene2 } from './scene2.js'; import { scene3 } from './scene3.js';
 import { loadImage, pixTex, clamp } from './util.js';
 import { startAudio, toggleMusic, step, sfx, audioState, playMusic } from './audio.js';
 import wall from '../assets/wall.png'; import floor from '../assets/floor.png'; import sand from '../assets/sand.png'; import web from '../assets/web.png';
 import mushroom from '../assets/mushroom.png'; import fern from '../assets/fern.png'; import bones from '../assets/bones.png'; import rock from '../assets/rock.png';
-import doulun from '../assets/doulun.png'; import patia from '../assets/patia.png'; import jis from '../assets/jis.png'; import ian from '../assets/ian.png'; import alus from '../assets/alus.png'; import knight from '../assets/knight.png'; import clamPic from '../assets/clam.png'; import doulunB from '../assets/doulun_b.png'; import patiaB from '../assets/patia_b.png';
+import doulun from '../assets/doulun.png'; import patia from '../assets/patia.png'; import jis from '../assets/jis.png'; import ian from '../assets/ian.png'; import alus from '../assets/alus.png'; import knight from '../assets/knight.png'; import clamPic from '../assets/clam.png'; import down_ from '../assets/down.png'; import cult from '../assets/cult.png'; import doulunB from '../assets/doulun_b.png'; import patiaB from '../assets/patia_b.png';
 
 const $ = s => document.querySelector(s), PITCH = .60, DIST = 17.5, FOV = 25;
 const renderer = new THREE.WebGLRenderer({ canvas: $('#c'), antialias: false, powerPreference: 'high-performance' });
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.toneMapping = THREE.NoToneMapping; renderer.outputColorSpace = THREE.LinearSRGBColorSpace; // 色調和 gamma 在 post.js 做
 const cam = new THREE.PerspectiveCamera(FOV, 16 / 9, 2, 70), keys = new Set();
-let post, map, arena, BT, hero, mate, t = 0, last = 0, fx = true, stepAcc = 0; const trail = [];
+let post, map, arena, BT, hero, mate, t = 0, mt = 0, last = 0, fx = true, stepAcc = 0; const trail = [];
 const g = { mode: 'title', opened: false, exit: false, leave: null, keep: null, spots: [], party: newParty(), roam: [], calm: 0, rest: 0 };   // mode：title 標題、cut 演出中、play 玩家在走、battle 戰鬥、end 這段結束；roam：地圖上遊走的敵人；calm：逃跑後幾秒內碰到敵人不會開打；spots：按 Z 可以調查的地方；leave：走到哪裡算離開；keep：不能走出去的範圍
 
 function resize() {
@@ -28,7 +28,13 @@ function resize() {
   const w = innerWidth, h = innerHeight, r = Math.min(devicePixelRatio || 1, 1440 / h, 2); renderer.setPixelRatio(Math.max(r, .75)); renderer.setSize(w, h, false);
   const s = renderer.getDrawingBufferSize(new THREE.Vector2()); cam.aspect = w / h; cam.updateProjectionMatrix(); if (post) post.size(s.x, s.y); else post = new Post(renderer, s.x, s.y);
 }
-const tryMove = (a, dx, dz) => { const ox = a.x, oz = a.z; const { walkable } = map; if (walkable(a.x + dx, a.z + dz)) { a.x += dx; a.z += dz; } else if (dx && walkable(a.x + dx, a.z)) a.x += dx; else if (dz && walkable(a.x, a.z + dz)) a.z += dz; return Math.hypot(a.x - ox, a.z - oz); };
+// 走一步。只按一個方向卻被擋住時：斜的邊順著滑過去；差不到一步就能過去的缺口（橋頭、石頭旁邊）自動往那邊讓
+function dodge(a, dx, dz) {
+  const { walkable } = map, s = Math.abs(dx || dz), at = (f, side) => dx ? [a.x + dx * f, a.z + side] : [a.x + side, a.z + dz * f];
+  for (const k of [.6, -.6]) { const q = at(.8, k * s); if (walkable(...q)) { [a.x, a.z] = q; return; } }
+  for (let o = .1; o < 1; o += .1) for (const k of [o, -o]) { const q = at(0, Math.sign(k) * s); if (walkable(...q) && walkable(...at(2, k))) { [a.x, a.z] = q; return; } }
+}
+const tryMove = (a, dx, dz) => { const ox = a.x, oz = a.z; const { walkable } = map; if (walkable(a.x + dx, a.z + dz)) { a.x += dx; a.z += dz; } else if (dx && walkable(a.x + dx, a.z)) a.x += dx; else if (dz && walkable(a.x, a.z + dz)) a.z += dz; else if (!dx !== !dz) dodge(a, dx, dz); return Math.hypot(a.x - ox, a.z - oz); };
 const K = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd', ShiftLeft: 'slow', ShiftRight: 'slow' };
 const hint = html => { $('#hint').innerHTML = html || ''; $('#hint').classList.toggle('on', !!html); };
 
@@ -57,6 +63,10 @@ function roamTick(dt) { const { walkable } = map;                               
     b.pose(hot && air ? 1 : 0); b.sync(); if (d < .8 && !g.calm && !g.rest) { encounter(b); return; }
   }
 }
+g.talking = talking;
+g.lamp = (scene, c, x, y, z, k = 0, far = 6) => { const l = new THREE.PointLight(c, k, far, 1.7); l.position.set(x, y, z); scene.add(l); return l; };
+g.focus = (r = 1.6) => { post.dof.material.uniforms.range.value = r; };                                              // 清楚的範圍有多深
+g.wash = k => { post.grade.material.uniforms.expo.value = 1 + k; }; g.flare = s => tween(s, k => g.wash(5 * k * k));                    // 爆炸：整個畫面越來越亮，亮到發白
 g.end = () => { g.mode = 'end'; $('#end').classList.add('on'); };
 const down = new Set(), keysHeld = () => { for (const c of down) if (K[c]) keys.add(K[c]); };          // 演出中就按著方向鍵的話，輪到玩家時直接能走
 
@@ -75,10 +85,11 @@ function update(dt) {
     if (g.mode === 'play') roamTick(dt);
     if (g.keep) { hero.x = Math.max(hero.x, g.keep.x); hero.z = Math.max(hero.z, g.keep.z); }
   }
-  for (const a of g.cast) if (a.idle(), a.moving && a.mesh.visible) { const f = Math.floor(a.phase * 2); if (f !== a.foot) { if (a.foot !== undefined) step(a === g.du ? 1 : .6); a.foot = f; } } else a.foot = undefined;      // 腳跟著地的那一格出腳步聲
-  viewTick(fast ? dt * 7 : dt, g.mode === 'play' ? hero : null); fxTick(dt);
+  for (const a of g.cast) if (a.idle(), a.moving && a.mesh.visible) { const f = Math.floor(a.phase * 2); if (f !== a.foot) { if (a.foot !== undefined) step(a === g.du ? 1 : .6, map.wood?.(a.x)); a.foot = f; } } else a.foot = undefined;      // 腳跟著地的那一格出腳步聲
+  if (map.weigh) { map.weigh(g.cast); for (const a of g.cast) if (a.mesh.visible) a.place(); }                                   // 橋會跟著人的重量沉一點，站在上面的人也要跟著動
+  viewTick(fast ? dt * 7 : dt, g.mode === 'play' ? hero : null); const go = dt * (1 - view.gray); mt += go; fxTick(go); if (view.gray !== gray) { gray = view.gray; $('#dlg').style.filter = gray ? `grayscale(${gray})` : ''; }
   heroLight.position.set(view.x, map.height(view.x, view.z) + 3.4, view.z + 3.2);
-  map.update(t, dt, Math.max(1, Math.round(renderer.domElement.height / 420)));
+  map.update(mt, go, Math.max(1, Math.round(renderer.domElement.height / 420)));
 }
 // 同伴沿著主角走過的路跟在後面
 function follow(sp, dt) {
@@ -88,24 +99,24 @@ function follow(sp, dt) {
   while (go > 0 && trail.length > 1) { const q = trail[0], d = Math.hypot(q.x - mate.x, q.z - mate.z); if (d < 1e-4) { trail.shift(); continue; } const s = Math.min(d, go), vx = (q.x - mate.x) / d, vz = (q.z - mate.z) / d; mate.x += vx * s; mate.z += vz * s; mm += s; go -= s; if (s > .01) mate.face(vx, vz); if (s === d) trail.shift(); }
   mate.still = mm > 1e-4 ? 0 : (mate.still || 0) + dt; mate.moving = mate.still < .08; mate.sync(mm);
 }
-const lookAt = new THREE.Vector3(), foc = new THREE.Vector3(), heroLight = new THREE.PointLight(0xffe2c4, 9, 10, 1.6);
+let gray = 0; const lookAt = new THREE.Vector3(), foc = new THREE.Vector3(), heroLight = new THREE.PointLight(0xffe2c4, 9, 10, 1.6);
 function frame(dt) {
   if (BT?.active) { frameBattle(dt); return; }
   const wide = clamp(cam.aspect / 1.6, .7, 1.3), q = view.shake * view.shake * .5; lookAt.set(clamp(view.x, map.view.x[0] + wide, map.view.x[1] - wide * .6), .95, clamp(view.z, ...map.view.z));
   lookAt.x += Math.sin(t * 71) * q; lookAt.y += Math.sin(t * 93 + 1) * q;
   cam.position.set(lookAt.x, lookAt.y + Math.sin(PITCH) * DIST, lookAt.z + Math.cos(PITCH) * DIST); cam.lookAt(lookAt); cam.updateMatrixWorld();
   foc.set(view.x, 1, view.z).applyMatrix4(cam.matrixWorldInverse.copy(cam.matrixWorld).invert());
-  post.dof.material.uniforms.on.value = fx ? 1 : 0; post.bloom.strength = fx ? .55 : 0; const u = post.grade.material.uniforms; u.fade.value = Math.min(1, u.fade.value + dt / 1.2);
+  post.dof.material.uniforms.on.value = fx ? 1 : 0; post.bloom.strength = fx ? .55 : 0; const u = post.grade.material.uniforms; u.gray.value = view.gray; u.fade.value = Math.min(1, u.fade.value + dt / 1.2);
   dialogTick(dt, cam, quick()); post.render(map.scene, cam, dt, -foc.z, map.air);
 }
 function frameBattle(dt) {
   const q = view.shake * view.shake * .5, d = 14.6 / view.zoom * Math.max(1, 1.5 / cam.aspect); lookAt.set(.25 + Math.sin(t * 71) * q, .85 + Math.sin(t * 93 + 1) * q, .15); cam.position.set(lookAt.x, lookAt.y + Math.sin(PITCH) * d, lookAt.z + Math.cos(PITCH) * d); cam.lookAt(lookAt); cam.updateMatrixWorld(); cam.matrixWorldInverse.copy(cam.matrixWorld).invert();
-  post.dof.material.uniforms.on.value = fx ? 1 : 0; post.bloom.strength = fx ? .55 : 0; post.grade.material.uniforms.fade.value = 1; dialogTick(dt, cam, quick()); post.render(BT.scene, cam, dt, d, BT.air);
+  post.dof.material.uniforms.on.value = fx ? 1 : 0; post.bloom.strength = fx ? .55 : 0; post.grade.material.uniforms.fade.value = 1; post.grade.material.uniforms.gray.value = 0; dialogTick(dt, cam, quick()); post.render(BT.scene, cam, dt, d, BT.air);
 }
 function loop(ms) { const dt = Math.min(.05, (ms - last) / 1000 || 0); last = ms; update(dt); frame(dt); requestAnimationFrame(loop); }
 
-// 網址後面加 #2：直接從第二段（空地會合）開始
-function begin() { g.mode = 'cut'; const f = $('#fade'); f.style.transition = 'none'; f.style.opacity = 1; f.offsetWidth; $('#load').classList.add('off'); document.body.classList.add('run'); (async () => { if (location.hash !== '#2') await scene1(g); else fade(1, 0); await scene2(g); g.end(); })().catch(e => { console.error('劇本出錯', e); }); }
+// 網址後面加 #2、#3：直接從第二段（空地會合）、第三段（吊橋）開始
+function begin() { g.mode = 'cut'; const f = $('#fade'); f.style.transition = 'none'; f.style.opacity = 1; f.offsetWidth; $('#load').classList.add('off'); document.body.classList.add('run'); (async () => { const from = +location.hash.slice(1) || 1; if (from > 1) fade(1, 0); for (const [i, s] of [scene1, scene2, scene3].entries()) if (i + 1 >= from) await s(g); g.end(); })().catch(e => { console.error('劇本出錯', e); }); }
 function act() { startAudio(); if (g.mode === 'title') { if (g.ready) begin(); } else if (talking()) advance(); else if (g.mode === 'battle') BT.key('KeyZ', true); else if (g.mode === 'play') examine(); else if (g.mode === 'end') location.reload(); }
 addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return; startAudio(); down.add(e.code); if (g.mode === 'battle' && (!talking() || e.code === 'Tab') && !['KeyM', 'Digit1', 'KeyH'].includes(e.code)) { if (/^(Arrow|Key|Tab|Space|Enter|Back)/.test(e.code)) e.preventDefault(); if (e.code === 'KeyX') keys.add('fast'); if (!e.repeat || e.code.startsWith('Arrow')) BT.key(e.code); return; } if (K[e.code]) { keys.add(K[e.code]); e.preventDefault(); } if (e.repeat) return;
@@ -116,18 +127,20 @@ addEventListener('keyup', e => { down.delete(e.code); if (K[e.code]) keys.delete
 
 (async () => {
   const load = o => Promise.all(Object.entries(o).map(async ([k, v]) => [k, await loadImage(v)])).then(Object.fromEntries);
-  const [tx, pr, ch] = await Promise.all([load({ wall, floor, sand, web }), load({ mushroom, fern, bones, rock }), load({ doulun, patia, jis, ian, alus, knight, clamPic, doulunB, patiaB })]);
+  const [tx, pr, ch] = await Promise.all([load({ wall, floor, sand, web }), load({ mushroom, fern, bones, rock }), load({ doulun, patia, jis, ian, alus, knight, clamPic, doulunB, patiaB, down: down_, cult })]);
   tx.web = pixTex(tx.web); tx.props = Object.fromEntries(Object.entries(pr).map(([k, i]) => [k, { tex: pixTex(i), w: i.width, h: i.height }]));
-  resize(); const scene = new THREE.Scene(), cave = buildCave(scene, tx), hall = buildHall(tx), A = (img, x, z) => new Actor(scene, img, x, z, PITCH); map = cave; 
-  g.cave = cave; g.hall = hall; const box = (m, x, z, r, first, get) => { const s = { map: m, x, z, r, use(h) { if (first?.(h)) return; if (s.empty) return toast('箱子已經空了。'); s.empty = true; get(); sfx('item'); } }; return s; };
+  resize(); const scene = new THREE.Scene(), cave = buildCave(scene, tx), hall = buildHall(tx), bridge = buildBridge(tx), lair = buildLair(tx), A = (img, x, z) => new Actor(scene, img, x, z, PITCH); map = cave; 
+  Object.assign(g, { cave, hall, bridge, lair }); const box = (m, x, z, r, first, get) => { const s = { map: m, x, z, r, use(h) { if (first?.(h)) return; if (s.empty) return toast('箱子已經空了。'); s.empty = true; get(); sfx('item'); } }; return s; };
   g.spots = [box(cave, ...CHEST, 1.85, h => h === g.pa && (hint(''), g.opened = true), () => { g.party.bag.heal++; toast('得到了【恢復劑】1 個'); }),
     box(hall, ...CHEST2, 1.7, null, () => { g.party.bag.heal++; g.party.money += 60; let k = 0; const o = setInterval(() => { hall.open(Math.min(1, k += .09)); if (k >= 1) clearInterval(o); }, 16); sfx('lid'); toast('得到了【恢復劑】1 個、60 賽格'); })];
-  g.du = A(ch.doulun, START.x, START.z); g.pa = A(ch.patia, 4, -10); g.ji = A(ch.jis, -13, -1); g.ia = A(ch.ian, -13, 1); g.clam = new Beast(scene, ch.clamPic, CHEST[0], CHEST[1], PITCH); g.clamImg = ch.clamPic; g.air = cave.air; g.al = A(ch.alus, -13, 0); g.kn = [0, 1, 2].map(() => A(ch.knight, -13, 0)); g.cast = stage.cast = [g.du, g.pa, g.ji, g.ia, g.al, ...g.kn]; scene.add(heroLight);
+  g.du = A(ch.doulun, START.x, START.z); g.pa = A(ch.patia, 4, -10); g.ji = A(ch.jis, -13, -1); g.ia = A(ch.ian, -13, 1); g.clam = new Beast(scene, ch.clamPic, CHEST[0], CHEST[1], PITCH); g.clamImg = ch.clamPic; g.air = cave.air; g.al = A(ch.alus, -13, 0); g.kn = [0, 1, 2].map(() => A(ch.knight, -13, 0)); { const B = (c, o) => { const s = new Still(lair.scene, ch.down, 136, c, 8, 0, PITCH, { tall: .75, sw: 1.7, ground: lair.height, ...o }); s.show(false); return s; }; g.lie = { al: B(0), ka: B(3), kb: B(2), kc: B(3, { flip: true }), ji: B(4, { flip: true }), ia: B(5) }; g.hug = B(6, { tall: 1.5 }); g.hug.he = { get x() { return g.hug.x + .22; }, get z() { return g.hug.z; }, mesh: g.hug.mesh, tall: 1.5 }; g.hug.she = { get x() { return g.hug.x - .42; }, get z() { return g.hug.z; }, mesh: g.hug.mesh, tall: 1.15 };
+    g.cult = [0, 1, 2].map(() => { const s = new Still(lair.scene, ch.cult, 96, 0, 11, -5, PITCH, { tall: 1.62, sw: 1.2, ground: lair.height }); s.show(false); return s; }); }      // 倒地的人、護住派蒂亞的多倫、教徒：只在教徒那張地圖上出現
+  g.cast = stage.cast = [g.du, g.pa, g.ji, g.ia, g.al, ...g.kn]; scene.add(heroLight);
   for (const a of [...g.cast, g.clam]) a.show(false); hero = g.du; mate = null; view.x = view.tx = -2; view.z = view.tz = -.3;
   $('#hud').innerHTML = '<b>方向鍵</b> 移動　<b>Shift</b> 慢走　<b>Z</b> 調查、下一句<br><b>按住 X</b> 快轉　<b>1</b> 開關景深和光暈　<b>M</b> 音樂　<b>H</b> 隱藏說明';
   window.__sw = { get map() { return map; }, g, view, cam, renderer, keys, audioState, post, talking, fxCount, get hero() { return hero; }, get mate() { return mate; }, warp(x, z, d) { hero.x = x; hero.z = z; if (d) hero.dir = d; trail.length = 0; if (mate) { mate.x = x + 1; mate.z = z; trail.push({ x: mate.x, z: mate.z }); } trail.push({ x, z }); }, ready: true };
   // 戰場先建好、先畫一次，開打時才不會頓一下
   arena = buildArena(tx); BT = makeBattle({ arena, clamPic: ch.clamPic, party: g.party, cam, fighters: { doulun: new Fighter(arena.scene, ch.doulunB, PITCH), patia: new Fighter(arena.scene, ch.patiaB, PITCH) } }); renderer.compile(arena.scene, cam); cam.position.set(0, 9, 12); cam.lookAt(0, 1, 0); cam.updateMatrixWorld(); post.render(arena.scene, cam, 0, 14, arena.air);
-  { const m = [...g.cast]; m.forEach(a => a.enter(hall)); hall.scene.add(heroLight); renderer.compile(hall.scene, cam); post.render(hall.scene, cam, 0, 14, hall.air); m.forEach(a => a.enter(cave)); cave.scene.add(heroLight); }      // 空地也先畫一次，換地圖時才不會頓
+  { const m = [...g.cast]; for (const q of [hall, bridge, lair]) { m.forEach(a => a.enter(q)); q.scene.add(heroLight); q.burn?.(true); renderer.compile(q.scene, cam); post.render(q.scene, cam, 0, 14, q.air); q.burn?.(false); } m.forEach(a => a.enter(cave)); cave.scene.add(heroLight); }      // 每張地圖都先畫一次，換地圖時才不會頓
   window.__sw.BT = BT; update(0); frame(0); g.ready = true; $('#go').textContent = '按任意鍵開始'; requestAnimationFrame(ms => { last = ms; loop(ms); });
 })();

@@ -106,4 +106,4 @@ def main(out):
     loop=y[:L].copy(); tail=y[L:]; loop[:len(tail)]+=tail      # 尾巴的餘音疊回開頭：循環接起來聽不出斷點
     loop=np.tanh(loop/np.abs(loop).max()*1.25)/np.tanh(1.25)*.84
     wavfile.write(out,SR,(loop*32767).astype(np.int16)); print(f'loop {LOOP:.2f}s  rms {20*np.log10(np.sqrt((loop**2).mean())):.1f} dB  seam {np.abs(loop[0]-loop[-1]).max():.4f}')
-main(sys.argv[1])
+if __name__=='__main__': main(sys.argv[1])

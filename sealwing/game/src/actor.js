@@ -7,6 +7,7 @@ export { GAIT, RUN, STROLL };
 
 export const APX = 80;                                             // 小人一個單位幾個像素：111 像素高＝1.4 單位，約畫面高的 16%（原作 15%）
 export const FW = 96, FH = 152, FOOT = 8;                   // 一格的大小（最下面 FOOT 像素留給往鏡頭跨出來的腳）；圖的排法：列＝正面、朝左、背面、朝右，欄見 data.js 的 STEPS
+const PLAIN = 8;                                                    // 走路圖裡兩腳剛好並在一起的那一格
 const ROW = { down: 0, left: 1, up: 2, right: 3 };
 let blobTex;
 function blob(w) {
@@ -36,11 +37,16 @@ export class Actor extends Sprite {
   constructor(scene, img, x, z, pitch) { super(scene, img, FW, FH, x, z, pitch, .95); this.tall = 1.78; this.fwd = FOOT / APX / Math.sin(pitch); this.gait = GAIT.run; this.dir = 'down'; this.phase = 0; this.moving = this.posing = false; this.breath = Math.random() * 2.6; this.sync(0); }
   face(dx, dz) { if (Math.abs(dx) > Math.abs(dz) * 1.05) this.dir = dx > 0 ? 'right' : 'left'; else if (dz) this.dir = dz > 0 ? 'down' : 'up'; }
   strike(on) { this.posing = on; if (on) this.cell(4, ROW[this.dir]); else this.sync(0); this.mesh.rotation.z = on ? (this.dir === 'left' ? .2 : this.dir === 'right' ? -.2 : 0) : 0; }   // 出手：跨一步、身體往前傾
-  idle() { if (!this.moving && !this.posing) this.cell((performance.now() / 1000 + this.breath) % 2.6 > 1.5 ? REST : 0, ROW[this.dir]); }      // 站著：輕輕呼吸
+  idle() { if (!this.frozen && !this.moving && !this.posing) this.cell(this.plain ? PLAIN : (performance.now() / 1000 + this.breath) % 2.6 > 1.5 ? REST : 0, ROW[this.dir]); }      // 站著：輕輕呼吸。plain：不擺招牌站姿、兩手放下（多倫在緊張或難過的場面不會抱胸）
   sync(dist) {
     if (this.moving) this.phase = (this.phase + dist / this.gait.step) % 1; else this.phase = .1;      // 起步從腳在身體下面的那一格開始，不會一下子跨出去；腳步跟著走的距離動，不會在地上滑
     if (this.moving) this.cell(this.gait.at + (Math.floor(this.phase * STEPS) % STEPS), ROW[this.dir]); else this.idle(); this.place();
   }
+}
+// 不會走路的人：倒地、蹲著、教徒。一張圖一排格子，c 是第幾格
+export class Still extends Sprite {
+  constructor(scene, img, fw, c, x, z, pitch, { tall = 1, sw = 1.6, flip = false, ground } = {}) { super(scene, img, fw, img.height, x, z, pitch, sw, ground); this.tall = tall; this.fwd = FOOT / APX / Math.sin(pitch); this.mesh.scale.x = flip ? -1 : 1; this.cell(c, 0); this.place(); }
+  at(x, z) { this.x = x; this.z = z; this.place(); return this; }
 }
 export class Beast extends Sprite {                         // 箱子裡的巴宜：第 0 格殼合著、第 1 格張開
   constructor(scene, img, x, z, pitch, { size = 1, tint = 0xffffff, ground = height } = {}) { super(scene, img, img.width / 2, img.height, x, z, pitch, 1.5 * size, ground); this.size = size; this.tall = size; this.squash = 0; this.mesh.material.color.set(tint); this.flip = false; this.pose(0); this.sync(); }
