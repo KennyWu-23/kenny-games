@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { FACES } from './faces.js';
 import { blip } from './audio.js';
 const $ = s => document.querySelector(s), v = new THREE.Vector3();
-export const stage = { cast: [] };                        // 台上的人：泡泡會盡量閃開他們的臉
+export const stage = { cast: [], more: () => [] };                        // 台上的人：泡泡會盡量閃開他們的臉
 let cur = null; const PAUSE = { '，': .10, '、': .08, '。': .20, '！': .18, '？': .18, '…': .07, '—': .06 };
 
 export const talking = () => !!cur;
@@ -33,7 +33,7 @@ function place(a, cam) {
   const y0 = Math.min(H - h - 70, Math.max(m + (pic ? $('#dlg .face').offsetHeight - h : 0), py - h - 30));
   const at = f => Math.min(W - w - m, Math.max(m + pic, px - w * f));
   if (cur.f === undefined) {                                // 這句話開始時挑一個不會蓋到人臉的左右位置，都閃不開就往上抬一點（尾巴跟著拉長；最多抬多高看 reach，沒寫是 120），之後不再變，免得跳來跳去
-    const s = w / 500, faces = stage.cast.filter(o => o !== a && o.mesh.visible).map(o => { v.set(o.x, o.mesh.position.y + o.tall * .8, o.z).project(cam); return [(v.x * .5 + .5) * W, (.5 - v.y * .5) * H]; });
+    const s = w / 500, faces = [...stage.cast, ...stage.more()].filter(o => o !== a && o.mesh.visible).map(o => { v.set(o.x, o.mesh.position.y + o.tall * .8, o.z).project(cam); return [(v.x * .5 + .5) * W, (.5 - v.y * .5) * H]; });
     const hit = (f, up) => { const l = at(f) - pic - 24 * s, r = at(f) + w + 24 * s, t = y0 - up - 24 * s, b = y0 - up + h + 24 * s; return faces.filter(([X, Y]) => X > l && X < r && Y > t && Y < b); };
     let best = 1e9; [.42, .16, .72, .06, .9].forEach((f, i) => {
       let up = 0, q = hit(f, 0); const n = q.length; for (let k = 0; k < 4 && q.length; k++) { up = y0 + h + 26 * s - Math.min(...q.map(p => p[1])); q = hit(f, up); }

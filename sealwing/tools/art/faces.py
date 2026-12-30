@@ -11,12 +11,15 @@ WHO={'doulun':('fdu_1101_0',.52,505,4,(300,300,690,585),{'stern':('fdu2_stern',(
      'alus':('fal_4412',.52,500,4,(415,270,725,560),{'tense':'fal_tense4'}),
      'lady':('flb_5601',.52,425,4,(255,260,520,560),{}),
      'claire':('fcl_6023',.52,470,4,(400,195,625,440),{'worry':'fclaire_x.74'}),
-     'oden':('fod_6101',.52,520,4,(375,235,670,500),{'sly':'foden_x.74'})}
+     'oden':('fod_6101',.52,520,4,(375,235,670,500),{'sly':'foden_x.74'}),
+     'des':('fdes_6303',.52,490,4,(385,215,660,450),{'stern':'fdes_x.74'}),
+     'kris':('fkris_6312',.52,490,4,(385,215,660,470),{'sly':'fkris_x.74'}),
+     'abbot':('fabbot_6321',.52,480,4,(380,180,680,460),{}), 'sis':('fsis_6331',.52,480,4,(380,180,680,460),{}), 'sina':('fsina_6342',.52,480,4,(380,180,680,460),{})}
 def cut(im):                                            # 去掉洋紅底：取四邊的顏色，邊緣往內收一點免得留粉紅邊
     a=np.asarray(im.convert('RGB')).astype(float); h,w=a.shape[:2]; yy,xx=np.mgrid[0:h,0:w]; e=np.zeros((h,w),bool); e[:14]=1; e[:int(h*.45),:14]=1; e[:int(h*.45),-14:]=1
     X=np.stack([np.ones(e.sum()),xx[e]/w,yy[e]/h],1); bg=np.stack([np.ones(h*w),xx.ravel()/w,yy.ravel()/h],1)@np.linalg.lstsq(X,a[e],rcond=None)[0]; d=np.abs(a-bg.reshape(h,w,3)).sum(2)
     r,g,b=a[...,0],a[...,1],a[...,2]; pink=(r-g>60)&(b-g>25)&(d<150); m=(d<62)|pink; l,n=ndi.label(m); keep=np.zeros(n+1,bool); keep[np.unique(np.concatenate([l[0],l[:int(h*.6),0],l[:int(h*.6),-1]]))]=1
-    for i,s in enumerate(ndi.find_objects(l),1): keep[i]|=(l[s]==i).sum()>260
+    for i,s in enumerate(ndi.find_objects(l),1): keep[i]|=(l[s]==i).sum()>(40 if 'sina' in sys.argv else 260)
     keep[0]=0; fg=ndi.binary_erosion(~keep[l],iterations=2); return np.dstack([a,ndi.gaussian_filter(fg.astype(float),.8)*255]).clip(0,255).astype('uint8')
 def panel():
     P=Image.new('RGBA',(Z*2,Z*2)); d=ImageDraw.Draw(P); d.rounded_rectangle((26,230,Z*2-26,Z*2-8),46,fill=(24,18,26,255)); g=np.asarray(P).copy().astype(float); y=np.linspace(0,1,Z*2)[:,None]; x=np.linspace(-1,1,Z*2)[None]; k=np.clip(1-(x**2+((y-.62)*2.2)**2),0,1)

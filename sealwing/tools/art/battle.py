@@ -5,14 +5,15 @@ sys.path.insert(0,'tools/art')
 import actors as A
 from actors import *
 W,H,COLS=192,176,11; A.FW,A.FH,A.CW,A.CH=W,H,W*K,H*K; A.GY=GY=H*K-26
-HAND=dict(doulun=(610,497),patia=(605,499))           # 握刀的手心（底圖座標）
+HAND=dict(doulun=(610,497),patia=(605,499),mil=(614,503),mil2=(614,503),mil3=(614,503),des=(614,503),bk=(614,524),kris=(614,524))           # 握刀的手心（底圖座標）
 def blade(ln,w,curve,col=((236,240,250),(150,164,200),(40,36,58)),grip=(150,104,48)):   # 刀：從握把往下畫
     im=Image.new('RGBA',(A.CW,A.CH)); d=ImageDraw.Draw(im); n=14; L,R=[],[]
     for i in range(n+1):
         t=i/n; x=curve*t*t; k=w*(1-t**4*.95)/2; L.append((400+x-k,300+t*ln)); R.append((400+x+k,300+t*ln))
     d.polygon(L+R[::-1],fill=col[0]+(255,)); d.polygon([(a+(b-a)*.62,y) for (a,y),(b,_) in zip(L,R)]+R[::-1],fill=col[1]+(255,)); d.line(L+R[::-1]+[L[0]],fill=col[2]+(255,),width=7)
     d.rectangle((400-w*.35,262,400+w*.35,300),fill=(70,44,34,255)); d.rectangle((400-w*.95,292,400+w*.95,308),fill=grip+(255,),outline=col[2]+(255,),width=4); return im
-WEAPON=dict(doulun=blade(330,34,-46),patia=blade(165,30,-10))
+WEAPON=dict(doulun=blade(330,34,-46),patia=blade(165,30,-10),mil=blade(215,32,-34),des=blade(300,30,0,grip=(196,160,70)),bk=blade(300,50,0,((176,180,196),(104,108,128),(28,26,38)),(90,76,60)),kris=blade(390,54,0,((206,190,206),(120,70,96),(38,16,30)),(170,40,44)))
+WEAPON['mil2']=WEAPON['mil3']=WEAPON['mil']
 def rig(name,P):
     a,m=load(P); fl=P.get('sideflip'); L=parts(P,a[:,::-1] if fl else a,m[:,::-1] if fl else m); p=P['side']; ex,ey=p['elbow']; gx,gy=scale(HAND[name])
     ar=np.asarray(L['arm']).copy(); yy=np.arange(ar.shape[0])[:,None]; up,lo=ar.copy(),ar.copy(); up[...,3]=np.where(yy<ey+12,ar[...,3],0); lo[...,3]=np.where(yy>ey-14,ar[...,3],0); up,lo=Image.fromarray(up),Image.fromarray(lo); wr=p['hand']; lo,hd=cut(lo,wr,6); wx=np.where(ar[wr,:,3]>0)[0].mean(); ka=P['armk']      # 手臂縮短，跟地圖上的小人一樣
@@ -52,7 +53,7 @@ def frames(name):
         dict(lean=-26,h=.56,feet=((-74,0),(118,0)),head=-10,**F((34,14,30),(20,20,30)))]                                 # 倒下（單膝跪地撐著）
     return o
 def main():
-    for name,P in dict(doulun=DU,patia=PA).items():
+    for name,P in dict(doulun=DU,patia=PA,mil=MI,mil2=M2,mil3=M3,des=DE,bk=BK,kris=KR).items():
         if len(sys.argv)>1 and name not in sys.argv[1:]: continue
         ps=rig(name,P); fr=frames(name); R=-(-len(fr)//COLS); C=np.zeros((H*R,W*COLS,3)); Al=np.zeros((H*R,W*COLS))
         for i,f in enumerate(fr): r,c=divmod(i,COLS); C[r*H:(r+1)*H,c*W:(c+1)*W],Al[r*H:(r+1)*H,c*W:(c+1)*W]=shrink(ps(**f))

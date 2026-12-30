@@ -86,6 +86,24 @@ html{--k:1}
 #bt .pop{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font-size:calc(38px*var(--k));font-weight:900;color:#ff4a30;-webkit-text-stroke:calc(5px*var(--k)) #2a0d08;paint-order:stroke fill;animation:pop .9s ease-out both}
 #bt .lv{font-size:calc(26px*var(--k));color:#fff3b0;letter-spacing:.14em;-webkit-text-stroke-color:#a8371a;animation-duration:1.5s}#bt .me{color:#fff}#bt .good{color:#b6ff9a;font-size:calc(28px*var(--k));animation-duration:1.3s}#bt .name{font-size:calc(27px*var(--k));color:#d9e4ff;letter-spacing:.16em;animation-duration:1s}#bt .hits{color:#ff9d2e;font-size:calc(44px*var(--k));font-style:italic;animation:hits 1s both}
 @keyframes pop{0%{opacity:0;margin-top:10px;scale:.6}14%{opacity:1;margin-top:-22px;scale:1.2}30%{margin-top:-14px;scale:1}75%{opacity:1}100%{opacity:0;margin-top:-34px}}
+/* 狀態畫面 */
+#menu{position:fixed;inset:0;display:grid;grid-template-columns:calc(560px*var(--k)) calc(380px*var(--k));grid-template-rows:auto auto;gap:calc(16px*var(--k));place-content:center;background:rgba(5,3,8,.55);opacity:0;visibility:hidden;transition:opacity .16s,visibility .16s;color:#33241a;font-weight:600;font-size:calc(20px*var(--k))}#menu.on{opacity:1;visibility:visible}
+#menu .who{display:grid;gap:calc(14px*var(--k))}#menu .who>div,#menu .bag{box-sizing:border-box;background:linear-gradient(rgba(243,233,207,.96),rgba(222,206,168,.96));border:calc(1.6px*var(--k)) solid #7b5c36;border-radius:calc(8px*var(--k));box-shadow:0 calc(4px*var(--k)) calc(16px*var(--k)) rgba(0,0,0,.5),inset 0 0 calc(18px*var(--k)) rgba(150,110,60,.3)}
+#menu .who>div{display:flex;align-items:flex-end;gap:calc(10px*var(--k));padding:calc(10px*var(--k)) calc(20px*var(--k)) calc(12px*var(--k)) calc(6px*var(--k))}#menu .who>.on{outline:calc(3px*var(--k)) solid #d9822b}#menu img{width:calc(190px*var(--k));height:calc(190px*var(--k));margin-bottom:calc(-12px*var(--k))}#menu .st{flex:1}
+#menu h3{margin:0 0 calc(6px*var(--k));font-size:calc(26px*var(--k));letter-spacing:.12em;color:#8a3f1f}#menu h3 small{font-size:.66em;margin-left:1em;color:#5a3d25;letter-spacing:.04em}#menu .bars{display:grid;grid-template-columns:auto 1fr auto;gap:calc(4px*var(--k)) calc(10px*var(--k));align-items:center;font-size:calc(17px*var(--k))}#menu .bars i{height:calc(9px*var(--k));background:#4b3a2c;border-radius:9px;overflow:hidden}#menu .bars u{display:block;height:100%}#menu .bars em{font-style:normal;text-align:right;min-width:4.6em}
+#menu .hp{background:#c8452e}#menu .ap{background:#3a78d0}#menu .xp{background:#d9a24f}#menu .ex{background:#6a9a4a}#menu .st p{margin:calc(8px*var(--k)) 0 0;font-size:calc(17px*var(--k));color:#6a4a2c}
+#menu .bag{padding:calc(14px*var(--k));min-height:calc(380px*var(--k))}#menu h4{display:flex;justify-content:space-between;margin:0 0 calc(8px*var(--k));padding:0 calc(10px*var(--k)) calc(8px*var(--k));border-bottom:1px solid #b89a68;font-size:calc(21px*var(--k));letter-spacing:.12em}#menu h4 b{color:#a83c16;letter-spacing:.03em}#menu .bag>div{display:flex;justify-content:space-between;align-items:baseline;padding:calc(5px*var(--k)) calc(12px*var(--k));border-radius:calc(5px*var(--k));cursor:pointer}#menu .bag>.on{background:#8a3f1f;color:#fff3d8}#menu .bag em{font-style:normal;font-size:.8em}#menu .bag .no{opacity:.45}#menu .bag p{margin:calc(4px*var(--k)) calc(12px*var(--k)) calc(8px*var(--k));font-size:calc(16px*var(--k));line-height:1.5;color:#6a4a2c}
+#menu .foot{grid-column:1/3;text-align:center;color:#e9dfcf;font-size:calc(18px*var(--k));letter-spacing:.06em;text-shadow:0 1px 3px #000}#menu .foot b{color:#ffd99a}
+#menu h4:not(:first-child){margin-top:calc(12px*var(--k))}#menu .bag{max-height:calc(560px*var(--k));overflow-y:auto;scrollbar-width:thin}#menu .up,#shop .up{color:#1f6a3a;margin-left:.2em}#menu .dn,#shop .dn{color:#b3261e;margin-left:.2em}
+/* 選項、商店 */
+#ask{position:fixed;right:9%;bottom:15%;min-width:calc(250px*var(--k));padding:calc(10px*var(--k));opacity:0;visibility:hidden;transition:opacity .14s,visibility .14s;color:#33241a;font-weight:600;font-size:calc(22px*var(--k));letter-spacing:.06em}#ask.on{opacity:1;visibility:visible}
+#ask,#shop .l,#shop .r{box-sizing:border-box;background:linear-gradient(rgba(243,233,207,.96),rgba(222,206,168,.96));border:calc(1.6px*var(--k)) solid #7b5c36;border-radius:calc(8px*var(--k));box-shadow:0 calc(4px*var(--k)) calc(16px*var(--k)) rgba(0,0,0,.5),inset 0 0 calc(18px*var(--k)) rgba(150,110,60,.3)}
+#ask h4{margin:0 0 calc(6px*var(--k));padding:0 calc(12px*var(--k)) calc(6px*var(--k));border-bottom:1px solid #b89a68;font-size:calc(18px*var(--k));color:#8a3f1f}#ask div,#shop .l>div{cursor:pointer;padding:calc(6px*var(--k)) calc(16px*var(--k));border-radius:calc(5px*var(--k))}#ask .on,#shop .l>.on{background:#8a3f1f;color:#fff3d8}
+#shop{position:fixed;inset:0;display:grid;grid-template-columns:calc(430px*var(--k)) calc(430px*var(--k));gap:calc(16px*var(--k));place-content:center;background:rgba(5,3,8,.45);opacity:0;visibility:hidden;transition:opacity .16s,visibility .16s;color:#33241a;font-weight:600;font-size:calc(20px*var(--k))}#shop.on{opacity:1;visibility:visible}
+#shop .l,#shop .r{padding:calc(16px*var(--k));height:calc(470px*var(--k));overflow-y:auto;scrollbar-width:thin}#shop h4{display:flex;justify-content:space-between;margin:0 0 calc(8px*var(--k));padding:0 calc(10px*var(--k)) calc(8px*var(--k));border-bottom:1px solid #b89a68;font-size:calc(22px*var(--k));letter-spacing:.1em}#shop h4 b{color:#a83c16;letter-spacing:.03em}
+#shop nav{display:flex;gap:calc(8px*var(--k));margin:0 calc(10px*var(--k)) calc(10px*var(--k))}#shop nav span{flex:1;text-align:center;padding:calc(3px*var(--k));border-radius:calc(5px*var(--k));border:1px solid #b89a68;cursor:pointer}#shop nav .on{background:#d9b878}#shop .l>div{display:flex;justify-content:space-between;align-items:baseline}#shop em{font-style:normal;font-size:.84em}#shop i{font-style:normal;margin-left:.7em}#shop .no{opacity:.45}
+#shop h3{margin:0 0 calc(10px*var(--k));font-size:calc(26px*var(--k));letter-spacing:.08em;color:#8a3f1f}#shop h3 small{display:block;font-size:.6em;color:#6a4a2c;letter-spacing:.04em;margin-top:.3em}#shop p{margin:0 0 calc(12px*var(--k));line-height:1.6;color:#5a3d25}#shop .ab{color:#8a3f1f}#shop .r>div{display:flex;justify-content:space-between;align-items:baseline;padding:calc(9px*var(--k)) calc(4px*var(--k));border-top:1px solid #cdb284}
+#shop .foot{grid-column:1/3;text-align:center;color:#e9dfcf;font-size:calc(18px*var(--k));letter-spacing:.06em;text-shadow:0 1px 3px #000}#shop .foot b{color:#ffd99a}
 @keyframes hits{0%{opacity:0;scale:2}14%{opacity:1;scale:1}80%{opacity:1}100%{opacity:0;margin-top:-16px}}
 </style>
 </head>
@@ -94,12 +112,15 @@ html{--k:1}
 <div id="hud"></div>
 <div id="zap"></div>
 <div id="bt"><div class="plates"></div><div class="party"></div><div class="cmd"></div><div class="sub"></div><div class="card"><img alt=""><div class="st"></div></div><div class="ptr" hidden></div><div class="res"></div></div>
+<div id="menu"><div class="who"></div><div class="bag"></div><div class="foot"></div></div>
+<div id="ask"></div>
+<div id="shop"></div>
 <div id="fade" style="opacity:0"></div>
 <div id="area"></div>
 <div id="hint"></div>
 <div id="say" role="status"></div>
 <div id="dlg" aria-live="polite"><img class="face" alt=""><div class="name"></div><div class="text"></div><span class="next"></span></div>
-<div id="end"><h1>第九段　完</h1><p>接下來：前往西倫森林<br>按 Z 從頭再看一次</p></div>
+<div id="end"><h1>第二十段　完</h1><p>故事先做到這裡，後面還會繼續<br>按 Z 從頭再看一次</p></div>
 <div id="load"><h1>封翼之詩</h1><h2>SEALWING</h2><div id="go">載入中</div></div>
 <script src="app.js"></script>
 </body>

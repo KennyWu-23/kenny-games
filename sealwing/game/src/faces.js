@@ -5,4 +5,6 @@ import aCalm from '../assets/face/alus_calm.webp'; import aTense from '../assets
 import lCalm from '../assets/face/lady_calm.webp';
 import cCalm from '../assets/face/claire_calm.webp'; import cWorry from '../assets/face/claire_worry.webp';
 import oCalm from '../assets/face/oden_calm.webp'; import oSly from '../assets/face/oden_sly.webp';
-export const FACES = { 多倫: { calm: dCalm, stern: dStern, annoyed: dAnnoyed, shout: dShout }, 派蒂亞: { calm: pCalm, smile: pSmile, grin: pGrin, shock: pShock, shout: pShout, worry: pWorry }, 阿路思: { calm: aCalm, tense: aTense }, 白髮女子: { calm: lCalm }, 克蕾亞: { calm: cCalm, worry: cWorry }, 奧登巴克: { calm: oCalm, sly: oSly } };
+import eCalm from '../assets/face/des_calm.webp'; import eStern from '../assets/face/des_stern.webp'; import kCalm from '../assets/face/kris_calm.webp'; import kSly from '../assets/face/kris_sly.webp';
+import abCalm from '../assets/face/abbot_calm.webp'; import siCalm from '../assets/face/sis_calm.webp'; import snCalm from '../assets/face/sina_calm.webp';
+export const FACES = { 迪斯伯特: { calm: eCalm, stern: eStern }, 克里斯: { calm: kCalm, sly: kSly }, 克蕾米歐: { calm: abCalm }, 西斯: { calm: siCalm }, 西娜: { calm: snCalm }, 多倫: { calm: dCalm, stern: dStern, annoyed: dAnnoyed, shout: dShout }, 派蒂亞: { calm: pCalm, smile: pSmile, grin: pGrin, shock: pShock, shout: pShout, worry: pWorry }, 阿路思: { calm: aCalm, tense: aTense }, 白髮女子: { calm: lCalm }, 克蕾亞: { calm: cCalm, worry: cWorry }, 奧登巴克: { calm: oCalm, sly: oSly } };

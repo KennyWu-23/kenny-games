@@ -212,6 +212,7 @@ def biggest(m): l,n=ndi.label(m); return l==1+np.argmax(ndi.sum(m,l,range(1,n+1)
 def load(P,f=None):                                      # 去背後放大到畫布的尺寸
     a,m=key(Image.open(f or SRC+P['src']))
     for x0,y0,x1,y1,c in P.get('dab',()) if f is None else (): a[y0:y1,x0:x1]=c or np.median(np.concatenate([a[y0-4:y0,x0:x1],a[y1:y1+4,x0:x1]]).reshape(-1,3),0)       # 塗掉不要的小東西（徽章、張開的嘴）
+    if 'floor' in P: r,g,b=[a[...,i].astype(int) for i in range(3)]; m&=~((r-g>14)&(b-g>2)&(np.arange(a.shape[0])[:,None]>P['floor']))      # 腳邊沾到的紫色影子
     m=ndi.binary_opening(m,iterations=1)|(m&ndi.uniform_filter(m.astype(float),5).__gt__(.5)); h,w=m.shape; W,H=round(w*SC),round(h*SC); y=(np.arange(H)/SC).astype(int).clip(0,h-1); x=(np.arange(W)/SC).astype(int).clip(0,w-1); return a[y][:,x],m[y][:,x]
 def finish(C,A,colors):                                  # 補一點銳利、限色
     lo=ndi.uniform_filter(C*A[...,None],(3,3,1))/np.maximum(ndi.uniform_filter(A.astype(float),3),.1)[...,None]; C=np.clip(C+(C-lo)*.35,0,255)*A[...,None]
@@ -328,7 +329,11 @@ def stand(P,rows):                                       # 站著那一格：另
     r=o[1].copy()
     if 'sash' in P: q,sp=P['sash']; k=P['side']; a,m=load(P); put(r,layer(a,m&poly(a.shape,q)),M(*sp,8,.9,.95,CW/2+k['sash'][0]-k['hip'][0],GY-k['foot']+k['sash'][1]))      # 腰布在他的右腰，朝右站才看得到
     return [o[0],o[1],o[2],r]
-PEOPLE=dict(doulun=DU,patia=PA,jis=JI,ian=IA,alus=AL,knight=KN)
+def like(P,name,sheet,**kw):                              # 第一章的新角色（people.py 畫的）：體型跟現成的人一樣，借他的骨架座標
+    q=dict(P); q.update(name=name,src=f'pp/{sheet}.png',out=name+'.png',dab=()); q.update(kw); return q
+MI,DE=like(IA,'mil','mil_9101'),like(IA,'des','des_9111'); BK,KR=like(AL,'bk','bk_9121',floor=600),like(AL,'kris','kris_9131')
+M2,M3=like(IA,'mil2','mil2'),like(IA,'mil3','mil3')
+PEOPLE=dict(doulun=DU,patia=PA,jis=JI,ian=IA,alus=AL,knight=KN,mil=MI,mil2=M2,mil3=M3,des=DE,bk=BK,kris=KR)
 def shell(im,i):                                          # 粉紅的陰影收成骨頭色
     a=np.asarray(im).astype(float).copy(); l=a[...,:3].mean(2,keepdims=True); k=(l[...,0]>95); a[k,:3]=(a[...,:3]*.45+l*np.array([1.06,.99,.90])*.55)[k]; d=(l[...,0]<=95)&~((np.arange(a.shape[1])[None]>66)&(np.arange(a.shape[0])[:,None]>24)&bool(i)); a[d,:3]=(a[...,:3]*.25+l*np.array([1.15,.92,.95])*.75)[d]; o=Image.fromarray(a.clip(0,255).astype('uint8'))
     if i:                                                 # 嘴裡那隻眼睛縮圖後糊成一塊，重新點上

@@ -5,7 +5,7 @@ import { rng, lerp, clamp, smooth, fbm, polyDist, lineDist, pixTex, canvas } fro
 import { trunk, addMat, SHAFT_F, FOG_F, card, PXU } from './cave.js';
 
 const FLOOR = [[-14, -4.4], [-7, -4.9], [0, -4.6], [6, -5], [14, -4.2], [14, 4.6], [6, 4.9], [-2, 5.4], [-8, 5], [-14, 4.7]], PATH = [[-9, 4.6], [-4, 2.4], [0, .5], [4, -.6], [9, -3.4]];
-export const HOMES = [[1.75, -.75], [3.15, .45], [4.3, -1.3], [4.35, 1.65], [5.5, .1]], SPOTS = { 1: [[-2.45, 1.3]], 2: [[-3.1, .7], [-1.7, 2.0]], 3: [[-3.5, .35], [-2.55, 1.45], [-1.15, 2.4]], 4: [[-5.0, .5], [-3.35, .15], [-2.45, 1.4], [-1.05, 2.4]] };
+export const HOMES = [[1.75, -.75], [3.15, .45], [4.3, -1.3], [4.35, 1.65], [5.5, .1]], SPOTS = { 1: [[-2.45, 1.3]], 2: [[-3.1, .7], [-1.7, 2.0]], 3: [[-3.5, .35], [-2.55, 1.45], [-1.15, 2.4]], 4: [[-5.0, .5], [-3.35, .15], [-2.45, 1.4], [-1.05, 2.4]], 5: [[-5.2, .3], [-3.6, -.5], [-3.9, 1.5], [-2.3, .9], [-1.6, 2.4]] };
 export const floorY = (x, z) => (fbm(x * .5 + 60, z * .5 + 30) - .5) * .16 - smooth(.1, -1.5, polyDist(FLOOR, x, z)) * 6;
 
 function ground(tx) {
@@ -38,5 +38,5 @@ export function buildArena(tx) {
   for (const [w, x, z, f] of [[1.0, -3.2, -3.9, 0], [.9, 2.6, -3.9, 1], [1.0, 6.9, 2.6, 0], [.8, -6.1, 1.0, 1]]) put('fern', w, x, z, { flip: !!f }); const RK = { tint: 0xc8b08c };
   put('rock', 1.2, 6.4, 3.4, RK); put('rock', .7, -5.4, -1.8, RK); put('bones', .9, -6.9, .1, {}); put('bones', .8, 3.6, 3.6, { flip: true });
   for (const [x, y, z, w, ry, f] of [[-6.4, 2.4, -4.0, 2.4, .2, 0], [6.8, 2.7, -4.1, 2.5, -.3, 1]]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w), new THREE.MeshStandardMaterial({ map: tx.web, transparent: true, opacity: .8, depthWrite: false, side: THREE.DoubleSide, roughness: 1, emissive: 0x9aa0c8, emissiveMap: tx.web, emissiveIntensity: .12 })); m.position.set(x, y, z); m.rotation.y = ry; if (f) m.scale.x = -1; S.add(m); }
-  return { scene: S, air, update(t) { for (const m of [...shafts, ...mists]) m.material.uniforms.time.value = t; warm.intensity = 34 * (.9 + .1 * Math.sin(t * 9) * Math.sin(t * 5.3)); } };
+  return { scene: S, air, height: floorY, update(t) { for (const m of [...shafts, ...mists]) m.material.uniforms.time.value = t; warm.intensity = 34 * (.9 + .1 * Math.sin(t * 9) * Math.sin(t * 5.3)); } };
 }

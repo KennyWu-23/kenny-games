@@ -1,0 +1,164 @@
+# 第一章的新角色：市民團、修道院、小鎮居民。會走路的四個人（團員、迪斯伯特、黑騎士、克里斯）用 actors.py 的骨架，其他站著講話的人每人一張三面圖
+# 用法（都在 sealwing/ 底下跑，前面加 uv run --no-project --with pillow --with numpy --with scipy）：
+#   python tools/art/people.py rough               → 草稿 ai-draw/sw/pp/rough_名字.png
+#   python tools/art/people.py draw [名字…]         → ai-draw/sw/pp/名字_種子.png，一次只畫一張（每個名字先畫第一個種子，再畫第二個）
+#   python tools/art/people.py                      → game/assets/folk.png（每人 6 格：正面、側面、背面，各兩格呼吸）
+import os, sys, subprocess, time; sys.path.insert(0,'tools/art')
+import numpy as np
+from PIL import Image, ImageDraw
+from court import sh, el, folds, face, INK, SK, SKD, GO, GD, BG, PR, PX, V3
+D='C:/Users/user/ai-draw/sw/pp/'; ST='C:/Users/user/ai-draw/sw/st/'
+dk=lambda c,k=.68: tuple(int(v*k) for v in c); lt=lambda c,k=.4: tuple(int(v+(255-v)*k) for v in c)
+# 一個人的草稿。v：f 正面、s 朝左、b 背面。top／low：上衣、下身顏色；kind：robe 長袍、gown 長裙、pants 長褲；hair：(顏色, 長短 short/long/bun/bald)；hat：none/veil/cap/hood/bonnet/point/scarf；k：身高（小孩 .74）
+def doll(d,c,v,o):
+    k=o.get('k',1); T,L=o['top'],o.get('low',o['top']); H,style=o.get('hair',((120,80,50),'short')); hat,hc=o.get('hat',('none',None)); kind=o['kind']; wide=o.get('w',1)
+    B=684; hs=1 if k==1 else .9; hy=B-(684-190)*k; X=lambda x:c+x*wide*(k*.5+.5 if k<1 else 1); Y=lambda y:B-(684-y)*k; q=0 if v!='s' else -6
+    s_=.74 if v=='s' else 1
+    if style=='long' and v!='f': pass
+    if style=='long' and v=='f': sh(d,[(c-70*hs,hy-40),(c+70*hs,hy-40),(c+78*hs,hy+190*k),(c-78*hs,hy+190*k)],H)
+    if kind=='pants':
+        for s in (-1,1):
+            x=s*30*s_; sh(d,[(X(x-26),Y(500)),(X(x+26),Y(500)),(X(x+24),Y(612)),(X(x-24),Y(612))],L); sh(d,[(X(x-26),Y(600)),(X(x+26),Y(600)),(X(x+28-(10 if v=='s' else 0)),Y(680)),(X(x-30-(12 if v=='s' else 0)),Y(680))],o.get('boot',(120,80,46)))
+        sh(d,[(X(-58*s_),Y(292)),(X(58*s_),Y(292)),(X(66*s_),Y(420)),(X(74*s_),Y(520)),(X(-74*s_),Y(520)),(X(-66*s_),Y(420))],T); d.rectangle((X(-64*s_),Y(424),X(64*s_),Y(444)),fill=o.get('belt',(96,60,34)),outline=INK,width=3)
+    else:
+        hem=1 if kind=='gown' else .96; sh(d,[(X(-50*s_),Y(300)),(X(50*s_),Y(300)),(X(52*s_),Y(410)),(X(112*hem*(.86 if v=='s' else 1)),Y(676)),(X(-112*hem*(.86 if v=='s' else 1)),Y(676)),(X(-52*s_),Y(410))],T)
+        if L!=T: sh(d,[(X(-52*s_),Y(412)),(X(52*s_),Y(412)),(X(112*(.86 if v=='s' else 1)),Y(676)),(X(-112*(.86 if v=='s' else 1)),Y(676))],L)
+        folds(d,c,(-44,-18,14,42),Y(440),Y(668),dk(L),1.8); d.line([(X(-52*s_),Y(414)),(X(52*s_),Y(414))],fill=o.get('belt',GO),width=10)
+    if 'apron' in o and v!='b': sh(d,[(X(-34),Y(350)),(X(34),Y(350)),(X(52),Y(610)),(X(-52),Y(610))],o['apron'],3)
+    if 'cape' in o: sh(d,[(X(-60*s_),Y(292)),(X(60*s_),Y(292)),(X(96*s_),Y(o.get('capey',430))),(X(-96*s_),Y(o.get('capey',430)))],o['cape']); d.line([(X(-94*s_),Y(o.get('capey',430)-6)),(X(94*s_),Y(o.get('capey',430)-6))],fill=o.get('trim',GO),width=9)
+    arm=o.get('arm',T)
+    if 'cape' not in o or o.get('capey',430)<400:
+        for s in ((-1,1) if v!='s' else (0,)):
+            x=s*78 if v!='s' else -4; sh(d,[(X(x-20),Y(306)),(X(x+20),Y(306)),(X(x+s*10+20),Y(480)),(X(x+s*10-20),Y(480))],arm); el(d,X(x+s*10)-17,Y(476),X(x+s*10)+17,Y(476)+36*max(k,.8),SK,3)
+    # 頭
+    r=74*hs
+    if v=='b':
+        el(d,c-r,hy-84*hs,c+r,hy+88*hs,H if style!='bald' else SK)
+        if style=='long': sh(d,[(c-r,hy),(c+r,hy),(c+r+8,hy+(210 if hat=='none' else 150)*k),(c-r-8,hy+(210 if hat=='none' else 150)*k)],H); folds(d,c,(-44,-14,16,46),hy,hy+190*k,dk(H),1.05,6)
+        if style=='bald': sh(d,[(c-r,hy+10),(c+r,hy+10),(c+r*.8,hy+80*hs),(c-r*.8,hy+80*hs)],H)
+    elif v=='s':
+        el(d,c-r+4,hy-78*hs,c+r-20,hy+80*hs,SK); sh(d,[(c-r+6,hy+4),(c-r-12,hy+36),(c-r+8,hy+42)],SK,3); d.ellipse((c-60,hy+6,c-44,hy+30),fill=o.get('eye',(70,80,110))); d.line([(c-68,hy-6),(c-40,hy-8)],fill=dk(H),width=6); d.line([(c-66,hy+58),(c-48,hy+56)],fill=(170,96,90),width=4)
+        if style!='bald': sh(d,[(c-r+8,hy-36),(c-30,hy-84*hs),(c+34,hy-86*hs),(c+r+4,hy-34),(c+r+4,hy+50),(c+40,hy+80*hs),(c+8,hy+40),(c-6,hy-24),(c-44,hy-20)],H)
+        else: sh(d,[(c+6,hy-10),(c+r,hy-20),(c+r-4,hy+60),(c+22,hy+76)],H)
+        if style=='long': sh(d,[(c+4,hy),(c+r+6,hy-10),(c+r+22,hy+200*k),(c+20,hy+200*k)],H)
+        if style=='bun': el(d,c+48,hy-60,c+112,hy+4,H)
+    else:
+        face(d,c,hy,o.get('eye',(70,80,110)),dk(H)) if k==1 else (el(d,c-60,hy-70,c+60,hy+70,SK),[el(d,c+s*26-11,hy+4,c+s*26+11,hy+30,o.get('eye',(70,80,110)),3) for s in (-1,1)],d.line([(c-10,hy+50),(c+10,hy+50)],fill=(176,96,92),width=4))
+        if style!='bald': sh(d,[(c-r,hy+30),(c-r+2,hy-44),(c-32,hy-90*hs),(c+32,hy-90*hs),(c+r-2,hy-44),(c+r,hy+30),(c+r*.72,hy-14),(c+26,hy-34),(c-8,hy-16),(c-r*.72,hy-10)],H)
+        else: [sh(d,[(c+s*58,hy-16),(c+s*78,hy+6),(c+s*66,hy+50),(c+s*52,hy+20)],H,3) for s in (-1,1)]
+        if style=='bun': el(d,c-34,hy-124*hs,c+34,hy-70*hs,H)
+    if 'beard' in o and v!='b': sh(d,[(c-46+q*4,hy+36),(c+46+q*5,hy+36),(c+30+q*5,hy+o['beard']),(c+q*6,hy+o['beard']+26),(c-30+q*5,hy+o['beard'])],H); d.line([(c-9+q*6,hy+58),(c+9+q*6,hy+58)],fill=(150,84,80),width=4)
+    if hat=='cap': sh(d,[(c-78,hy-30),(c-66,hy-84),(c,hy-104),(c+66,hy-84),(c+78,hy-30)],hc); d.line([(c-78,hy-32),(c+78,hy-32)],fill=o.get('trim',GO),width=9)
+    if hat in('veil','hood','scarf'):
+        n={'veil':200,'hood':120,'scarf':96}[hat]*k
+        if v=='f': sh(d,[(c-58,hy+20),(c-52,hy-46),(c,hy-66),(c+52,hy-46),(c+58,hy+20),(c+62,hy+n),(c+98,hy+n),(c+88,hy-20),(c+62,hy-86),(c,hy-108),(c-62,hy-86),(c-88,hy-20),(c-98,hy+n),(c-62,hy+n)],hc)
+        if v=='s': sh(d,[(c-44,hy-50),(c-20,hy-104),(c+40,hy-104),(c+88,hy-40),(c+96,hy+n),(c-6,hy+n),(c+8,hy+50),(c-6,hy-34)],hc)
+        if v=='b': sh(d,[(c-88,hy-20),(c-60,hy-90),(c,hy-108),(c+60,hy-90),(c+88,hy-20),(c+98,hy+n),(c-98,hy+n)],hc)
+        if v!='b' and hat!='hood': d.line([(c-50+q*3,hy-52),(c+q,hy-72),(c+(50 if v=='f' else 30),hy-52)],fill=o.get('trim',lt(hc)),width=9)
+    if hat=='bonnet': sh(d,[(c-82,hy-10),(c-76,hy-76),(c-30,hy-112),(c+30,hy-112),(c+76,hy-76),(c+82,hy-10),(c+50,hy-46),(c,hy-54),(c-50,hy-46)],hc); d.line([(c-80,hy-16),(c,hy-56),(c+80,hy-16)],fill=dk(hc,.86),width=8)
+    if hat=='point': sh(d,[(c-120,hy-34),(c-60,hy-56),(c-34,hy-112),(c+40,hy-150),(c+84,hy-128),(c+48,hy-104),(c+60,hy-56),(c+120,hy-34),(c,hy-16)],hc)
+    if 'prop' in o: o['prop'](d,c,v,X,Y)
+def basket(d,c,v,X,Y): x=c+(40 if v=='f' else -70 if v=='s' else -40); el(d,x-44,430,x+44,500,(168,120,64)); [el(d,x-36+i*22,410+(i%2)*10,x-12+i*22,434+(i%2)*10,[(230,90,110),(250,220,110),(240,240,250)][i%3],2) for i in range(4)]
+def spear(d,c,v,X,Y):
+    x=c+(-100 if v=='f' else 100 if v=='b' else -70); d.line([(x,682),(x,120)],fill=INK,width=14); d.line([(x,680),(x,120)],fill=(150,110,60),width=8); sh(d,[(x-14,130),(x,60),(x+14,130)],(220,226,236),3)
+    if v!='b': y=c+(96 if v=='f' else 30); sh(d,[(y-44,390),(y+44,390),(y+44,480),(y,560),(y-44,480)],(70,110,190)); d.line([(y,396),(y,548)],fill=GO,width=8); d.line([(y-40,440),(y+40,440)],fill=GO,width=8)
+def brush(d,c,v,X,Y):
+    if v=='b': return
+    x=c+(92 if v=='f' else -40); d.line([(x,500),(x+20,430)],fill=(120,80,40),width=8); el(d,c-120 if v=='f' else c-90,440,c-60 if v=='f' else c-30,490,(196,150,96),3)
+W_,CR,GR=(240,238,244),(236,222,180),(150,150,156)
+SPEC=dict(
+priest=(dict(kind='robe',top=(236,230,214),cape=(244,240,228),capey=390,hair=((120,86,56),'short'),hat=('cap',(244,240,228)),belt=GO),'a middle-aged clergyman, plain long cream white floor-length robe that hides the feet, short cream shoulder cape with a thin gold trim, round flat cream white cap with a gold band, short brown hair, clean-shaven calm face, empty hands hanging at the sides.'),
+nun=(dict(kind='robe',top=W_,hair=((206,176,120),'short'),hat=('veil',W_),belt=(150,196,160),trim=(150,196,160)),'a gentle adult nun in her thirties, long plain white floor-length habit that hides the feet, white veil covering her hair and falling over the shoulders with a pale green band across the forehead, pale green cord belt, kind calm mature face, hands hanging at the sides. Modest.'),
+monk=(dict(kind='robe',top=(224,222,214),hair=((150,104,60),'short'),belt=(120,160,130),cape=(236,234,228),capey=370,trim=(150,196,160)),'a young adult monk in his early twenties, short tidy light brown hair, honest nervous face, plain long off-white floor-length robe that hides the feet, short white shoulder cape with a pale green trim, green cord belt.'),
+abbot=(dict(kind='robe',top=(232,230,238),hair=((240,240,244),'short'),beard=110,cape=(214,222,212),capey=420,trim=(120,170,130)),'a warm-hearted old abbot in his seventies, thick white hair, white bushy eyebrows and a full short white beard, laughing wrinkles around the eyes, long white floor-length robe that hides the feet, sage green shoulder cape with a gold and green trim, simple wooden pendant on a cord.'),
+raya=(dict(kind='robe',top=(214,212,222),hair=((230,230,236),'short'),hat=('veil',(228,226,236)),belt=(150,130,170),trim=(170,150,190),w=1.05),'a tiny very old nun aged eighty, deeply wrinkled friendly face, small round spectacles, white hair under a pale lavender-grey veil, long pale grey-lavender floor-length habit that hides the feet, slightly stooped shoulders, hands folded.'),
+suesa=(dict(kind='robe',top=CR,hair=((228,190,104),'short'),hat=('veil',(246,238,210)),cape=(246,238,210),capey=380,belt=GO),'a serious adult church sister in her thirties, long pale cream yellow floor-length vestment that hides the feet with gold trim, cream shoulder cape, cream veil with a gold band, a few strands of blond hair, calm mature face, hands folded in front.'),
+mage=(dict(kind='robe',top=(66,72,104),hair=((40,40,54),'short'),hat=('hood',(54,60,92)),belt=(150,130,180),trim=(110,110,150)),'a sinister adult sorcerer, long dark slate blue floor-length hooded robe that hides the feet, deep hood shading the upper half of his pale gaunt face, thin purple trim, wide sleeves, hands hidden.'),
+evan=(dict(kind='robe',top=(150,140,196),hair=((236,236,242),'long'),beard=150,hat=('point',(120,108,176)),belt=GO),'a stubborn old wizard in his seventies, tall pointed soft lavender wizard hat with a wide brim, very long white beard and long white hair, long lavender floor-length robe that hides the feet, gold cord belt.'),
+smith=(dict(kind='robe',top=(206,206,216),hair=((170,170,180),'bald'),beard=90,apron=(120,86,56),belt=(90,60,40)),'a grumpy old alchemist in his sixties, bald on top with bushy grey hair at the sides, thick grey moustache and short beard, round goggles pushed up on the forehead, long pale grey robe that hides the feet, scorched brown leather apron.'),
+witch=(dict(kind='robe',top=(134,84,144),hair=((206,120,160),'long'),hat=('point',(120,64,132)),belt=GO),'a cheerful adult sorceress in her thirties, large floppy purple witch hat with a wide brim, long wavy rose pink hair, long modest plum purple floor-length robe that hides the feet, gold cord belt.'),
+wife=(dict(kind='gown',top=(220,170,176),low=(236,200,202),apron=W_,hair=((176,120,74),'short'),hat=('bonnet',W_),arm=W_,belt=(170,110,120)),'a friendly plump housewife in her forties, white ruffled mob cap over light brown hair, modest dusty pink long floor-length dress with long white sleeves, clean white apron, warm smile.'),
+maid=(dict(kind='gown',top=(110,136,190),low=(130,158,208),apron=W_,hair=((190,172,220),'long'),arm=W_,belt=(70,90,140)),'a young adult townswoman aged twenty-two, long straight pale lavender hair with a white hairband, modest long blue floor-length dress with white long sleeves, white apron, tired polite smile.'),
+lida=(dict(kind='gown',top=(120,150,96),low=(150,176,120),hair=((206,130,80),'long'),hat=('scarf',(240,236,226)),arm=W_,prop=basket,belt=(90,110,70)),'a cheerful young adult flower seller aged twenty, white headscarf over long auburn hair, modest long moss green floor-length dress with white long sleeves, holding a round wicker basket full of red, yellow and white flowers.'),
+elicia=(dict(kind='gown',top=(196,190,230),low=(226,222,244),hair=((186,176,224),'long'),belt=GO,arm=(236,234,248)),'a proud spoiled noble lady aged twenty-three, very long straight silvery lavender hair with a small jewelled hair clip, slim mature face with half-closed haughty eyes, elegant modest pale lavender and white floor-length gown with long sleeves, high collar and gold embroidery.'),
+rosa=(dict(kind='gown',top=(196,50,52),low=(214,70,64),hair=((232,120,130),'bun'),belt=GO,arm=(236,200,190)),'a glamorous confident adult woman in her thirties, rose pink hair pinned up in a bun with a flower, modest long crimson red floor-length dress with a high collar and long sleeves, white lace shawl over the shoulders, playful smile.'),
+girl=(dict(kind='gown',top=(60,62,76),low=(72,74,90),apron=W_,hair=((150,84,60),'bun'),belt=(40,40,52)),'an adult tavern waitress in her twenties, reddish brown hair in a neat bun, modest long black floor-length dress with long sleeves, long white apron, white collar, composed face.'),
+man=(dict(kind='pants',top=(150,130,90),low=(120,104,84),arm=W_,hair=((112,74,48),'short'),boot=(96,64,40)),'an ordinary adult townsman in his thirties, short brown hair, light stubble, open olive brown vest over a white long-sleeved shirt, brown trousers, plain leather shoes, standing with arms at the sides.'),
+elder=(dict(kind='pants',top=(110,124,146),low=(110,100,90),hair=((214,212,210),'short'),beard=96,hat=('cap',(120,96,70)),trim=(90,70,50),boot=(84,60,42)),'an old townsman in his sixties, flat brown wool cap, grey hair and short grey beard, blue-grey long wool coat reaching the knees, brown trousers, leather shoes, slightly bent back.'),
+keeper=(dict(kind='pants',top=(236,232,222),low=(110,84,60),arm=W_,apron=(150,96,56),hair=((226,186,92),'short'),boot=(84,56,38)),'a sturdy friendly shopkeeper in his forties, short blond hair and blond moustache, white shirt with rolled-up sleeves, brown leather apron, brown trousers, leather shoes.'),
+painter=(dict(kind='pants',top=(206,196,220),low=(90,90,120),hair=((230,190,90),'long'),hat=('cap',(140,50,60)),trim=(110,40,50),prop=brush,boot=(80,60,50)),'a lanky absent-minded painter in his thirties, soft dark red beret, long blond hair tied loosely at the back, pale lavender smock with small paint stains, dark blue trousers, holding a paintbrush and a small wooden palette.'),
+maris=(dict(kind='robe',top=(196,160,84),hair=((90,66,44),'short'),hat=('hood',(180,140,66)),belt=(90,60,36),trim=(120,86,40)),'a sly adult information broker in his forties, ochre yellow hooded travelling cloak reaching the ground and hiding the feet, hood up, crooked knowing grin, thin moustache, small pouches on the belt.'),
+clerk=(dict(kind='pants',top=(70,84,120),low=(60,60,76),hair=((90,70,60),'bald'),cape=(236,232,226),capey=330,trim=(200,196,190),w=1.16,boot=(50,44,44)),'a pompous fat government clerk in his fifties, bald on top with dark hair at the sides, small round spectacles, double chin, navy blue formal long coat with brass buttons, wide white collar, dark trousers, black shoes.'),
+guard=(dict(kind='pants',top=(200,206,220),low=(70,90,150),arm=(200,206,220),hair=((60,50,50),'short'),hat=('cap',(200,206,220)),trim=(70,110,190),prop=spear,boot=(170,176,190)),'a stern adult castle gate guard, polished silver steel helmet with a blue band, silver steel breastplate over a royal blue tunic, steel greaves, holding a tall spear upright in one hand and a blue kite shield with a gold cross in the other.'),
+boy=(dict(kind='pants',k=.74,top=(224,196,130),low=(130,104,80),arm=W_,hair=((236,196,100),'short'),boot=(110,76,46)),'a lively seven-year-old village boy, small child body, messy blond hair, white long-sleeved shirt with a mustard yellow vest, brown knee-length trousers, brown shoes.'),
+kid=(dict(kind='pants',k=.74,top=(110,146,120),low=(120,100,80),arm=W_,hair=((120,80,54),'short'),boot=(100,70,46)),'a mischievous eight-year-old village boy, small child body, tousled brown hair, freckles, white long-sleeved shirt with a green vest, brown knee-length trousers, brown shoes.'),
+sina=(dict(kind='gown',top=(238,236,232),low=(240,238,234),hair=((236,204,104),'long'),cape=(130,166,210),capey=400,arm=(130,166,210),belt=(210,206,200)),'a frail gentle adult young woman aged twenty, very long straight golden blond hair, modest plain white floor-length nightgown with a square neckline, soft light blue knitted cardigan over it, tired sad face, hands folded in front.'))
+# 會走路的四個人：拿現成的三面圖改顏色當草稿，部位的位置才會跟骨架一樣
+RIG=dict(
+mil=('ianN_2601_.72',"an adult man aged thirty, citizen militia volunteer, short messy chestnut brown hair, plain honest face, dark brown leather jerkin ending at the hips over a white long-sleeved shirt, plain wide brown leather belt, white cuffs, brown gloves, off-white trousers, brown leather boots. No strap across the chest, no buttons, no pockets, no insignia.",((104,68,48),(150,98,64),None),.62),
+des=('ianN_2601_.72',"an aristocratic handsome adult man aged twenty-nine, captain of a militia, golden blond hair with long bangs falling between the eyes and short at the back, narrow cold blue-grey eyes, firm jaw, open steel blue high collar, white long-sleeved shirt with a pale tan leather breastplate ending at the hips, wide brown leather belt, white gloves, steel blue-grey trousers, tall white leather boots with straps.",((240,204,96),(214,190,150),(110,132,160)),.66),
+bk=('alusF',"an adult black knight, completely covered in armour: closed dark gunmetal steel great helmet with a narrow horizontal eye slit and a small crest, no face visible, dark grey-black steel breastplate, layered dark steel pauldrons, black cloth tunic ending at the hips with a dull bronze trim, dark steel bracers and gauntlets, black trousers, dark steel greaves and boots.",((58,58,70),(60,60,72),(52,52,62)),.68),
+kris=('alusF',"a cruel cold adult man aged thirty-two, commander of the black knights, long straight glossy dark purple-black hair parted in the middle falling to the middle of his back and over his shoulders, pale slim face, narrow violet eyes, black steel breastplate with crimson engraved lines, layered black steel pauldrons with crimson edges, crimson red tunic ending at the hips, black leather belt with a silver buckle, black sleeves, black steel gauntlets, black trousers, tall black steel boots.",((44,34,60),(70,40,50),(46,42,52)),.62))
+SH="Pixel art style. High quality hand-pixelled JRPG character sprite reference sheet: the same adult character drawn three times in a row at the same size, full body from head to feet. Left: front view. Middle: side view facing left. Right: back view. Super-deformed three-heads-tall proportions with a large head, but clearly a mature adult face with narrow eyes, straight nose and defined jaw. Clean refined shading with smooth folds in the cloth, delicate hair strands, thin dark outlines, light from upper left. Plain flat solid magenta background, no shadow, no text, no border. Character: "
+POSE=' Pose: standing upright and relaxed, both arms hanging straight down at the sides and slightly away from the body, empty hands, feet slightly apart. No weapons.'
+def tint(name):                                           # 改顏色：頭髮、上衣、褲子靴子各給一個顏色，明暗留著
+    src,_,cols,_2=RIG[name]; a=np.asarray(Image.open(ST+src+'.png').convert('RGB')).astype(float); h,w,_=a.shape; bg=np.abs(a-np.array(a[3,3])).sum(2)<110; pink=(a[...,0]-a[...,1]>60)&(a[...,2]-a[...,1]>25); fg=~(bg|pink); y=np.arange(h)[:,None]*np.ones((1,w)); l=a.mean(2)/255; r,g,b=a[...,0],a[...,1],a[...,2]
+    skin=(r>200)&(g>140)&(b>100)&(r-b>30)&(r-b<120)&(y>130); o=a.copy(); Z=[(fg&(y<262)&~skin,cols[0]),(fg&(y>=262)&(y<520)&~skin&(l<.86),cols[1]),(fg&(y>=520)&~skin,cols[2])]
+    for m,c in Z:
+        if c is None: continue
+        k=(l/max(.05,np.percentile(l[m],80)))[...,None].clip(0,1.35); o=np.where(m[...,None],np.array(c)*k,o)
+    im=Image.fromarray(o.clip(0,255).astype('uint8')); d=ImageDraw.Draw(im)
+    if name=='kris':
+        H=(44,34,60); sh(d,[(118,150),(100,380),(150,392),(160,300),(150,200)],H,3); sh(d,[(304,150),(322,380),(272,392),(262,300),(272,200)],H,3); sh(d,[(620,130),(700,150),(722,400),(640,410),(640,260)],H,3); sh(d,[(918,140),(1098,140),(1110,420),(906,420)],H,3); folds(d,1008,(-60,-30,0,30,60),150,410,(84,66,110),1.05,5)
+    if name=='bk':
+        for c in (211,1008): el(d,c-80,72,c+80,270,(74,76,90)); d.line([(c,74),(c,268)],fill=(110,112,128),width=8)
+        d.rectangle((150,176,272,198),fill=(16,14,20)); el(d,530,72,694,270,(74,76,90)); d.rectangle((528,176,600,198),fill=(16,14,20))
+    return im
+def rough():
+    os.makedirs(D,exist_ok=True)
+    for n,(o,_) in SPEC.items():
+        im=Image.new('RGB',(1216,704),BG); d=ImageDraw.Draw(im); [doll(d,x,v,o) for x,v in ((211,'f'),(608,'s'),(1008,'b'))]; im.save(D+f'rough_{n}.png')
+    for n in RIG: tint(n).save(D+f'rough_{n}.png')
+SEED=dict(mil=(9101,9102),des=(9111,9112),bk=(9121,9122),kris=(9131,9132))
+def draw(names):
+    os.chdir('C:/Users/user/ai-draw'); sys.path.insert(0,'.'); import cool
+    for k in (0,1):
+        for n in names or list(RIG)+list(SPEC):
+            s=(SEED.get(n) or (9200+list(SPEC).index(n),9300+list(SPEC).index(n)))[k]; out=f'sw/pp/{n}_{s}.png'
+            if os.path.exists(out) or (k and not names and n in SPEC): continue
+            kid=n in SPEC and SPEC[n][0].get('k',1)<1; more=' Medieval European fantasy clothing, no kimono, no crossed collar. Rich cloth shading with many soft folds, deep shadows and bright highlights, detailed shaded hair. '+('Lively child face.' if kid else 'Realistic mature adult face with defined cheekbones and jaw, narrow detailed eyes with eyelids, nose shadow, small lines around the mouth.')      # 草稿是平塗的：強度低會變成貼紙，.8 左右才有布料的明暗
+            p,st=(SH+RIG[n][1]+POSE,RIG[n][3]) if n in RIG else ((SH.replace('adult ','').replace('three-heads-tall','child, two-and-a-half-heads-tall').replace(', but clearly a mature face with narrow eyes, straight nose and defined jaw','') if kid else SH)+SPEC[n][1]+more+' Left figure faces the viewer, middle figure is a pure profile facing left, right figure is seen from behind.',.8)
+            cool.wait(72,120); t=time.time(); r=subprocess.run(['C:/Users/user/ai-draw/bin/sd-cli.exe','--diffusion-model','models/z.gguf','--llm','models/qwen3-4b.gguf','--vae','models/ae.safetensors','--lora-model-dir','models/lora','-p',p+' <lora:pixel:0.4>','--cfg-scale','1.0','--steps','14','-W','1216','-H','704','-i',f'sw/pp/rough_{n}.png','--strength',str(st),'--diffusion-fa','--offload-to-cpu','-s',str(s),'-o',out],capture_output=True,text=True,errors='ignore')
+            print(n,s,'ok' if r.returncode==0 else r.stderr[-400:],round(time.time()-t),'s',cool.temp(),'C',flush=True)
+def vary():                                               # 另外兩個團員：同一張圖換髮色和皮衣的顏色，才不會每個人都長一樣
+    a=np.asarray(Image.open(D+'mil_9101.png').convert('RGB')).astype(float); h,w,_=a.shape; r,g,b=[a[...,i] for i in range(3)]; y=np.arange(h)[:,None]*np.ones((1,w)); bg=(r-g>50)&(b-g>30); brown=~bg&(r>=g)&(g>=b-6)&(r-b>14)&(r<186)|(~bg&(a.sum(2)<250)&(r-b>8)); hair=brown&(y<268); coat=brown&(y>=262)&(y<518); l=(a*[.3,.5,.2]).sum(2)/255
+    for n,hc,cc in (('mil2',(236,190,120),(120,140,104)),('mil3',(92,96,120),(112,126,156))):
+        o=a.copy()
+        for m,c in ((hair,hc),(coat,cc)): k=(l[m]/np.percentile(l[m],88)).clip(0,1.25)[:,None]; o[m]=np.array(c)*k
+        Image.fromarray(o.clip(0,255).astype('uint8')).save(D+n+'.png')
+FLIP=('man',)                                                 # 側面畫成朝右的人，要翻過來
+def matte(im):                                            # 去背：底色有漸層，用四邊擬合出來；只從外圍灌進去，碰到深色輪廓就停，紫色紅色的衣服才不會被挖空
+    from scipy import ndimage as ndi
+    a=np.asarray(im.convert('RGB')).astype(float); h,w=a.shape[:2]; yy,xx=np.mgrid[0:h,0:w]; e=np.zeros((h,w),bool); e[:24]=1; e[:,:24]=1; e[:,-24:]=1; e[:,(xx[0]>395)&(xx[0]<430)|(xx[0]>795)&(xx[0]<830)]=1; f=lambda X,Y:np.stack([np.ones(len(X)),X/w,Y/h,(X/w)**2,(Y/h)**2,X*Y/w/h],1); M=f(xx[e],yy[e]); T=a[e]; ok=np.ones(len(T),bool)
+    for _ in range(4): C=np.linalg.lstsq(M[ok],T[ok],rcond=None)[0]; r=np.abs(T-M@C).sum(1); ok=r<max(24,np.percentile(r[ok],90))
+    d=np.abs(a-(f(xx.ravel(),yy.ravel())@C).reshape(h,w,3)).sum(2); near=d<46; l,n=ndi.label(near); edge=np.unique(np.concatenate([l[0],l[-1],l[:,0],l[:,-1]])); sz=ndi.sum(near,l,range(1,n+1)); g=[1+i for i in range(n) if sz[i]>90 and d[l==1+i].mean()<16]; out=np.isin(l,[v for v in set(edge)|set(g) if v]); grow=ndi.binary_dilation(out,iterations=2)&(d<110); pink=ndi.binary_dilation(out,iterations=3)&(a[...,0]-a[...,1]>70)&(a[...,2]-a[...,1]>30)&(d<170)
+    m=~(out|grow|pink); m=ndi.binary_opening(m,iterations=1); l,n=ndi.label(ndi.binary_dilation(m,iterations=2)); sz=ndi.sum(m,l,range(1,n+1)); return a,m&np.isin(l,1+np.where(sz>sz.max()*.02)[0])
+def cell2(a,m,FW,FH,colors=96):                           # 縮到跟走路小人同一個比例，站在格子底部中間
+    ys,xs=np.where(m); K=456/437/6; x0,x1,y0,y1=xs.min(),xs.max()+1,ys.min(),ys.max()+1; w,h=round((x1-x0)*K),round((y1-y0)*K); rs=lambda q:np.asarray(Image.fromarray(q.astype('float32')).crop((x0,y0,x1,y1)).resize((w,h),Image.BOX)); from scipy import ndimage as ndi
+    A=rs(m*1.); C=np.stack([rs(a[...,i]*m)/np.maximum(A,1e-3) for i in range(3)],2); lo=np.stack([ndi.uniform_filter(C[...,i]*A,3)/np.maximum(ndi.uniform_filter(A,3),.1) for i in range(3)],2); C=np.clip(C+(C-lo)*.35,0,255).astype('uint8'); q=np.asarray(Image.fromarray(C).quantize(colors,dither=0).convert('RGB')); s=Image.fromarray(np.dstack([q,((A>.5)*255).astype('uint8')])); out=Image.new('RGBA',(FW,FH)); out.paste(s,(round((FW-w)/2),FH-8-h),s); return out
+def build():                                              # folk.png：一排放兩個人，每人 6 格
+    FW,FH=96,152; N=list(SPEC); o=Image.new('RGBA',(FW*12,FH*-(-len(N)//2)))
+    for i,n in enumerate(N):
+        f=[q for q in sorted(os.listdir(D)) if q.startswith(n+'_') and q.endswith('.png')]
+        if not f: print('缺',n); continue
+        a,fg=matte(Image.open(D+f[0])); col=np.convolve(fg[60:690].sum(0),np.ones(5),'same'); cut=[0]+[int(q0+np.argmin(col[q0:q1])) for q0,q1 in ((320,500),(720,900))]+[1216]
+        for v in range(3):
+            x0,x1=cut[v],cut[v+1]; c=cell2(a[:,x0:x1],fg[:,x0:x1],FW,FH)
+            if v==1 and n in FLIP: c=c.transpose(Image.FLIP_LEFT_RIGHT)
+            X,Y=(i%2*6+v*2)*FW,i//2*FH; o.paste(c,(X,Y)); o.paste(c,(X+FW,Y)); top=c.crop((0,0,FW,96)); o.paste((0,0,0,0),(X+FW,Y,X+FW*2,Y+97)); o.paste(top,(X+FW,Y+1))      # 第二格：胸口以上低一個像素＝呼吸
+    a=np.asarray(o).copy(); a[a[...,3]==0]=0; Image.fromarray(a).save('game/assets/folk.png',optimize=True); print(o.size,os.path.getsize('game/assets/folk.png'))
+if __name__=='__main__':
+    if sys.argv[1:2]==['vary']: vary(); sys.exit()
+    if sys.argv[1:2]==['rough']: rough()
+    elif sys.argv[1:2]==['draw']: draw(sys.argv[2:])
+    else: build()

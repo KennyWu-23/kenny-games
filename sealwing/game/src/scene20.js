@@ -1,0 +1,16 @@
+// 第一章第十一段：首都的晚上。情節照原作（docs/story.md 第 31、32 段，影片 4 的結尾）：進了首都，天一下子就黑了；在旅館過夜，派蒂亞吵著想出去；同一個晚上，阿路思一個人走進空蕩蕩的廣場，發現守衛全都不見了
+import { say, wait, walk, turn, look, fade, close } from './director.js';
+import { playMusic, sfx } from './audio.js';
+const D = '多倫', P = '派蒂亞', L = '阿路思';
+
+export async function scene20(g) {
+  const { du, pa, al } = g, all = (...a) => Promise.all(a), dS = (t, face) => say(du, D, t, { face }), pS = (t, face) => say(pa, P, t, { face });
+  const set = (a, x, z, d) => { a.x = x; a.z = z; a.moving = false; a.show(true); turn(a, d); }; g.mode = 'cut'; g.tremor = 0; g.wash(0); g.focus(3.2); close(1); g.allOff(); g.wakeAll(); await fade(1, 0); await g.need('city', 'tavern', 'suite', 'inner'); const { city, suite, inner } = g; du.plain = pa.plain = false;
+  // ── 天黑了
+  g.enter(city); g.fill('city'); playMusic('yelin', 1.6, true); set(du, -21.4, 3.4, 'right'); set(pa, -22.6, 3.9, 'right'); look(-17.4, 2.4); g.snap(); fade(0, 1.8); g.title('首都耶林'); await all(walk(du, [-16.8, 3.4], 1.8), walk(pa, [-18.0, 3.9], 1.8)); await wait(.5); await pS('哇……\n好大的房子喔……', 'shock'); await wait(.3); turn(pa, 'up'); await pS('……咦？', 'calm'); turn(du, 'left'); await dS('……怎麼了？', 'calm'); await pS('天這麼快就黑了。\n剛才明明\n還很亮的啊……', 'worry'); await wait(.4); turn(pa, 'right'); await pS('快點找個旅館吧！', 'smile');
+  let at = 'city'; const guard = { tavern: { suite: async () => { if (g.done.room) return true; await pS('要先跟老闆說一聲啦！', 'smile'); }, city: async () => { if (!g.done.room) return true; await pS('這麼晚了……\n你要去哪裡？\n快點睡覺吧！', 'worry'); } } }; const q = await g.roamer({ hero: du, mate: pa, at, guard, tip: '找個旅館過夜　　往東走，亮著燈的那一間', stop: (h, m) => m === 'suite' }); at = q.at;
+  // ── 房間
+  g.leave = null; await fade(1, .7); g.allOff(); suite.night(1); g.enter(suite); const bed = g.sleep(suite, -2.8, -2.0, 'doulun', 'blue'), voice = { x: -2.8, z: -2.4, mesh: { position: { y: 0 }, visible: true }, tall: 1.2 }, zS = (t, f = 'calm') => say(voice, D, t, { face: f }); set(pa, .6, -2.6, 'up'); look(-.9, -2.2); close(1.1); g.snap(); await fade(0, 1.2); await wait(.7); await pS('多倫！\n你看看外面！\n有好多人耶！', 'grin'); await pS('哇，你看那邊！', 'grin'); await zS('…………'); turn(pa, 'left'); await pS('多倫？\n這麼快就睡著啦？', 'calm'); await walk(pa, [-1.4, -1.2], 2.2); turn(pa, 'left'); await pS('多倫～\n我好無聊喔。', 'worry'); await pS('欸，我們出去\n走走好不好？', 'smile'); await zS('…………'); await pS('多——倫——', 'shout'); await zS('……不要吵我。', 'annoyed'); await wait(.7); await pS('…………', 'calm'); await zS('…………'); await wait(.4); turn(pa, 'down'); await pS('啊——……\n好無聊喔……', 'worry'); await wait(.8); await fade(1, 1.4); bed.removeFromParent(); g.allOff(); close(1);
+  // ── 城內的廣場
+  await wait(.6); g.enter(inner); playMusic('night', 1.6); set(al, 0, 8.4, 'up'); look(0, 3.0); g.snap(); fade(0, 1.8); await walk(al, [0, 3.4], 1.4); await wait(.9); const lS = (t, f = 'calm') => say(al, L, t, { face: f }); await lS('…………\n怎麼這麼安靜……？', 'calm'); await wait(.5); turn(al, 'left'); look(-1.6, 2.4); await wait(1.2); turn(al, 'right'); look(1.6, 2.4); await wait(1.2); turn(al, 'up'); look(0, 1.4); await wait(.5); await lS('……奇怪。', 'tense'); await lS('守衛的士兵，\n都到哪裡去了……？', 'tense'); close(.86, 4); await wait(1.4); sfx('gust'); await wait(2.4); playMusic(null, 2); await fade(1, 2.4); close(1); g.allOff(); await wait(.6);
+}

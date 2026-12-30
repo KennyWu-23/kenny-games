@@ -48,7 +48,7 @@ function cliff(tx) {
 }
 // 一叢叢會隨風擺的草：畫三種葉片，種下去的時候照地面的顏色染色
 const BLADES = [['....x.....x.....', '....x....xx..x..', '.x..xx...x...x..', '.xx..x..xx..xx..', '..x..xx.x...x...', '..xx.xx.x..xx.x.', 'x..x..xxx..x..x.', 'xx.xx.xx..xx.xx.', '.x..x.xx.xx..x..', '.xx.xxxx.x..xx..', '..xxxxxxxxxxx...']];
-function tufts(S, wind, list, w, h, tall, on = height) {
+export function tufts(S, wind, list, w, h, tall, on = height) {
   const [c, g] = canvas(16, 11); BLADES[0].forEach((r, y) => [...r].forEach((k, x) => { if (k === 'x') { const v = 150 + (10 - y) * 10 + (x * 7 % 3) * 9; g.fillStyle = `rgb(${v},${v},${v * .9 | 0})`; g.fillRect(x, y, 1, 1); } }));
   const geo = new THREE.PlaneGeometry(w, h, 1, 2); geo.translate(0, h / 2, 0); const N = geo.attributes.normal; for (let i = 0; i < N.count; i++) N.setXYZ(i, 0, .95, .3);
   const m = new THREE.MeshStandardMaterial({ map: pixTex(c), alphaTest: .5, roughness: 1, side: THREE.DoubleSide }); m.onBeforeCompile = s => { s.uniforms.wind = wind; s.vertexShader = 'uniform float wind;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>

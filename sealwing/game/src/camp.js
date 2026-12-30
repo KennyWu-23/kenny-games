@@ -1,0 +1,40 @@
+// 市民團的據點外圍：森林裡一塊空地，北邊是懸崖，底下全是霧裡的樹；一棟石頭牆基的木屋、一口池塘，牆邊堆著木桶和木箱。沒有怪物。
+import * as THREE from 'three';
+import { rng, lerp, clamp, smooth, fbm, noise, polyDist, lineDist, pixTex } from './util.js';
+import { shaftBeams, mistSheets, motes } from './cave.js';
+import { tufts } from './meadow.js';
+import { edge, paint, field, rockMat, water, stand, followSun } from './land.js';
+import { house, slab, join, std } from './house.js';
+import { view } from './director.js';
+
+const BOX = [-22, 22, -9, 12], RIM = [[-22, -6.6], [-14, -7.2], [-8, -6.4], [-2, -7.0], [4, -6.2], [9, -6.8], [15, -6.0], [22, -6.6]], rim = edge(RIM);
+export const DOOR = [-3.4, -.55], GATE = [13.6, 1.6], POND = [6.0, -2.7, 2.5, 1.5];
+const HOUSE = { x: -4.4, z: -1.1, w: 8.4, d: 3.6 }, TREES = [['treea', 5.2, 9.8, -4.4], ['fir', 5.6, 1.9, -4.6], ['treeb', 5.2, -11.6, -3.6], ['fir', 5.8, -13.6, .6], ['bare', 5.2, 12.6, -2.8]];
+const STUFF = [['barrels', 1.5, .9, -.7], ['barrel', .85, 1.9, -.2], ['crates', 1.15, -9.4, -.5], ['crate', 1.1, -10.2, .3], ['barrel', .85, -8.7, .2], ['logs', 1.6, -11.2, 3.0], ['rack', 1.5, -6.6, .2 - .7], ['stump', .95, 3.6, 2.8]], SOLID = [...TREES.map(([, , x, z]) => [x, z, .5]), ...STUFF.map(([, w, x, z]) => [x, z, w * .46])];
+export const height = (x, z) => (fbm(x * .3 + 40, z * .3 + 70) - .5) * .22 * smooth(.2, 1.6, Math.abs(z + 1) + Math.max(0, Math.abs(x + 4.4) - 4.6)) - smooth(1.25, .8, Math.hypot((x - POND[0]) / POND[2], (z - POND[1]) / POND[3])) * .5 - smooth(.0, -1.2, z - rim(x)) * 7;
+const pool = (x, z) => Math.hypot((x - POND[0]) / (POND[2] + .75), (z - POND[1]) / (POND[3] + .7));
+export const walkable = (x, z) => x > -13 && x < 15.4 && z < 5.8 && z > rim(x) + .7 && !(x > HOUSE.x - HOUSE.w / 2 - .4 && x < HOUSE.x + HOUSE.w / 2 + .4 && z < HOUSE.z + .42) && pool(x, z) > 1 && !SOLID.some(([a, b, r]) => Math.hypot(x - a, (z - b) * 1.25) < r) && !(x > 9.4 && (z > 4.2 || z < -1.6));
+const WAY = [[[22, 1.8], [13, 1.6], [7, 1.2], [1, 1.4], [-3.4, .9], [-3.4, -1]], [[-3.4, .9], [-8, 1.6], [-13, 1.4]]], way = (x, z) => Math.min(...WAY.map(l => lineDist(l, x, z)));
+export function buildCamp(tx) {
+  const S = new THREE.Scene(), air = new THREE.Scene(), wind = { value: 0 }, R = rng(1212), P = tx.props; S.fog = new THREE.FogExp2(0xa8b094, .010); S.background = new THREE.Color(0x9cc4b8);
+  const mat = paint(BOX, { grass: tx.out.grass, dirt: tx.out.dirt }, (x, z) => [clamp(fbm(x * .23 + 34, z * .23 + 6) * 1.5 - .3, 0, 1), Math.min(way(x, z) * .85, Math.max(0, pool(x, z) - 1) * 3 + .4, z > -1.4 && z < .6 && Math.abs(x + 4.4) < 5 ? .5 : 9), .84], { dry: [1.18, 1.02, .58], lush: [.76, .88, .58], shade: (x, z) => lerp(.82, 1.1, smooth(.36, .60, noise(x * .55 + 3, z * .75 + 9))) });
+  S.add(field(BOX, mat, x => rim(x) - .5, () => BOX[3], height, (x, z) => lerp(.55, 1, smooth(-.4, .8, z - rim(x))) * (z < HOUSE.z + .6 && z > HOUSE.z - .3 && Math.abs(x - HOUSE.x) < HOUSE.w / 2 + .2 ? .62 : 1)));
+  // 懸崖外面：一整片霧裡的樹海
+  { const t = pixTex(tx.canopy); t.wrapS = THREE.MirroredRepeatWrapping; t.repeat.set(4, 1); const m = new THREE.Mesh(new THREE.PlaneGeometry(96, 14), new THREE.MeshBasicMaterial({ map: t, fog: false, color: 0xa8b0a0 })); m.position.set(0, -9.6, -26); m.rotation.x = -.30; S.add(m); }
+  const lip = [], rock = rockMat(tx.out.cliff); for (let x = -21; x < 21; x += .62 + R() * .3) lip.push(slab(.7 + R() * .3, .5 + R() * .25, .5 + R() * .2, x, -.34 + R() * .08, rim(x) - .15 + (R() - .5) * .2, { s: 5, u0: R(), v0: R(), ry: (R() - .5) * .5, tint: [.92, .9, .86] })); S.add(join(lip, rock));
+  // 池塘：石頭圍一圈
+  { const stone = std(pixTex(tx.block, { repeat: true }), { bumpMap: pixTex(tx.block, { repeat: true }), bumpScale: 1.4 }), list = [], N = 30; for (let i = 0; i < N; i++) { const a = i / N * Math.PI * 2, x = POND[0] + Math.cos(a) * (POND[2] + .18), z = POND[1] + Math.sin(a) * (POND[3] + .16); list.push(slab(.50, .42 + R() * .1, .36, x, -.12, z, { s: 4, u0: R(), v0: R(), ry: -Math.atan2(Math.cos(a) * (POND[3] + .16), -Math.sin(a) * (POND[2] + .18)), tint: [.94, 1.0, .86] })); } S.add(join(list, stone)); }
+  const g = new THREE.CircleGeometry(1, 40).rotateX(-Math.PI / 2), U = g.attributes.uv, Q = g.attributes.position; for (let i = 0; i < U.count; i++) U.setXY(i, .5 * (1 - Math.hypot(Q.getX(i), Q.getZ(i))), 0); g.scale(POND[2] + .1, 1, POND[3] + .1); g.translate(POND[0], .04, POND[1]); const wet = water(g, { deep: 0x1e4240, light: 0x46706a, glint: 0xb8ccc0, dark: .85, flow: [.05, .06] }); S.add(wet);
+
+  const home = house(S, tx, { ...HOUSE, base: 1.45, wall: 1.35, rise: 1.7, roof: 'wood', doors: [[1.0, 1.15]], windows: [[-2.9, 2.12], [-1.2, 2.12], [2.9, 2.12], [-2.4, .92, .6], [2.9, .92, .6]], chimney: 1, ground: .02 });
+  const sun = followSun(S, 0xffe0a4, 4.3, [-13, 18, 9], { view, w: 19 }); S.add(new THREE.HemisphereLight(0xb0c8e0, 0x625e36, 1.5));
+  const T = { treea: [], treeb: [], fir: [], bare: [] }, spots = [], plant = (n, h, x, z) => { spots.push([x, z]); T[n].push([x, z, h, R() > .5, [0xd2ceb2, 0xc4c6a8, 0xdccfa6][R() * 3 | 0]]); }; TREES.forEach(([n, h, x, z]) => plant(n, h, x, z));
+  for (let i = 0; i < 2600; i++) { const x = -21.5 + R() * 43, z = rim(x) + .6 + R() * 17, k = R(); if (way(x, z) < 1.5 || z > 3 && [1.2, 2.2, 3.2, 4.2, 5.2, 6.2].some(d => way(x, z - d) < 1.2) || z > 11.4 || walkable(x, z) || walkable(x + .8, z) || walkable(x - .8, z) || walkable(x, z + .8) || walkable(x, z - .8) || home.hit(x, z, 1.2) || pool(x, z) < 1.3 || spots.some(([a, b]) => Math.hypot(a - x, b - z) < 2)) continue; plant(k < .4 ? 'treea' : k < .7 ? 'treeb' : k < .93 ? 'fir' : 'bare', 4.7 + R() * 1.4, x, z); }
+  const G = { wind, ground: height }; for (const n in T) stand(S, P[n], T[n], { ...G, sway: n === 'bare' ? .004 : .012 });
+  const small = (n, w, list, o = {}) => stand(S, P[n], list.map(([x, z, s = 1, f = R() > .5]) => [x, z, w * s * P[n].h / P[n].w, f]), { ...G, ...o }), any = (n, on) => { const q = []; for (let i = 0; i < 3000 && q.length < n; i++) { const x = -20 + R() * 40, z = -6 + R() * 16; if (on(x, z) && !SOLID.some(([a, b, r]) => Math.hypot(a - x, b - z) < r + .2)) q.push([x, z, .8 + R() * .4]); } return q; }, side = (x, z) => walkable(x, z) && way(x, z) > 1.3;
+  for (const [n, w, x, z] of STUFF) small(n, w, [[x, z, 1, false]], { see: false }); small('bush', 1.6, [[-9.2, 5.2], [-4.2, 6.4], [1.0, 6.6], [6.4, 6.2], [9.6, -1.2], [8.8, 5.0], [-13.2, 3.8]], { tint: 0x98a47c, sway: .02 }); small('posy', .95, [[2.7, -1.0], [8.9, -1.4], [-9.8, 2.8], ...any(7, side)], { sway: .03, tint: 0xd8d4d8 }); small('blade', .85, [[3.2, -3.4], [8.7, -3.3], ...any(16, side)], { sway: .06, tint: 0xc8c890, see: false }); small('berry', .7, any(6, side), { sway: .03 }); small('weed', .65, any(14, side), { sway: .04, see: false }); small('toad', .5, [[-13.0, -2.2], [10.6, -3.0]], { shadow: false, see: false });
+  const blade = []; for (let i = 0; i < 12000; i++) { const x = -21 + R() * 42, z = -7 + R() * 18, n = noise(x * 1.1, z * 1.1); if (z < rim(x) - .1 || way(x, z) < 1.1 || n < .34 || pool(x, z) < 1.02 || home.hit(x, z, .3) || Math.abs(x + 4.4) < 5 && z < .6 && z > -1.2) continue; const l = fbm(x * .23 + 34, z * .23 + 6) * 1.5 - .3 > .5; blade.push([x, z, .7 + R() * .6, l ? .20 + R() * .06 : .145 + R() * .045, .40, (l ? .11 : .16) + R() * .05, R() > .5]); } tufts(S, wind, blade, .46, .30, .5, height);
+  const beams = [...shaftBeams(S, [2, 10, -4], [8.4, 0, 1.4], { w: 4.6, k: .045, dk: .015, color: 0xffe2a0 }), ...shaftBeams(S, [-14, 10, -3], [-8, 0, 2], { w: 4, k: .045, dk: .015, color: 0xffe2a0 })], mists = mistSheets(S, [[0, -3.0, -10, 46, 5, .30, 0xc8dcd0], [0, -5.6, -16, 60, 7, .34, 0xb8d8d0], [4, .4, -5.6, 26, 2.4, .08, 0xd8e4d0]]), dust = motes(air, { n: 420, near: 90, seed: 61, from: [7, 0], lit: [8.4, 1.4], lean: [-6.4, -5.4], area: [-14, 30, -6, 12], color: [1.4, 1.35, .9] });
+  return { scene: S, air, height, walkable, day: true, arena: 'grove', music: 'camp', view: { x: [-7.6, 9.4], z: [-3.0, 2.2] }, home,
+    update(t, dt, px) { wind.value = t; for (const m of [wet, ...beams, ...mists, dust]) m.material.uniforms.time.value = t; dust.material.uniforms.px.value = px; sun.tick(0); } };
+}

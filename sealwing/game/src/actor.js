@@ -30,7 +30,7 @@ if (gone > 0.) { vec2 c = floor(vMapUv * vec2(textureSize(map, 0)) / 2.); float 
     this.mesh.castShadow = true; this.shadow = blob(sw); scene.add(this.mesh, this.shadow); this.scene = scene; this.x = x; this.z = z; this.hop = 0;
   }
   cell(c, r) { this.tex.offset.set(c / this.cols, 1 - (r + 1) / this.rows); }
-  place() { const y = this.ground(this.x, this.z), k = 1 / (1 + this.hop * .5); this.mesh.position.set(this.x, y - .03 + this.hop, this.z + this.fwd); this.shadow.position.set(this.x, y + .035, this.z + .02); this.shadow.scale.setScalar(k); }
+  place() { const y = this.ground(this.x, this.z), k = 1 / (1 + this.hop * .5); this.mesh.position.set(this.x, y - .03 + this.hop - (this.sink || 0), this.z + this.fwd); this.shadow.position.set(this.x, y + .035, this.z + .02); this.shadow.scale.setScalar(k); }
   enter(map) { map.scene.add(this.mesh, this.shadow); this.ground = map.height; }                 // 換到另一張地圖
   melt(k) { this.gone.value = k; }                                                                 // 0＝完整、1＝全部不見
   show(on) { this.mesh.visible = this.shadow.visible = on; }
@@ -38,6 +38,7 @@ if (gone > 0.) { vec2 c = floor(vMapUv * vec2(textureSize(map, 0)) / 2.); float 
 export class Actor extends Sprite {
   constructor(scene, img, x, z, pitch) { super(scene, img, FW, FH, x, z, pitch, .95); this.tall = 1.78; this.fwd = FOOT / APX / Math.sin(pitch); this.gait = GAIT.run; this.dir = 'down'; this.phase = 0; this.moving = this.posing = false; this.breath = Math.random() * 2.6; this.rest = this.cols > REST ? REST : this.cols - 1; this.sync(0); }      // rest：吸氣那一格；白髮女子只會走，圖集沒有跑的那幾欄
   face(dx, dz) { if (Math.abs(dx) > Math.abs(dz) * 1.05) this.dir = dx > 0 ? 'right' : 'left'; else if (dz) this.dir = dz > 0 ? 'down' : 'up'; }
+  kneel(on) { this.sink = on ? .40 : 0; this.sync(0); }              // 被打倒、撐不住跪下來：身體沉下去一截
   strike(on) { this.posing = on; if (on) this.cell(4, ROW[this.dir]); else this.sync(0); this.mesh.rotation.z = on ? (this.dir === 'left' ? .2 : this.dir === 'right' ? -.2 : 0) : 0; }   // 出手：跨一步、身體往前傾
   idle() { if (!this.frozen && !this.moving && !this.posing) this.cell(this.plain ? PLAIN : (performance.now() / 1000 + this.breath) % 2.6 > 1.5 ? this.rest : 0, ROW[this.dir]); }      // 站著：輕輕呼吸。plain：不擺招牌站姿、兩手放下（多倫在緊張或難過的場面不會抱胸）
   sync(dist) {
@@ -50,8 +51,8 @@ export class Still extends Sprite {
   constructor(scene, img, fw, c, x, z, pitch, { tall = 1, sw = 1.6, flip = false, ground } = {}) { super(scene, img, fw, img.height, x, z, pitch, sw, ground); this.tall = tall; this.fwd = FOOT / APX / Math.sin(pitch); this.mesh.scale.x = flip ? -1 : 1; this.cell(c, 0); this.place(); }
   at(x, z) { this.x = x; this.z = z; this.place(); return this; }
 }
-export class Beast extends Sprite {                         // 箱子裡的巴宜：第 0 格殼合著、第 1 格張開
-  constructor(scene, img, x, z, pitch, { size = 1, tint = 0xffffff, ground = height } = {}) { super(scene, img, img.width / 2, img.height, x, z, pitch, 1.5 * size, ground); this.size = size; this.tall = size; this.squash = 0; this.mesh.material.color.set(tint); this.flip = false; this.pose(0); this.sync(); }
+export class Beast extends Sprite {                         // 怪物：圖都面向右邊。巴宜兩格（殼合著、張開），森林的怪物三格（站、蹲、撲）；cols：幾格、wide：身體多寬（戰鬥時站多近）
+  constructor(scene, img, x, z, pitch, { size = 1, tint = 0xffffff, ground = height, cols = 2, tall = size, wide = size } = {}) { super(scene, img, img.width / cols, img.height, x, z, pitch, 1.5 * wide, ground); this.size = size; this.tall = tall; this.wide = wide; this.squash = 0; this.mesh.material.color.set(tint); this.flip = false; this.pose(0); this.sync(); }
   pose(c) { this.cell(c, 0); }
   sync() { this.place(); this.mesh.scale.set((1 + this.squash * .3) * this.size * (this.flip ? -1 : 1), (1 - this.squash * .35) * this.size, 1); }
   dispose() { this.mesh.removeFromParent(); this.shadow.removeFromParent(); this.mesh.geometry.dispose(); this.mesh.material.dispose(); this.tex.dispose(); }
