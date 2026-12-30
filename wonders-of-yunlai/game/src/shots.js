@@ -98,10 +98,4 @@
     spans(g, 19, 22, y => [3 + (22 - y) * 0.3, 28 - (22 - y) * 0.3], '^'); tone(g, '^', M.brass, 3);
   });
 
-  // 沙堆 48x44：風吹出一道道沙紋的小沙丘，用芭蕉扇吹得開
-  S.sandpile = sprite(48, 44, { sand: ['#d8b070', 5, 0.34] }, (g, M) => {
-    for (let x = 1; x < 47; x++) { const u = (x + 0.5 - 24) / 23, top = 42 - 29 * Math.max(0, 1 - u * u) - Math.sin(x * 0.35) * 2; spans(g, top, 42, () => [x, x], '@'); }
-    tone(g, '@', M.sand, 3, { strand: (x, y) => (y + Math.round(Math.sin(x * 0.3) * 2 + x * 0.12)) % 6 === 0 && x > 6 && x < 42, shine: (x, y) => x < 20 && (y + Math.round(Math.sin(x * 0.3) * 2 + x * 0.12)) % 6 === 1 });
-    for (const [x, y] of [[12, 34], [30, 30], [36, 37], [22, 39]]) { set(g, x, y, M.sand[0]); set(g, x + 1, y, M.sand[1]); }  // 小石子
-  });
 })();

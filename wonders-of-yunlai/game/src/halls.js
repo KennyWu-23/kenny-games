@@ -118,7 +118,7 @@
     ruin: {
       tex: ['grit'], pal: { stone: SANDS.slice(1, 6), bank: SANDS.slice(1, 6), sand: DRIFT }, cope: SANDS, rock: SANDS,
       begin(S) { this.a = S.sm(S.w, S.h, 2, 30, 245); this.h = S.sm(S.w, S.h, 4, 46, 246); },
-      drift(X, Y, n2, r) { const w = this.a(X, Y), h = this.h(X, Y); this.R = DRIFT; return 0.5 + (h - 0.5) * 0.5 + Math.sin((Y * 0.9 + X * 0.22 + w * 22 + h * 30) * 0.95) * 0.06 + (n2 - 0.5) * 0.14 + (r - 0.5) * 0.06; },
+      drift(X, Y, n2, r) { const w = this.a(X, Y), h = this.h(X, Y); this.R = DRIFT; return 0.56 + (h - 0.5) * 0.22 + Math.sin((Y * 0.9 + X * 0.22 + w * 22 + h * 30) * 0.5) * 0.014 + (n2 - 0.5) * 0.1 + (r - 0.5) * 0.06; }, // 波紋很淡、平平的：不能看起來像流沙
       sand(sx, sy, X, Y, n1, n2, r) { return this.drift(X, Y, n2, r); },
       floor(sx, sy, X, Y, n1, n2, r) { const s = this.a(X, Y) + (n2 - 0.5) * 0.2; if (s > 0.6 + (r - 0.5) * 0.06) return this.drift(X, Y, n2, r) - (s < 0.64 ? 0.1 : 0); const v = brick(sx, sy, T, T, 24, 247); this.R = SANDS; return v < 0 ? 0.18 : v * 0.6 + 0.16 + (n1 - 0.5) * 0.22 + (n2 - 0.5) * 0.12 + (r - 0.5) * 0.08; },
       deep(sx, sy, r) { const v = brick(sx, sy, 64, 32, 32, 248); this.R = SANDS; return v < 0 ? 0.08 : 0.1 + v * 0.14 + (r - 0.5) * 0.03; },
