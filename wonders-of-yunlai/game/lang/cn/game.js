@@ -931,7 +931,7 @@
       };
       let cnt = 0, val = 0; for (const k in p.basket) { cnt += p.basket[k]; val += p.basket[k] * G.fish[k].val; }
       if (!cnt) return after();
-      ask([`鱼篓里有 ${cnt} 条鱼，老夫出 ${val} 两收购，卖不卖？`], c => {
+      ask([`鱼篓里这 ${cnt} 样，老夫出 ${val} 两收购，卖不卖？`], c => {
         if (c) return after();
         p.money += val; p.basket = {}; snd('buy');
         say([`成交！这是 ${val} 两。`], after);
@@ -941,7 +941,7 @@
 
     soupaunt() {
       const p = st.p, f = st.flags, first = !f.metSoup, free = f.s_ginger === 2; f.metSoup = true;
-      const k = Object.keys(p.basket).filter(q => p.basket[q] > 0 && G.fish[q].val > 0).sort((a, b) => G.fish[a].val - G.fish[b].val)[0], pick = [free ? '喝一碗（不收钱）' : '喝一碗（5 两）'].concat(k && !free ? `拿一尾${G.fish[k].name}抵汤钱` : [], '不用了');
+      const k = Object.keys(p.basket).filter(q => p.basket[q] > 0 && q !== 'sandal' && q !== 'camelbell').sort((a, b) => G.fish[a].val - G.fish[b].val)[0], pick = [free ? '喝一碗（不收钱）' : '喝一碗（5 两）'].concat(k && !free ? `拿一尾${G.fish[k].name}抵汤钱` : [], '不用了');
       const serve = s => { p.hp = p.maxHp; snd('heal'); fx_(p.x, p.y - 14, 'spark'); say(['（咕噜咕噜……热腾腾的鱼汤，从喉咙一路暖到肚子里。）', '体力全部回复了！', s]); };
       ask(free ? ['来啦！今天的汤，姜放得足足的。', '说好了不收你的钱，要不要来一碗？'] : [first ? '哎哟，生面孔！走远路来的吧？我这锅鱼汤从天没亮就熬着，喝一碗，多累都补得回来。' : f.boss_palace ? '鲇鱼大王一倒，河水清了，鱼也鲜了，今天这锅汤可甜着呢！' : '又来啦？快坐快坐，汤正滚着。', '一碗 5 两，体力全满。身上有鱼的话，拿一尾来抵也行！'], c => {
         if (c === pick.length - 1) return say(['那改天饿了再来啊！']);
@@ -4864,7 +4864,7 @@
       box(56, 130, 208, 62);
       fishIcon(f.fish, 64, 137, 46);
       text(`钓到了“${F.name}”！`, 118, 137, { size: 11, color: '#ffe066' });
-      text(`长 ${G.cun(f.size)} 寸　` + (F.val ? `可卖 ${F.val} 两` : '卖不了钱……'), 118, 153, { size: 9 });
+      text(`长 ${G.cun(f.size)} 寸　` + `可卖 ${F.val} 两`, 118, 153, { size: 9 });
       if (f.first || f.newRec) text(f.first ? '★ 新种类！已记入图鉴' : '★ 刷新最大纪录！', 118, 167, { size: 9, color: '#8dff9a' });
       if (f.t > 0.4) text('{act} 继续', 254, 179, { size: 8, align: 'right', color: '#c9c9d8' });
     }

@@ -931,17 +931,17 @@
       };
       let cnt = 0, val = 0; for (const k in p.basket) { cnt += p.basket[k]; val += p.basket[k] * G.fish[k].val; }
       if (!cnt) return after();
-      ask([`魚簍裡有 ${cnt} 條魚，老夫出 ${val} 兩收購，賣不賣？`], c => {
+      ask([`魚簍裡這 ${cnt} 樣，老夫出 ${val} 兩收購，賣不賣？`], c => {
         if (c) return after();
         p.money += val; p.basket = {}; snd('buy');
         say([`成交！這是 ${val} 兩。`], after);
       }, [`賣掉（${val} 兩）`, '先不賣']);
     },
     // ── 蘆灣村 ──
-    // 灣嬸的魚湯：體力全滿（法力不補）；付 5 兩，或拿魚簍裡最便宜的一尾魚抵
+    // 灣嬸的魚湯：體力全滿（法力不補）；付 5 兩，或拿魚簍裡最便宜的一尾魚抵（草鞋、駝鈴不能下鍋）
     soupaunt() {
       const p = st.p, f = st.flags, first = !f.metSoup, free = f.s_ginger === 2; f.metSoup = true; // 替她要到老薑：以後喝湯不用錢
-      const k = Object.keys(p.basket).filter(q => p.basket[q] > 0 && G.fish[q].val > 0).sort((a, b) => G.fish[a].val - G.fish[b].val)[0], pick = [free ? '喝一碗（不收錢）' : '喝一碗（5 兩）'].concat(k && !free ? `拿一尾${G.fish[k].name}抵湯錢` : [], '不用了');
+      const k = Object.keys(p.basket).filter(q => p.basket[q] > 0 && q !== 'sandal' && q !== 'camelbell').sort((a, b) => G.fish[a].val - G.fish[b].val)[0], pick = [free ? '喝一碗（不收錢）' : '喝一碗（5 兩）'].concat(k && !free ? `拿一尾${G.fish[k].name}抵湯錢` : [], '不用了');
       const serve = s => { p.hp = p.maxHp; snd('heal'); fx_(p.x, p.y - 14, 'spark'); say(['（咕嚕咕嚕……熱騰騰的魚湯，從喉嚨一路暖到肚子裡。）', '體力全部回復了！', s]); };
       ask(free ? ['來啦！今天的湯，薑放得足足的。', '說好了不收你的錢，要不要來一碗？'] : [first ? '哎喲，生面孔！走遠路來的吧？我這鍋魚湯從天沒亮就熬著，喝一碗，多累都補得回來。' : f.boss_palace ? '鯰魚大王一倒，河水清了，魚也鮮了，今天這鍋湯可甜著呢！' : '又來啦？快坐快坐，湯正滾著。', '一碗 5 兩，體力全滿。身上有魚的話，拿一尾來抵也行！'], c => {
         if (c === pick.length - 1) return say(['那改天餓了再來啊！']);
@@ -4864,7 +4864,7 @@
       box(56, 130, 208, 62);
       fishIcon(f.fish, 64, 137, 46);
       text(`釣到了「${F.name}」！`, 118, 137, { size: 11, color: '#ffe066' });
-      text(`長 ${G.cun(f.size)} 寸　` + (F.val ? `可賣 ${F.val} 兩` : '賣不了錢……'), 118, 153, { size: 9 });
+      text(`長 ${G.cun(f.size)} 寸　` + `可賣 ${F.val} 兩`, 118, 153, { size: 9 });
       if (f.first || f.newRec) text(f.first ? '★ 新種類！已記入圖鑑' : '★ 刷新最大紀錄！', 118, 167, { size: 9, color: '#8dff9a' });
       if (f.t > 0.4) text('{act} 繼續', 254, 179, { size: 8, align: 'right', color: '#c9c9d8' });
     }

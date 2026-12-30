@@ -5,7 +5,7 @@
 (function () {
   const { Pen, R, lerp, clamp, dim, ik, spike, hero, airOf: air } = G.rig;
   const B0 = { hs: 1.1, tl: 14.6, tw: 5.7, sw: 7.2, lu: 10.6, ll: 10.6, up: 3, lr: 2.5, au: 6.8, al: 6.4, ar: 2.3, hr: 2.5, nk: 2.6 };
-  const WALK = Object.assign({}, B0, { lean: 0.05, fs: -0.6, st: 7.2, lift: 4.8, bob: 1, a0: -0.1, a1: 0.42, el: 0.62, hp: 0.3, mo: 0.45 }), DASH = Object.assign({}, B0, { lean: 0.17, fs: -3.8, st: 9.6, lift: 6.4, bob: 1.4, a0: -0.44, a1: 0.7, el: 1.25, hp: 1.1, mo: 0.62 });
+  const WALK = Object.assign({}, B0, { lean: 0.22, fl: 2.1, fs: -1.8, st: 7.2, lift: 4.8, bob: 1, a0: -0.1, a1: 0.42, el: 0.62, hp: 0.3, mo: 0.45 }), DASH = Object.assign({}, B0, { lean: 0.26, fl: 2.5, fs: -4.7, st: 9.6, lift: 6.4, bob: 1.4, a0: -0.44, a1: 0.7, el: 1.25, hp: 1.1, mo: 0.62 });
   const HAIR = R('#182058 #2a3f94 #4266c8 #6c9aec #b4dcff'), FAIR = R('#b8685c #e29c80 #f9ccaa #ffe2c6 #fff3e4'), WHITE = R('#7c86b0 #aeb8d6 #dde4f2 #f6f8fd #ffffff'), SKY = R('#1c3a88 #2f64c0 #4a98e8 #7ec4f8 #c4e8ff'), PINK = R('#8a2c5c #c8587f #f08aa8 #ffb8c8 #ffe4ec'), HORN = R('#7e5a48 #b89474 #e6cda4 #f8ecd2 #fffdf4'),
     SHOE = R('#1c2248 #2c3768 #46568a #6a7cb0 #98a8d0'), GOLD = R('#8a4a14 #c47e1e #f0b430 #ffdc62 #fff4b8'), WOOD = R('#5a3418 #8a5a2c #c08c44 #e0b866 #f8e0a0'), TAS = R('#6a1020 #9a1a2a #d0303c #ee6050 #ff9a80'), SHEATH = R('#141c48 #22346e #35529a #5a7ec8 #90b0e8');
   const NECK = R('#b06a60 #d08c74 #eab694 #f8d0b0 #ffe6d0'), CAP = R('#2a3f94 #3753b2 #4266c8 #6c9aec #b4dcff'), HEM = R('#1838a8 #2450cc');
@@ -101,7 +101,7 @@
   function draw(d, B, P, o) {
     const p = new Pen(), C = near, F = far, legH = B.lu + B.ll + 2.1, hy = -legH - P.up, w = P.wind, drawn = o.act === 'atk' || o.act === 'chg' || o.act === 'chgw'; o = Object.assign({ ph: 0, sway: 0, blink: false }, o);
     if (d === 2) {
-      B = Object.assign({}, B, { ar: B.ar * 0.86, lr: B.lr * 0.88 }); const calm = /^(idle|walk|dash|chg)/.test(o.act), hx = P.hip != null ? P.hip : B.hp * w / B.mo, le = P.lean * (calm ? 0.45 : 0.85), tx = hx + Math.sin(le) * B.tl, ty = hy - Math.cos(le) * B.tl, sy = ty + 3.4, sx = tx - 0.7, r = B.tw * 0.75, N = P.near[0], FX = P.far[0];
+      B = Object.assign({}, B, { ar: B.ar * 0.86, lr: B.lr * 0.88 }); const calm = /^(idle|walk|dash|chg)/.test(o.act), hx = P.hip != null ? P.hip : B.hp * w / B.mo, le = P.lean * (low.test(o.act) ? 1 : calm ? 0.45 : 0.85), tx = hx + Math.sin(le) * B.tl, ty = hy - Math.cos(le) * B.tl, sy = ty + 3.4, sx = tx - 0.7, r = B.tw * 0.75, N = P.near[0], FX = P.far[0];
       tails(p, hx - r, hy - 2, -1, P, o); if (!drawn) hilt(p, tx - 7.4, ty + 4.6, tx - 16, ty - 2.4, P, o);
       if (P.hF) { const A = armTo(p, F, B, sx + 1, sy, P.hF, -1, P.reach || 1); if (P.under) p.hand = A; } else armSide(p, F, B, sx + 1, sy, P.aF);
       legSide(p, F, B, hx + 0.6, hy, P.far); legSide(p, C, B, hx - 0.4, hy, P.near);
@@ -113,7 +113,7 @@
       head(p, 2, tx + (P.hdx || 0) - 0.9 + le * 7, (low.test(o.act) ? clamp(w / 0.4, 0, 1) : 0) + neck(ty - 1.1, 8.9, ty - 10 * B.hs - 0.4 + B.nk - B.up + le * 3 - (P.lag - P.up) * 0.7 + (P.hdy || 0)), P, o);
       if (P.hN) { const A = armTo(p, C, B, sx - 0.4, sy, P.hN, -1, P.reach || 1); if (!P.under) p.hand = A; } else armSide(p, C, B, sx - 0.4, sy, P.aN); return p;
     }
-    const back = d === 1, sgn = back ? -1 : 1, sway = P.turn * 1.1 * w, hx = sway * 0.7 + (P.tw || 0) * 0.45 * sgn, tx = sway * 1.3 + (P.tw || 0) * sgn, ty = hy - B.tl + 0.5, r = B.tw, tilt = P.turn * w * 0.9 + (P.ti || 0) * sgn, HD = back ? P.bk : P.fr;
+    const back = d === 1, sgn = back ? -1 : 1, sway = P.turn * 1.1 * w, hx = sway * 0.7 + (P.tw || 0) * 0.45 * sgn, tx = sway * 1.3 + (P.tw || 0) * sgn, ty = hy - B.tl + 0.5 + (P.fl || 0) * (back ? -0.45 : 1), r = B.tw, tilt = P.turn * w * 0.9 + (P.ti || 0) * sgn, HD = back ? P.bk : P.fr;
     let wide = 0; const leg = (q, ft) => {
       const fw = (ft[0] - (P.fs || 0)) / B.st, li = -ft[1], lx = q * (B.lr + 0.5 + (P.sp || 0)), fx = lx * (1.3 - 0.48 * w) + sway * 0.4, dep = back ? -fw : fw, fy = -3 + w * dep * 1.32 - li * (dep > 0 ? 0.62 : 0.78), behind = dep < 0, K = [hx + lx, lerp(hy, fy, 0.5)], D = behind && li > 3 ? F : C, r0 = B.lr; wide = Math.max(wide, Math.abs(fx));
       p.begin().cap(K[0], K[1], r0 * 0.92, fx, fy, r0 * 0.8).fill(D.skin, { r: r0 }); p.begin().ell(fx + q * 0.4, fy + 1.1 + (back ? -0.06 : 0.3) * (li > 2 ? 0.2 : 1), r0 * 1.15, 2.2 + (li > 2 && behind === back ? 0.6 : 0)).cap(fx, fy - 0.8, r0 * 0.9, fx, fy + 0.6, r0).fill(D.shoe, { r: 2.4, b: 0.04 });

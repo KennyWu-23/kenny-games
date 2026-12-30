@@ -931,7 +931,7 @@
       };
       let cnt = 0, val = 0; for (const k in p.basket) { cnt += p.basket[k]; val += p.basket[k] * G.fish[k].val; }
       if (!cnt) return after();
-      ask([`You have ${cnt} fish in your basket. I'll give you ${val} silver for the lot. Deal?`], c => {
+      ask([`That's ${cnt} in your basket. I'll give you ${val} silver for the lot. Deal?`], c => {
         if (c) return after();
         p.money += val; p.basket = {}; snd('buy');
         say([`Deal! Here's ${val} silver.`], after);
@@ -941,7 +941,7 @@
 
     soupaunt() {
       const p = st.p, f = st.flags, first = !f.metSoup, free = f.s_ginger === 2; f.metSoup = true;
-      const k = Object.keys(p.basket).filter(q => p.basket[q] > 0 && G.fish[q].val > 0).sort((a, b) => G.fish[a].val - G.fish[b].val)[0], pick = [free ? 'Have a bowl (free)' : 'Have a bowl (5 silver)'].concat(k && !free ? `Trade a ${G.fish[k].name}` : [], 'No thanks');
+      const k = Object.keys(p.basket).filter(q => p.basket[q] > 0 && q !== 'sandal' && q !== 'camelbell').sort((a, b) => G.fish[a].val - G.fish[b].val)[0], pick = [free ? 'Have a bowl (free)' : 'Have a bowl (5 silver)'].concat(k && !free ? `Trade a ${G.fish[k].name}` : [], 'No thanks');
       const serve = s => { p.hp = p.maxHp; snd('heal'); fx_(p.x, p.y - 14, 'spark'); say(['(Gulp, gulp... The hot fish soup warms you all the way down to your belly.)', 'Your health is fully restored!', s]); };
       ask(free ? ['There you are! Today\'s soup has plenty of ginger.', 'Your money\'s no good here, remember? Have a bowl?'] : [first ? 'Oh my, a new face! Come a long way? This fish soup\'s been simmering since before dawn. One bowl and you\'ll forget you were ever tired.' : f.boss_palace ? 'With the Catfish King gone, the water\'s clear, the fish are fresh, and today\'s soup is so sweet!' : 'Back again? Sit, sit! The soup\'s nice and hot.', '5 silver a bowl, and it restores all your health. Got a fish on you? I\'ll take that instead!'], c => {
         if (c === pick.length - 1) return say(['Come back when you\'re hungry, then!']);
@@ -4864,7 +4864,7 @@
       box(56, 130, 208, 62);
       fishIcon(f.fish, 64, 137, 46);
       text(`You caught: ${F.name}!`, 118, 137, { size: 11, color: '#ffe066' });
-      text(`Length: ${G.cun(f.size)} in.  ` + (F.val ? `Sells for ${F.val} silver` : 'Not worth a coin...'), 118, 153, { size: 9 });
+      text(`Length: ${G.cun(f.size)} in.  ` + `Sells for ${F.val} silver`, 118, 153, { size: 9 });
       if (f.first || f.newRec) text(f.first ? '★ New! Added to the Fish Log' : '★ New size record!', 118, 167, { size: 9, color: '#8dff9a' });
       if (f.t > 0.4) text('{act} Continue', 254, 179, { size: 8, align: 'right', color: '#c9c9d8' });
     }

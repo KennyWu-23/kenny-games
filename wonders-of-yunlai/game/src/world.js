@@ -1603,7 +1603,7 @@
       case 'o': case 'Q': { const D = MAPD, ring = (x, y) => { const q = at(x, y); return (q === 'o' || q === 'Q') && !G.heights.hidden(D, x, y, 'o'); }; // 圍成一圈的石頭：立石
         if (D.heights && (ring(tx - 1, ty) || ring(tx + 1, ty) || ring(tx, ty - 1) || ring(tx, ty + 1))) return [G.heights.menhir(hash2(tx, ty, 78) * 7 | 0, G.terra[D.theme], D.theme, !ring(tx, ty - 1) && [2, 3, 4, 5, 6].some(k => ring(tx, ty - k) || 'vaMm'.includes(at(tx, ty - k) || ' '))), 15 + (hash2(tx, ty, 79) - 0.5) * 5, 41 + hash2(tx, ty, 80) * 5, 11, 4]; }
         if (SNOWMAP) return [once('srock' + (v * 3 | 0), () => G.paint.rock(4 + (v * 3 | 0) * 5, null, SNOWC)), 14, 19, 11, 4]; // 'Q' 是小狸妖變的石頭，長得跟當地的石頭一模一樣，只多了一片葉子
-        { const tm = MAPD.theme, TH = G.terra[tm] || G.halls[tm]; if (TH && TH.rock) return [once('rock_' + tm + (v * 5 | 0), () => G.paint.rock(4 + (v * 5 | 0) * 5, TH.rock)), 14, 19, 11, 4]; }
+        { const tm = MAPD.theme, TH = G.terra[tm] || G.halls[tm]; if (TH && TH.rock) return [once('rock_' + tm + (v * 5 | 0), () => G.paint.rock(4 + (v * 5 | 0) * 5, TH.rock)), 14 + (at(tx + 1, ty) === 'S' ? 6 : at(tx - 1, ty) === 'S' ? -6 : at(tx + 1, ty - 1) === 'S' ? 3 : at(tx - 1, ty - 1) === 'S' ? -3 : 0), 19, 11, 4]; } // 石階旁邊的石頭往外挪，不要蓋住石階的邊框
         return [once('rock' + (v * 3 | 0), () => G.paint.rock(4 + (v * 3 | 0) * 5)), 14, 19, 11, 4];
       case 'E': { const TH = G.terra[MAPD.theme]; if (TH && TH.pine) return [once('pineN' + (v * 4 | 0), () => G.paint.pine(7 + (v * 4 | 0) * 5, TH.pine, TH.pal.grass)), 22, 64, 12, 4, 1]; }
         return [once('pine' + (v * 3 | 0), () => pine(7 + (v * 3 | 0) * 5)), 20, 62, 13, 4];
@@ -1858,7 +1858,7 @@
     // 2. 地面、浪花、貼地的東西（橋、樓梯、樹樁、地毯）
     ctx.drawImage(M.ground, -camX, -camY); drainFade(st, M, camX, camY, x0, y0, x1, y1, wf);
     if (M.foam) { const F = (i, a) => { if (a > 0.02) { ctx.globalAlpha = a; ctx.drawImage(M.foam.imgs[i], M.foam.x - camX, M.foam.y - camY); } }; F(0, 0.85); F(1, 0.8 * Math.max(0, Math.sin(st.t * 1.5))); F(2, 0.55 * Math.max(0, Math.sin(st.t * 1.5 - 1))); ctx.globalAlpha = 1; } // 岸邊：貼著岸的白線一直都在，外面兩圈一波波推出去
-    for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) { const f = flatAt(at(tx, ty), tx, ty, at); if (f) ctx.drawImage(f, tx * AT - camX + (f.ax !== undefined ? -f.ax : (AT - G.iw(f)) >> 1), ty * AT - camY + (f.ay !== undefined ? -f.ay : (AT - G.ih(f)) >> 1)); }
+    for (let ty = y0 - 1; ty <= y1 + 3; ty++) for (let tx = x0 - 2; tx <= x1 + 2; tx++) { const f = flatAt(at(tx, ty), tx, ty, at); if (f) ctx.drawImage(f, tx * AT - camX + (f.ax !== undefined ? -f.ax : (AT - G.iw(f)) >> 1), ty * AT - camY + (f.ay !== undefined ? -f.ay : (AT - G.ih(f)) >> 1)); }
     // 迷宮地上的洞（0）：黑漆漆的，上緣看得到洞壁（往下一層的落差），左右、下緣一圈石頭的邊
     for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) {
       if (at(tx, ty) !== '0') continue; const X = tx * AT - camX, Y = ty * AT - camY, o = (a, b) => at(a, b) === '0';

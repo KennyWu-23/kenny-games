@@ -69,26 +69,26 @@
   // cond：要符合條件才會出現（rain：下雨的時候；boss_palace：打倒鯰魚大王之後）；圖鑑一頁 8 種，照這裡的順序；前 8 種是第一頁（金魚鉤看這一頁）
   G.cun = v => Math.max(1, Math.round(v * 0.3)); // 公分換成寸（畫面上魚的長度）
   G.fish = {
-    crucian: { name: '小鯽魚', spot: 'pond', w: 50, val: 5, size: [8, 16], pow: 0.8, win: 0.8, col: ['#9aa3ad', '#dfe4ea'], fin: '#7d8792' },
-    goldfish: { name: '金魚', spot: 'pond', w: 25, val: 15, size: [6, 12], pow: 0.7, win: 0.6, col: ['#ff8a2a', '#ffd23a'], fin: '#ffb060' },
-    koi: { name: '錦鯉', spot: 'pond', w: 9, val: 55, size: [30, 60], pow: 1.35, win: 0.55, col: ['#f4f4f4', '#e23a2c'], fin: '#f4f4f4', rare: true },
-    sandal: { name: '破草鞋', spot: 'pond', w: 16, val: 0, size: [22, 26], pow: 0.3, win: 0.9, col: ['#c9a86a', '#8a6a3a'] },
-    grass: { name: '草魚', spot: 'river', w: 45, val: 9, size: [30, 60], pow: 1.0, win: 0.75, col: ['#8aa05a', '#e0e0b0'], fin: '#6a8040' },
-    catfish: { name: '大鯰魚', spot: 'river', w: 24, val: 27, size: [50, 110], pow: 1.55, win: 0.65, col: ['#5a5048', '#c8b8a0'], fin: '#463e38' },
-    redscale: { name: '赤鱗鯉', spot: 'river', w: 7, val: 90, size: [40, 85], pow: 1.9, win: 0.5, col: ['#e0402c', '#ffd23a'], fin: '#ffd23a', rare: true },
-    clam: { name: '河蚌', spot: 'river', w: 24, val: 18, size: [8, 15], pow: 0.4, win: 0.9, col: ['#6a7a9a', '#d8e0f0'] },
-    rainbow: { name: '虹紋魚', spot: 'pond', w: 10, val: 45, size: [20, 40], pow: 1.1, win: 0.6, col: ['#6a9ac8', '#eef4ff'], fin: '#a088c8', rare: true, cond: 'rain' },
-    goldcat: { name: '金鬚鯰', spot: 'river', w: 8, val: 120, size: [60, 120], pow: 1.8, win: 0.5, col: ['#c8a03a', '#f4e4b0'], fin: '#9a7424', rare: true, cond: 'boss_palace' },
-    icetrout: { name: '冰鱒', spot: 'frost', w: 45, val: 12, size: [20, 45], pow: 1.0, win: 0.75, col: ['#7aa4c0', '#eef6fa'], fin: '#6a90a8' },
-    icefish: { name: '冰魚', spot: 'frost', w: 35, val: 18, size: [8, 16], pow: 0.5, win: 0.85, col: ['#bcdce8', '#f4fbff'], fin: '#a8cadc' },
-    sturgeon: { name: '寒潭鱘', spot: 'frost', w: 8, val: 130, size: [80, 160], pow: 2.0, win: 0.45, col: ['#56687a', '#d0d8e0'], fin: '#465664', rare: true },
-    snakehead: { name: '鱧魚', spot: 'canal', w: 45, val: 14, size: [30, 70], pow: 1.2, win: 0.7, col: ['#56643e', '#d0cca0'], fin: '#465232' },
-    eel: { name: '黑鰻', spot: 'canal', w: 30, val: 24, size: [40, 90], pow: 1.3, win: 0.6, col: ['#3c3c4c', '#8a8a9c'], fin: '#2e2e3a' },
-    gearfish: { name: '銅機關魚', spot: 'canal', w: 8, val: 110, size: [20, 30], pow: 1.6, win: 0.5, col: ['#c49a40', '#ecdca4'], fin: '#9a7428', rare: true },
-    sandloach: { name: '沙鰍', spot: 'oasis', w: 45, val: 10, size: [10, 22], pow: 0.8, win: 0.75, col: ['#c49a5c', '#f6e8c8'], fin: '#a87c44' },
-    moonfish: { name: '月牙魚', spot: 'oasis', w: 28, val: 22, size: [15, 32], pow: 1.15, win: 0.65, col: ['#8c9cc0', '#f2f4fc'], fin: '#d8b860' },
-    liuli: { name: '琉璃鯉', spot: 'oasis', w: 8, val: 110, size: [35, 70], pow: 1.75, win: 0.5, col: ['#189c9c', '#b8f0dc'], fin: '#2c6cc0', rare: true },
-    camelbell: { name: '舊駝鈴', spot: 'oasis', w: 19, val: 0, size: [9, 14], pow: 0.35, win: 0.9, col: ['#b07c3c', '#58a088'] }
+    crucian: { name: '小鯽魚', spot: 'pond', w: 50, val: 3, size: [8, 16], pow: 0.8, win: 0.8, col: ['#9aa3ad', '#dfe4ea'], fin: '#7d8792' },
+    goldfish: { name: '金魚', spot: 'pond', w: 25, val: 6, size: [6, 12], pow: 0.7, win: 0.6, col: ['#ff8a2a', '#ffd23a'], fin: '#ffb060' },
+    koi: { name: '錦鯉', spot: 'pond', w: 9, val: 20, size: [30, 60], pow: 1.35, win: 0.55, col: ['#f4f4f4', '#e23a2c'], fin: '#f4f4f4', rare: true },
+    sandal: { name: '破草鞋', spot: 'pond', w: 16, val: 1, size: [22, 26], pow: 0.3, win: 0.9, col: ['#c9a86a', '#8a6a3a'] },
+    grass: { name: '草魚', spot: 'river', w: 45, val: 4, size: [30, 60], pow: 1.0, win: 0.75, col: ['#8aa05a', '#e0e0b0'], fin: '#6a8040' },
+    catfish: { name: '大鯰魚', spot: 'river', w: 24, val: 10, size: [50, 110], pow: 1.55, win: 0.65, col: ['#5a5048', '#c8b8a0'], fin: '#463e38' },
+    redscale: { name: '赤鱗鯉', spot: 'river', w: 7, val: 30, size: [40, 85], pow: 1.9, win: 0.5, col: ['#e0402c', '#ffd23a'], fin: '#ffd23a', rare: true },
+    clam: { name: '河蚌', spot: 'river', w: 24, val: 7, size: [8, 15], pow: 0.4, win: 0.9, col: ['#6a7a9a', '#d8e0f0'] },
+    rainbow: { name: '虹紋魚', spot: 'pond', w: 10, val: 18, size: [20, 40], pow: 1.1, win: 0.6, col: ['#6a9ac8', '#eef4ff'], fin: '#a088c8', rare: true, cond: 'rain' },
+    goldcat: { name: '金鬚鯰', spot: 'river', w: 8, val: 40, size: [60, 120], pow: 1.8, win: 0.5, col: ['#c8a03a', '#f4e4b0'], fin: '#9a7424', rare: true, cond: 'boss_palace' },
+    icetrout: { name: '冰鱒', spot: 'frost', w: 45, val: 5, size: [20, 45], pow: 1.0, win: 0.75, col: ['#7aa4c0', '#eef6fa'], fin: '#6a90a8' },
+    icefish: { name: '冰魚', spot: 'frost', w: 35, val: 6, size: [8, 16], pow: 0.5, win: 0.85, col: ['#bcdce8', '#f4fbff'], fin: '#a8cadc' },
+    sturgeon: { name: '寒潭鱘', spot: 'frost', w: 8, val: 45, size: [80, 160], pow: 2.0, win: 0.45, col: ['#56687a', '#d0d8e0'], fin: '#465664', rare: true },
+    snakehead: { name: '鱧魚', spot: 'canal', w: 45, val: 6, size: [30, 70], pow: 1.2, win: 0.7, col: ['#56643e', '#d0cca0'], fin: '#465232' },
+    eel: { name: '黑鰻', spot: 'canal', w: 30, val: 7, size: [40, 90], pow: 1.3, win: 0.6, col: ['#3c3c4c', '#8a8a9c'], fin: '#2e2e3a' },
+    gearfish: { name: '銅機關魚', spot: 'canal', w: 8, val: 38, size: [20, 30], pow: 1.6, win: 0.5, col: ['#c49a40', '#ecdca4'], fin: '#9a7428', rare: true },
+    sandloach: { name: '沙鰍', spot: 'oasis', w: 45, val: 4, size: [10, 22], pow: 0.8, win: 0.75, col: ['#c49a5c', '#f6e8c8'], fin: '#a87c44' },
+    moonfish: { name: '月牙魚', spot: 'oasis', w: 28, val: 7, size: [15, 32], pow: 1.15, win: 0.65, col: ['#8c9cc0', '#f2f4fc'], fin: '#d8b860' },
+    liuli: { name: '琉璃鯉', spot: 'oasis', w: 8, val: 32, size: [35, 70], pow: 1.75, win: 0.5, col: ['#189c9c', '#b8f0dc'], fin: '#2c6cc0', rare: true },
+    camelbell: { name: '舊駝鈴', spot: 'oasis', w: 19, val: 1, size: [9, 14], pow: 0.35, win: 0.9, col: ['#b07c3c', '#58a088'] }
   };
   G.fishSpots = { pond: '雲來鎮池塘', river: '赤沙河', frost: '寒霜嶺的寒潭', canal: '千機城的水道', oasis: '胡楊驛的月牙湖' };
 

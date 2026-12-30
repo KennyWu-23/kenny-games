@@ -74,20 +74,20 @@
 
   // ───── 身材和走法 ─────
   // hs＝頭的大小、tl＝身體長、tw＝身體半寬、sw＝肩膀半寬、lu/ll＝大腿小腿、lr＝腿粗、au/al/ar＝手臂、hr＝手掌、nk＝頭坐進肩膀幾點
-  // st＝步幅、lift＝抬腳、bob＝上下起伏、lean＝前傾、fs＝腳步整體往後幾點（後腳蹬直、前腳不超過臉）、a0/a1/el＝上臂往後拉的中心、擺幅、手肘彎度、hp＝重心往前、mo＝動作幅度
-  // 走路的規則（看參考遊戲整理的）：看不到脖子；往前的感覺來自後腳蹬直，不是身體往前倒；手肘往後拉、手貼著身體
+  // st＝步幅、lift＝抬腳、bob＝上下起伏、lean＝前傾（側面）、fl＝前傾（正面、背面：肩膀和頭往前壓幾點）、fs＝腳步整體往後幾點（後腳蹬直、前腳不超過臉）、a0/a1/el＝上臂往後拉的中心、擺幅、手肘彎度、hp＝重心往前、mo＝動作幅度
+  // 走路的規則（看參考遊戲整理的）：看不到脖子；身體微微往前傾（起步那一下最多，走起來固定、不跟著腳步晃，停下站直），後腳蹬直；手肘往後拉、手貼著身體
   const B0 = { hs: 1.2, tl: 14.6, tw: 6.9, sw: 7.9, lu: 9.6, ll: 9.4, lr: 3.1, au: 7.2, al: 6.6, ar: 2.6, hr: 3, nk: 2.6 };
-  const WALK = Object.assign({}, B0, { lean: 0.07, fs: -0.8, st: 8.2, lift: 5.4, bob: 1.1, a0: -0.12, a1: 0.5, el: 0.75, hp: 0.4, mo: 0.5 }), // 平常：輕鬆走
-    DASH = Object.assign({}, B0, { lean: 0.19, fs: -4.2, st: 10.4, lift: 7, bob: 1.5, a0: -0.44, a1: 0.78, el: 1.4, hp: 1.2, mo: 0.65 }); // 風火輪衝刺：小跑
+  const WALK = Object.assign({}, B0, { lean: 0.25, fl: 2.4, fs: -2.4, st: 8.2, lift: 5.4, bob: 1.1, a0: -0.12, a1: 0.5, el: 0.75, hp: 0.4, mo: 0.5 }), // 平常：輕鬆走
+    DASH = Object.assign({}, B0, { lean: 0.33, fl: 3, fs: -5.4, st: 10.4, lift: 7, bob: 1.5, a0: -0.44, a1: 0.78, el: 1.4, hp: 1.2, mo: 0.65 }); // 風火輪衝刺：小跑
   // 一隻腳跑一輪：著地 → 往後蹬 → 後腳勾起 → 抬膝 → 往前伸（x 以步幅、y 以抬腳高度為單位，p＝腳掌角度）
   const FOOT = [[0, 0.85, 0, -0.2], [0.16, 0.05, 0, 0], [0.34, -0.9, -0.08, 0.75], [0.5, -1.15, -0.85, 1.35], [0.66, -0.25, -1, 0.9], [0.8, 0.75, -0.75, 0.15], [0.92, 1.12, -0.22, -0.3]];
   function run(t, B) { // t＝0～1；near＝靠近畫面的那一側
     const mo = B.mo, fs = B.fs, n = cyc(FOOT, t), f = cyc(FOOT, t + 0.5), up = Math.cos((t - 0.44) * 2 * TAU), vy = -Math.sin((t - 0.44) * 2 * TAU), sw = Math.cos((t - 0.02) * TAU);
-    return { up: up * B.bob - 0.6 * mo, lag: Math.cos((t - 0.53) * 2 * TAU) * B.bob, vy, lean: B.lean, sw, near: [n[0] * B.st + fs, n[1] * B.lift, n[2] * mo], far: [f[0] * B.st + fs, f[1] * B.lift, f[2] * mo], fs, aN: [B.a0 - B.a1 * sw, B.el - 0.2 * sw], aF: [B.a0 + B.a1 * sw, B.el + 0.2 * sw], wind: mo, amp: 1, turn: sw };
+    return { up: up * B.bob - 0.6 * mo, lag: Math.cos((t - 0.53) * 2 * TAU) * B.bob, vy, lean: B.lean, fl: B.fl, sw, near: [n[0] * B.st + fs, n[1] * B.lift, n[2] * mo], far: [f[0] * B.st + fs, f[1] * B.lift, f[2] * mo], fs, aN: [B.a0 - B.a1 * sw, B.el - 0.2 * sw], aF: [B.a0 + B.a1 * sw, B.el + 0.2 * sw], wind: mo, amp: 1, turn: sw };
   }
   function idle(t, B) { // t＝0～1 一次呼吸
     const s = Math.sin(t * TAU), q = Math.sin(t * TAU - 0.7);
-    return { up: s * 0.75 - 0.35, lag: q * 0.9 - 0.4, vy: 0, lean: 0.03, sw: 0, fs: 0, near: [-B.st * 0.3, 0, 0], far: [B.st * 0.3, 0, 0], aN: [-0.3 + q * 0.05, 0.62 + s * 0.08], aF: [0.1 + q * 0.05, 0.62 + s * 0.06], wind: 0, amp: 0.55, turn: 0 };
+    return { up: s * 0.75 - 0.35, lag: q * 0.9 - 0.4, vy: 0, lean: 0.03, fl: 0, sw: 0, fs: 0, near: [-B.st * 0.3, 0, 0], far: [B.st * 0.3, 0, 0], aN: [-0.3 + q * 0.05, 0.62 + s * 0.08], aF: [0.1 + q * 0.05, 0.62 + s * 0.06], wind: 0, amp: 0.55, turn: 0 };
   }
   const airOf = P => P.air == null ? P.wind : P.air; // 頭髮、尾巴、帶子往後飄多少（負的＝甩到前面）；沒寫就跟 wind 一樣
   // 兩節的手腳：給肩膀（髖）和手（腳）的位置，算出手肘（膝蓋）在哪
@@ -187,7 +187,7 @@
       if (P.hN) { const A = armTo(p, C, B, sx - 0.4, sy, P.hN, -1, P.reach || 1); if (!P.under) p.hand = A; } else armSide(p, C, B, sx - 0.4, sy, P.aN); return p;
     }
     // 正面／背面：兩腳一前一後，用高低和長短表現。正面看，角色的右手在畫面左邊
-    const back = d === 1, sgn = back ? -1 : 1, sway = P.turn * 1.1 * w, hx = sway * 0.7 + (P.tw || 0) * 0.45 * sgn, tx = sway * 1.3 + (P.tw || 0) * sgn, ty = hy - B.tl + 0.5, r = B.tw, tilt = P.turn * w * 0.9 + (P.ti || 0) * sgn, HD = back ? P.bk : P.fr;
+    const back = d === 1, sgn = back ? -1 : 1, sway = P.turn * 1.1 * w, hx = sway * 0.7 + (P.tw || 0) * 0.45 * sgn, tx = sway * 1.3 + (P.tw || 0) * sgn, ty = hy - B.tl + 0.5 + (P.fl || 0) * (back ? -0.45 : 1), r = B.tw, tilt = P.turn * w * 0.9 + (P.ti || 0) * sgn, HD = back ? P.bk : P.fr;
     const leg = (q, ft) => {
       const fw = (ft[0] - (P.fs || 0)) / B.st, li = -ft[1], lx = q * (B.lr + 0.5 + (P.sp || 0)), fx = lx * (1.3 - 0.48 * w) + sway * 0.4, dep = back ? -fw : fw, fy = -3 + w * dep * 2.2 * 0.6 - li * (dep > 0 ? 0.62 : 0.78), behind = dep < 0, K = [hx + lx * 1.06 + q * 0.4, lerp(hy, fy, 0.5) + (behind ? 1.2 : -0.6) * Math.min(1, li / 6)], D = behind && li > 3 ? F : C, r0 = B.lr;
       p.begin().cap(K[0], K[1], r0 * 0.84, fx, fy, r0 * 0.76).fill(D.fur, { r: r0 });
@@ -237,9 +237,9 @@
   const gait = B => {
     const I = idle(0.05, B), W = t => run(t, B), S = B.st, L = B.lift, Q = (P, o) => { const r = Object.assign({ air: P.wind }, P); for (const k in o) if (k[0] === '+') r[k.slice(1)] = (r[k.slice(1)] || 0) + o[k]; else r[k] = o[k]; return [r, { ph: o.ph || 0, face: 0, sway: (o.sway || 0) }]; };
     const go = [
-      Q(mix(I, W(0.86), 0.3), { near: [-S * 0.5, 0, 0.45], far: [S * 0.22, 0, 0], '+up': -1.1, '+lean': 0.05, '+hdy': 0.4, air: 0.05, ph: 4.4 }), // 重心往前、膝蓋彎，後腳準備蹬
-      Q(mix(I, W(0.86), 0.65), { near: [-S * 0.1, -L * 0.75, 0.7], far: [-S * 0.3, 0, 0.1], '+up': 0.3, '+lean': 0.06, air: 0.25, ph: 4.9 }), // 後腳離地往前帶
-      Q(W(0.84), { '+lean': 0.03, ph: 5.3 })];
+      Q(mix(I, W(0.86), 0.3), { near: [-S * 0.5, 0, 0.45], far: [S * 0.22, 0, 0], '+up': -1.1, '+lean': 0.07, '+fl': 0.84, '+hdy': 0.4, air: 0.05, ph: 4.4 }), // 重心往前、膝蓋彎，後腳準備蹬
+      Q(mix(I, W(0.86), 0.65), { near: [-S * 0.1, -L * 0.75, 0.7], far: [-S * 0.3, 0, 0.1], '+up': 0.3, '+lean': 0.14, '+fl': 1.68, air: 0.25, ph: 4.9 }), // 後腳離地往前帶
+      Q(W(0.84), { '+lean': 0.07, '+fl': 0.84, ph: 5.3 })];
     // 停下：n＝near 那隻腳在前面。前腳踩住、身體往下沉，帶子和頭髮甩到前面，再站直
     const stop = n => [
       Q(mix(I, W(n ? 0.02 : 0.52), 0.75), { near: n ? [S * 0.45, 0, -0.15] : [-S * 0.75, 0, 0.6], far: n ? [-S * 0.7, 0, 0.6] : [S * 0.5, 0, -0.15], '+up': -0.9, '+lean': -0.05, '+hdx': 0.5, air: B.mo, ph: 0.4 }),
@@ -254,7 +254,7 @@
     atk: [mix(A0, AW, 0.6), AW, mix(AW, AH, 0.4), AH, mix(AH, AF, 0.55), AF, mix(AF, AH, 0.1), mix(AF, A0, 0.5), mix(AF, A0, 0.85)].map((P, i) => [P, { ph: i * 0.5, face: i > 1 && i < 7 ? 'shout' : 0 }, { under: 1, hN: P.hF, hF: P.hN, near: P.far, far: P.near }]),
     chg: mk(12, (i, a) => [POSE(guard(i, a)), { ph: a, face: 0 }, { under: 1, hN: [7, -22 + i % 2 * 0.6], hF: [16, -23 + i % 2 * 0.6] }]), // 集氣：蹲穩、棍子往前指，毛和腰帶被氣流吹起來
     // 邊走邊集氣：腳步和身體跟平常走路一樣，右手把棍子穩穩往前指，左手照走路的節奏擺動
-    chgw: mk(12, (i, a) => { const r = run(i / 12, WALK); return [Object.assign({}, ST, r, { hip: 0.6, up: r.up - 1, lag: r.lag - 1, lean: 0.1, sp: 0.4, reach: 1.1, hN: [11, -21 + r.up * 0.3], hF: null, aF: [0.95 * r.sw - 0.12, 0.8 + 0.3 * r.sw], fr: [[-12, -16 + r.up * 0.3], null], bk: [[11, -28 + r.up * 0.3], null] }), { ph: a, face: 0, sway: Math.sin(a - 0.9) * 0.6 }, { under: 1, hN: null, hF: [15, -23 + r.up * 0.3] }]; }),
+    chgw: mk(12, (i, a) => { const r = run(i / 12, WALK); return [Object.assign({}, ST, r, { hip: 0.6, up: r.up - 1, lag: r.lag - 1, lean: 0.21, sp: 0.4, reach: 1.1, hN: [11, -21 + r.up * 0.3], hF: null, aF: [0.95 * r.sw - 0.12, 0.8 + 0.3 * r.sw], fr: [[-12, -16 + r.up * 0.3], null], bk: [[11, -28 + r.up * 0.3], null] }), { ph: a, face: 0, sway: Math.sin(a - 0.9) * 0.6 }, { under: 1, hN: null, hF: [15, -23 + r.up * 0.3] }]; }),
     push: mk(8, (i, a) => [POSE(Object.assign({ up: -2.4 + Math.cos(a * 2) * 0.5, lag: -2, lean: 0.42, hip: -1, hdy: 2, hdx: -5, reach: 1.2, hN: [20, -26], hF: [21, -23], wind: 0.15, sp: 1.6, fr: [[-6, -20], [6, -20]], bk: [[14, -34], [-14, -34]] }, step(i / 8, 6.5, 4, -5))), { ph: a, face: 0 }]), // 推：兩手頂住、整個人斜著往前，兩腳輪流蹬
     fish: mk(16, (i, a) => [POSE({ up: -0.6 + Math.sin(a) * 0.6, lag: -0.6 + Math.sin(a - 0.7) * 0.7, hN: [12, -24 + Math.sin(a) * 0.7], hF: [9, -21 + Math.sin(a) * 0.7], fr: [[-8, -20 + Math.sin(a) * 0.6], [1, -21]], bk: [[11, -25 + Math.sin(a) * 0.6], [5, -23]] }), { ph: a, blink: i === 9 }]),
     reel: mk(6, (i, a) => { const j = i % 3 ? 1 : 0; return [POSE({ up: -3 - j * 0.5, lag: -2.6, lean: -0.3, hip: -3, near: [4, 0, -0.3], far: [9, 0, -0.3], hN: [9, -26 - j], hF: [6, -23 - j], wind: 0.2, sp: 3, tw: 1, hdx: -1, fr: [[-7, -23 - j], [1, -24 - j]], bk: [[10, -27 - j], [4, -25 - j]] }), { ph: a, face: 'shout' }]; }), // 上鉤：往後仰，兩手用力拉
