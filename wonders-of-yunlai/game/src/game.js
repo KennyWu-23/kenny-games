@@ -1,5 +1,6 @@
 'use strict';
 (function () {
+  const VERSION = '1.0.0'; // 遊戲版本（標題畫面右下角、存檔裡都有）。不要直接改這裡，用 node tools/version.js 1.0.1 一次換掉所有地方
   const W = G.W, H = G.H, T = G.T, spr = G.spr, tiles = G.tiles;
   const cv = document.getElementById('game'), sx = cv.getContext('2d'), stageEl = document.getElementById('stage');
   // 世界畫面由 world.js 畫成 480x300 的像素圖再放大；介面（文字、選單、HUD）直接用螢幕解析度畫在上面，座標仍用 320x200
@@ -795,17 +796,18 @@
   }
   // 任務告示牌：懸賞打倒各地的妖怪（去過那一區才會貼出來），達成後到告示牌領賞
   // was：2026-12-29 以前懸賞的是哪種妖怪、幾隻；舊存檔已經打夠的照樣領得到（qv 記下換過了）
+  // n0：2026-12-31 以前要打幾隻（1.0.0 調多了）；舊存檔照舊數量已經打夠、還沒領的，一樣領得到
   const QUESTS = [
-    { id: 'q1', map: 'forest', type: 'mole', n: 5, name: '迷霧竹林的地鼠', reward: { money: 20 } },
-    { id: 'q2', map: 'river', type: 'kappa', n: 5, name: '赤沙河的河童', reward: { money: 30 } },
-    { id: 'q3', map: 'valley', type: 'popmouse', n: 4, was: ['salamander', 5], name: '赤焰谷的爆竹鼠', reward: { money: 40 } },
-    { id: 'q4', map: 'frost', type: 'snowbadger', n: 3, was: ['snowwolf', 4], name: '寒霜嶺的雪獾', reward: { gourd: 1 } },
-    { id: 'q5', map: 'grave', type: 'paperdoll', n: 4, was: ['zombie', 5], name: '荒墳坡的紙人', reward: { money: 60 } },
-    { id: 'q6', map: 'desert', type: 'sandfox', n: 3, was: ['scorpion', 4], name: '蜃氣沙漠的沙狐賊', reward: { gourd: 1 } },
-    { id: 'q7', map: 'mountain', type: 'boltkid', n: 3, was: ['guard', 3], name: '鳴雷山的雷電雙童', reward: { money: 80 } },
-    { id: 'q8', map: 'swamp', type: 'webspider', n: 4, was: ['mud', 6], name: '幽影沼澤的結網蛛', reward: { gourd: 1 } },
-    { id: 'q9', map: 'gearcity', type: 'kitbot', n: 4, was: ['puppet', 5], name: '千機城的拼裝兵', reward: { money: 110 } },
-    { id: 'q10', map: 'skyway', type: 'cloudram', n: 3, was: ['tsoldier', 4], name: '雲海天路的啃雲羊', reward: { money: 150 } }
+    { id: 'q1', map: 'forest', type: 'mole', n: 5, n0: 5, name: '迷霧竹林的地鼠', reward: { money: 20 } },
+    { id: 'q2', map: 'river', type: 'kappa', n: 8, n0: 5, name: '赤沙河的河童', reward: { money: 30 } },
+    { id: 'q3', map: 'valley', type: 'popmouse', n: 6, n0: 4, was: ['salamander', 5], name: '赤焰谷的爆竹鼠', reward: { money: 40 } },
+    { id: 'q4', map: 'frost', type: 'snowbadger', n: 5, n0: 3, was: ['snowwolf', 4], name: '寒霜嶺的雪獾', reward: { gourd: 1 } },
+    { id: 'q5', map: 'grave', type: 'paperdoll', n: 6, n0: 4, was: ['zombie', 5], name: '荒墳坡的紙人', reward: { money: 60 } },
+    { id: 'q6', map: 'desert', type: 'sandfox', n: 5, n0: 3, was: ['scorpion', 4], name: '蜃氣沙漠的沙狐賊', reward: { gourd: 1 } },
+    { id: 'q7', map: 'mountain', type: 'boltkid', n: 6, n0: 3, was: ['guard', 3], name: '鳴雷山的雷電雙童', reward: { money: 80 } },
+    { id: 'q8', map: 'swamp', type: 'webspider', n: 6, n0: 4, was: ['mud', 6], name: '幽影沼澤的結網蛛', reward: { gourd: 1 } },
+    { id: 'q9', map: 'gearcity', type: 'kitbot', n: 7, n0: 4, was: ['puppet', 5], name: '千機城的拼裝兵', reward: { money: 110 } },
+    { id: 'q10', map: 'skyway', type: 'cloudram', n: 5, n0: 3, was: ['tsoldier', 4], name: '雲海天路的啃雲羊', reward: { money: 150 } }
   ];
   const qShown = () => QUESTS.filter(q => st.flags['vis_' + q.map]);
   const qHave = q => st.flags[q.id + 'ok'] ? q.n : Math.min(q.n, (st.flags.kills || {})[q.type] || 0);
@@ -4236,7 +4238,7 @@
   function readSlot(i) { try { return JSON.parse(localStorage.getItem(SAVE_KEY + i)); } catch (e) { return null; } }
   function writeSlot(i) {
     const p = st.p;
-    try { localStorage.setItem(SAVE_KEY + i, JSON.stringify({ hero: p.hero, map: st.map, x: p.x, y: p.y, dir: p.dir, hp: p.hp, maxHp: p.maxHp, mp: p.mp, money: p.money, gourds: p.gourds, item: p.item, items: p.items, basket: p.basket, flags: st.flags, at: Date.now() })); return true; } catch (e) { return false; }
+    try { localStorage.setItem(SAVE_KEY + i, JSON.stringify({ hero: p.hero, map: st.map, x: p.x, y: p.y, dir: p.dir, hp: p.hp, maxHp: p.maxHp, mp: p.mp, money: p.money, gourds: p.gourds, item: p.item, items: p.items, basket: p.basket, flags: st.flags, ver: VERSION, at: Date.now() })); return true; } catch (e) { return false; }
   }
   // 自動存檔（設定裡可以關）：走到別張地圖時存，只在野外和鎮上存、迷宮裡不存。存到這次遊戲用的那格（讀取的那格、或最後一次手動存的那格）；
   // 新開的遊戲還沒有自己的格子，就用第一個空的格子；全部都滿了就先不自動存，提醒玩家手動存一次
@@ -4252,6 +4254,7 @@
     st.flags = s.flags || {}; st.p = Object.assign(newPlayer(s.hero), { hp: s.hp, maxHp: s.maxHp, mp: s.mp, money: s.money, gourds: s.gourds || null, item: s.item || null, items: s.items || (s.item ? [s.item] : []), basket: s.basket || {} });
     if (!st.p.gourds) { const n = ['c_river_gold', 'q4', 'q6', 'q8'].filter(k => st.flags[k]).length; st.p.gourds = Array.from({ length: n }, (_, i) => i < (s.pill || 0) ? 'r' : 'e'); } // 舊存檔：仙丹改成葫蘆瓶，依拿過的地方給瓶子，原本的仙丹換成紅泉水
     if (!st.flags.qv) { const k = st.flags.kills || {}; for (const q of QUESTS) if (q.was && !st.flags[q.id] && (k[q.was[0]] || 0) >= q.was[1]) st.flags[q.id + 'ok'] = true; st.flags.qv = 2; } // 舊存檔：懸賞換成新妖怪之前就打夠的，還是可以領賞
+    if (st.flags.qv < 3) { const k = st.flags.kills || {}; for (const q of QUESTS) if (!st.flags[q.id] && (k[q.type] || 0) >= q.n0) st.flags[q.id + 'ok'] = true; st.flags.qv = 3; } // 舊存檔：數量調多之前就打夠的
     if (st.flags.pbits == null) st.flags.pbits = PEACH_CHESTS.filter(c => st.flags[c]).length + (st.flags.boughtPeach ? 1 : 0); // 舊存檔：野外的蟠桃改成碎片，體力上限重新算
     st.p.maxHp = heartMax(); st.p.hp = Math.min(st.p.hp, st.p.maxHp);
     { const p = st.p; p.items = p.items.filter(id => ITEMS[id]); if (p.item && !ITEMS[p.item]) p.item = p.items[0] || null; } // 舊存檔：拿掉已經移除的道具（旋風棍）
@@ -4782,11 +4785,12 @@
       MENU.forEach((s, i) => text((st.menu === i ? '▶ ' : '　') + s, 116, 99 + i * 18, { size: 11, color: st.menu === i ? '#ffe066' : '#fff' }));
       text('方向鍵選擇　{act} 確定', 160, 182, { size: 9, align: 'center', color: '#c9c9d8' });
     }
+    text('v' + VERSION, 314, 188, { size: 7, align: 'right', color: '#a8a8bc' });
   }
   function updateSelect() {
     if (pressed.left || pressed.right) { st.heroSel ^= 1; snd('move'); }
     if (pressed.esc) st.mode = 'title';
-    if (pressed.act) { snd('ok'); startFade(() => { st.flags = { qv: 2 }; st.slotI = null; st.arrive = null; st.asFull = false; st.p = newPlayer(st.heroSel); st.mode = 'intro'; st.intro = { t: 0 }; }); }
+    if (pressed.act) { snd('ok'); startFade(() => { st.flags = { qv: 3 }; st.slotI = null; st.arrive = null; st.asFull = false; st.p = newPlayer(st.heroSel); st.mode = 'intro'; st.intro = { t: 0 }; }); }
   }
   function drawSelect() {
     backdrop(160, 150);
