@@ -34,6 +34,7 @@ Chrome 每用一個**全新的**設定檔，就會用空白密碼試登入一次
 | `char_docs.sh` | 重新產生 `docs/game_guide.html` 的角色圖（主角每個動作、鎮上人物、鎮上的動物、妖怪、魔王、魚、道具），並用遊戲資料更新出沒地點和血量（匯出程式在 `char.js`，寫進文件的程式在 `char_docs.js`） |
 | `dun_docs.sh` | 重新產生 `docs/game_guide.html` 的「迷宮」一節（配置圖從地圖資料畫，標出寶物、鑰匙、地圖、羅盤在哪間；說明文字在 `dun_docs.js`） |
 | `terrain_docs.sh` | 重新產生 `docs/game_guide.html` 的「地形」一節（小圖從遊戲畫面裁下來，程式在 `terrain.js`；說明文字在 `terrain_docs.js`） |
+| `text_docs.js` | 把遊戲裡所有的文字抽出來分類，寫成 `docs/game_text.js`，`docs/game_guide.html` 的「全部文案」一節讀這個檔案。改了台詞、說明或提示之後跑一次：`node tools/text_docs.js`（加 `--list` 印出每一組有幾句）；「故事怎麼接起來」的兩張表手寫在這支程式裡 |
 | `sheet.py` | 把好幾張截圖拼成一張（每排 3 張） |
 | `doc_imgs.py` | 把 `docs/game_guide.html` 裡內嵌的圖搬到 `docs/img/`（無損重新壓縮、捲到才載入、刪掉沒用到的舊圖） |
 | `chrome_guard.sh` | Chrome 設定檔的保護（見上面的規則） |
