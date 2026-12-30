@@ -62,7 +62,7 @@ em{font-style:normal;font-size:13px;color:var(--ink);background:var(--fire);bord
 <section id="enemy"><h2>敵人</h2><p>合著殼和張開嘴兩個樣子。大巴宜只在寶箱那場出現，小巴宜在通道上走動，碰到才開打。</p><div id="foes"></div></section>
 <section id="battle"><h2>戰鬥</h2><p>集氣條照原作的做法，數值跟遊戲同步。</p>
 <ul id="rules"></ul><h4>剛開始的能力</h4><div id="party"></div><h4>特技</h4><div id="skills"></div><h4>道具</h4><div id="items"></div><h4>升級</h4><div id="levels"></div></section>
-<section id="story"><h2>劇情和台詞</h2><p>序章。情節和順序照原作，台詞重寫；這裡列的就是遊戲裡的每一句。想玩新的一段，可以<a href="../game/index.html#5">直接從第五段開始</a>（第二段是 <a href="../game/index.html#2">#2</a>、第三段是 <a href="../game/index.html#3">#3</a>、第四段是 <a href="../game/index.html#4">#4</a>）。</p><div id="lines"></div></section>
+<section id="story"><h2>劇情和台詞</h2><p>序章。情節和順序照原作，台詞重寫；這裡列的就是遊戲裡的每一句。想玩新的一段，可以<a href="../game/index.html#6">直接從第六段開始</a>（第二段是 <a href="../game/index.html#2">#2</a>、第三段是 <a href="../game/index.html#3">#3</a>、第四段是 <a href="../game/index.html#4">#4</a>、第五段是 <a href="../game/index.html#5">#5</a>）。</p><div id="lines"></div></section>
 <section id="scene"><h2>場景</h2><p>巴宜的巢穴。</p><div class="shots">
 <figure><img src="img/cave.webp" alt="火把照著的洞穴，多倫和派蒂亞站在沙地上" loading="lazy"><figcaption>火把旁邊的通道</figcaption></figure>
 <figure><img src="img/chest.webp" alt="光柱照著寶箱，派蒂亞站在旁邊" loading="lazy"><figcaption>光柱下的寶箱</figcaption></figure>
@@ -82,10 +82,13 @@ em{font-style:normal;font-size:13px;color:var(--ink);background:var(--fire);bord
 <figure><img src="img/stele.webp" alt="兩根巨大樹幹中間夾著一面刻滿古文字的石壁，多倫和派蒂亞背對鏡頭站在前面" loading="lazy"><figcaption>石碑</figcaption></figure>
 <figure><img src="img/verse.webp" alt="鏡頭抬到石碑高處，派蒂亞唸到的那一段刻痕亮起金光" loading="lazy"><figcaption>唸到哪裡，刻痕亮到哪裡</figcaption></figure>
 <figure><img src="img/ache.webp" alt="多倫低著頭、一手扶著額頭，派蒂亞在旁邊問他怎麼了" loading="lazy"><figcaption>多倫頭痛</figcaption></figure>
+<figure><img src="img/meet.webp" alt="岔路口，牆上的缺口前站著一位白髮及踝的女子，阿路思背對鏡頭看著她" loading="lazy"><figcaption>白髮女子</figcaption></figure>
+<figure><img src="img/hold.webp" alt="阿路思往左走，女子站在原地伸手拉住他" loading="lazy"><figcaption>她拉住了他</figcaption></figure>
+<figure><img src="img/wall.webp" alt="女子舉手指著一面樹幹牆，阿路思站在旁邊" loading="lazy"><figcaption>「往這邊走。」</figcaption></figure>
 <figure><img src="img/battle.webp" alt="戰場上多倫和派蒂亞面對大巴宜，左上角是集氣條和指令" loading="lazy"><figcaption>戰鬥</figcaption></figure>
 </div></section>
 <section id="sound"><h2>音樂和音效</h2><p>音樂直接播放遊戲裡的檔案，音效點名稱就會響。</p>
-<div class="tracks"><div><p style="margin:0"><b>巢穴</b><span>在洞穴裡走動；第四段橋斷以後從頭再放一次，跟原作一樣</span></p><audio controls preload="none" src="../game/assets/cave.ogg"></audio></div>
+<div class="tracks"><div><p style="margin:0"><b>巢穴</b><span>在洞穴裡走動；第四段橋斷以後、第六段輪到多倫走的時候，都從頭再放一次，跟原作一樣。白髮女子出現那一段完全沒有音樂，也是照原作</span></p><audio controls preload="none" src="../game/assets/cave.ogg"></audio></div>
 <div><p style="margin:0"><b>巢穴鼓聲</b><span>戰鬥</span></p><audio controls preload="none" src="../game/assets/battle.ogg"></audio></div>
 <div><p style="margin:0"><b>勝利</b><span>打贏的那一刻，只放一次</span></p><audio controls preload="none" src="../game/assets/win.ogg"></audio></div>
 <div><p style="margin:0"><b>獻身</b><span>第三段：教徒唸咒</span></p><audio controls preload="none" src="../game/assets/chant.ogg"></audio></div>
@@ -96,7 +99,7 @@ em{font-style:normal;font-size:13px;color:var(--ink);background:var(--fire);bord
 <section id="keys"><h2>操作</h2><div class="tw"><table><tbody>
 <tr><td>方向鍵／WASD</td><td>移動（平常就是跑）</td></tr><tr><td>Shift</td><td>按住慢走</td></tr><tr><td>Z／Enter／空白鍵／滑鼠</td><td>調查、下一句、決定</td></tr><tr><td>X</td><td>按住快轉演出和對話；戰鬥時是返回，最外層是先等等</td></tr><tr><td>Tab</td><td>戰鬥時兩個人都集滿了可以換人</td></tr><tr><td>1／M／H</td><td>景深和光暈開關、音樂開關、隱藏說明</td></tr>
 </tbody></table></div></section>
-<section id="todo"><h2>還沒定的</h2><ul class="todo"><li>聚氣術的效果：原作影片裡沒有人用過，先做成自己的 XP +50。</li><li>屬性相剋的倍率：只知道派蒂亞是水屬性。</li><li>多倫幾級學會特技：影片裡第一次打開是 Lv6，現在 Lv4 就有。</li><li>空地右邊通道的小巴宜種類和數量、寶箱裡的東西：原作這一帶很長，先縮成一條通道，內容是暫定的。</li><li>多倫最後那句「這筆帳，遲早要跟他們算」：影片的中文翻譯不通，看不出是「要算帳」還是「不想算了」，先照要算帳寫。</li><li>甦生藥恢復多少：影片裡只看到拿到它，沒有用過，先做成恢復一半 HP。</li><li>第四段裡原作沒有的幾句：走到死路時「有個箱子」那幾句，還有派蒂亞問「剛才牆上有這個洞嗎？」。原作這時候沒有對話，加上去是為了讓人知道要回空地找牆縫。</li><li>石碑詩的「幸福的賣藝人喚醒了黑暗」：影片的中文翻譯不通，先照字面寫，後面劇情對上了再改。</li><li>刻痕跟著唸詩亮起來：原作沒有，是新加的演出。</li><li>派蒂亞問頭痛那句：影片的翻譯像是多倫先前就說過頭痛，但前面的劇情找不到，先改成派蒂亞自己看出來的。</li><li>下一段劇情：白髮女子。阿路思在另一條路上遇到她，想帶她出去，反而是她在帶路。</li></ul></section>
+<section id="todo"><h2>還沒定的</h2><ul class="todo"><li>聚氣術的效果：原作影片裡沒有人用過，先做成自己的 XP +50。</li><li>屬性相剋的倍率：只知道派蒂亞是水屬性。</li><li>多倫幾級學會特技：影片裡第一次打開是 Lv6，現在 Lv4 就有。</li><li>空地右邊通道的小巴宜種類和數量、寶箱裡的東西：原作這一帶很長，先縮成一條通道，內容是暫定的。</li><li>多倫最後那句「這筆帳，遲早要跟他們算」：影片的中文翻譯不通，看不出是「要算帳」還是「不想算了」，先照要算帳寫。</li><li>甦生藥恢復多少：影片裡只看到拿到它，沒有用過，先做成恢復一半 HP。</li><li>第四段裡原作沒有的幾句：走到死路時「有個箱子」那幾句，還有派蒂亞問「剛才牆上有這個洞嗎？」。原作這時候沒有對話，加上去是為了讓人知道要回空地找牆縫。</li><li>石碑詩的「幸福的賣藝人喚醒了黑暗」：影片的中文翻譯不通，先照字面寫，後面劇情對上了再改。</li><li>刻痕跟著唸詩亮起來：原作沒有，是新加的演出。</li><li>派蒂亞問頭痛那句：影片的翻譯像是多倫先前就說過頭痛，但前面的劇情找不到，先改成派蒂亞自己看出來的。</li><li>白髮女子的稱呼：原作名字欄寫「女人」，現在寫「白髮女子」。</li><li>牆縫裡透出的一絲光：原作沒有，是新加的小提示，仔細看才會發現。</li><li>第六段裡原作沒有的兩句：派蒂亞問「真的不要緊嗎？」、多倫回「走了。」，用來接上前面的頭痛。</li><li>岔路右邊的箱子（恢復劑 2 個）和彎道裡的小巴宜：原作這一帶很長，先縮短，內容是暫定的。</li><li>下一段劇情：牆破了。洞穴快塌了，女子還是指著那面牆，阿路思一劍劈開。</li></ul></section>
 </main>
 <script src="guide.js"></script>
 </body>

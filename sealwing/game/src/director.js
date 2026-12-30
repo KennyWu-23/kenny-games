@@ -8,7 +8,7 @@ export const wait = s => new Promise(ok => jobs.push({ t: s, tick(o, dt) { retur
 export const tween = (s, f) => new Promise(ok => jobs.push({ t: 0, tick(o, dt) { o.t += dt; const k = Math.min(1, o.t / s); f(k); return k >= 1; }, ok }));
 export const until = f => new Promise(ok => jobs.push({ tick: f, ok }));
 export function walk(a, pts, speed = STROLL) {                  // 照著點走；走到就站好。同一個人又有新的路要走、或換了地圖（trip 變了），舊的就不走了
-  const q = typeof pts[0] === 'number' ? [pts] : pts.slice(); a.gait = speed > 3 ? GAIT.run : GAIT.walk; const trip = a.trip = (a.trip || 0) + 1; return new Promise(ok => jobs.push({ ok, tick(o, dt) {
+  const q = typeof pts[0] === 'number' ? [pts] : pts.slice(); a.gait = a.glide || (speed > 3 ? GAIT.run : GAIT.walk); const trip = a.trip = (a.trip || 0) + 1; return new Promise(ok => jobs.push({ ok, tick(o, dt) {
     if (a.trip !== trip) return true; let go = speed * dt, mv = 0; while (q.length && go > 0) { const [x, z] = q[0], dx = x - a.x, dz = z - a.z, d = Math.hypot(dx, dz); if (d < 1e-3) { q.shift(); continue; } const s = Math.min(d, go); a.face(dx, dz); a.x += dx / d * s; a.z += dz / d * s; mv += s; go -= s; }
     a.moving = q.length > 0; a.sync(mv); return !q.length; } }));
 }

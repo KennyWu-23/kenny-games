@@ -8,7 +8,8 @@ SRC='C:/Users/user/ai-draw/sw/'; OUT='game/assets/face/'; Z=420
 # 名字：底圖、縮放、頭的中心 x、上緣留白、臉的範圍（只有這塊會換成表情差分，其他都用底圖，頭髮和衣服才不會跳）、表情（圖名，可以另外指定範圍）
 WHO={'doulun':('fdu_1101_0',.52,505,4,(300,300,690,585),{'stern':('fdu2_stern',(385,285,700,392)),'annoyed':'fdu2_annoyed','shout':'fdu2_shout'}),
      'patia':('fpb_base',.53,440,2,(345,255,645,565),{e:'fpb_'+e for e in ('calm','grin','shock','shout','worry')}),
-     'alus':('fal_4412',.52,500,4,(415,270,725,560),{'tense':'fal_tense4'})}
+     'alus':('fal_4412',.52,500,4,(415,270,725,560),{'tense':'fal_tense4'}),
+     'lady':('flb_5601',.52,425,4,(255,260,520,560),{})}
 def cut(im):                                            # 去掉洋紅底：取四邊的顏色，邊緣往內收一點免得留粉紅邊
     a=np.asarray(im.convert('RGB')).astype(float); h,w=a.shape[:2]; yy,xx=np.mgrid[0:h,0:w]; e=np.zeros((h,w),bool); e[:14]=1; e[:int(h*.45),:14]=1; e[:int(h*.45),-14:]=1
     X=np.stack([np.ones(e.sum()),xx[e]/w,yy[e]/h],1); bg=np.stack([np.ones(h*w),xx.ravel()/w,yy.ravel()/h],1)@np.linalg.lstsq(X,a[e],rcond=None)[0]; d=np.abs(a-bg.reshape(h,w,3)).sum(2)

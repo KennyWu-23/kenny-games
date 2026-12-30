@@ -34,10 +34,10 @@ vec4 pix(sampler2D t, vec2 uv) { vec2 s = vec2(textureSize(t, 0)), p = uv * s, i
   show(on) { this.mesh.visible = this.shadow.visible = on; }
 }
 export class Actor extends Sprite {
-  constructor(scene, img, x, z, pitch) { super(scene, img, FW, FH, x, z, pitch, .95); this.tall = 1.78; this.fwd = FOOT / APX / Math.sin(pitch); this.gait = GAIT.run; this.dir = 'down'; this.phase = 0; this.moving = this.posing = false; this.breath = Math.random() * 2.6; this.sync(0); }
+  constructor(scene, img, x, z, pitch) { super(scene, img, FW, FH, x, z, pitch, .95); this.tall = 1.78; this.fwd = FOOT / APX / Math.sin(pitch); this.gait = GAIT.run; this.dir = 'down'; this.phase = 0; this.moving = this.posing = false; this.breath = Math.random() * 2.6; this.rest = this.cols > REST ? REST : this.cols - 1; this.sync(0); }      // rest：吸氣那一格；白髮女子只會走，圖集沒有跑的那幾欄
   face(dx, dz) { if (Math.abs(dx) > Math.abs(dz) * 1.05) this.dir = dx > 0 ? 'right' : 'left'; else if (dz) this.dir = dz > 0 ? 'down' : 'up'; }
   strike(on) { this.posing = on; if (on) this.cell(4, ROW[this.dir]); else this.sync(0); this.mesh.rotation.z = on ? (this.dir === 'left' ? .2 : this.dir === 'right' ? -.2 : 0) : 0; }   // 出手：跨一步、身體往前傾
-  idle() { if (!this.frozen && !this.moving && !this.posing) this.cell(this.plain ? PLAIN : (performance.now() / 1000 + this.breath) % 2.6 > 1.5 ? REST : 0, ROW[this.dir]); }      // 站著：輕輕呼吸。plain：不擺招牌站姿、兩手放下（多倫在緊張或難過的場面不會抱胸）
+  idle() { if (!this.frozen && !this.moving && !this.posing) this.cell(this.plain ? PLAIN : (performance.now() / 1000 + this.breath) % 2.6 > 1.5 ? this.rest : 0, ROW[this.dir]); }      // 站著：輕輕呼吸。plain：不擺招牌站姿、兩手放下（多倫在緊張或難過的場面不會抱胸）
   sync(dist) {
     if (this.moving) this.phase = (this.phase + dist / this.gait.step) % 1; else this.phase = .1;      // 起步從腳在身體下面的那一格開始，不會一下子跨出去；腳步跟著走的距離動，不會在地上滑
     if (this.moving) this.cell(this.gait.at + (Math.floor(this.phase * STEPS) % STEPS), ROW[this.dir]); else this.idle(); this.place();
