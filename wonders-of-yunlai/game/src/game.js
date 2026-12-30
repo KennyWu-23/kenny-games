@@ -388,7 +388,7 @@
     for (let y = 0; y < d.h; y++) for (let x = 0; x < d.w; x++) if ('nN'.includes(st.grid[y][x]) && st.flags['dr_' + name + '_' + x + '_' + y]) st.grid[y][x] = 'k'; // 已經打開的門
     for (let y = 0; y < d.h; y++) for (let x = 0; x < d.w; x++) if (st.grid[y][x] === 'v' && st.flags['cr_' + name + '_' + x + '_' + y]) st.grid[y][x] = d.indoor ? 'k' : '_'; // 已經炸開的裂石
     for (let y = 0; y < d.h; y++) for (let x = 0; x < d.w; x++) if ('zI('.includes(st.grid[y][x]) && st.flags['bz_' + name + '_' + x + '_' + y]) st.grid[y][x] = d.indoor ? 'k' : '_'; // 已經燒掉的木柵、融掉的冰塊
-    for (let y = 0; y < d.h; y++) for (let x = 0; x < d.w; x++) if (st.grid[y][x] === 'Q' && st.flags['qz_' + name + '_' + x + '_' + y]) st.grid[y][x] = d.indoor ? 'k' : '_'; // 已經被照妖鏡照跑的小狸妖
+    for (let y = 0; y < d.h; y++) for (let x = 0; x < d.w; x++) if (st.grid[y][x] === 'Q' && st.flags['qz_' + name + '_' + x + '_' + y]) st.grid[y][x] = underQ(d, x, y); // 已經被照妖鏡照跑的小狸妖
     for (let y = 0; y < d.h; y++) for (let x = 0; x < d.w; x++) if (st.grid[y][x] === 'M' && st.flags['mz_' + name + '_' + x + '_' + y]) st.grid[y][x] = d.indoor ? 'k' : '_'; // 已經被長明燈驅散的陰氣
     for (let y = 0; y < d.h; y++) for (let x = 0; x < d.w; x++) if (st.grid[y][x] === 'U' && st.flags['lt_' + name + '_' + x + '_' + y]) st.grid[y][x] = 'V'; // 點亮過的燭台
     for (let y = 0; y < d.h; y++) for (let x = 0; x < d.w; x++) if (st.grid[y][x] === '8' && st.flags['sw_' + name + '_' + x + '_' + y]) st.grid[y][x] = '9'; // 打亮過的冰晶
@@ -1596,12 +1596,14 @@
     snd('sand'); snd('get', 1, 1, 0.3); toast('沙堆被吹開了！');
   }
   // ── 照妖鏡：一圈光往外擴散；小狸妖變的石頭（Q）現出原形、逃走，路就通了（記在 flags），鬼魂類的妖怪受傷 ──
+  // 小狸妖跑掉之後露出來的地面：擋在路上的是路，其他的跟旁邊的地一樣
+  function underQ(d, x, y) { return d.indoor ? 'k' : [[0, -1], [0, 1], [-1, 0], [1, 0]].some(([i, j]) => (d.base[y + j] || '')[x + i] === '_') ? '_' : '.'; }
   function mirror(p) {
-    const floor = G.maps[st.map].indoor ? 'k' : '_', cx = Math.floor(p.x / T), cy = Math.floor((p.y - 6) / T); let n = 0;
+    const cx = Math.floor(p.x / T), cy = Math.floor((p.y - 6) / T); let n = 0;
     fx_(p.x, p.y - 8, 'mirror'); snd('mirror'); stopCharge(p);
     for (let ty = cy - 5; ty <= cy + 5; ty++) for (let tx = cx - 6; tx <= cx + 6; tx++) {
       if (tileAt(tx, ty) !== 'Q' || Math.hypot((tx - cx) * T, (ty - cy) * T * 1.3) > 96) continue;
-      st.grid[ty][tx] = floor; st.flags['qz_' + st.map + '_' + tx + '_' + ty] = true; st.ents.push({ type: 'tanuki', x: tx * T + 8, y: ty * T + 14, tx, ty, st: 0, t: 0, dir: 1 }); n++;
+      st.grid[ty][tx] = underQ(G.maps[st.map], tx, ty); st.flags['qz_' + st.map + '_' + tx + '_' + ty] = true; st.ents.push({ type: 'tanuki', x: tx * T + 8, y: ty * T + 14, tx, ty, st: 0, t: 0, dir: 1 }); n++;
     }
     // 海市蜃樓的綠洲（O）：照到其中一格，整片現出原形——底下是流沙（y）
     let oasis = 0;

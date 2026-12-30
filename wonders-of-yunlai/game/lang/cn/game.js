@@ -388,7 +388,7 @@
     for (let y = 0; y < d.h; y++) for (let x = 0; x < d.w; x++) if ('nN'.includes(st.grid[y][x]) && st.flags['dr_' + name + '_' + x + '_' + y]) st.grid[y][x] = 'k';
     for (let y = 0; y < d.h; y++) for (let x = 0; x < d.w; x++) if (st.grid[y][x] === 'v' && st.flags['cr_' + name + '_' + x + '_' + y]) st.grid[y][x] = d.indoor ? 'k' : '_';
     for (let y = 0; y < d.h; y++) for (let x = 0; x < d.w; x++) if ('zI('.includes(st.grid[y][x]) && st.flags['bz_' + name + '_' + x + '_' + y]) st.grid[y][x] = d.indoor ? 'k' : '_';
-    for (let y = 0; y < d.h; y++) for (let x = 0; x < d.w; x++) if (st.grid[y][x] === 'Q' && st.flags['qz_' + name + '_' + x + '_' + y]) st.grid[y][x] = d.indoor ? 'k' : '_';
+    for (let y = 0; y < d.h; y++) for (let x = 0; x < d.w; x++) if (st.grid[y][x] === 'Q' && st.flags['qz_' + name + '_' + x + '_' + y]) st.grid[y][x] = underQ(d, x, y);
     for (let y = 0; y < d.h; y++) for (let x = 0; x < d.w; x++) if (st.grid[y][x] === 'M' && st.flags['mz_' + name + '_' + x + '_' + y]) st.grid[y][x] = d.indoor ? 'k' : '_';
     for (let y = 0; y < d.h; y++) for (let x = 0; x < d.w; x++) if (st.grid[y][x] === 'U' && st.flags['lt_' + name + '_' + x + '_' + y]) st.grid[y][x] = 'V';
     for (let y = 0; y < d.h; y++) for (let x = 0; x < d.w; x++) if (st.grid[y][x] === '8' && st.flags['sw_' + name + '_' + x + '_' + y]) st.grid[y][x] = '9';
@@ -1596,12 +1596,14 @@
     snd('sand'); snd('get', 1, 1, 0.3); toast('沙堆被吹开了！');
   }
 
+
+  function underQ(d, x, y) { return d.indoor ? 'k' : [[0, -1], [0, 1], [-1, 0], [1, 0]].some(([i, j]) => (d.base[y + j] || '')[x + i] === '_') ? '_' : '.'; }
   function mirror(p) {
-    const floor = G.maps[st.map].indoor ? 'k' : '_', cx = Math.floor(p.x / T), cy = Math.floor((p.y - 6) / T); let n = 0;
+    const cx = Math.floor(p.x / T), cy = Math.floor((p.y - 6) / T); let n = 0;
     fx_(p.x, p.y - 8, 'mirror'); snd('mirror'); stopCharge(p);
     for (let ty = cy - 5; ty <= cy + 5; ty++) for (let tx = cx - 6; tx <= cx + 6; tx++) {
       if (tileAt(tx, ty) !== 'Q' || Math.hypot((tx - cx) * T, (ty - cy) * T * 1.3) > 96) continue;
-      st.grid[ty][tx] = floor; st.flags['qz_' + st.map + '_' + tx + '_' + ty] = true; st.ents.push({ type: 'tanuki', x: tx * T + 8, y: ty * T + 14, tx, ty, st: 0, t: 0, dir: 1 }); n++;
+      st.grid[ty][tx] = underQ(G.maps[st.map], tx, ty); st.flags['qz_' + st.map + '_' + tx + '_' + ty] = true; st.ents.push({ type: 'tanuki', x: tx * T + 8, y: ty * T + 14, tx, ty, st: 0, t: 0, dir: 1 }); n++;
     }
 
     let oasis = 0;

@@ -109,7 +109,7 @@
     { ids: ['fatkid', 'polegirl'], sets: () => [[[1, '站住！你是妖怪！'], [0, '為什麼每次都是我！']], [[0, '換你當妖怪啦！'], [1, '不要，我是大英雄！']], [[1, '看我的旋轉大竹竿！'], [0, '哇啊啊啊——！']]] }
   ];
   const near = (a, b, x, y) => Math.abs(a.x - b.x) < x && Math.abs(a.y - b.y) < (y == null ? x : y);
-  const talk = (e, s, t) => { e.say = s; e.sayT = t || 1.3 + s.length * (G.lang === 'en' ? 0.055 : 0.11); };
+  let sayN = 0; const talk = (e, s, t) => { e.sayN = ++sayN; e.bo = null; e.say = s; e.sayT = t || 1.3 + s.length * (G.lang === 'en' ? 0.055 : 0.11); };
   // 往 (x, y) 走一步；碰到主角、碰到東西就停。回傳 'go'、'hero'（主角擋著）、'wall'、'there'
   function stepTo(e, x, y, v, dt) {
     const dx = x - e.x, dy = y - e.y, d = Math.hypot(dx, dy), p = S().p; if (d < 1) return 'there'; const n = Math.min(d, v * dt), nx = e.x + dx / d * n, ny = e.y + dy / d * n, want = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 3 : 2) : dy > 0 ? 0 : 1;
@@ -158,10 +158,10 @@
       if (e.back > 0) { e.back -= dt; if (e.back <= 0) e.want = e.home || 0; continue; } // 剛講完話：站著等一下
       if (e.later && (e.later[0] -= dt) <= 0) { talk(e, e.later[1]); e.later = null; }
       const W0 = WALK[e.id], W = W0 && W0.at ? W0.at[st.map] : W0 && st.map === (W0.map || 'hub') ? W0 : null, Q = KIDS[e.id]; if (W) walk(e, W, dt); else if (Q) { play(e, Q, dt); if (Q.act) Q.act(e, dt, p); } else if (e.home) e.want = e.home;
-      if (e.cd <= 0 && busy < 2 && !(e.sayT > 0) && near(e, p, 50, 40) && !(chat && chat.g.ids.includes(e.id))) { const q = asked(e.id), L = q ? [q.hi] : G.quests && G.quests.mark(e.id) ? [] : say(age()); if (L.length) { talk(e, L[(e.hn = (e.hn || 0) + 1) % L.length]); busy++; } e.cd = rnd(13, 20); }
+      if (e.cd <= 0 && busy < 2 && !(e.sayT > 0) && near(e, p, 50, 40) && !(chat && chat.g.ids.includes(e.id))) { const q = asked(e.id), L = q ? [q.hi] : G.quests && G.quests.mark(e.id) ? [] : say(age()); if (L.length) { const s = L[((e.hn || 0) + 1) % L.length]; if (crowded([[e, s]])) { e.cd = rnd(1, 2); continue; } e.hn = (e.hn || 0) + 1; talk(e, s); busy++; } e.cd = rnd(13, 20); }
     }
     if (chat) { chat.t -= dt; if (chat.t <= 0) { const q = chat.L[chat.i++], e = q && ent(chat.g.ids[q[0]]); if (!e || !near(e, p, 130, 100)) { chat = null; chatT = rnd(9, 15); } else { talk(e, q[1]); chat.t = e.sayT + 0.35; } } }
-    else if ((chatT -= dt) <= 0) { chatT = 1; const L = CHAT.filter(g => g.ids.every(id => { const e = ent(id); return e && near(e, p, 96, 74); })); if (L.length) { const g = pick(L), sets = g.sets(age()); g.n = (g.n == null ? -1 : g.n) + 1; chat = { g, L: sets[g.n % sets.length], i: 0, t: 0 }; for (const id of g.ids) ent(id).cd = 12; } }
+    else if ((chatT -= dt) <= 0) { chatT = 1; const L = CHAT.filter(g => g.ids.every(id => { const e = ent(id); return e && near(e, p, 96, 74); })); if (L.length) { const g = pick(L), sets = g.sets(age()), n = (g.n == null ? -1 : g.n) + 1, Z = sets[n % sets.length]; if (crowded(Z.map(q => [ent(g.ids[q[0]]), q[1]]))) return; g.n = n; chat = { g, L: Z, i: 0, t: 0 }; for (const id of g.ids) ent(id).cd = 12; } }
   }
 
   // ───── 畫小動物和攤子（跟人物同一支畫筆：一格地 48 點）─────
@@ -218,8 +218,8 @@
       if (e.type === 'npc' && FLOAT[e.id] && !(e.sayT > 0)) FLOAT[e.id]().forEach((s, k, L) => { for (let j = 0; j < 2; j++) { const u = (st.t * 0.32 + j * 0.5 + k * 0.23) % 1; U.text(s, x + 8 + k * 5 - L.length * 2 + sin(u * 7 + k) * 3, y - headH(e) + 6 - u * 20, { size: 7 + k, color: k ? '#ffe8a0' : '#ffffff', a: Math.min(1, (1 - u) * 2.2) }); } });
       if (e.type === 'pet' && PETS[e.k].zzz && !(e.sayT > 0)) { const u = (st.t * 0.35) % 1; U.text('z', x - 3 + u * 6, y - 12 - u * 10, { size: 5.5 + u * 2.5, color: '#dfe8ff', a: Math.min(1, (1 - u) * 2.4) }); }
       if (e.heart > 0) { const u = 1 - e.heart / 1.4; U.text('♥', x, y - headH(e) - 4 - u * 12, { size: 9, align: 'center', color: '#ff7a90', a: Math.min(1, (1 - u) * 2) }); }
-      if (e.sayT > 0) bubble(b, U, x, y - headH(e) - 2, e.say);
     }
+    for (const o of layout(st.t).reverse()) bubble(b, U, o);
   }
   // 太長的話分成兩行：先找靠近中間的標點，標點不放在行首
   function halve(s) {
@@ -227,9 +227,31 @@
     if (s.length <= 11) return [s]; const m = s.length / 2; let k = 0; for (let i = 1; i < s.length; i++) if ('，。！？、…～'.includes(s[i - 1]) && !'，。！？、…～'.includes(s[i]) && Math.abs(i - m) < Math.abs(k - m)) k = i;
     if (Math.abs(k - m) > 3) { k = Math.ceil(m); while (k < s.length - 1 && '，。！？、…～'.includes(s[k])) k++; } return [s.slice(0, k), s.slice(k)];
   }
-  function bubble(b, U, x, y, s) {
-    const L = halve(s), z = 7.5, w = Math.max(...L.map(q => G.lang === 'en' ? G.tw(q) : [...q].reduce((n, c) => n + (c.charCodeAt(0) < 256 ? 0.6 : 1), 0))) * z + 9, h = L.length * 10 + 5, x0 = Math.max(4, Math.min(316 - w, x - w / 2)), y0 = y - h - 4; if (y0 < 25) return;
-    const box = (g, c) => { b.fillStyle = c; b.beginPath(); b.roundRect(x0 - g, y0 - g, w + g * 2, h + g * 2, 4); b.fill(); const u = Math.max(x0 + 6, Math.min(x0 + w - 6, x)); b.beginPath(); b.moveTo(u - 3 - g, y0 + h - 0.5); b.lineTo(u + 3 + g, y0 + h - 0.5); b.lineTo(u, y0 + h + 4 + g * 1.4); b.fill(); };
+  // 泡泡的大小和原本的位置（螢幕座標；x、y 是頭頂）
+  function box0(e, s) {
+    const st = S(), L = halve(s), w = Math.max(...L.map(q => G.lang === 'en' ? G.tw(q) : [...q].reduce((n, c) => n + (c.charCodeAt(0) < 256 ? 0.6 : 1), 0))) * 7.5 + 9, h = L.length * 10 + 5, x = e.x - st.cam.x, y = e.y - st.cam.y - headH(e) - 2;
+    return { e, L, w, h, x, y, x0: Math.max(4, Math.min(316 - w, x - w / 2)), y0: y - h - 4 };
+  }
+  const lap = (a, b, g) => a.x0 < b.x0 + b.w + g && b.x0 < a.x0 + a.w + g && a.y0 < b.y0 + b.h + g && b.y0 < a.y0 + a.h + g;
+  // 這幾句話（[人, 話]）現在說出來，會不會疊到別人正在說的話、或正在聊天的人等一下要說的話：會的話先等一下
+  function crowded(P) {
+    const B = []; for (const o of S().ents) if (o.sayT > 0) B.push(box0(o, o.say)); if (chat) for (const q of chat.L) { const o = ent(chat.g.ids[q[0]]); if (o) B.push(box0(o, q[1])); }
+    return P.some(([e, s]) => { const a = box0(e, s); return B.some(o => o.e !== e && lap(a, o, 5)); });
+  }
+  // 排位置：先開口的留在原位，後開口的疊到了就往上、往旁邊讓（挑移動最少的）；真的沒有空位就先不顯示。滑過去，不要用跳的
+  let layT = 0;
+  function layout(t) {
+    const k = Math.min(1, Math.max(0, t - layT) * 12); layT = t; const A = [];
+    for (const e of S().ents.filter(o => o.sayT > 0).sort((a, b) => (a.sayN || 0) - (b.sayN || 0))) {
+      const o = box0(e, e.say); if (o.x < -20 || o.x > 340 || o.y0 < 25 || o.y > 240) continue; const X = o.x0, Y = o.y0, ok = (x, y) => y >= 25 && x >= 4 && x + o.w <= 316 && o.x > x - 30 && o.x < x + o.w + 30 && !A.some(q => lap({ x0: x, y0: y, w: o.w, h: o.h }, q, 2.5)); let best = null;
+      if (!A.some(q => lap(o, q, 2.5))) best = [X, Y]; else { const xs = [X], ys = [Y]; for (const q of A) { xs.push(q.x0 - o.w - 3, q.x0 + q.w + 3); ys.push(q.y0 - o.h - 3); } let m = 1e9; for (const x of xs) for (const y of ys) { const d = Math.abs(x - X) + Math.abs(y - Y) * 1.2; if (y <= Y && d < m && ok(x, y)) { m = d; best = [x, y]; } } }
+      if (!best) { e.bo = null; continue; } const g = [best[0] - X, best[1] - Y]; e.bo = e.bo ? [e.bo[0] + (g[0] - e.bo[0]) * k, e.bo[1] + (g[1] - e.bo[1]) * k] : g; o.x0 = best[0]; o.y0 = best[1]; o.dx = X + e.bo[0]; o.dy = Y + e.bo[1]; A.push(o); // dx、dy：滑到一半的位置
+    }
+    return A;
+  }
+  function bubble(b, U, { L, w, h, x, y, dx: x0, dy: y0 }) {
+    const z = 7.5;
+    const box = (g, c) => { b.fillStyle = c; b.beginPath(); b.roundRect(x0 - g, y0 - g, w + g * 2, h + g * 2, 4); b.fill(); const u = Math.max(x0 + 6, Math.min(x0 + w - 6, x)); b.beginPath(); b.moveTo(u - 3 - g, y0 + h - 0.5); b.lineTo(u + 3 + g, y0 + h - 0.5); b.lineTo(u + (x - u) * 0.75, y + g * 1.4); b.fill(); };
     box(0.9, '#3a2440'); box(0, '#fffaf0'); L.forEach((q, i) => U.text(q, x0 + w / 2, y0 + 3 + i * 10, { size: z, align: 'center', color: '#3a2440', outline: false }));
   }
   let dv = null;
@@ -239,7 +261,7 @@
   }
 
   G.folk = {
-    init(k) { Object.assign(K, k); }, ASK, HI, ACT, FLOAT, WHO, WALK, KIDS, CHAT, PETS, STALLS, TOY, BOSS, kit: { K, hero, beat, done, over, pick, near, talk, snack, ent, rnd }, tick, drawEnt, overlay, dreamMenu, wake, ent,
+    init(k) { Object.assign(K, k); }, ASK, HI, ACT, FLOAT, WHO, WALK, KIDS, CHAT, PETS, STALLS, TOY, BOSS, layout, box0, lap, kit: { K, hero, beat, done, over, pick, near, talk, snack, ent, rnd }, tick, drawEnt, overlay, dreamMenu, wake, ent,
     // 摸摸小動物：面前有願意給摸的（狗、貓、毛驢）就摸一下。貓要摸三次才肯理人
     pat(fx, fy) {
       const e = S().ents.find(o => o.type === 'pet' && PETS[o.k].pat && Math.abs(o.x - fx) < 13 && Math.abs(o.y - 4 - fy) < 12); if (!e || e.heart > 0.7) return !!e; const P = PETS[e.k], f = F(), id = 'pat_' + e.k + (e.i || 0), n = f[id] = (f[id] || 0) + 1; e.happy = 1; e.rest = 3; e.to = null; K.snd('heart', P.still ? 0.7 : 1.1, 0.5);

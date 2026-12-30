@@ -51,8 +51,8 @@
   const GRAVE_FOES = [['zombie', 10, 10], ['lanternghost', 8, 6], ['skeleton', 25, 10], ['paperdoll', 16, 9], ['zombie', 28, 14], ['lanternghost', 30, 5], ['paperdoll', 12, 25], ['ghosthand', 24, 18],
     ['zombie', 14, 17], ['paperdoll', 34, 15], ['skeleton', 37, 12], ['ghosthand', 9, 16]];
   // 蜃氣沙漠的妖怪（一樣在建地圖時把格子清空）
-  const DESERT_FOES = [['sandworm', 15, 9], ['sandworm', 22, 17], ['sandworm', 12, 23], ['scorpion', 19, 13], ['scorpion', 11, 26], ['scorpion', 25, 11],
-    ['vulture', 15, 4], ['sandfox', 19, 26], ['sandfox', 26, 21], ['mirage', 17, 12], ['mirage', 25, 27], ['twister', 18, 16], ['twister', 24, 13]];
+  const DESERT_FOES = [['sandworm', 15, 9], ['sandworm', 21, 17], ['sandworm', 12, 23], ['scorpion', 19, 13], ['scorpion', 12, 26], ['scorpion', 25, 11],
+    ['vulture', 15, 4], ['sandfox', 19, 26], ['sandfox', 17, 6], ['mirage', 17, 12], ['mirage', 25, 27], ['twister', 18, 16], ['twister', 24, 13]];
   // 鳴雷山的妖怪（一樣在建地圖時把格子清空）
   const MOUNT_FOES = [['boltkid', 12, 13], ['tbird', 30, 19], ['tbird', 25, 4], ['guard', 9, 18], ['guard', 26, 11], ['guard', 13, 5], ['boltkid', 32, 12], ['ballspark', 13, 19], ['stormlet', 4, 14], ['twister', 6, 18], ['stormlet', 35, 19]];
   // 幽影沼澤的妖怪（一樣在建地圖時把格子清空；遊魂飄在毒沼上也沒關係）
@@ -1438,14 +1438,14 @@
         for (const [x, y] of [[6, 3], [12, 3], [6, 8], [12, 8]]) m.put(x, y, '.');
         for (const [x, y] of [[5, 2], [9, 1], [13, 2], [4, 5], [14, 5], [5, 9], [13, 9]]) m.put(x, y, 'x'); // 一圈斷掉的石柱
         m.rect(20, 2, 8, 7, '.').rect(21, 3, 6, 5, 'o').rect(22, 4, 4, 3, '.').put(23, 7, 'A').put(24, 7, 'A').put(21, 3, 'x').put(26, 3, 'x'); // 東北：被沙埋住一半的小廟
-        m.rect(1, 18, 11, 10, '.').rect(2, 19, 9, 8, 'y').rect(5, 22, 3, 2, '.');                 // 西南：流沙圍住的小沙洲
+        m.rect(1, 18, 12, 11, '.').rect(2, 19, 10, 9, 'y').rect(5, 22, 4, 3, '.');                // 西南：流沙圍住的小沙洲（四周的流沙都 3 格寬：一直走不停才過得去，停下來會陷進去；穿飛雲履跳得過）
         m.rect(15, 19, 8, 6, '.').rect(16, 20, 6, 4, 'O'); for (const [x, y] of [[16, 20], [21, 20], [16, 23], [21, 23]]) m.put(x, y, '.'); // 中南：海市蜃樓的綠洲
         m.rect(18, 9, 3, 3, 'y').rect(23, 24, 4, 3, 'y');                                         // 幾處小流沙
         m.rect(29, 12, 10, 6, '.').rect(29, 14, 11, 2, '_');                                      // 峽谷（最後才放，免得長出仙人掌）
         m.rect(0, 11, 9, 2, '#').rect(0, 17, 9, 2, '#').rect(1, 13, 8, 4, '.').rect(0, 14, 9, 2, '_').rect(4, 13, 4, 1, '&').rect(3, 14, 4, 2, '&').rect(2, 16, 4, 1, '&'); // 西邊：往千機城的窄谷，中間斜斜一條毒水溝（每一排都是 4 格寬：飛雲履最遠跳 3.5 格，跳不過去；帶著避毒珠才走得過）
         m.rect(31, 4, 7, 5, '.').rect(36, 9, 2, 2, '.').put(36, 11, '%').put(37, 11, '%');            // 峽谷北邊的崖壁裡：古代的藏寶室，入口被刀輪閘擋住（後期：乾坤圈）
         m.rect(27, 25, 13, 2, '_').rect(27, 23, 2, 2, '.').rect(26, 27, 3, 2, '.');                   // 東南的岩壁中間有一道缺口：通到胡楊驛
-        m.rect(15, 5, 4, 4, '.').rect(15, 5, 3, 3, 'o').put(16, 6, '.').put(16, 7, 'Q'); // 北邊一小圈石頭，下面那顆是小狸妖變的
+        m.rect(23, 16, 6, 7, '.').rect(24, 17, 3, 1, 'o').rect(24, 21, 3, 1, 'o').rect(23, 18, 1, 3, 'o').rect(27, 18, 1, 3, 'o').put(23, 19, 'x').put(25, 17, 'Q'); // 東南：一圈石頭（圓圓的，裡面 3×3 格，走丟的駱駝躲在這裡）；北邊正中間那顆是小狸妖變的，從胡楊驛過來要繞到另一面
         for (const [, x, y] of DESERT_FOES) m.put(x, y, '.');
         for (const [x, y] of [[37, 12], [11, 9], [21, 9], [12, 19], [15, 27], [8, 16]]) m.put(x, y, '.');  // 路口和告示牌：這幾格不長東西
         return m;
@@ -1461,9 +1461,9 @@
         { type: 'sign', x: 15, y: 27, text: ['【往南：赤焰谷】', '前面是一道很陡的沙坡，一踩就滑下去！'] },
         { type: 'sign', x: 28, y: 24, text: ['【往東：胡楊驛】'] },
         ...DESERT_FOES.map(([type, x, y]) => ({ type, x, y })),
-        ...[[16, 6], [5, 23], [24, 6]].map(([x, y], i) => ({ type: 'camel', id: 'g_camel' + i, x, y, lost: true, when: f => f.s_lampPoplar === 1 && !f['g_camel' + i] })), // 走丟的三隻駱駝
-        { type: 'chest', id: 'c_desert_gold', item: 'money', amount: 100, x: 6, y: 22 },
-        { type: 'chest', id: 'c_desert_heart', item: 'peachbit', x: 24, y: 4 }
+        ...[[25.4, 20], [6, 24], [23.4, 5]].map(([x, y], i) => ({ type: 'camel', id: 'g_camel' + i, x, y, lost: true, when: f => f.s_lampPoplar === 1 && !f['g_camel' + i] })), // 走丟的三隻駱駝
+        { type: 'chest', id: 'c_desert_gold', item: 'money', amount: 100, x: 8, y: 22 },
+        { type: 'chest', id: 'c_desert_heart', item: 'peachbit', x: 25, y: 4 }
       ],
       exits: [
         { x: 39, y: 14, w: 1, h: 2, to: 'hub', tx: 1, ty: 14, dir: 3 },

@@ -88,7 +88,7 @@
 
   const on = q => fl()['s_' + q] === 1, L = (id, q, k, hi, say, c) => (F.ASK[id] = F.ASK[id] || []).push({ k, hi, say, c: () => on(q) && !fl()['g_' + k] && (!c || c()) });
   const WOLF = () => beat('icepalace') && !fl().pup;
-  L('oldchess', 'lampPoplar', 'camel0', 'Camels? Let me think.', ['Camels? I led caravans all my life. I know how they think.', 'In a sandstorm, the timid one hides behind rocks. North in the Mirage Desert is a ring of big stones. It\'ll be there.', 'Don\'t rush me. I\'m still thinking about this move.']);
+  L('oldchess', 'lampPoplar', 'camel0', 'Camels? Let me think.', ['Camels? I led caravans all my life. I know how they think.', 'In a sandstorm, the timid one hides behind rocks. There\'s a ring of big stones in southeast Mirage Desert. It\'ll be there.', 'Don\'t rush me. I\'m still thinking about this move.']);
   L('jargirl', 'lampPoplar', 'camel1', 'A camel? Maybe I did...', ['A camel? I saw one while I was out finding water!', 'Southwest, in the middle of the quicksand. It just stood there chewing! I was too scared to go near.', 'Quicksand pulls you down. Keep walking and don\'t stop!']);
   L('fiddler', 'lampPoplar', 'camel2', '(The fiddle pauses.)', ['Camel bells ring a touch lower than others. I can tell.', 'When the wind rises, it comes from the northeast, muffled, as if indoors.', 'There\'s a temple northeast. It must be sheltering inside.']);
   L('jargirl', 'herbs', 'date', 'Desert Dates? I know!', ['Dates? Under the poplar by the lake.', 'Just east, by the Waystation. The wind drops them, and my brother uses them as marbles.']);
