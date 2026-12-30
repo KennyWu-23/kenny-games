@@ -56,6 +56,12 @@
   .tpics { display:flex; align-items:center; justify-content:center; gap:6px; background:#1a1630; border-radius:8px; padding:8px 6px 4px; } .tpics .arr { color:var(--gold); font-size:18px; }
   .dmap { background:#1a1630; border-radius:8px; padding:8px; margin:6px 0 8px; text-align:center; }
   .dun ol { margin:4px 0 0; padding-left:22px; font-size:14px; color:#d6d0ea; } .dun ol li { margin:2px 0; }
+  #script .legend { margin-bottom:10px; } #gt { background:var(--card); border:1px solid var(--line); border-radius:10px; overflow:hidden; } #gt button { font:inherit; color:var(--text); background:none; border:0; cursor:pointer; } #gt button:focus-visible, #gt input:focus-visible, #gt .out:focus-visible { outline:3px solid var(--gold); outline-offset:-3px; }
+  #gt .bar { display:flex; flex-wrap:wrap; gap:4px; align-items:center; padding:8px 10px; background:#1d1834; border-bottom:1px solid var(--line); } #gt .bar button { padding:6px 12px; border-radius:7px; font-size:14px; } #gt .bar button:hover { background:#332b5c; } #gt .bar button[aria-pressed=true] { background:var(--gold); color:#241c05; font-weight:700; }
+  #gt input { font:inherit; font-size:14px; flex:1 1 180px; min-width:0; margin-left:auto; max-width:280px; padding:6px 12px; color:var(--text); background:#17132a; border:1px solid #57499a; border-radius:7px; }
+  #gt .two { display:grid; grid-template-columns:300px 1fr; height:560px; } #gt .pick { overflow-y:auto; padding:4px 10px 12px; border-right:1px solid var(--line); } #gt .pick h4 { margin:10px 4px 4px; font-size:13px; font-weight:normal; color:var(--dim); } #gt .pick button { padding:4px 9px; margin:0 2px 3px 0; border-radius:6px; font-size:14px; text-align:left; } #gt .pick button small { color:var(--dim); margin-left:5px; font-size:11px; } #gt .pick button:hover { background:#332b5c; } #gt .pick button[aria-pressed=true] { background:#43397a; color:var(--gold); }
+  #gt .out { overflow-y:auto; padding:12px 20px 20px; } #gt .out h3 { margin:0 0 8px; font-size:18px; color:var(--gold); } #gt .out h3 small { color:var(--dim); font-weight:normal; font-size:13px; margin-left:8px; } #gt .out p { margin:0; padding:5px 0; max-width:46em; line-height:1.65; white-space:pre-line; } #gt .out p b { color:#9ad0ff; font-weight:normal; margin-right:8px; } #gt .out p.s { display:inline-block; margin:0 6px 6px 0; padding:1px 9px; background:#332b5c; border-radius:6px; } #gt .out p small { color:var(--dim); margin-right:8px; } #gt mark { background:#6a5418; color:#fff2c0; } #gt .two.wide { grid-template-columns:1fr; } #gt .two.wide .pick { display:none; } #gt .out table { margin-bottom:14px; } #gt .out table td:first-child { width:auto; white-space:nowrap; color:var(--gold); }
+  @media (max-width:760px) { #gt .two { grid-template-columns:1fr; grid-template-rows:auto 1fr; height:640px; } #gt .pick { max-height:200px; border-right:0; border-bottom:1px solid var(--line); } #gt .two.wide { grid-template-rows:1fr; } #gt input { max-width:none; } #gt .out { padding:12px 14px; } #gt .out table td:first-child { white-space:normal; } }
   .sw { display:inline-block; width:12px; height:8px; border-radius:2px; margin:0 3px 0 0; vertical-align:middle; }
   footer { max-width:1240px; margin:auto; padding:0 24px 40px; color:var(--dim); font-size:13px; }
   .song { display:grid; grid-template-columns:3em minmax(8.5em,auto) 1fr; gap:4px 10px; align-items:center; padding:7px 0; border-top:1px solid var(--line); } .song > .k { color:var(--dim); font-size:13px; } .song > .d { color:#d6d0ea; font-size:13px; line-height:1.5; }
@@ -71,12 +77,12 @@
 <header>
   <div class="logo"><img loading="lazy" src="img/logo.png?v=2" width="618" height="256" alt="雲來奇談"><img loading="lazy" src="img/badge.png?v=2" width="256" height="256" alt="雲來奇談的徽章：悟空和小龍女坐在筋斗雲上，背後是月亮"></div>
   <h1>雲來奇談：遊戲設定集</h1>
-  <p class="sub">主角 2 位、鎮上人物 63 位、鎮上的動物 15 種、六座小鎮和支線任務、其他角色 2 個、妖怪 56 種（圖鑑收 54 種，另外 2 種是召喚或分裂出來的）、地形 43 種、十座迷宮（配置圖和流程）、魔王 10 隻，釣魚圖鑑的 20 種魚，道具 36 種（怎麼拿、有什麼用），以及音樂 40 首（可以直接試聽）。圖片都是直接從遊戲的繪圖程式匯出的（2026-12-29 的版本，跟遊戲裡一樣打過光），放大顯示；會動的就是遊戲裡的動作。</p>
+  <p class="sub">主角 2 位、鎮上人物 63 位、鎮上的動物 15 種、六座小鎮和支線任務、其他角色 2 個、妖怪 56 種（圖鑑收 54 種，另外 2 種是召喚或分裂出來的）、地形 43 種、十座迷宮（配置圖和流程）、魔王 10 隻，釣魚圖鑑的 20 種魚，道具 36 種（怎麼拿、有什麼用），音樂 40 首（可以直接試聽），以及遊戲裡的全部文案（可以搜尋）。圖片都是直接從遊戲的繪圖程式匯出的（2026-12-29 的版本，跟遊戲裡一樣打過光），放大顯示；會動的就是遊戲裡的動作。</p>
 </header>
 <nav><div>
   <a href="#heroes">主角</a><a href="#npcs">鎮上人物</a><a href="#towns">六座小鎮</a><a href="#quests">支線</a><a href="#others">其他角色</a><a href="#enemies">妖怪</a>
   <a class="r" href="#r-迷霧竹林">迷霧竹林</a><a class="r" href="#r-赤沙河">赤沙河</a><a class="r" href="#r-赤焰谷">赤焰谷</a><a class="r" href="#r-寒霜嶺">寒霜嶺</a><a class="r" href="#r-荒墳坡">荒墳坡</a><a class="r" href="#r-蜃氣沙漠">蜃氣沙漠</a><a class="r" href="#r-鳴雷山">鳴雷山</a><a class="r" href="#r-幽影沼澤">幽影沼澤</a><a class="r" href="#r-千機城">千機城</a><a class="r" href="#r-雲海天路">雲海天路</a><a class="r" href="#r-魔王召喚／分裂出來的">魔王召喚／分裂出來的</a>
-  <a href="#terrain">地形</a><a href="#dungeons">迷宮</a><a href="#bosses">魔王</a><a href="#fish">釣魚圖鑑</a><a href="#music">音樂</a><a href="#sounds">音效</a><a href="#items">道具</a><a class="r" href="#i-main">主道具</a><a class="r" href="#i-treasure">寶物</a><a class="r" href="#i-dungeon">迷宮裡用的</a><a class="r" href="#i-consume">回復和消耗品</a><a class="r" href="#i-peach">蟠桃一覽</a><a href="#secret">小秘密</a>
+  <a href="#terrain">地形</a><a href="#dungeons">迷宮</a><a href="#bosses">魔王</a><a href="#fish">釣魚圖鑑</a><a href="#music">音樂</a><a href="#sounds">音效</a><a href="#items">道具</a><a class="r" href="#i-main">主道具</a><a class="r" href="#i-treasure">寶物</a><a class="r" href="#i-dungeon">迷宮裡用的</a><a class="r" href="#i-consume">回復和消耗品</a><a class="r" href="#i-peach">蟠桃一覽</a><a href="#script">全部文案</a><a href="#secret">小秘密</a>
 </div></nav>
 <main>
   <section id="heroes"><h2>主角<small>開場時二選一</small></h2><div class="grid wide">
@@ -2003,6 +2009,10 @@
       <tr><td>21</td><td>彈弓屋（碎片）</td><td><span class="tag">雲來鎮</span>彈弓屋</td><td>老手或神射手頭一回三盞燈籠全中，老闆送一片（之後全中只加賞一盞的錢）</td></tr>
     </tbody></table>
   </section>
+  <section id="script"><h2>全部文案<small id="gtn"></small></h2>
+    <p class="legend">先選上面的分類，再點左邊的名字，右邊就會列出那一段；想找某一句，直接在搜尋框打字。「○」是會變的數字或名字，「／」隔開的是同一句的不同說法；「玩悟空時」是別人看到悟空才會這樣說。這裡看得到結局的台詞。</p>
+    <div id="gt"><div class="bar" id="gttabs"></div><div class="two" id="gttwo"><div class="pick" id="gtpick"></div><div class="out" id="gtout" tabindex="0" aria-label="文案內容"></div></div></div>
+  </section>
   <section id="secret"><h2>小秘密：鎖血<small>真的過不去的時候用，遊戲裡不會提示</small></h2>
     <div class="grid wide">
     <article class="card item">
@@ -2015,7 +2025,7 @@
     </div>
   </section>
 </main>
-<footer>圖和數字是從遊戲程式匯出的快照。之後改了角色、地形或迷宮，要重跑 tools 的 char_docs.sh、terrain_docs.sh、dun_docs.sh 才會更新；音樂直接讀遊戲的曲譜，會自動跟著變。</footer>
+<footer>圖和數字是從遊戲程式匯出的快照。之後改了角色、地形或迷宮，要重跑 tools 的 char_docs.sh、terrain_docs.sh、dun_docs.sh 才會更新；全部文案要重跑 tools 的 text_docs.js；音樂直接讀遊戲的曲譜，會自動跟著變。</footer>
 <div id="player" hidden><div><b id="pn"></b><div class="st" id="ps"></div><span class="now" id="pt" aria-live="off"></span><label>音量 <input id="pv" type="range" min="0" max="100" value="80"></label><button class="mb" id="px">停止</button><div class="bar"><i id="pb"></i></div></div></div>
 <script>window.G = {};</script>
 <script src="../game/src/orch.js"></script><script src="../game/src/scores.js"></script><script src="../game/src/scores_world.js"></script><script src="../game/src/scores_town.js"></script>
@@ -2058,6 +2068,27 @@
   ];
   for (const [t, L] of SFX) { el('h3', id('sfx'), { className: 'group', textContent: t }); const d = el('div', id('sfx'), { className: 'insts' }); for (const k in L) el('button', d, { className: 'mb', textContent: L[k], onclick: async () => { await wake(); G.sound.play(k, 1); } }); }
   for (const k in INST) el('button', id('insts'), { className: 'mb', textContent: INST[k], onclick: async () => { if (cur) stop(); await wake(); G.orch.audition(k); } });
+})();
+</script>
+<script src="game_text.js"></script>
+<script>
+// 全部文案：資料在 game_text.js（tools/text_docs.js 產生），一次只畫選到的那一段
+(function () {
+  const D = window.GAME_TEXT, $ = s => document.getElementById(s); if (!D) { $('gtout').textContent = '文案資料沒有載到，請重新整理。'; return; }
+  const el = (t, p, a) => p.appendChild(Object.assign(document.createElement(t), a)), top = () => { $('gtout').scrollTop = 0; }, short = s => s.length <= 8 && !/[。！？…—「（]/.test(s);
+  $('gtn').textContent = D.n.toLocaleString() + ' 句、' + D.c.toLocaleString() + ' 字';
+  let tab = 0, cur = null;
+  const mark = (p, s, q) => { if (!q) return p.append(s); s.split(q).forEach((x, i) => { if (i) el('mark', p, { textContent: q }); p.append(x); }); };
+  const line = (r, q, from) => { const p = el('p', $('gtout'), { className: !q && !r[0] && short(r[1]) ? 's' : '' }); if (from) el('small', p, { textContent: from }); if (r[0]) mark(el('b', p, {}), r[0], q); mark(p, r[1], q); };
+  const table = (T, cap) => { el('h3', $('gtout'), { textContent: cap }); const t = el('table', $('gtout'), { className: 't' }), h = el('tr', el('thead', t, {}), {}), b = el('tbody', t, {}); T[0].forEach(x => el('th', h, { textContent: x })); T.slice(1).forEach(r => { const tr = el('tr', b, {}); r.forEach(x => el('td', tr, { textContent: x })); }); };
+  const open = (b, name, L) => { if (cur) cur.setAttribute('aria-pressed', false); cur = b; b.setAttribute('aria-pressed', true); $('gtout').textContent = ''; top(); if (!L) { table(D.main, '主線一關接一關'); return table(D.lines, '分給好幾個人說的故事'); } const h = el('h3', $('gtout'), { textContent: name }); el('small', h, { textContent: L.length + ' 句' }); L.forEach(r => line(r)); };
+  const show = i => { tab = i; [...$('gttabs').querySelectorAll('button')].forEach((b, k) => b.setAttribute('aria-pressed', k === i)); $('gttwo').classList.remove('wide'); const P = $('gtpick'); P.textContent = ''; P.scrollTop = 0; cur = null; let first = null; const add = (name, L) => { const b = el('button', P, { textContent: name, onclick: () => open(b, name, L) }); b.setAttribute('aria-pressed', false); if (L) el('small', b, { textContent: L.length }); first = first || b; };
+    if (!i) { el('h4', P, { textContent: '總覽' }); add('故事怎麼接起來'); } for (const [h, g] of D.tabs[i][1]) { el('h4', P, { textContent: h }); g.forEach(([n, L]) => add(n, L)); } first.click(); };
+  D.tabs.forEach(([t], i) => el('button', $('gttabs'), { textContent: t, onclick: () => { q.value = ''; show(i); } }));
+  const q = el('input', $('gttabs'), { type: 'search', placeholder: '搜尋，例如：花燈、土地公' }); q.setAttribute('aria-label', '搜尋文案');
+  q.oninput = () => { const s = q.value.trim(); if (!s) return show(tab); [...$('gttabs').querySelectorAll('button')].forEach(b => b.setAttribute('aria-pressed', false)); $('gttwo').classList.add('wide'); const O = $('gtout'), H = []; O.textContent = ''; top(); for (const [tn, e] of D.tabs) for (const [h, g] of e) for (const [n, L] of g) for (const r of L) if (r[1].includes(s) || r[0].includes(s) || tn === '鎮上的人' && n.includes(s)) H.push([r, n]);
+    const t = el('h3', O, { textContent: '找到 ' + H.length.toLocaleString() + ' 句' }); if (H.length > 200) el('small', t, { textContent: '先列前 200 句，多打幾個字可以縮小範圍' }); H.slice(0, 200).forEach(([r, n]) => line(r, s, n)); };
+  show(0);
 })();
 </script>
 </body>
