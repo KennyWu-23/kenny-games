@@ -1,0 +1,15 @@
+// q_again.js：倒下後從入口再來（迷宮、野外、魔王房三種）、切到別的視窗自動暫停。一次跑不完 50 秒：前面加 const PART=0（前五座迷宮）／1（後五座）／2（其他）分三份跑
+const p=st.p;const die=async()=>{p.inv=0;p.hp=1;D.hurt(9,p.x+5,p.y);await W(100)},pickN=async n=>{for(let i=0;i<40&&st.dialog;i++){const d=st.dialog;d.n=1e4;if(d.choices&&d.i===d.pg.length-1)d.sel=n;await key('KeyZ');await W(60)}await W(900);while(st.fade)await S(20)};
+st.slotI=9;
+const part=typeof PART==='undefined'?-1:PART,ALL=['cellar','palace','lavacave','icepalace','tomb','sandcity','tower','bogcave','gearworks','cloudpalace'];p.maxHp=12;
+for(const m of part<0?ALL:part===0?ALL.slice(0,5):part===1?ALL.slice(5):[]){f()['ver_'+m]=G.maps[m].ver;const pots=G.maps[m].ents.filter(e=>e.type==='chest'&&e.x&&e.id!=null)[0];D.loadMap(m,pots.x,pots.y+1,0);await W(150);for(let i=0;i<20&&st.dialog;i++)await read();f()['keys_'+m]=2;f()['clr_'+m+'_9,9']=true;p.maxHp=12;p.gourds=['r','e'];p.money=77;const from=Math.round(p.x/16)+','+Math.round(p.y/16);await die();const ch=st.dialog&&st.dialog.choices;await pickN(ch&&ch.length===3?1:0);
+ const ok=st.mode==='play'&&st.map===m&&p.hp===12&&p.mp===100&&f()['keys_'+m]===2&&f()['clr_'+m+'_9,9']&&p.gourds.join('')==='re'&&p.money===77&&D.canStand(p.x,p.y)&&!st.dialog;A(`${m}：${from} 倒下 → ${Math.round(p.x/16)},${Math.round(p.y/16)}（${(ch||[]).join('／')}）`,ok&&ch&&ch.length>=2)}
+if(part===0||part===1)return L.join('\n');
+D.loadMap('river',19,1,0);await W(100);p.x+=60;p.y+=80;await die();await pickN(0);A(`赤沙河：回到 ${Math.floor(p.x/16)},${Math.floor(p.y/16)} hp${p.hp}`,st.mode==='play'&&st.map==='river'&&Math.abs(p.x/16-19)<2&&Math.abs(p.y/16-2)<2&&p.hp===12);
+{const m='lavacave',bd=G.maps[m].ents.find(o=>o.type==='boss');D.loadMap(m,bd.x,bd.y+4,1);await W(300);for(let i=0;i<30&&st.dialog;i++)await read();p.gourds=['e','e'];st.retry.p.gourds=['r','g'];await die();const c=st.dialog&&st.dialog.choices;await pickN(1);A(`魔王房選「從迷宮入口再來」：${(c||[]).join('／')}，葫蘆瓶 ${p.gourds.join('')}`,c&&c.length===3&&st.map===m&&!st.ents.some(e=>e.boss)&&p.gourds.join('')==='rg');
+ D.loadMap(m,bd.x,bd.y+4,1);await W(300);for(let i=0;i<30&&st.dialog;i++)await read();await die();await pickN(2);A('選「回到標題畫面」：'+st.mode,st.mode==='title');st.mode='play';}
+{D.loadMap('icepalace',50,56,0);await W(100);for(let i=0;i<20&&st.dialog;i++)await read();p.glide={dx:1,dy:0,tx:52,ty:56};await die();await pickN(0);const a=[p.x,p.y];await W(200);A('滑冰滑到一半倒下：回到入口不會自己繼續滑',!p.glide&&Math.hypot(p.x-a[0],p.y-a[1])<2)}
+D.loadMap('river',19,1,0);await W(200);dispatchEvent(new Event('blur'));await W(100);A('切走視窗：自動暫停',!!st.pause);dispatchEvent(new Event('focus'));await key('Escape');await W(80);A('回來按 Esc 繼續',!st.pause);
+D.loadMap('drumvil',17,20,0);await W(200);G.quests.drumGame();const g=G.quests.game();await W(300);dispatchEvent(new Event('blur'));await S(60);const t0=g.t;await S(400);A('小遊戲切走就停住',g.t===t0);dispatchEvent(new Event('focus'));await S(200);A('回來接著玩',g.t>t0);G.quests.stop();
+D.say(['測試'],null);await W(50);dispatchEvent(new Event('blur'));await W(80);A('講話時切走：不蓋掉對話',!!st.dialog&&!st.pause);dispatchEvent(new Event('focus'));
+return L.join('\n');

@@ -5,6 +5,7 @@ for(const c of['Escape','Enter','NumpadEnter','Digit1','Numpad1'])for(const d of
 for(const[c,k,s]of[['ArrowLeft','x',-1],['KeyD','x',1],['KeyA','x',-1],['ArrowRight','x',1],['KeyS','y',1],['KeyW','y',-1],['ArrowDown','y',1],['ArrowUp','y',-1]]){const a=p[k];await hold(c,260);A(c+' 走 '+(p[k]-a).toFixed(0),(p[k]-a)*s>5&&!st.pause)}
 await hold('ControlLeft',60);A('Ctrl 不開選單',!st.pause);
 KE('keydown','KeyD');await W(60);dispatchEvent(new Event('blur'));await W(40);const x1=p.x;await W(200);A('切走視窗後不會一直走',Math.abs(p.x-x1)<1);KE('keyup','KeyD');
+dispatchEvent(new Event('focus'));st.pause=null;// 上一步切走視窗會自動暫停，先關掉
 await go('hub',21,18);await talk;const n=npc('tudi');if(n)await poke(n);if(st.dialog){const d=st.dialog;d.n=1e4;const i=d.i;await hold('Enter',40);A('對話時 Enter 換下一頁、不開選單',(st.dialog!==d||d.i>i)&&!st.pause)}else A('沒開到對話',0);st.dialog=null;
 const src=await(await fetch(document.querySelector('script[src*="game.js"]').src)).text().catch(()=>''),a=src.indexOf('  const ACTS = [['),b=src.indexOf('  let keyWait = null;');
 if(a<0||b<0)A('讀不到 game.js',0);else{const run=(save,ops)=>{let v=save;const ls={getItem:k=>k==='yunlai_cfg'?v:null,setItem:(k,s)=>v=s};return new Function('localStorage','down','ops',src.slice(a,b)+';ops&&ops(bindKey);return{CFG,KEY,kn}')(ls,{},ops)};
