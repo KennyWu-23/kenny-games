@@ -76,7 +76,7 @@
 <nav><div>
   <a href="#heroes">主角</a><a href="#npcs">鎮上人物</a><a href="#towns">六座小鎮</a><a href="#quests">支線</a><a href="#others">其他角色</a><a href="#enemies">妖怪</a>
   <a class="r" href="#r-迷霧竹林">迷霧竹林</a><a class="r" href="#r-赤沙河">赤沙河</a><a class="r" href="#r-赤焰谷">赤焰谷</a><a class="r" href="#r-寒霜嶺">寒霜嶺</a><a class="r" href="#r-荒墳坡">荒墳坡</a><a class="r" href="#r-蜃氣沙漠">蜃氣沙漠</a><a class="r" href="#r-鳴雷山">鳴雷山</a><a class="r" href="#r-幽影沼澤">幽影沼澤</a><a class="r" href="#r-千機城">千機城</a><a class="r" href="#r-雲海天路">雲海天路</a><a class="r" href="#r-魔王召喚／分裂出來的">魔王召喚／分裂出來的</a>
-  <a href="#terrain">地形</a><a href="#dungeons">迷宮</a><a href="#bosses">魔王</a><a href="#fish">釣魚圖鑑</a><a href="#music">音樂</a><a href="#sounds">音效</a><a href="#items">道具</a><a class="r" href="#i-main">主道具</a><a class="r" href="#i-treasure">寶物</a><a class="r" href="#i-dungeon">迷宮裡用的</a><a class="r" href="#i-consume">回復和消耗品</a><a class="r" href="#i-peach">蟠桃一覽</a>
+  <a href="#terrain">地形</a><a href="#dungeons">迷宮</a><a href="#bosses">魔王</a><a href="#fish">釣魚圖鑑</a><a href="#music">音樂</a><a href="#sounds">音效</a><a href="#items">道具</a><a class="r" href="#i-main">主道具</a><a class="r" href="#i-treasure">寶物</a><a class="r" href="#i-dungeon">迷宮裡用的</a><a class="r" href="#i-consume">回復和消耗品</a><a class="r" href="#i-peach">蟠桃一覽</a><a href="#secret">小秘密</a>
 </div></nav>
 <main>
   <section id="heroes"><h2>主角<small>開場時二選一</small></h2><div class="grid wide">
@@ -2002,6 +2002,17 @@
       <tr><td>20</td><td>雜貨鋪（碎片）</td><td><span class="tag">雲來鎮</span>雜貨鋪</td><td>200 兩，限購一片</td></tr>
       <tr><td>21</td><td>彈弓屋（碎片）</td><td><span class="tag">雲來鎮</span>彈弓屋</td><td>老手或神射手頭一回三盞燈籠全中，老闆送一片（之後全中只加賞一盞的錢）</td></tr>
     </tbody></table>
+  </section>
+  <section id="secret"><h2>小秘密：鎖血<small>真的過不去的時候用，遊戲裡不會提示</small></h2>
+    <div class="grid wide">
+    <article class="card item">
+      <div class="pic" style="align-items:center;padding-bottom:0"><img loading="lazy" src="img/hearts-53be6962fc.png" width="120" height="48" alt="左邊是平常的紅心，右邊是鎖血時的金心"></div>
+      <h3>金色的心</h3>
+      <p><b>怎麼開：</b>在迷宮裡打開暫停選單（Esc、Enter 或 1），停在第一頁依序按：<b style="color:var(--gold)">上 上 下 下 左 右 左 右</b>。方向鍵和 WASD 都可以，按錯了從頭再按一次就好。響起一小段音效、左上角的紅心變成金色，就是開了。</p>
+      <p><b>效果：</b>體力不會再減少。被妖怪和魔王打到、中毒、踩空、陷進流沙都不扣血；被打到還是會被撞退，踩空也還是會掉下去。</p>
+      <p><b>只在那一座迷宮有效：</b>魔王房也算，打輸重來也還在。一離開迷宮或讀取進度就恢復原狀，再進來要重新按。小鎮、野外和夢裡按了沒有作用，存檔也不會記住。</p>
+    </article>
+    </div>
   </section>
 </main>
 <footer>圖和數字是從遊戲程式匯出的快照。之後改了角色、地形或迷宮，要重跑 tools 的 char_docs.sh、terrain_docs.sh、dun_docs.sh 才會更新；音樂直接讀遊戲的曲譜，會自動跟著變。</footer>
