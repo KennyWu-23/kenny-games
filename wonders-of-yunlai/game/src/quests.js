@@ -19,11 +19,11 @@
   const heard = (f, k, pre, at, none, town) => { const L = [0, 1, 2].filter(i => !f['g_' + k + i]), a = L.filter(i => f['a_' + k + i]); return (a.length ? pre + a.map(i => at[i]).join('、') + '。' : none) + (a.length < L.length ? a.length ? `剩下的，再到${town}打聽。` : `到${town}打聽，誰看過牠們。`.replace('牠們', k === 'cog' ? '它們' : '牠們') : ''); };
   const QUEST = [
     { id: 'lampHub', t: 0, lamp: 0, name: '廣場上的空燈架', who: '土地公', list: f => [['發光的青竹', got('g_bam', 3), 3], ['燈紙', f.paper ? 1 : 0, 1]], tip: f => got('g_bam', 3) < 3 ? '迷霧竹林裡有三根會發光的青竹，用武器砍下來。' : !f.paper ? '到雲來鎮的雜貨鋪，跟掌櫃買一疊燈紙（30 兩）。' : '材料都齊了，回雲來鎮的廣場找土地公。', pay: '雲燈、驛站' },
-    { id: 'letter', t: 0, name: '給姊姊的信', who: '客棧老闆娘', tip: f => f.reply ? '把灣嬸的回信帶回雲來鎮的客棧。' : '把信送到蘆灣村的魚湯鋪，交給灣嬸。（赤沙河一路往南）', pay: '客棧以後免費' },
+    { id: 'letter', t: 0, name: '給姊姊的信', who: '客棧老闆娘', tip: f => f.reply ? '把灣嬸的回信帶回雲來鎮的客棧。' : '把信送到蘆灣村的魚湯鋪，交給灣嬸。（赤沙河一路往南）', pay: '客棧以後不收錢' },
     { id: 'oldpal', t: 0, name: '老搭檔', who: '碗攤老闆', tip: () => '把半塊舊招牌，帶回雲來鎮的彈弓屋。', pay: '40 兩' },
     { id: 'lampReed', t: 1, lamp: 1, name: '新船下水', who: '船匠', list: () => [['漂走的船板', got('g_plank', 3), 3]], tip: f => got('g_plank', 3) < 3 ? '船板漂在赤沙河的河中間。站在岸上，用伸縮棍勾回來。' : '船板都找回來了，回蘆灣村找船匠。', pay: '魚燈、驛站' },
     { id: 'catfish', t: 1, name: '想看大鯰魚', who: '小漁童', list: () => [['大鯰魚', S().p.basket.catfish ? 1 : 0, 1]], tip: () => S().p.basket.catfish ? '魚簍裡有大鯰魚了，拿去給小漁童。' : '在赤沙河或蘆灣村的碼頭，釣一尾大鯰魚。', pay: '40 兩' },
-    { id: 'ginger', t: 1, name: '湯裡少一味', who: '灣嬸', tip: f => f.gingerGot ? '把老薑帶回蘆灣村給灣嬸。' : '到聽雷村的藥鋪找藥婆。（鳴雷山的山口往東，不用走過狂風）', pay: '魚湯以後免費' },
+    { id: 'ginger', t: 1, name: '湯裡少一味', who: '灣嬸', tip: f => f.gingerGot ? '把老薑帶回蘆灣村給灣嬸。' : '到聽雷村的藥鋪找藥婆。（鳴雷山的山口往東，不用走過狂風）', pay: '魚湯以後不收錢' },
     { id: 'wager', t: 1, name: '三十年的賭約', who: '老漁翁和阿爺', tip: () => '到蘆灣村的碼頭找阿爺，比賽釣魚。一炷香的時間，比誰釣的魚加起來長。', pay: '60 兩' },
     { id: 'lampThunder', t: 2, lamp: 2, name: '山頂的大鼓', who: '石匠', list: () => [['大鼓', beat('tower') ? 1 : 0, 1], ['鼓釘', got('g_peg', 3), 3]], tip: () => !beat('tower') ? '大鼓被雷音塔頂的雷鼓獸搶走了，打倒牠。' : got('g_peg', 3) < 3 ? '鼓釘掉在鳴雷山：西北的山洞、東北的雷神祠、西南角那圈石頭。' : '大鼓和鼓釘都齊了，回聽雷村找石匠。', pay: '鼓燈、驛站' },
     { id: 'drum', t: 2, name: '跟著打鼓', who: '小鼓', tip: () => '在聽雷村的廣場，跟小鼓學打鼓。記住他打的順序，照著打一遍。', pay: '30 兩' },
@@ -65,7 +65,7 @@
       { m: 1, c: () => s('letter') === 0 && n() >= 1, run() {
         K.ask(['客官，你是不是常往南邊跑？我有個姊姊，嫁到赤沙河下游的蘆灣村，開了一間魚湯鋪。', '以前每年燈會她都會回來，後來燈會沒了，我們就再也沒見過面。我寫了一封信，寫了好幾年，一直找不到人送。', '客官能不能替我帶去給她？'], y => { if (!y) return K.say(['沒關係，不勉強。客官哪天要往南走，再來跟我說。']); start('letter'); hold('qletter', ['收下了客棧老闆娘的信。']); }); } },
       { m: 1, c: f => s('letter') === 1 && f.reply, run() {
-        K.say(['是姊姊的字！（她把信看了一遍，又看了一遍。）', '「燈會要是再辦，我一定回去。你那手糖醋魚，別忘了怎麼做。」……她還記得。', '客官，你幫了我這麼大的忙，往後你來住店，我一文錢都不收！'], () => { finish('letter'); K.toast('在雲來鎮的客棧過夜，以後免費！', 3); }); } },
+        K.say(['是姊姊的字！（她把信看了一遍，又看了一遍。）', '「燈會要是再辦，我一定回去。你那手糖醋魚，別忘了怎麼做。」……她還記得。', '客官，你幫了我這麼大的忙，往後你來住店，我一文錢都不收！'], () => { finish('letter'); K.toast('在雲來鎮的客棧過夜，以後不收錢！', 3); }); } },
       { m: 1, c: f => s('snowman') === 1 && !f.g_scarf, run() { K.say(['要借圍巾給雪人戴？哎喲，這可真有意思。', '這條是我姊姊以前織的，顏色最鮮。拿去吧，跟那孩子說，雪融了再還我。'], () => { F().g_scarf = true; K.snd('get'); hold('qscarf', ['借到了「紅圍巾」！']); }); } }
     ],
     fisher: [
@@ -96,7 +96,7 @@
       { m: 1, c: f => s('ginger') === 0 && f.metSoup, run() {
         K.ask(['唉，你喝喝看，這湯是不是少了一味？', '以前我都用聽雷村的老薑，那裡的薑夠辣，去腥最好。種薑的藥婆脾氣大，可是年年都會託人送三斤來。', '後來就沒人走那條路了。你要是會經過鳴雷山腳下，能不能替我去問問她，還肯不肯賣薑給我？'], y => { if (!y) return K.say(['也是，路那麼遠。沒關係，湯還是一樣熱。']); start('ginger'); }); } },
       { m: 1, c: f => s('ginger') === 1 && f.gingerGot, run() {
-        K.say(['這個味道！就是這個薑！', '她說什麼？「早就想送了，只是沒有人來拿」？……這個老太婆，跟我一樣，嘴上不肯說。', '（咕嚕咕嚕……整間鋪子都是薑的香味。）', '好了，這才是我娘那鍋湯！以後你來喝湯，不用錢！'], () => { finish('ginger'); K.toast('灣嬸的魚湯，以後免費！', 3); }); } }
+        K.say(['這個味道！就是這個薑！', '她說什麼？「早就想送了，只是沒有人來拿」？……這個老太婆，跟我一樣，嘴上不肯說。', '（咕嚕咕嚕……整間鋪子都是薑的香味。）', '好了，這才是我娘那鍋湯！以後你來喝湯，不用錢！'], () => { finish('ginger'); K.toast('灣嬸的魚湯，以後不收錢！', 3); }); } }
     ],
     boatwright: [
       { m: 1, c: f => s('forge') === 1 && f.hammer, run() {
@@ -318,7 +318,7 @@
       K.fade(() => { const st = S(), lose = F().wagerLose || 0; K.place(26, 20, 3); st.match = { t: 90, me: 0, him: 0, cnt: 0, goal: Math.max(140, 260 - lose * 30), next: 7, map: st.map }; K.toast('比賽開始！面向水邊按 {fish} 拋竿。', 2.6); K.snd('drum3'); }); }, ['開始！', '再等一下']);
   }
   function matchStep(dt) {
-    const st = S(), m = st.match; if (st.map !== m.map) { st.match = null; K.toast('離開了碼頭，比賽取消了。', 2.4); return; }
+    const st = S(), m = st.match; if (st.map !== m.map) { st.match = null; K.toast('離開了碼頭，這場不算了。', 2.4); return; }
     m.t -= dt; if ((m.next -= dt) <= 0 && m.t > 1) { const left = Math.max(1, Math.round(m.t / 9)), k = (m.goal - m.him) / left; m.him = Math.min(m.goal, m.him + Math.max(8, Math.round(k * (0.6 + Math.random() * 0.8)))); m.next = 7 + Math.random() * 4; K.snd('splash', 1.2, 0.35); }
     if (m.t > 0) return; m.him = Math.max(m.him, Math.round(m.goal * 0.92)); st.match = null; st.fishing = null; K.snd('drum3');
     const line = `時間到！你釣了 ${G.cun(m.me)} 寸，我釣了 ${G.cun(m.him)} 寸。`;

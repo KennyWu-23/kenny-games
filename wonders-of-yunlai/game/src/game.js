@@ -842,7 +842,7 @@
         if (c === 1) { say(['好，替客官把進度記下來。選一個存檔的位置吧。'], () => { openSlots('save'); }); return; } // 只存檔，不收錢也不補血
         if (p.money < fee) { say(['哎呀，客官的銀兩好像不夠……']); return; }
         p.money -= fee; startFade(() => { healAll(); say(['（一覺睡到天亮，精神飽滿！）', '要把進度記下來嗎？選一個存檔的位置吧。'], () => { openSlots('save'); }, { who: 'innkeeper' }); });
-      }, [free ? '住一晚（免費）' : '住一晚（10 兩）', '只記下進度', '不用了']);
+      }, [free ? '住一晚（不收錢）' : '住一晚（10 兩）', '只記下進度', '不用了']);
     },
     villager() {
       const n = shardCount(), f = st.flags;
@@ -883,7 +883,7 @@
     // 灣嬸的魚湯：體力全滿（法力不補）；付 5 兩，或拿魚簍裡最便宜的一尾魚抵
     soupaunt() {
       const p = st.p, f = st.flags, first = !f.metSoup, free = f.s_ginger === 2; f.metSoup = true; // 替她要到老薑：以後喝湯不用錢
-      const k = Object.keys(p.basket).filter(q => p.basket[q] > 0 && G.fish[q].val > 0).sort((a, b) => G.fish[a].val - G.fish[b].val)[0], pick = [free ? '喝一碗（免費）' : '喝一碗（5 兩）'].concat(k && !free ? `拿一尾${G.fish[k].name}抵湯錢` : [], '不用了');
+      const k = Object.keys(p.basket).filter(q => p.basket[q] > 0 && G.fish[q].val > 0).sort((a, b) => G.fish[a].val - G.fish[b].val)[0], pick = [free ? '喝一碗（不收錢）' : '喝一碗（5 兩）'].concat(k && !free ? `拿一尾${G.fish[k].name}抵湯錢` : [], '不用了');
       const serve = s => { p.hp = p.maxHp; snd('heal'); fx_(p.x, p.y - 14, 'spark'); say(['（咕嚕咕嚕……熱騰騰的魚湯，從喉嚨一路暖到肚子裡。）', '體力全部回復了！', s]); };
       ask(free ? ['來啦！今天的湯，薑放得足足的。', '說好了不收你的錢，要不要來一碗？'] : [first ? '哎喲，生面孔！走遠路來的吧？我這鍋魚湯從天沒亮就熬著，喝一碗，多累都補得回來。' : f.boss_palace ? '鯰魚大王一倒，河水清了，魚也鮮了，今天這鍋湯可甜著呢！' : '又來啦？快坐快坐，湯正滾著。', '一碗 5 兩，體力全滿。身上有魚的話，拿一尾來抵也行！'], c => {
         if (c === pick.length - 1) return say(['那改天餓了再來啊！']);
@@ -1465,7 +1465,7 @@
     cloud: { name: '飛雲履', icon: 'itemCloud', mp: 0, desc: '按 {magic} 往前躍過大約 3 格。越得過熔岩和水面，越不過牆。', use(p) { leap(p); } },
     ice: { name: '寒冰珠', icon: 'itemIce', mp: 15, desc: '按 {magic} 射出寒氣。水面會結冰，走上去會滑；妖怪會凍住，火系的特別怕。', use(p) { const D = DIRS[p.dir]; st.ents.push({ type: 'shot', kind: 'iceShot', friendly: true, freeze: true, dmg: 1, x: p.x + D[0] * 8, y: p.y - 7 + D[1] * 8, vx: D[0] * 160, vy: D[1] * 160, life: 0.85, t: 0 }); snd('shotIce'); } },
     mirror: { name: '照妖鏡', icon: 'itemMirror', mp: 10, desc: '按 {magic} 照出障眼法，假石頭會消失。遊魂、炎靈、燈籠鬼被照到，會現形受重傷。', use(p) { mirror(p); } },
-    lamp: { name: '長明燈', icon: 'itemLamp', mp: 15, desc: '帶著就看得比較遠。按 {magic} 放出強光：驅散陰氣、點亮燭台，也照得傷鬼魂。', use(p) { flare(p); } },
+    lamp: { name: '長明燈', icon: 'itemLamp', mp: 15, desc: '帶著就看得比較遠。按 {magic} 放出強光：驅散陰氣、點亮燭台，也照得傷鬼怪。', use(p) { flare(p); } },
     cloak: { name: '隱身衣', icon: 'itemCloak', mp: 30, desc: '按 {magic} 披上，妖怪暫時看不見你，還能穿過牠們。但瞞不過魔王，飛來的東西也躲不掉。', use(p) {
       if (p.cloak > 0) { p.mp += 30; snd('no'); return; } // 已經穿著：不重複扣法力
       p.cloak = 6; stopCharge(p); fx_(p.x, p.y - 8, 'puff'); snd('cloak'); toast('披上了隱身衣，妖怪看不見你了！', 1.6);
@@ -4201,7 +4201,7 @@
     ['sandworm', '沙蟲', '蜃氣沙漠', '在沙底下鑽過來，到了腳下才竄出來咬人。'], ['scorpion', '沙蠍', '蜃氣沙漠', '大螯擋住正面，要繞到側面或背後打。'], ['vulture', '禿鷲', '蜃氣沙漠', '繞圈飛、會俯衝。'], ['mirage', '蜃影', '蜃氣沙漠', '分出分身繞著你轉；照妖鏡一照，分身全散。'],
     ['sandfox', '沙狐賊', '蜃氣沙漠', '不傷人，摸走你十兩就跑，跑一段要停下來喘氣。逃掉了還會在附近冒出來數錢；打倒牠，偷走的錢全部還來。'],
     ['tbird', '雷雀', '鳴雷山等', '繞圈飛，帶著電俯衝下來。'], ['guard', '石像兵', '鳴雷山', '石殼打不動，被雷劈或炸一下才裂開。'], ['ballspark', '雷球', '鳴雷山', '彈來彈去，不時往四周放出電花。'], ['stormlet', '雷雲崽', '鳴雷山等', '飄到你頭頂跟著走，越來越黑就劈一道雷；甩開它、站到雷樁旁，或用芭蕉扇吹散。'],
-    ['boltkid', '雷電雙童', '鳴雷山等', '一個打雷、一個放電，把你夾在中間拉起電線。打倒一個，另一個會跑去救；兩個要接連打倒。引到雷樁旁邊，電線會被吸走。'],
+    ['boltkid', '雷電雙童', '鳴雷山等', '一個打雷、一個放電，把你夾在中間，拉起一道雷光。打倒一個，另一個會跑去救；兩個要接連打倒。引到雷樁旁邊，雷光會被吸走。'],
     ['frog', '毒蛙', '幽影沼澤', '一跳一跳，鼓起肚子就吐毒液。怕淨水。'], ['mud', '泥怪', '幽影沼澤', '被打散會分成兩團小泥怪。怕淨水。'], ['shroom', '毒菇', '幽影沼澤', '菌傘一鼓起來就噴出一圈毒孢子。'], ['leech', '水蛭精', '幽影沼澤等', '躲在毒沼裡，彈出來黏在你身上吸法力、讓你走得慢；迴旋斬或淨瓶甩得掉，沒黏到時攤在岸上最好打。'],
     ['webspider', '結網蛛', '幽影沼澤等', '在樹中間拉一張網，走進去會被黏住，牠再爬過來咬。砍斷網牠就摔下來、肚子朝天；火一燒整張網都沒了。'],
     ['puppet', '木人', '千機城', '跟你站成一直線，就上緊發條衝過來。背後插著發條鑰匙，從背後打它，發條會倒轉，幾秒內改幫你撞別的機關；再打它就換方向走。'], ['xbow', '機關弩', '千機城', '對準你就射出弩箭。打它一下會轉四分之一圈、馬上射一箭；弩箭傷得到別的機關，也射得開開關。'], ['roller', '滾輪', '千機城', '沿著一條線來回滾。順著你打的方向滾出去，一路輾過別的機關，撞到牆才會壞。'], ['kitbot', '拼裝兵', '千機城', '頭、身體、腳分開亂跑，過一會兒湊起來變成一隻砸地的大塊頭；打散了又會再組。趁散開的時候一塊一塊打掉。'],
@@ -4599,7 +4599,7 @@
       text((on ? '▶ ' : '　') + l, x0, y, { size: 9, color: on ? '#ffe066' : '#fff' });
       if (!a) return;
       const fx = a === 'esc' ? 'Esc／Enter／1' : keyName(Object.keys(FIXED).find(c => FIXED[c] === a)), cur = CFG.keys[a], has = a === 'esc' || Object.values(FIXED).includes(a);
-      const v = on && k.wait ? (Math.floor(st.t * 3) % 2 ? '請按新的鍵…' : '') : !has ? keyName(cur) : FIXED[cur] || !cur ? fx : keyName(cur) + '／' + fx;
+      const v = on && k.wait ? (Math.floor(st.t * 3) % 2 ? '請按新的鍵……' : '') : !has ? keyName(cur) : FIXED[cur] || !cur ? fx : keyName(cur) + '／' + fx;
       text(v, x0 + 128, y, { size: 9, align: 'right', color: on && k.wait ? '#8dff9a' : cur ? '#c9e8ff' : '#ff9a8a' });
     });
     text('手把：A 攻擊　B 道具（選單裡是返回）　X 衝刺　Y 釣魚　LB／RB 紅／藍泉水　Start 暫停', 160, 152, { size: 7, align: 'center', color: '#a8a8c0' });

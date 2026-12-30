@@ -352,10 +352,10 @@
     if (e.twin) return;
     const L = len(m.x - e.x, m.y - e.y), on = m.state === 'walk' && dist < 150 && L > 24 && L < 150, at = on ? wireAt(e, m) : 'wall'; w.t += dt;
     if (!on || (at === 'wall')) { wireOff(w); return; }
-    if (w.s === 'off') { if (w.t > 1.2) { w.s = 'warn'; w.t = 0; K.snd('current', 0.9, 0.6); once('bkhint0', '雷電雙童！中間的電線碰不得！', 2.6); } }
+    if (w.s === 'off') { if (w.t > 1.2) { w.s = 'warn'; w.t = 0; K.snd('current', 0.9, 0.6); once('bkhint0', '雷電雙童！中間的雷光碰不得！', 2.6); } }
     else if (w.s === 'warn') { if (w.t > 0.65) { w.s = 'on'; w.t = 0; K.snd('zap', 1.1); } }
     else {
-      if (at) { wireOff(w); daze(e); daze(m); K.fx(at[0], at[1] - 12, 'zap'); K.fx(at[0], at[1] - 14, 'spark'); K.snd('zap', 0.8); K.snd('bonk', 1, 0.6, 0.1); once('bkhint2', '電線被吸走了！雙童頭昏眼花，快打！', 3); return; }
+      if (at) { wireOff(w); daze(e); daze(m); K.fx(at[0], at[1] - 12, 'zap'); K.fx(at[0], at[1] - 14, 'spark'); K.snd('zap', 0.8); K.snd('bonk', 1, 0.6, 0.1); once('bkhint2', '雷光被吸走了！雙童頭昏眼花，快打！', 3); return; }
       const s = seg(e, m, p.x, p.y); if (s[0] < 6 && !p.leap && !p.dash) K.hurt(1, s[1] + (p.x === s[1] ? 0.1 : 0), s[2]);
       for (const o of others(e, 160, o => o !== m && !(o.zapT > S().t) && seg(e, m, o.x, o.y)[0] < 7)) { o.zapT = S().t + 0.6; K.damage(o, 1, o.x, o.y + 6, 'thunder'); } // 別的妖怪碰到也會被電
       if (w.t > 1.8) wireOff(w);
@@ -364,7 +364,7 @@
   const wireOff = w => { if (w.s !== 'off') { w.s = 'off'; w.t = 0; } };
   function kidHit(e, src) {
     if (e.state === 'out' || src === 'thunder') return true; // 倒在地上的不用再打；他們自己就是雷，不怕雷
-    if (src === 'bolt' || src === 'pureShot') { if (e.state === 'walk') { daze(e); K.fx(e.x, e.y - 10, 'spark'); K.snd('zap', 1.5, 0.6); once('bkhint4', '淋濕漏電了！', 2); } return null; }
+    if (src === 'bolt' || src === 'pureShot') { if (e.state === 'walk') { daze(e); K.fx(e.x, e.y - 10, 'spark'); K.snd('zap', 1.5, 0.6); once('bkhint4', '淋濕了，雷光亂竄！', 2); } return null; }
     if (e.state === 'help') e.st = 0; return null; // 救到一半被打斷：重來
   }
   function kidDown(e) {
