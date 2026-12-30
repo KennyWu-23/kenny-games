@@ -196,14 +196,14 @@ export function leaves(S, leafN, { floor: FLOOR, height, box: [x0, x1, z0, z1], 
   leaf.castShadow = leaf.receiveShadow = true; S.add(leaf);
 }
 // 飄在空中的灰塵：前 near 顆聚在光柱附近（from），lit、lean 是光柱照到的地方和斜度，area 是整張地圖 [左, 寬, 上, 深]
-export function motes(air, { n: N = 320, near: K = 170, seed = 9, from = [3.6, .2], lit = [3.1, 1], lean = [2, -5.2], area = [-13, 23, -5, 10] } = {}) {
+export function motes(air, { n: N = 320, near: K = 170, seed = 9, from = [3.6, .2], lit = [3.1, 1], lean = [2, -5.2], area = [-13, 23, -5, 10], color = [.85, .92, 1.2] } = {}) {
   const R = rng(seed), dp = new Float32Array(N * 3), ds = new Float32Array(N); for (let i = 0; i < N; i++) { const near = i < K; dp.set(near ? [from[0] + (R() - .5) * 3.6, R() * 6, from[1] + (R() - .5) * 3.4] : [area[0] + R() * area[1], R() * 5, area[2] + R() * area[3]], i * 3); ds[i] = R(); }
   const dg = new THREE.BufferGeometry(); dg.setAttribute('position', new THREE.BufferAttribute(dp, 3)); dg.setAttribute('s', new THREE.BufferAttribute(ds, 1));
   const dust = new THREE.Points(dg, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { time: { value: 0 }, px: { value: 1 } },
     vertexShader: `attribute float s; uniform float time, px; varying float a; void main(){ vec3 p = position; p.y = mod(p.y - time*(.05+.07*s), 6.); p.x += sin(time*.3+s*40.)*.35; p.z += cos(time*.23+s*70.)*.3;
       float d = length((p.xz - vec2(${lit.map(v => v.toFixed(2))}) - vec2(${lean.map(v => v.toFixed(2))})*(p.y/12.))); a = (.05 + .75*(1.-smoothstep(.6,1.9,d))) * (.35+.65*sin(time*(.6+s)+s*50.)*.5+.3) * smoothstep(0.,.5,p.y)*smoothstep(6.,5.,p.y);
       vec4 v = viewMatrix*vec4(p,1.); gl_Position = projectionMatrix*v; gl_PointSize = max(1., (s>.8?2.:1.)*px); }`,
-    fragmentShader: 'varying float a; void main(){ gl_FragColor = vec4(vec3(.85,.92,1.2)*a, 1.); }' })); dust.frustumCulled = false; air.add(dust); return dust;
+    fragmentShader: 'varying float a; void main(){ gl_FragColor = vec4(vec3(' + color.map(v => v.toFixed(2)) + ')*a, 1.); }' })); dust.frustumCulled = false; air.add(dust); return dust;
 }
 export function buildCave(scene, tx) {
   const S = new THREE.Group(); scene.add(S);

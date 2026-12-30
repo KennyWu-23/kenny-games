@@ -21,16 +21,18 @@ export class Sprite {
     this.tex = pixTex(img); this.cols = Math.round(img.width / fw); this.rows = Math.round(img.height / fh); this.tex.repeat.set(1 / this.cols, 1 / this.rows); this.tex.magFilter = this.tex.minFilter = THREE.LinearFilter; this.tex.generateMipmaps = false;
     const h = fh / px / Math.cos(pitch), g = new THREE.PlaneGeometry(fw / px, h); g.translate(0, h / 2, 0);
     const N = g.attributes.normal; for (let i = 0; i < N.count; i++) N.setXYZ(i, 0, .72, .69);
-    this.mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: this.tex, alphaTest: .5, roughness: 1, side: THREE.DoubleSide, emissive: 0xffffff, emissiveMap: this.tex, emissiveIntensity: .07 })); this.flash = { value: 0 };
-    this.mesh.material.onBeforeCompile = o => { o.uniforms.flash = this.flash; o.fragmentShader = `uniform float flash;
+    this.mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: this.tex, alphaTest: .5, roughness: 1, side: THREE.DoubleSide, emissive: 0xffffff, emissiveMap: this.tex, emissiveIntensity: .07 })); this.flash = { value: 0 }; this.gone = { value: 0 }; const rows = { value: this.rows };
+    this.mesh.material.onBeforeCompile = o => { o.uniforms.flash = this.flash; o.uniforms.gone = this.gone; o.uniforms.rows = rows; o.fragmentShader = `uniform float flash, gone, rows;
 vec4 pix(sampler2D t, vec2 uv) { vec2 s = vec2(textureSize(t, 0)), p = uv * s, i = floor(p + .5); p = i + clamp((p - i) / max(fwidth(p), vec2(1e-4)), -.5, .5); vec4 c = texture2D(t, p / s); return vec4(c.rgb / max(c.a, .01), c.a); }
 ` + o.fragmentShader.replace('#include <map_fragment>', 'vec4 px = pix(map, vMapUv); diffuseColor *= px;').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance *= px.rgb;').replace('#include <opaque_fragment>', `vec3 lim = diffuseColor.rgb * 1.0 + .001; outgoingLight = mix(lim * (1. - exp(-outgoingLight / lim)), vec3(1.5), flash);
-#include <opaque_fragment>`); };                         // 站在強光裡也不會白成一片，看得到臉和衣服的顏色；flash：被打到時整個人變白。pix：像素邊緣剛好落在螢幕格子中間時混一點色，放大倍率不是整數也不會吃掉一排像素
+if (gone > 0.) { vec2 c = floor(vMapUv * vec2(textureSize(map, 0)) / 2.); float e = fract(vMapUv.y * rows) + (fract(sin(dot(c, vec2(12.9898, 78.233))) * 43758.5453) - .5) * .16 - (gone * 1.12 - .06); if (e < 0.) discard; outgoingLight = mix(outgoingLight, vec3(1.7, 1.55, 2.2), smoothstep(.16, 0., e)); }
+#include <opaque_fragment>`); };                         // 站在強光裡也不會白成一片，看得到臉和衣服的顏色；flash：被打到時整個人變白。gone：從腳往上一點一點消失，邊緣發光（melt 用）。pix：像素邊緣剛好落在螢幕格子中間時混一點色，放大倍率不是整數也不會吃掉一排像素
     this.mesh.castShadow = true; this.shadow = blob(sw); scene.add(this.mesh, this.shadow); this.scene = scene; this.x = x; this.z = z; this.hop = 0;
   }
   cell(c, r) { this.tex.offset.set(c / this.cols, 1 - (r + 1) / this.rows); }
   place() { const y = this.ground(this.x, this.z), k = 1 / (1 + this.hop * .5); this.mesh.position.set(this.x, y - .03 + this.hop, this.z + this.fwd); this.shadow.position.set(this.x, y + .035, this.z + .02); this.shadow.scale.setScalar(k); }
   enter(map) { map.scene.add(this.mesh, this.shadow); this.ground = map.height; }                 // 換到另一張地圖
+  melt(k) { this.gone.value = k; }                                                                 // 0＝完整、1＝全部不見
   show(on) { this.mesh.visible = this.shadow.visible = on; }
 }
 export class Actor extends Sprite {

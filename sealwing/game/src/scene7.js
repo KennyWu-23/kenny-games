@@ -1,5 +1,5 @@
 // 序章第七段：牆破了。情節和順序照原作（docs/story.md 第 12 段，加上第 13 段還在洞裡的部分），台詞重寫；白髮女子和阿路思先走進光裡是新加的演出。
-// 演出順序：多倫發現洞穴快塌了（從這裡起換緊張的曲子）→ 牆前，阿路思護住女子；她還是指著那面牆 → 他走過去，她讓開，音樂整個停掉 → 一劍劈下去，牆破了，外面的光照進來，換〈出口〉→ 鏡頭沿著路一路拉回多倫、派蒂亞身上，玩家往光的方向跑，曲子不停 → 兩人走進光裡。他們不知道牆是誰劈開的
+// 演出順序：多倫發現洞穴快塌了（從這裡起換緊張的曲子）→ 牆前，阿路思護住女子；她還是指著那面牆 → 他走過去，她讓開，音樂整個停掉 → 一劍劈下去，牆破了，外面的光照進來，換〈出口〉→ 鏡頭沿著路一路拉回多倫、派蒂亞身上，玩家往光的方向跑，曲子不停 → 兩人走進光裡，曲子不停，接到第八段。他們不知道牆是誰劈開的
 import { say, wait, walk, turn, look, fade, until, tween } from './director.js';
 import { playMusic, sfx } from './audio.js';
 import { burst, slash } from './fx.js';
@@ -29,5 +29,5 @@ export async function scene7(g) {
   g.tremor = 5; g.play(du, pa, '洞要塌了，快往<b>右邊</b>跑', { leave: h => h.x > 45.4 }); await until(() => g.exit); g.mode = 'cut'; g.tremor = 0; for (const b of g.roam) b.show(false);
   // ── 有出口
   stop(pa); look(48.6, -2.7); await walk(pa, [[45.2, -.5], [47.6, -1.5]], 5); turn(pa, 'up'); await wait(.35); turn(pa, 'left'); await pS('你看！那邊有出口！', 'shout'); walk(du, [46.5, -1.9], 3.4).then(() => turn(du, 'up')); await wait(1.0); await dS('什麼……？', 'stern'); await dS('……這裡會有路？\n剛才根本沒看到啊。', 'stern');
-  turn(pa, 'left'); await pS('現在哪管得了那麼多！', 'grin'); g.quake(1.2, 1.6); await wait(.3); await pS('快點，走了啦！', 'shout'); all(walk(pa, [[49.3, -4.2], [49.4, -8.6]], 4.6), wait(.3).then(() => walk(du, [[49.1, -4.2], [49.4, -8.6]], 4.6))); await wait(.9); await fade(1, 1.5, '#fffaf0'); clear(); playMusic(null, 2.4); await wait(1.6);
+  turn(pa, 'left'); await pS('現在哪管得了那麼多！', 'grin'); g.quake(1.2, 1.6); await wait(.3); await pS('快點，走了啦！', 'shout'); all(walk(pa, [[49.3, -4.2], [49.4, -8.6]], 4.6), wait(.3).then(() => walk(du, [[49.1, -4.2], [49.4, -8.6]], 4.6))); await wait(.9); await fade(1, 1.5, '#fffaf0'); clear(); await wait(1.0);
 }

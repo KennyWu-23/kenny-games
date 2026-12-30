@@ -1,7 +1,7 @@
-// 設定集（docs/game_guide.html）的程式：圖直接用 game/assets，數值讀 data.js，台詞讀 scene1.js～scene7.js，音效用 audio.js。
+// 設定集（docs/game_guide.html）的程式：圖直接用 game/assets，數值讀 data.js，台詞讀 scene1.js～scene8.js，音效用 audio.js。
 import { F, DASH, STEPS, REST, GAIT, RUN, STROLL, SLOW, CHAIN, STEP, SKILLS, ITEMS, FOES, need, newParty } from './data.js';
 import { openAudio, sfx } from './audio.js';
-import scene1 from 'script:scene1.js'; import scene2 from 'script:scene2.js'; import scene3 from 'script:scene3.js'; import scene4 from 'script:scene4.js'; import scene5 from 'script:scene5.js'; import scene6 from 'script:scene6.js'; import scene7 from 'script:scene7.js';
+import scene1 from 'script:scene1.js'; import scene2 from 'script:scene2.js'; import scene3 from 'script:scene3.js'; import scene4 from 'script:scene4.js'; import scene5 from 'script:scene5.js'; import scene6 from 'script:scene6.js'; import scene7 from 'script:scene7.js'; import scene8 from 'script:scene8.js';
 
 const IMG = '../game/assets/', $ = s => document.querySelector(s), el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; };
 const pics = {}, pic = n => pics[n] ||= Object.assign(new Image(), { src: IMG + n });
@@ -89,8 +89,8 @@ function numbers() {
 // ── 台詞：把劇本裡的台詞照順序列出來
 function lines() {
   const WHO = { dS: ['多倫', 'doulun'], pS: ['派蒂亞', 'patia'], jS: ['吉絲'], iS: ['宜安'], bd: ['多倫', 'doulun'], bp: ['派蒂亞', 'patia'], aS: ['阿路思', 'alus'], kaS: ['騎士'], kbS: ['騎士'], kcS: ['騎士隊長'], lS: ['阿路思', 'alus'], wS: ['白髮女子', 'lady'], hdS: ['多倫', 'doulun'], hpS: ['派蒂亞', 'patia'], c1S: ['法莉亞教徒'], c2S: ['法莉亞教徒'], c3S: ['法莉亞教徒'] }, box = $('#lines');
-  for (const [title, src] of [['第一段　寶箱相遇', scene1], ['第二段　空地會合', scene2], ['第三段　吊橋、自爆、倖存', scene3], ['第四段　橋斷了', scene4], ['第五段　石碑', scene5], ['第六段　白髮女子', scene6], ['第七段　牆破了', scene7]]) {
-    const sec = el('details', 'scene'); sec.open = src === scene7;      // 最新的一段先打開
+  for (const [title, src] of [['第一段　寶箱相遇', scene1], ['第二段　空地會合', scene2], ['第三段　吊橋、自爆、倖存', scene3], ['第四段　橋斷了', scene4], ['第五段　石碑', scene5], ['第六段　白髮女子', scene6], ['第七段　牆破了', scene7], ['第八段　洞穴外面', scene8]]) {
+    const sec = el('details', 'scene'); sec.open = src === scene8;      // 最新的一段先打開
     sec.append(el('summary', '', title)); box.append(sec); let part;
     for (const m of src.slice(src.indexOf('// ── ')).matchAll(/\/\/ ── (.+)|\b(dS|pS|jS|iS|bd|bp|aS|lS|wS|hdS|hpS|kaS|kbS|kcS|c1S|c2S|c3S)\('((?:[^'\\]|\\.)*)'(?:, '(\w+)')?(?:, '(\w+)')?(?:, \w+)?\)|g\.play\([^']*'([^']*)'|\bread\(\d, '([^']*)'/g)) {
       if (m[1]) { sec.append(el('h3', '', m[1].split('：')[0])); part = el('div', 'talk'); sec.append(part); continue; }
