@@ -4209,7 +4209,7 @@
   const SLING = [
     { name: 'Novice', key: '\u521d\u7d1a', cost: 10, shots: 4, spd: 0.6, win: 9, pay: 5, bonus: 5 },
     { name: 'Veteran', key: '\u4e2d\u7d1a', cost: 20, shots: 3, spd: 1, win: 7, pay: 10, bonus: 10 },
-    { name: 'Sharpshooter', key: '\u9ad8\u7d1a', cost: 30, shots: 3, spd: 1.5, win: 5, pay: 20, bonus: 20, wobble: true }
+    { name: 'Sharpshooter', key: '\u9ad8\u7d1a', cost: 30, shots: 3, spd: 1.5, win: 5.5, pay: 20, bonus: 20, wobble: 0.35 }
   ];
   function startMini(lv) {
     const p = st.p, L = SLING[lv === undefined ? 1 : lv]; p.x = 10 * T + 8; p.y = 8 * T + 14; p.dir = 1; p.atk = 0;
@@ -4218,7 +4218,7 @@
   function updateMini(dt) {
     const m = st.mini, p = st.p, L = m.L; m.t += dt;
 
-    for (const t of m.targets) { t.x += t.v * dt * (L.wobble ? 1 + 0.6 * Math.sin(m.t * 2.3 + t.ph) : 1); if (t.x < 40) { t.x = 40; t.v = Math.abs(t.v); } if (t.x > 280) { t.x = 280; t.v = -Math.abs(t.v); } if (t.hit > 0) t.hit -= dt; }
+    for (const t of m.targets) { t.x += t.v * dt * (L.wobble ? 1 + L.wobble * Math.sin(m.t + t.ph) : 1); if (t.x < 40) { t.x = 40; t.v = Math.abs(t.v); } if (t.x > 280) { t.x = 280; t.v = -Math.abs(t.v); } if (t.hit > 0) t.hit -= dt; }
     if (pressed.act && m.shots > 0 && !m.stones.length) { m.shots--; m.stones.push({ x: p.x, y: p.y - 14 }); snd('lunge', 1.5, 0.7); }
     for (const s of m.stones) {
       s.y -= 190 * dt;

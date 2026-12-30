@@ -4203,13 +4203,13 @@
   }
 
   // ───────────── 小遊戲：彈弓打燈籠 ─────────────
-  // 三個難度：生手（燈籠慢、判定寬、4 顆彈丸）、老手（原本的玩法）、神射手（燈籠快、忽快忽慢、判定窄）
+  // 三個難度：生手（燈籠慢、判定寬、4 顆彈丸）、老手（原本的玩法）、神射手（燈籠快、忽快忽慢、判定再窄一點）
   // 每盞燈籠只算一次（打中就亮著，彈丸會穿過去）；老手以上頭一回三盞全中送一片蟠桃碎片
   // name：老闆的說法；key：存檔裡記全中紀錄的代號，就是「初級、中級、高級」（舊存檔用的就是這個，不要改；寫成 \u 是為了不被翻譯換掉）
   const SLING = [
     { name: '生手', key: '\u521d\u7d1a', cost: 10, shots: 4, spd: 0.6, win: 9, pay: 5, bonus: 5 },
     { name: '老手', key: '\u4e2d\u7d1a', cost: 20, shots: 3, spd: 1, win: 7, pay: 10, bonus: 10 },
-    { name: '神射手', key: '\u9ad8\u7d1a', cost: 30, shots: 3, spd: 1.5, win: 5, pay: 20, bonus: 20, wobble: true }
+    { name: '神射手', key: '\u9ad8\u7d1a', cost: 30, shots: 3, spd: 1.5, win: 5.5, pay: 20, bonus: 20, wobble: 0.35 }
   ];
   function startMini(lv) {
     const p = st.p, L = SLING[lv === undefined ? 1 : lv]; p.x = 10 * T + 8; p.y = 8 * T + 14; p.dir = 1; p.atk = 0;
@@ -4217,8 +4217,8 @@
   }
   function updateMini(dt) {
     const m = st.mini, p = st.p, L = m.L; m.t += dt;
-    // 神射手：燈籠忽快忽慢
-    for (const t of m.targets) { t.x += t.v * dt * (L.wobble ? 1 + 0.6 * Math.sin(m.t * 2.3 + t.ph) : 1); if (t.x < 40) { t.x = 40; t.v = Math.abs(t.v); } if (t.x > 280) { t.x = 280; t.v = -Math.abs(t.v); } if (t.hit > 0) t.hit -= dt; }
+    // 神射手：燈籠忽快忽慢。變速要慢慢變（一輪約 6 秒）：彈丸要飛半秒，變太急的話這半秒裡速度又不一樣，練再久也看不準（難度用 tools/checks/sling_sim.js 模擬）
+    for (const t of m.targets) { t.x += t.v * dt * (L.wobble ? 1 + L.wobble * Math.sin(m.t + t.ph) : 1); if (t.x < 40) { t.x = 40; t.v = Math.abs(t.v); } if (t.x > 280) { t.x = 280; t.v = -Math.abs(t.v); } if (t.hit > 0) t.hit -= dt; }
     if (pressed.act && m.shots > 0 && !m.stones.length) { m.shots--; m.stones.push({ x: p.x, y: p.y - 14 }); snd('lunge', 1.5, 0.7); }
     for (const s of m.stones) {
       s.y -= 190 * dt;
