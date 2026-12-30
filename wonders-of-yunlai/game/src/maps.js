@@ -476,7 +476,7 @@
       name: '漁家', theme: 'shop', indoor: true,
       build() { return M(20, 12, 'F').frame('W').rect(1, 1, 18, 2, 'W').rect(1, 4, 3, 1, '+').rect(5, 4, 3, 1, '+').rect(15, 4, 4, 1, '+').rect(8, 7, 3, 1, '+').put(18, 9, '+').put(10, 10, '^'); },
       decor: [['homeWall', 1, 1], ['bed', 1, 4], ['bed', 5, 4], ['jarShelf', 15, 4], ['sacks', 17, 4], ['diningTable', 8, 7], ['plant', 18, 9]],
-      ents: [{ type: 'pot', x: 17, y: 9 }, { type: 'pot', x: 1, y: 9 }, { type: 'sign', x: 12, y: 3, text: ['（牆邊的木牌上寫著幾行字）', '「阿爺出船了，天黑前回來。灶上有飯，記得吃。別一個人跑到碼頭邊！」'] }, { type: 'npc', id: 'fishgran', spr: 'fishgran', x: 12, y: 6 },
+      ents: [{ type: 'pot', x: 17, y: 9 }, { type: 'pot', x: 1, y: 9 }, { type: 'sign', x: 12, y: 3, text: f => f.s_wager === 2 ? ['（牆邊的木牌上寫著幾行字）', '「阿爺去找老朋友釣魚，天黑前回來。這次是真的。」'] : f.boss_palace ? ['（牆邊的木牌擦得乾乾淨淨，只寫了一行字）', '「阿爺回來了。」'] : ['（牆邊的木牌上寫著幾行字）', '「阿爺出船了，天黑前回來。灶上有飯，記得吃。別一個人跑到碼頭邊！」'] }, { type: 'npc', id: 'fishgran', spr: 'fishgran', x: 12, y: 6 },
         { type: 'prop', k: 'basin0', x: 4, y: 7, when: not(flag('kidFish')) }, { type: 'prop', k: 'basin1', x: 4, y: 7, when: flag('kidFish') }], // 小漁童養大鯰魚的水盆
       exits: [{ x: 10, y: 10, w: 1, h: 1, to: 'reedbay', tx: 30, ty: 17, dir: 0 }]
     },
@@ -526,7 +526,7 @@
       [{ type: 'pot', x: 18, y: 9 }, { type: 'sign', x: 11, y: 3, text: ['（牆上刻著一行一行的記號，最上面寫著「石階」）', '「第一千零八階，風大，扶手要再加一根。」', '最底下是小孩子的字：「阿爹今天也去修樓梯了。」'] }]),
     dv_home: room('民家', 'drumvil', 27, 21, m => m.rect(1, 4, 3, 1, '+').rect(5, 4, 3, 1, '+').rect(15, 4, 4, 1, '+').rect(8, 7, 3, 1, '+').put(18, 9, '+'),
       [['stoneWall', 1, 1], ['bed', 1, 4], ['bed', 5, 4], ['jarShelf', 15, 4], ['sacks', 17, 4], ['diningTable', 8, 7], ['plant', 18, 9]],
-      [{ type: 'pot', x: 1, y: 9 }, { type: 'pot', x: 17, y: 9 }, { type: 'sign', x: 12, y: 3, text: ['（一本攤開的舊帳本）', '「今年收成的老薑，留三斤給蘆灣村。」', '後面幾頁都是空的，好幾年沒有人寫了。'] }, { type: 'npc', id: 'weavergran', spr: 'weavergran', x: 12.4, y: 6, home: 3 }, { type: 'stall', k: 'loom', x: 14, y: 6, solid: true }]),
+      [{ type: 'pot', x: 1, y: 9 }, { type: 'pot', x: 17, y: 9 }, { type: 'sign', x: 12, y: 3, text: f => ['（一本攤開的舊帳本）'].concat(f.s_ginger === 2 ? ['最後一頁的墨還沒乾：', '「老薑，蘆灣村，三十斤。」'] : ['「今年收成的老薑，留三斤給蘆灣村。」', '後面幾頁都是空的，好幾年沒有人寫了。']) }, { type: 'npc', id: 'weavergran', spr: 'weavergran', x: 12.4, y: 6, home: 3 }, { type: 'stall', k: 'loom', x: 14, y: 6, solid: true }]),
 
     // ── 暖泉村（寒霜嶺往南）：三池溫泉在村子中間，路繞著池子一圈；熱水流成一條小溪往南，獵戶家躲在西邊的松林裡 ──
     hotspring: {
@@ -571,7 +571,7 @@
       [{ type: 'npc', id: 'bathaunt', spr: 'bathaunt', x: 9, y: 3, when: done('lampSpring') }, ...[[3, 7], [16, 7]].map(([x, y]) => ({ type: 'steam', x, y, big: 0.7, when: done('lampSpring') }))]),
     hs_hunter: room('獵戶家', 'hotspring', 6, 23, m => m.rect(1, 4, 3, 1, '+').rect(15, 4, 4, 1, '+').rect(13, 7, 3, 1, '+').put(1, 9, '+'),
       [['furWall', 1, 1], ['bed', 1, 4], ['snowLogs', 15, 4], ['snowLogs', 17, 4], ['diningTable', 13, 7], ['furMat', 7, 6], ['plant', 1, 9]],
-      [{ type: 'pot', x: 18, y: 9 }, { type: 'sign', x: 6, y: 3, text: ['（牆上掛著一把弓，弓弦早就鬆了）', '旁邊用炭筆寫著：「山上的狼群最近不下來了。是在怕什麼？」'] }]),
+      [{ type: 'pot', x: 18, y: 9 }, { type: 'sign', x: 6, y: 3, text: f => ['（牆上掛著一把弓，弓弦早就鬆了）', f.s_wolf === 2 ? '旁邊用炭筆寫著：「小的那隻留下來了。門不用關。」' : '旁邊用炭筆寫著：「山上的狼群最近不下來了。是在怕什麼？」'] }]),
     hs_home: room('雪妞家', 'hotspring', 35, 17, m => m.rect(1, 4, 6, 1, '+').rect(15, 4, 4, 1, '+').rect(8, 7, 3, 1, '+').put(18, 9, '+'),
       [['snowWall', 1, 1], ['bed', 1, 4], ['bed', 4, 4], ['jarShelf', 15, 4], ['sacks', 17, 4], ['diningTable', 8, 7], ['plant', 18, 9]],
       [{ type: 'pot', x: 1, y: 9 }, { type: 'pot', x: 17, y: 9 }, { type: 'npc', id: 'snowdad', spr: 'snowdad', x: 12, y: 5 }]),
@@ -613,7 +613,7 @@
     pp_inn: room('駝隊客棧', 'poplar', 36, 9, m => m.rect(1, 4, 6, 1, '+').rect(13, 4, 6, 1, '+').rect(3, 7, 3, 1, '+').rect(14, 7, 3, 1, '+').put(18, 9, '+'),
       [['camelWall', 1, 1], ['bed', 1, 4], ['bed', 4, 4], ['bed', 13, 4], ['bed', 16, 4], ['diningTable', 3, 7], ['diningTable', 14, 7], ['plant', 18, 9]],
       [{ type: 'npc', id: 'innhost', spr: 'innhost', x: 9.5, y: 5.4 }, { type: 'npc', id: 'inngirl', spr: 'caravan2', x: 6.4, y: 8, when: done('lampPoplar') }, { type: 'npc', id: 'innelder', spr: 'caravan3', x: 13, y: 8, when: done('lampPoplar') },
-       { type: 'pot', x: 1, y: 9 }, { type: 'sign', x: 9, y: 3, text: ['（牆上貼著一張路線圖，畫滿了線）', '「胡楊驛 → 雲來鎮，三天。」', '「雲來鎮 → 蘆灣村，半天。」每一條線都被人用紅筆打了叉。'] }]),
+       { type: 'pot', x: 1, y: 9 }, { type: 'sign', x: 9, y: 3, text: f => ['（牆上貼著一張路線圖，畫滿了線）', '「胡楊驛 → 雲來鎮，三天。」'].concat(f.s_lampPoplar === 2 ? ['「雲來鎮 → 蘆灣村，半天。」', '紅叉的旁邊，又重新畫上了新的線。'] : ['「雲來鎮 → 蘆灣村，半天。」每一條線都被人用紅筆打了叉。']) }]),
     pp_tea: room('茶館', 'poplar', 27, 10, m => m.rect(8, 4, 4, 1, ')').rect(1, 4, 4, 1, '+').rect(15, 4, 4, 1, '+').rect(2, 7, 3, 1, '+').rect(15, 7, 3, 1, '+').put(1, 9, '+').put(18, 9, '+'),
       [['teaWall', 1, 1], ['teaCounter', 8, 4], ['storyMat', 8, 6], ['jarShelf', 1, 4], ['jarShelf', 3, 4], ['wineJars', 15, 4], ['wineJars', 17, 4], ['diningTable', 2, 7], ['diningTable', 15, 7], ['plant', 1, 9], ['plant', 18, 9]],
       [{ type: 'npc', id: 'teller', spr: 'teller', x: 9, y: 3 }, // 商隊回來以後，聽眾一個一個變多
@@ -1036,7 +1036,7 @@
         { type: 'icebat', x: 30, y: 4 }, { type: 'icebat', x: 8, y: 3 }, { type: 'snowbadger', x: 27, y: 15 },
         { type: 'snowwolf', x: 14, y: 22 }, { type: 'snowwolf', x: 34, y: 9 }, { type: 'snowwolf', x: 26, y: 26 },
         { type: 'icecrystal', x: 5, y: 10 }, { type: 'icecrystal', x: 37, y: 18 }, { type: 'icecrystal', x: 11, y: 4 },
-        { type: 'sign', x: 21, y: 26, text: ['【往南：暖泉村】', '村裡的泉水終年都是熱的，走累了去泡一泡。', '（下面有一行新寫的小字：泉眼結冰，澡堂暫停。）'] },
+        { type: 'sign', x: 21, y: 26, text: f => ['【往南：暖泉村】', '村裡的泉水終年都是熱的，走累了去泡一泡。', f.s_lampSpring === 2 ? '（小字劃掉，改成：澡堂開張，一次 8 兩！）' : '（下面有一行新寫的小字：泉眼結冰，澡堂暫停。）'] },
         ...[[4, 13], [27, 19], [36, 14]].map(([x, y], i) => ({ type: 'icespring', id: 'g_ice' + i, x, y, when: f => f.s_lampSpring >= 1 })),   // 結冰的泉眼：火葫蘆融得開
         { type: 'qpick', k: 'qlotus', id: 'g_lotus', x: 25, y: 4, q: 'herbs', when: on('herbs') },                                      // 雪蓮：長在北邊的山崖上
         gather('ore', 'g_cold', 6, 4, 'forge', on('forge')),                                                                           // 寒鐵
@@ -2198,7 +2198,7 @@
         { type: 'plate', x: 13, y: 24, heavy: true },
         { type: 'sign', x: 38, y: 13, text: ['【千機城】', '從前住著一群能工巧匠的城，現在只剩滿城的機關還在自己動。'] },
         { type: 'sign', x: 11, y: 12, text: ['【機關樓】', '大門由兩個開關控制，兩個都打開才進得去。'] },
-        { type: 'sign', x: 27, y: 26, text: ['【往南：銅鈴坊】', '修東西、打東西，找銅鈴坊。', '（底下刻著一行小字：城裡的機關不是我們關不掉，是牠不讓我們靠近。）'] },
+        { type: 'sign', x: 27, y: 26, text: f => ['【往南：銅鈴坊】', '修東西、打東西，找銅鈴坊。'].concat(f.boss_gearworks ? ['（底下的小字旁邊，多刻了一行）', '「牠可以休息了。謝謝牠守了這麼久。」'] : ['（底下刻著一行小字：城裡的機關不是我們關不掉，是牠不讓我們靠近。）']) },
         ...MECH_FOES.map(([type, x, y, o]) => Object.assign({ type, x, y }, o)),
         ...[[31, 7], [23, 1], [21, 24]].map(([x, y], i) => ({ type: 'qpick', k: 'qcog', id: 'g_cog' + i, x, y, q: 'lampBell', when: on('lampBell') })), // 三個齒輪
         ...[[4, 23], [5, 23], [6, 23], [4, 25], [6, 25], [4, 27], [5, 27], [6, 27], [3, 24], [7, 24], [3, 26], [7, 26]].map(([x, y], i) => ({ type: 'trap', x, y, per: 2.2, off: (i % 4) * 0.55 })),

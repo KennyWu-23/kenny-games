@@ -623,7 +623,7 @@
     return out;
   }
   // 說話的人：跟 NPC 說話時（st.talker）對話框左邊放頭像、上面放名字；旁白（「得到了…」、括號裡的）不放頭像
-  const SPEAKER = { tudi: ['土地公', 'elder'], villager: ['菜嬸', 'villager'], fisher: ['老漁翁', 'fisher'], owner: ['彈弓屋老闆', 'owner'], merchant: ['雜貨鋪掌櫃', 'merchant'], innkeeper: ['客棧老闆娘', 'innkeeper'], soupaunt: ['灣嬸', 'soupaunt'], boatwright: ['船匠', 'boatwright'], fishkid: ['小漁童', 'fishkid'], grandpa: ['阿爺', 'grandpa'], herbgran: ['藥婆', 'herbgran'], mason: ['石匠', 'mason'], drumkid: ['小鼓', 'drumkid'], bathaunt: ['泉娘', 'bathaunt'], hunter: ['獵戶', 'hunter'], snowkid: ['雪妞', 'snowkid'], camelman: ['駝隊長', 'camelman'], bowlman: ['碗攤老闆', 'bowlman'], teller: ['說書先生', 'teller'], smith: ['老鐵匠', 'smith'], gearmaid: ['巧姐', 'gearmaid'], cogboy: ['阿齒', 'cogboy'], breadaunt: ['烤餅大嬸', 'breadaunt'], gemman: ['寶石商人', 'gemman'], jargirl: ['打水姑娘', 'jargirl'], oldchess: ['老棋', 'oldchess'], porter: ['阿扛', 'porter'], fiddler: ['胡琴師傅', 'fiddler'], innhost: ['客棧掌櫃', 'innhost'], coalboy: ['煤車阿黑', 'coalboy'], belltuner: ['試鈴師傅', 'belltuner'], nailkid: ['阿釘', 'nailkid'], rivetkid: ['阿鉚', 'rivetkid'], washgear: ['洗零件大嬸', 'washgear'], wheelbot: ['阿輪', 'wheelbot'], beggar: ['破碗爺', 'beggar'], sugarman: ['糖人師傅', 'sugarman'], waterboy: ['阿牛', 'waterboy'], washmaid: ['阿桂', 'washmaid'], beanaunt: ['林嬸', 'beanaunt'], fatkid: ['小胖', 'fatkid'], polegirl: ['丫丫', 'polegirl'], watchman: ['更夫', 'watchman'], courier: ['阿快', 'courier'], peddler: ['行商', 'peddler'], netmender: ['阿海', 'netmender'], fishmaid: ['阿珠', 'fishmaid'], fishmonger: ['魚販', 'fishmonger'], bigwave: ['大浪', 'bigwave'], smallwave: ['小浪', 'smallwave'], fishgran: ['漁家阿嬤', 'fishgran'], gingerman: ['薑農', 'gingerman'], herbboy: ['藥鋪徒弟', 'herbboy'], bigdrum: ['大力', 'bigdrum'], loudboy: ['大聲', 'loudboy'], thundersage: ['數雷先生', 'thundersage'], weavergran: ['織布阿婆', 'weavergran'], footone: ['泡腳大爺', 'footone'], foottwo: ['泡腳二爺', 'foottwo'], shoveler: ['鏟雪大叔', 'shoveler'], snowball: ['小雪球', 'snowball'], yamman: ['烤地瓜伯', 'yamman'], snowdad: ['雪妞的阿爹', 'snowdad'], wukong: ['悟空', 'hero0'], girl: ['小龍女', 'hero1'] };
+  const SPEAKER = { demon: ['幻天魔君', 'demon'], tudi: ['土地公', 'elder'], villager: ['菜嬸', 'villager'], fisher: ['老漁翁', 'fisher'], owner: ['彈弓屋老闆', 'owner'], merchant: ['雜貨鋪掌櫃', 'merchant'], innkeeper: ['客棧老闆娘', 'innkeeper'], soupaunt: ['灣嬸', 'soupaunt'], boatwright: ['船匠', 'boatwright'], fishkid: ['小漁童', 'fishkid'], grandpa: ['阿爺', 'grandpa'], herbgran: ['藥婆', 'herbgran'], mason: ['石匠', 'mason'], drumkid: ['小鼓', 'drumkid'], bathaunt: ['泉娘', 'bathaunt'], hunter: ['獵戶', 'hunter'], snowkid: ['雪妞', 'snowkid'], camelman: ['駝隊長', 'camelman'], bowlman: ['碗攤老闆', 'bowlman'], teller: ['說書先生', 'teller'], smith: ['老鐵匠', 'smith'], gearmaid: ['巧姐', 'gearmaid'], cogboy: ['阿齒', 'cogboy'], breadaunt: ['烤餅大嬸', 'breadaunt'], gemman: ['寶石商人', 'gemman'], jargirl: ['打水姑娘', 'jargirl'], oldchess: ['老棋', 'oldchess'], porter: ['阿扛', 'porter'], fiddler: ['胡琴師傅', 'fiddler'], innhost: ['客棧掌櫃', 'innhost'], coalboy: ['煤車阿黑', 'coalboy'], belltuner: ['試鈴師傅', 'belltuner'], nailkid: ['阿釘', 'nailkid'], rivetkid: ['阿鉚', 'rivetkid'], washgear: ['洗零件大嬸', 'washgear'], wheelbot: ['阿輪', 'wheelbot'], beggar: ['破碗爺', 'beggar'], sugarman: ['糖人師傅', 'sugarman'], waterboy: ['阿牛', 'waterboy'], washmaid: ['阿桂', 'washmaid'], beanaunt: ['林嬸', 'beanaunt'], fatkid: ['小胖', 'fatkid'], polegirl: ['丫丫', 'polegirl'], watchman: ['更夫', 'watchman'], courier: ['阿快', 'courier'], peddler: ['行商', 'peddler'], netmender: ['阿海', 'netmender'], fishmaid: ['阿珠', 'fishmaid'], fishmonger: ['魚販', 'fishmonger'], bigwave: ['大浪', 'bigwave'], smallwave: ['小浪', 'smallwave'], fishgran: ['漁家阿嬤', 'fishgran'], gingerman: ['薑農', 'gingerman'], herbboy: ['藥鋪徒弟', 'herbboy'], bigdrum: ['大力', 'bigdrum'], loudboy: ['大聲', 'loudboy'], thundersage: ['數雷先生', 'thundersage'], weavergran: ['織布阿婆', 'weavergran'], footone: ['泡腳大爺', 'footone'], foottwo: ['泡腳二爺', 'foottwo'], shoveler: ['鏟雪大叔', 'shoveler'], snowball: ['小雪球', 'snowball'], yamman: ['烤地瓜伯', 'yamman'], snowdad: ['雪妞的阿爹', 'snowdad'], wukong: ['悟空', 'hero0'], girl: ['小龍女', 'hero1'] };
   const narr = s => /^(（|得到了|拿到了|領到了|收下了|買到了|借到了)/.test(s);
   // 悟空和小龍女的台詞不一樣：byHero(悟空的, 小龍女的)；對話裡「＠」開頭的那一頁是主角自己說的（放主角的頭像）
   const byHero = (a, b) => st.p && st.p.hero === 1 ? b : a, me = () => byHero('wukong', 'girl');
@@ -673,6 +673,7 @@
   }
   // 頭像（faces.js 另外畫的大頭像）：字還在打出來時嘴巴一開一合（標點符號停一下），講完偶爾眨眼
   function npcFace(w, x, y, d) {
+    if (w === 'demon') { G.drawFaceArt(bx, G.beasts.pick({ type: 'boss', kind: 'demon', boss: true, enemy: true, state: 'idle', st: 0, t: st.t, x: 0, y: 0, hp: 9, max: 9, phase: 1, vis: 1, face: 1, dir: 0, cd: 1 }, 0), x, y); return; } // 魔王沒有大頭像，用牠自己的圖
     const s = d.pg[d.i].join(''), n = Math.floor(d.n), going = n < s.length, talk = going && !/[，。、！？…（）「」\s]/.test(s[n] || '') && Math.floor(st.t * 8) % 2 === 0, b = st.t % 3.4;
     G.drawFace(bx, SPEAKER[w][1], x, y, { talk, blink: !talk && (b < 0.12 || (b > 0.26 && b < 0.34)) }, S);
   }
@@ -788,7 +789,7 @@
     ['boss_tower', ['連沙蠍女王都打倒了！', '迷霧竹林再往北是鳴雷山，山頂的雷音塔整天打雷，八成有古怪。'], '下一站是鳴雷山頂的雷音塔。', ['山口颳著狂風，帶著定風珠就不怕了。', '塔門被雷門鎖住了。雷樁吸飽了雷，門就會開……站在雷樁旁邊，雷就會被雷樁吸過去。'], ['雷鼓獸一打背上的鼓，雷就跟著打下來。', '塔頂有幾根雷樁，吸飽了雷就會發藍光。牠衝起來又不看路……']],
     ['boss_bogcave', ['連雷鼓獸都打倒了！', '迷霧竹林再往東是幽影沼澤，那裡終年起霧、到處是毒沼。'], '下一站是幽影沼澤的毒瘴洞。', ['入口那兩道毒沼又寬又長，用走的過不去。踩著風火輪，一口氣衝過去吧。', '霧太濃看不清楚的話，用芭蕉扇搧一搧就散了。'], ['蟾蜍王泡在毒水裡，皮又厚又滑，怎麼打都不痛不癢。', '先用淨瓶把牠腳下的毒水沖掉再說。']],
     ['boss_gearworks', ['連蟾蜍王都打倒了！', '蜃氣沙漠再往西是千機城，城裡的機關到現在還在自己動。'], '下一站是千機城的機關樓。', ['路上有一道毒水溝，帶著避毒珠就走得過去。', '城裡的輸送帶跑得比人還快，踩著風火輪才衝得上去。', '機關樓的大門要兩個開關都打開：一個在北邊的通道盡頭，一個在南邊水池的小島上。'], ['木甲將軍全身木甲、刀棍不入。', '牠的拳頭打得又重又遠，要是打進牆裡，可就沒那麼好拔出來了……']],
-    ['boss_cloudpalace', ['連木甲將軍都打倒了！', '奪走鎮雲珠的，就是住在天外雲宮裡的幻天魔君。這一帶的妖怪作亂，全是牠在暗中作祟。', '雲宮就在天上。做好準備再去吧！'], '最後一站，是天上的天外雲宮。', ['雲來鎮北邊的盡頭有一座「登雲台」。帶著筋斗雲站上去，就能飛上去。', '雲海上到處是缺口，一腳踩空可會掉下去！', '宮門要兩盞天燈都點亮才會開，東邊、西邊的雲島上各有一盞。'], ['牠會變換各種結界護身，還會變出分身、聚起一團巨大的黑氣……', '你一路上拿到的法寶，全都會派上用場。']]
+    ['boss_cloudpalace', ['連木甲將軍都打倒了！', '這股黑氣，老夫認得。很久以前也來過一次，是住在天外雲宮的幻天魔君。珠子就是牠奪走的。', '雲宮就在天上。做好準備再去吧！'], '最後一站，是天上的天外雲宮。', ['雲來鎮北邊的盡頭有一座「登雲台」。帶著筋斗雲站上去，就能飛上去。', '雲海上到處是缺口，一腳踩空可會掉下去！', '宮門要兩盞天燈都點亮才會開，東邊、西邊的雲島上各有一盞。'], ['牠會變換各種結界護身，還會變出分身、聚起一團巨大的黑氣……', '你一路上拿到的法寶，全都會派上用場。']]
   ];
   // 野外漏掉的寶箱：[打倒這隻之後才拿得到, 寶箱, 提示]；只提還沒開過的，一次最多兩個，再問就換下兩個
   const MISSED = [
@@ -799,18 +800,27 @@
     ['boss_tower', 'c_mount_heart', '鳴雷山東北邊有座雷神祠，外面三根雷樁都要充飽電。'], ['boss_bogcave', 'c_swamp_heart', '幽影沼澤東南邊那圈毒瘴，用淨瓶的水化得掉。'], ['boss_bogcave', 'c_grave_toxic', '荒墳坡南邊也有一團毒瘴，用淨瓶的水化得掉。'],
     ['boss_gearworks', 'c_gear_heart', '千機城東北角的小院子被刀輪閘關著，乾坤圈卡得住刀輪。'], ['boss_gearworks', 'c_gear_gold', '千機城西南邊，一圈地刺圍著一個寶箱。'], ['boss_gearworks', 'c_sky_heart', '雲海天路西南邊的小雲島上有個寶箱。']
   ];
+  function tudiMiss() { // 路上經過卻還沒拿的寶箱，一次說兩個，下次換另外兩個
+    const f = st.flags, all = MISSED.filter(q => f[q[0]] && !f[q[1]]), k = all.length > 2 ? (st.missI || 0) % all.length : 0;
+    return [all.concat(all).slice(k, k + Math.min(2, all.length)), k];
+  }
+  function tudiAfter() { // 破關以後：補滿元氣，順便問漏掉的東西
+    const [miss, k] = tudiMiss(); if (!miss.length) return say(['天上亮堂堂的，老夫每天都要多看幾眼。', '元氣已經替你補滿了。路上小心啊！'], healAll);
+    ask(['天上亮堂堂的，老夫每天都要多看幾眼。有什麼想知道的嗎？'], i => { healAll(); if (i) { st.missI = k + 2; say(['老夫想想……', ...miss.map(q => q[2])]); } else say(['元氣已經替你補滿了。路上小心啊！']); }, ['補滿元氣就好', '我漏掉了什麼？']);
+  }
   function tudiGuide() {
     const f = st.flags, g = GUIDE.find(q => !f[q[0]]); if (!g) return;
     if (f.tudiSaid !== g[0]) { f.tudiSaid = g[0]; const pearl = g[0] === 'boss_cloudpalace' && shardCount() >= 9 ? ['九片碎片都回來了！你看，鎮雲珠又合成一顆了。', '珠子的光直直照向天上——黑雲的源頭就在那裡！'] : []; return say([...pearl, ...g[1], '元氣已經替你補滿了。要是找不到路，再回來問老夫。'], healAll); }
-    const all = MISSED.filter(q => f[q[0]] && !f[q[1]]), k = all.length > 2 ? (st.missI || 0) % all.length : 0, miss = all.concat(all).slice(k, k + Math.min(2, all.length)), opt = [['補滿元氣就好', null], ['路怎麼走？', g[3]]]; if (g[4]) opt.push(['那裡有什麼妖怪？', g[4]]); if (miss.length) opt.push(['我漏掉了什麼？', ['老夫想想……', ...miss.map(q => q[2])]]);
+    const [miss, k] = tudiMiss(), opt = [['補滿元氣就好', null], ['路怎麼走？', g[3]]]; if (g[4]) opt.push(['那裡有什麼妖怪？', g[4]]); if (miss.length) opt.push(['我漏掉了什麼？', ['老夫想想……', ...miss.map(q => q[2])]]);
     ask([g[2] + '有什麼想知道的嗎？'], i => { healAll(); if (opt[i][0] === '我漏掉了什麼？') st.missI = k + 2; if (opt[i][1]) say(opt[i][1]); else say(['元氣已經替你補滿了。路上小心啊！']); }, opt.map(q => q[0]));
   }
   const TALK = {
     tudi() {
       const f = st.flags, stage = BOSSES.filter(([b]) => f[b]).length;
       if (stage > (f.tudiGift || 0) && st.p.gourds.includes('e')) st.talkThen = () => tudiGift(stage); // 每打倒一隻魔王，有空瓶就送一瓶仙泉（講完話之後才問）
-      if (!f.met) { f.met = true; say([byHero('你來得正好！老夫是此地的土地公。瞧你頭上這只金箍，想必身手不凡。你也看見天上那團黑雲了吧？', '你來得正好！老夫是此地的土地公。姑娘一身龍氣，想必不是凡人。你也看見天上那團黑雲了吧？'), '前些日子，供在廣場上、保佑雲來鎮的寶物「鎮雲珠」，被黑雲裡的妖魔奪走，碎成了九片。', '碎片落到各地，被當地的妖怪撿了去，牠們一個個變得兇暴起來。打倒那些妖怪，碎片就會自己飛回廣場的供台上。', byHero('＠嘿，原來是一群撿了碎片就逞威風的小妖。老爺爺放心，九片我全拿回來！', '＠我明白了。土地公公，九片碎片，我會一片一片找回來。'), '南邊赤沙河有水妖作亂，通往河岸的路已經被石獅封住了。', '要讓石獅讓路，得出示我的令牌——可惜令牌被遊魂偷走，藏進了東邊迷霧竹林底下的地窖深處。', '地窖的入口，聽說被竹林裡茂密的草叢蓋住了。來，老夫先替你補滿元氣！要是找不到路，再回來問老夫。'], healAll); f.tudiSaid = 'token'; }
-      else if (f.boss_cloudpalace) say(['你打倒了幻天魔君！天上的黑雲散開了，鎮雲珠又在廣場上發光，雲來鎮總算恢復太平了。', '老夫代雲來鎮的百姓謝謝你。有空常回來走走啊！', byHero('＠嘿嘿，小事一樁！以後再有妖怪作亂，叫我一聲就行！', '＠能幫上大家的忙，我就安心了。土地公公，您也要保重。'), '元氣已經替你補滿了。'], healAll);
+      if (!f.met) { f.met = true; say([byHero('你來得正好！老夫是此地的土地公。瞧你頭上這只金箍，想必身手不凡。你也看見天上那團黑雲了吧？', '你來得正好！老夫是此地的土地公。姑娘一身龍氣，想必不是凡人。你也看見天上那團黑雲了吧？'), '大半年前，供在廣場上、保佑雲來鎮的寶物「鎮雲珠」，被黑雲裡的妖魔奪走，碎成了九片。', '碎片落到各地，被當地的妖怪撿了去，牠們一個個變得兇暴起來。打倒那些妖怪，碎片就會自己飛回廣場的供台上。', byHero('＠嘿，原來是一群撿了碎片就逞威風的小妖。老爺爺放心，九片我全拿回來！', '＠我明白了。土地公公，九片碎片，我會一片一片找回來。'), '南邊赤沙河有水妖作亂，通往河岸的路已經被石獅封住了。', '要讓石獅讓路，得出示我的令牌——可惜令牌被遊魂偷走，藏進了東邊迷霧竹林底下的地窖深處。', '地窖的入口，聽說被竹林裡茂密的草叢蓋住了。來，老夫先替你補滿元氣！要是找不到路，再回來問老夫。'], healAll); f.tudiSaid = 'token'; }
+      else if (f.boss_cloudpalace && f.tudiEnd) tudiAfter();
+      else if (f.boss_cloudpalace) { f.tudiEnd = true; say(['你打倒了幻天魔君！天上的黑雲散開了，鎮雲珠又在廣場上發光，雲來鎮總算恢復太平了。', '老夫代雲來鎮的百姓謝謝你。有空常回來走走啊！', byHero('＠嘿嘿，小事一樁！以後再有妖怪作亂，叫我一聲就行！', '＠能幫上大家的忙，我就安心了。土地公公，您也要保重。'), '元氣已經替你補滿了。'], healAll); }
       else tudiGuide();
     },
     merchant() {
@@ -937,7 +947,7 @@
     if (e.item === 'gourd') getGourd('得到了一個「葫蘆瓶」！');
     if (e.item === 'windpearl') { f.windpearl = true; hold('itemPearl', ['得到了「定風珠」！', '帶在身上，再大的狂風也吹不動你。', '……守門石獸噴出來的狂沙也一樣。']); }
     if (e.item === 'poisonpearl') { f.poisonpearl = true; hold('itemPearlG', ['得到了「避毒珠」！', '帶在身上，毒沼、毒水都傷不了你，泡在毒沼裡也照樣走得動。']); }
-    if (e.item === 'wheel') { f.wheel = true; hold('itemWheel', ['得到了「風火輪」！', '這是一件寶物，不用裝備：隨時按 {dash} 就能踩著風火輪往前猛衝。', '衝的時候妖怪碰不到你，還會被撞開；熔岩、流沙也衝得過去。']); }
+    if (e.item === 'wheel') { f.wheel = true; hold('itemWheel', ['得到了「風火輪」！', '這是一件寶物，不用裝備：隨時按 {dash} 就能踩著風火輪往前猛衝。', '衝的時候妖怪碰不到你，還會被撞開；熔岩、流沙、毒沼也衝得過去。']); }
     if (e.item === 'jindou') { f.jindou = true; hold('itemJindou', ['得到了「筋斗雲」！', '一個翻身就能駕著雲飛上天。', '聽說天外雲宮就在雲來鎮的正上方……'] ); }
     if (e.item === 'money') { st.p.money += e.amount; hold('coin', [`得到了 ${e.amount} 兩銀子！`]); }
     if (e.item === 'key') { const first = !Object.keys(f).some(k => k.startsWith('keys_')); f[kk] = (f[kk] || 0) + 1; hold('key', ['得到了一把「小鑰匙」！'].concat(first ? ['可以打開這座迷宮裡一扇上了鎖的門。'] : [])); } // 用法只說明一次
@@ -996,7 +1006,7 @@
       if (blockedTo(o)) continue;
       if ((QSOLID[o.type] || G.quests.GUEST[o.id]) && G.quests.use(o)) return true; // 燈架、驛站、駱駝、小狼、外地來的客人
       if (o.type === 'npc') { talkTo(o.id); return true; }
-      if (o.type === 'sign') { say([o.text.join('\n'), ...(o.more || [])]); return true; }
+      if (o.type === 'sign') { say([(typeof o.text === 'function' ? o.text(st.flags) : o.text).join('\n'), ...(o.more || [])]); return true; }
       if (o.type === 'chest') { if (o.open) return false; openChest(o); return true; }
       if (o.type === 'cloudpad') { cloudFly(o); return true; }
       if (o.type === 'board') { openBoard(); return true; }
@@ -1366,11 +1376,17 @@
     bogcave: ['臭死了！打完這隻，我要先去洗個澡。', '這股毒氣……再晚一步，整片沼澤都要毀了。'],
     gearworks: ['沒了兩隻手還這麼兇？原來是一堆會走路的木頭。', '這麼精巧的機關，卻被拿來害人，真可惜。']
   };
+  // 碎片出現時的那句話，每隻魔王不一樣
+  const SHARD_LINE = {
+    cellar: '竹葉沙沙落下，底下有一片碎片在發光……', palace: '混濁的水慢慢變清，一片碎片從河底浮了上來……', lavacave: '火熄了。灰燼裡，有一片碎片還在發光……', icepalace: '冰一塊一塊融開，裡面凍著一片發光的碎片……', tomb: '燭火重新亮起來，照出地上的一片碎片……',
+    sandcity: '風停了。沙子慢慢滑開，露出一片發光的碎片……', tower: '雷聲越來越遠。一片碎片，輕輕落在地上……', bogcave: '毒霧散了，乾淨的水面上漂著一片碎片……', gearworks: '齒輪停了下來。胸口的縫裡，掉出一片發光的碎片……'
+  };
   function shardMsg() {
     const n = shardCount(), p = st.p; fx_(p.x, p.y - 20, 'spark'); fx_(p.x, p.y - 30, 'shimmer'); snd('great');
     const bl = BOSS_LINE[st.map] ? ['＠' + BOSS_LINE[st.map][p.hero]] : [];
-    say(bl.concat(n < 9 ? ['魔王消失的地方，飄起一片發著光的碎片……是鎮雲珠的碎片！', `拿回了鎮雲珠的碎片（${n}／9）。碎片化成一道光，往雲來鎮的方向飛回去了。`]
-      : ['魔王消失的地方，飄起最後一片鎮雲珠的碎片！', '九片碎片全都找回來了！快回雲來鎮廣場找土地公吧。']));
+    bl.push(SHARD_LINE[st.map] || '魔王消失的地方，飄起一片發著光的碎片……');
+    say(bl.concat(n < 9 ? [`拿回了鎮雲珠的碎片（${n}／9）。碎片化成一道光，往雲來鎮的方向飛回去了。`]
+      : ['九片碎片全都找回來了！快回雲來鎮廣場找土地公吧。']));
   }
   // 打倒魔王之後：碎片的話說完、蟠桃和魔王房的寶箱都拿了，過一下就被一道光帶回迷宮的入口（靈泉旁邊）。先走出魔王房就不帶了
   function updateBack(dt) {
@@ -1430,38 +1446,38 @@
   // 身上沒有裝備道具時，X 完全沒有作用，也不扣法力；只有會消耗法力的道具才會扣
   // 霹靂彈在竹林地窖的寶物房（原本的旋風棍跟集氣旋轉斬重複，2026-12-25 拿掉）；水龍珠在河底水府的寶物房，伸縮棍是打倒鯰魚大王的獎勵
   const ITEMS = {
-    bomb: { name: '霹靂彈', icon: 'itemBomb', mp: 0, desc: '按 {magic} 把霹靂彈放在腳邊，大約 3 秒後爆炸。炸得開有裂縫的大石頭，連灰色的罐子也炸得破。小心別被自己炸到！不耗法力，畫面上一次只能放一顆。', use(p) {
+    bomb: { name: '霹靂彈', icon: 'itemBomb', mp: 0, desc: '按 {magic} 放在腳邊，約 3 秒後爆炸。炸得開裂石和罐子。一次只能放一顆，小心炸到自己。', use(p) {
       if (st.ents.some(e => e.type === 'bomb' && !e.dead)) { snd('no'); return; }
       const D = DIRS[p.dir]; st.ents.push({ type: 'bomb', x: p.x + D[0] * 7, y: p.y + D[1] * 5 + 1, t: 0, fuse: 2.8, flash: 0 }); snd('put');
     } },
-    pole: { name: '伸縮棍', icon: 'itemPole', mp: 0, desc: '按 {magic} 把棍子往前伸長，打到遠處的妖怪，也打得到隔著水的機關開關，還能把遠處的東西勾回來。不耗法力。', use(p) { if (p.pole) return; p.pole = { dir: p.dir, len: 0, out: true, grab: null }; stopCharge(p); snd('pole'); } },
-    water: { name: '水龍珠', icon: 'itemWater', mp: 25, desc: '按 {magic} 使用：往前射出一顆水彈，澆得熄火，也沖得動水車；迷宮裡的熔岩淋到水，會暫時凝成石頭。每次消耗一些法力。', use(p) { const D = DIRS[p.dir]; st.ents.push({ type: 'shot', kind: 'bolt', friendly: true, x: p.x + D[0] * 8, y: p.y - 7 + D[1] * 8, vx: D[0] * 170, vy: D[1] * 170, life: 1.2 }); snd('shotWater'); } },
-    fire: { name: '火葫蘆', icon: 'itemFire', mp: 20, desc: '按 {magic} 使用：往前噴出一團火球，燒得掉擋路的木柵、草叢和巨大毒菇，也燒得到妖怪。每次消耗一些法力。', use(p) { const D = DIRS[p.dir]; st.ents.push({ type: 'shot', kind: 'flame', friendly: true, burn: true, dmg: 2, x: p.x + D[0] * 8, y: p.y - 7 + D[1] * 8, vx: D[0] * 150, vy: D[1] * 150, life: 0.9, t: 0 }); snd('shotFire'); } },
-    cloud: { name: '飛雲履', icon: 'itemCloud', mp: 0, desc: '按 {magic} 往前一躍，踩著雲飛過大約 3 格，越得過熔岩和水面（越不過牆）。不耗法力。', use(p) { leap(p); } },
-    ice: { name: '寒冰珠', icon: 'itemIce', mp: 15, desc: '按 {magic} 往前射出一道寒氣，飛過的水面會凍成冰（走得過去，但會滑），打中的妖怪會被凍住一下。怕熱的火系妖怪一打就傷。每次消耗一些法力。', use(p) { const D = DIRS[p.dir]; st.ents.push({ type: 'shot', kind: 'iceShot', friendly: true, freeze: true, dmg: 1, x: p.x + D[0] * 8, y: p.y - 7 + D[1] * 8, vx: D[0] * 160, vy: D[1] * 160, life: 0.85, t: 0 }); snd('shotIce'); } },
-    mirror: { name: '照妖鏡', icon: 'itemMirror', mp: 10, desc: '按 {magic} 舉起照妖鏡，照出附近妖怪設下的障眼法（假的石頭會消失），也照得遊魂、炎靈、燈籠鬼這類鬼魂現出原形、受到重傷。每次消耗一些法力。', use(p) { mirror(p); } },
-    lamp: { name: '長明燈', icon: 'itemLamp', mp: 15, desc: '帶在身上，黑暗的地方看得比較遠。按 {magic} 高舉長明燈放出強光：照亮四周一陣子、驅散擋路的陰氣、點亮附近的燭台，鬼魂類的妖怪被照到會受傷。每次消耗一些法力。', use(p) { flare(p); } },
-    cloak: { name: '隱身衣', icon: 'itemCloak', mp: 30, desc: '按 {magic} 披上隱身衣，一段時間內妖怪看不見你，從妖怪身邊穿過也不會受傷（飛過來的東西還是會打中，魔王也看得見你）。每次消耗一些法力。', use(p) {
+    pole: { name: '伸縮棍', icon: 'itemPole', mp: 0, desc: '按 {magic} 往前伸長。打得到遠處的妖怪和隔著水的機關，還能把東西勾回來。', use(p) { if (p.pole) return; p.pole = { dir: p.dir, len: 0, out: true, grab: null }; stopCharge(p); snd('pole'); } },
+    water: { name: '水龍珠', icon: 'itemWater', mp: 25, desc: '按 {magic} 射出水彈。澆得熄火、沖得動水車；熔岩淋到水，會暫時變成石頭。', use(p) { const D = DIRS[p.dir]; st.ents.push({ type: 'shot', kind: 'bolt', friendly: true, x: p.x + D[0] * 8, y: p.y - 7 + D[1] * 8, vx: D[0] * 170, vy: D[1] * 170, life: 1.2 }); snd('shotWater'); } },
+    fire: { name: '火葫蘆', icon: 'itemFire', mp: 20, desc: '按 {magic} 噴出火球。燒得掉木柵、草叢和巨大毒菇，也燒得傷妖怪。', use(p) { const D = DIRS[p.dir]; st.ents.push({ type: 'shot', kind: 'flame', friendly: true, burn: true, dmg: 2, x: p.x + D[0] * 8, y: p.y - 7 + D[1] * 8, vx: D[0] * 150, vy: D[1] * 150, life: 0.9, t: 0 }); snd('shotFire'); } },
+    cloud: { name: '飛雲履', icon: 'itemCloud', mp: 0, desc: '按 {magic} 往前躍過大約 3 格。越得過熔岩和水面，越不過牆。', use(p) { leap(p); } },
+    ice: { name: '寒冰珠', icon: 'itemIce', mp: 15, desc: '按 {magic} 射出寒氣。水面會結冰，走上去會滑；妖怪會凍住，火系的特別怕。', use(p) { const D = DIRS[p.dir]; st.ents.push({ type: 'shot', kind: 'iceShot', friendly: true, freeze: true, dmg: 1, x: p.x + D[0] * 8, y: p.y - 7 + D[1] * 8, vx: D[0] * 160, vy: D[1] * 160, life: 0.85, t: 0 }); snd('shotIce'); } },
+    mirror: { name: '照妖鏡', icon: 'itemMirror', mp: 10, desc: '按 {magic} 照出障眼法，假石頭會消失。遊魂、炎靈、燈籠鬼被照到，會現形受重傷。', use(p) { mirror(p); } },
+    lamp: { name: '長明燈', icon: 'itemLamp', mp: 15, desc: '帶著就看得比較遠。按 {magic} 放出強光：驅散陰氣、點亮燭台，也照得傷鬼魂。', use(p) { flare(p); } },
+    cloak: { name: '隱身衣', icon: 'itemCloak', mp: 30, desc: '按 {magic} 披上，妖怪暫時看不見你，還能穿過牠們。但瞞不過魔王，飛來的東西也躲不掉。', use(p) {
       if (p.cloak > 0) { p.mp += 30; snd('no'); return; } // 已經穿著：不重複扣法力
       p.cloak = 6; stopCharge(p); fx_(p.x, p.y - 8, 'puff'); snd('cloak'); toast('披上了隱身衣，妖怪看不見你了！', 1.6);
     } },
-    fan: { name: '芭蕉扇', icon: 'itemFan', mp: 10, desc: '按 {magic} 搧出一陣大風：吹得開擋路的沙堆、搧得動大風車，把妖怪吹退，也吹得散飛過來的東西；鑽在沙裡的妖怪會被吹出來。每次消耗一些法力。', use(p) {
+    fan: { name: '芭蕉扇', icon: 'itemFan', mp: 10, desc: '按 {magic} 搧出大風。吹得開沙堆、吹得動大風車，也吹得退妖怪，躲在沙裡的也吹得出來。', use(p) {
       const D = DIRS[p.dir]; stopCharge(p);
       st.ents.push({ type: 'shot', kind: 'gust', friendly: true, gust: true, x: p.x + D[0] * 8, y: p.y - 7 + D[1] * 8, vx: D[0] * 150, vy: D[1] * 150, life: 0.65, t: 0, hit: [] });
       snd('gust');
       if (G.maps[st.map].fog) { if (!(st.fogClear > 0)) toast('一陣大風把濃霧吹散了！', 1.8); st.fogClear = 12; } // 起霧的地方：把霧吹散一陣子
     } },
-    flag: { name: '雷令旗', icon: 'itemFlag', mp: 15, desc: '按 {magic} 在面前插下一支令旗，過一下天上就會打下一道雷劈在旗子上：打傷旁邊的妖怪，也能讓雷樁、升降台充電。附近的雷也會被旗子引過去。每次消耗一些法力，一次只能插一支。', use(p) {
+    flag: { name: '雷令旗', icon: 'itemFlag', mp: 15, desc: '按 {magic} 插下令旗，過一下就有雷打在旗上。能劈妖怪，也能讓雷樁和升降台吸飽雷。', use(p) {
       if (st.ents.some(e => e.type === 'flag' && !e.dead)) { p.mp += 15; snd('no'); return; } // 已經插著一支：不重複扣法力
       plantFlag(p);
     } },
-    vase: { name: '淨瓶', icon: 'itemVase', mp: 10, desc: '按 {magic} 往前灑出一道淨水：飛過的毒沼會淨化成清水，擋路的毒瘴、冒毒泡的毒泉也淨化得掉，毒系的妖怪被淋到特別痛。每次消耗一些法力。', use(p) {
+    vase: { name: '淨瓶', icon: 'itemVase', mp: 10, desc: '按 {magic} 灑出淨水。毒沼、毒瘴、毒泉都能淨化，毒系的妖怪特別怕。', use(p) {
       const D = DIRS[p.dir]; stopCharge(p);
       st.ents.push({ type: 'shot', kind: 'pureShot', friendly: true, pure: true, dmg: 1, x: p.x + D[0] * 8, y: p.y - 7 + D[1] * 8, vx: D[0] * 150, vy: D[1] * 150, life: 0.75, t: 0 });
       snd('pure');
       for (const e of st.ents) if (e.type === 'leech' && e.state === 'latched') { leechOff(e, p); fx_(e.x, e.y - 8, 'purify'); damage(e, 3, p.x, p.y, 'pureShot'); } // 淨水淋到黏在身上的水蛭精：甩下來，而且特別痛
     } },
-    ring: { name: '乾坤圈', icon: 'itemRing', mp: 0, desc: '按 {magic} 把乾坤圈往前丟出去，飛一段路就會自己飛回來：打得到遠處的妖怪和機關開關，能卡住刀輪閘和機關做的妖怪，回來時還會把東西勾回來。不耗法力。', use(p) {
+    ring: { name: '乾坤圈', icon: 'itemRing', mp: 0, desc: '按 {magic} 丟出去，會自己飛回來。打得到遠處的機關，卡得住刀輪，還能把東西勾回來。', use(p) {
       if (st.ents.some(o => o.type === 'ring' && !o.dead)) return; const D = DIRS[p.dir]; stopCharge(p); // 一次只能丟一個
       st.ents.push({ type: 'ring', x: p.x + D[0] * 8, y: p.y - 7 + D[1] * 8, vx: D[0] * 230, vy: D[1] * 230, out: 0.42, t: 0, hits: [], grab: null });
       snd('ring');
@@ -2563,6 +2579,11 @@
     if (g && Math.hypot(O.x - g.x, O.y - g.y) < g.r + O.r + 3 && inFront({ D: g.D, r: 99 }, O.x, O.y)) return demonBat(e);
     if (d < 7) demonBlast(e);
   }
+  // 第一次見面說的話（輸了重打、在破碗爺的夢裡就不再說）；燈會辦過沒有，主角回的話不一樣
+  function demonTalk() {
+    if (st.dream || st.flags.demonMet) return; st.flags.demonMet = true;
+    say(['又是那顆珠子的光。很久以前，就是它把我趕走的。', '那時候有六個地方的人。現在呢？路斷了，燈滅了，誰還記得誰？', st.flags.s_festival === 2 ? byHero('＠你往下看看！六盞燈，全都亮著呢！', '＠你看，下面那六盞燈。大家都還記得。') : byHero('＠碎片我一片一片撿回來了，人也一樣叫得回來！', '＠碎了的珠子都能合起來。人也可以。')], null, { who: 'demon' });
+  }
   function updateDemon(e, dt) {
     const p = st.p, fast = e.phase >= 3 ? 0.8 : 1, dx = p.x - e.x, dy = p.y - e.y;
     // 換階段
@@ -2571,8 +2592,8 @@
     const tgt = e.state === 'stun' || e.state === 'recover' ? 0 : e.state === 'orb' ? 20 : 14; e.air += (tgt - e.air) * Math.min(1, dt * (e.state === 'stun' ? 9 : 4)); // 飄在半空（頭昏時跌到地上、聚黑氣時飛高一點）
     switch (e.state) {
       case 'rise': // 開場：從一團黑氣裡慢慢現出身形，罩上第一層結界
-        e.vis = Math.min(1, e.st / e.riseT); e.under = e.st < e.riseT; if (Math.random() < dt * 8) fx_(e.x + (Math.random() - 0.5) * 30, e.y - Math.random() * 50, 'puff');
-        if (!e.under) { demonBarrier(e); demonGo(e, 'hover'); }
+        e.vis = Math.min(1, e.st / e.riseT); e.under = e.st < e.riseT || !!st.banner && !st.flags.demonMet && !st.dream; /* 要說話的那一次，等畫面中間的名字收掉再說 */ if (Math.random() < dt * 8) fx_(e.x + (Math.random() - 0.5) * 30, e.y - Math.random() * 50, 'puff');
+        if (!e.under) { demonBarrier(e); demonGo(e, 'hover'); demonTalk(); }
         break;
       case 'hover': { // 慢慢飄到下一個位置，然後出招
         if (e.gx == null) demonSpot(e);
@@ -3261,8 +3282,10 @@
   }
   // ───────────── 結局 ─────────────
   function startEnding() {
-    say(['幻天魔君化成一縷黑煙，散進了雲海裡……', '原來雲來鎮一帶的妖怪作亂，全是牠躲在天外雲宮裡暗中作祟。', byHero('＠哼，原來躲在背後搞鬼的就是你！看你還敢不敢再來！', '＠……終於結束了。雲來鎮的大家，可以安心過日子了。'), '籠罩在天上的黑雲一層層散開，金色的陽光灑落在雲來鎮上。', '廣場供台上的鎮雲珠，又發出了溫暖的光芒。'], () => startFade(() => { st.mode = 'ending'; st.end = { t: 0 }; st.dialog = null; }));
+    say(['幻天魔君化成一縷黑煙，散進了雲海裡……', '牠最怕的從來就不是珠子，是大家還記得彼此。', byHero('＠哼，看你還敢不敢再來！來一次，我就打一次！', '＠……終於結束了。雲來鎮的大家，可以安心過日子了。'), '籠罩在天上的黑雲一層層散開，金色的陽光灑落在雲來鎮上。', '廣場供台上的鎮雲珠，又發出了溫暖的光芒。'], () => startFade(() => { homeAgain(); autoSave(); st.mode = 'ending'; st.end = { t: 0 }; st.dialog = null; }));
   }
+  // 結局之後：人回到雲來鎮的廣場，可以繼續逛。字幕開始前先存一次（字幕看到一半關掉也算破關了）
+  function homeAgain() { const p = st.p; loadMap('hub', 20, 14, 0); p.hp = p.maxHp; p.mp = 100; st.retry = null; }
   function endLines() {
     const p = st.p, peach = Math.max(0, (p.maxHp - 8) / 2), beat = BOSSES.filter(([f]) => st.flags[f]).length, fish = Object.keys(st.flags.book || {}).length;
     return ['雲來奇談', '', `${HERO[p.hero].name}打倒了幻天魔君，`, '雲來鎮一帶的妖怪作亂，終於平息了。', '', '九片碎片合成的鎮雲珠，', '又回到了廣場的供台上。', '', '土地公笑著說：', '「天上的雲散了，大家又能安心過日子了。」', '', '── 冒險紀錄 ──', `打倒的魔王　${beat}／10`, `鎮雲珠碎片　${shardCount()}／9`, `蟠桃　${peach} 顆`, `魚類圖鑑　${fish}／${Object.keys(G.fish).length} 種`, `銀兩　${p.money} 兩`, '', ...G.quests.endLines(), '', '全劇終', '', '感謝遊玩！'];
@@ -3271,7 +3294,7 @@
   function updateEnding(dt) {
     const E = st.end; E.t += dt;
     const done = E.t * END_SPEED > H - 60 + endLines().length * 14 - 110;
-    if (done && pressed.act) { snd('ok'); startFade(() => { st.mode = 'title'; st.menu = 0; st.end = null; }); }
+    if (done && pressed.act) { snd('ok'); startFade(() => { homeAgain(); st.mode = 'play'; st.end = null; st.asFull = false; if (!autoSave()) toast('按 {esc} 存檔，才會記得打倒了魔君', 4); }); }
     else if (pressed.act) E.t += 1.5; // 按 {act} 捲快一點
   }
   function drawEnding() {
@@ -3283,7 +3306,7 @@
     const p = st.p; bigHero(p.hero, 0, false, 46, 186, 2.2);
     const lines = endLines(), top = H - 60 - Math.min(st.end.t * END_SPEED, H - 60 + lines.length * 14 - 110);
     lines.forEach((s, i) => { const y = top + i * 14; if (y < 4 || y > H - 12) return; const big = i === 0 || s === '全劇終'; text(s, 172, y, { size: big ? 14 : 9.5, align: 'center', color: big ? '#ffe066' : s.startsWith('──') ? '#ffd0dc' : '#ffffff' }); });
-    if (st.end.t * END_SPEED > H - 60 + lines.length * 14 - 110 && Math.floor(st.t * 2) % 2) text('按 {act} 回到標題畫面', 172, 184, { size: 9, align: 'center', color: '#c9c9d8' });
+    if (st.end.t * END_SPEED > H - 60 + lines.length * 14 - 110 && Math.floor(st.t * 2) % 2) text('按 {act} 回到雲來鎮', 172, 184, { size: 9, align: 'center', color: '#c9c9d8' });
   }
   // 輸給魔王可以從魔王房門口重打：走進魔王房那一刻記下門口的位置和主角的狀態
   function bossCheckpoint() { const p = st.p; st.lampUsed = false; /* 花燈的光：每次決戰救一次 */ st.retry = { who: p, map: st.map, room: rkey(st.room), x: p.x, y: p.y, dir: p.dir, p: JSON.parse(JSON.stringify(p)) }; }
@@ -4033,7 +4056,7 @@
     if (!CFG.autosave || st.mode !== 'play' || !st.p || dun() || st.dream) return;
     let i = st.slotI;
     if (i == null) { i = Array.from({ length: SLOTS }, (_, k) => k).find(k => !readSlot(k)); if (i == null) { if (!st.asFull) { st.asFull = true; st.asNote = { s: '存檔位置都滿了，先不自動存（手動存一次就會接著自動存）', t: 4 }; } return; } }
-    if (writeSlot(i)) { st.slotI = i; st.asNote = { s: `已自動存檔（進度 ${i + 1}）`, t: 2.2 }; }
+    if (writeSlot(i)) { st.slotI = i; st.asNote = { s: `已自動存檔（進度 ${i + 1}）`, t: 2.2 }; return true; }
   }
   function loadSlot(i) {
     const s = readSlot(i); if (!s) return false; st.slotI = i;

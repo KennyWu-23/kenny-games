@@ -1267,13 +1267,13 @@
     a.slab(19, 0, 10, 10, LAC, {}); a.outline();
     return writeOn(a.canvas(), ['賞'], 24, 5.2, 7, '#ffe066');
   }
-  // 價目牌 28x34：木頭立牌貼一張黃紙，寫「一局 三十兩」
+  // 價目牌 28x34：木頭立牌貼一張黃紙，寫「一局 十兩起」（初級 10 兩，見 game.js 的 SLING）
   function priceBoard() {
     const a = new HArt(28, 34), Wd = PAL.wood;
     for (const x of [4, 21.5]) a.slab(x, 4, 2.5, 29, PAL.beam, { gx: 0.6 });
     a.slab(1, 2, 26, 22, Wd, { lift: 0.08 }); a.rect(1, 2, 26, 0.5, Wd[4]); a.slab(3, 4, 22, 18, PAL.paper, { lift: 0.1 });
     a.outline();
-    return writeOn(a.canvas(), ['一局', '三十兩'], 14, 13, 7, '#a81e16', 8, true);
+    return writeOn(a.canvas(), ['一局', '十兩起'], 14, 13, 7, '#a81e16', 8, true);
   }
   // 彈丸桶 24x28：木桶裝滿灰色的小石子
   function pelletBarrel() {

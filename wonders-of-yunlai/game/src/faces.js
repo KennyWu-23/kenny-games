@@ -31,6 +31,11 @@
     x2.save(); x2.beginPath(); x2.rect(x - 6, y - 19, a + 12, 19 + a * 0.66); x2.rect(x + 1, y + a * 0.66, a - 2, a * 0.34 - 1); x2.clip();
     x2.imageSmoothingEnabled = !whole; x2.imageSmoothingQuality = 'high'; x2.drawImage(im, x - FRAME[0] / 3, y - FRAME[1] / 3); x2.restore();
   };
+  // 沒有大頭像的魔王：把牠自己的圖放進框裡，頭對著框的中間（F0：beasts 的一格，at 是腳底）
+  G.drawFaceArt = function (x2, F0, x, y) {
+    const a = 46, im = F0.im, k = 1.35 / G.K, w = im.width * k; frame(x2, x, y, a); border(x2, x, y, a);
+    x2.save(); x2.beginPath(); x2.rect(x + 1, y + 1, a - 2, a - 2); x2.clip(); x2.imageSmoothingEnabled = false; x2.drawImage(im, x + a / 2 - w / 2, y - 10, w, im.height * k); x2.restore();
+  };
   // 小一點、整顆頭都在框裡的頭像（存檔畫面）
   G.drawFaceIn = function (x2, key, x, y, a, s) {
     frame(x2, x, y, a); x2.save(); x2.imageSmoothingEnabled = true; x2.imageSmoothingQuality = 'high'; x2.drawImage(scaled(key, {}, s), 3 / 3, 8 / 3, 164 / 3, 164 / 3, x + 0.5, y + 0.5, a - 1, a - 1); x2.restore(); border(x2, x, y, a);
