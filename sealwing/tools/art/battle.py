@@ -19,7 +19,7 @@ def rig(name,P):
     hx,hy=p['hip']; kx,ky=p['knee']; ft=p['foot']; Ls,hs,bx=P['leg'],P['head'],P.get('bx',1); nx,ny=p['neck']; sx,sy=p['shoulder']; la,lb=(ky-hy)*Ls,(ft-ky)*Ls; wp=WEAPON[name]
     def ik(dx,dy):                                       # 腳放在哪裡 → 大腿、小腿的角度（膝蓋往前彎）
         D=min(math.hypot(dx,dy),la+lb-1); th=math.degrees(math.atan2(-dx,dy)); k=math.degrees(math.acos((la*la+D*D-lb*lb)/(2*la*D))); q=math.degrees(math.acos((lb*lb+D*D-la*la)/(2*lb*D))); return th+k,th-q
-    def pose(lean=0,h=.93,feet=((-60,0),(70,0)),near=(20,50,110),far=(-20,40,40),head=0,shift=0,near_only=False):
+    def pose(lean=0,h=.93,feet=((-60,0),(70,0)),near=(20,50,110),far=(-20,40,40),head=0,shift=0,top=False):
         # lean：負＝往前傾；h：站多高；feet：（前腳、後腳）離身體多遠、離地多高；near/far：（上臂、手肘、刀）角度，0＝垂直往下、90＝朝敵人、180＝朝上
         cv=Image.new('RGBA',(A.CW,A.CH)); hY=GY-(la+lb)*h; cx=A.CW/2+shift; T=M(hx,hy,lean,bx,1,cx,hY); at=lambda x,y:(T@np.array([x,y,1]))[:2]
         def leg(f,dim,off):
@@ -32,7 +32,7 @@ def rig(name,P):
         arm(far,.62,-12); leg(feet[1],.7,-6); leg(feet[0],1,4); A.put(cv,L['tor'],T); A.put(cv,L['over'],T) if name=='doulun' else None
         arm(near,1,0)
         if name=='patia': A.put(cv,L['over'],T)
-        X,Y=at(nx,ny); A.put(cv,L['head'],M(nx,ny,lean*.35+head,hs*P.get('hx',1),hs,X,Y+P.get('sink',0))); return cv
+        X,Y=at(nx,ny); A.put(cv,L['head'],M(nx,ny,lean*.35+head,hs*P.get('hx',1),hs,X,Y+P.get('sink',0))); arm(near,1,0) if top else None; return cv      # top：手舉到臉前面，要蓋在頭上
     return pose
 def frames(name):
     two=name=='doulun'; F=lambda n,f:dict(near=n,far=f if two else (f[0],f[1],None))

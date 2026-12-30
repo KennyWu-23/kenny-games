@@ -7,7 +7,7 @@ export const stage = { cast: [] };                        // 台上的人：泡�
 let cur = null; const PAUSE = { '，': .10, '、': .08, '。': .20, '！': .18, '？': .18, '…': .07, '—': .06 };
 
 export const talking = () => !!cur;
-// who：名字；actor：泡泡跟著誰；face：表情；mode：''（一般）、'think'（心裡的話）、'soft'（小聲說）
+// who：名字；actor：泡泡跟著誰；face：表情；mode：''（一般）、'think'（心裡的話）、'soft'（小聲說）、'verse'（唸石碑：人在畫面外，固定在畫面下方）
 export function say(actor, who, text, { face = 'calm', mode = '' } = {}) {
   const box = $('#dlg'), pic = FACES[who]?.[face] || FACES[who]?.calm;
   box.className = `${mode} ${pic ? 'pic' : ''}`; $('#dlg .face').src = pic || 'data:,'; $('#dlg .name').textContent = who + (mode === 'soft' ? '（小聲）' : '');
@@ -28,6 +28,7 @@ export function dialogTick(dt, cam, fast) {
 }
 function place(a, cam) {
   const box = $('#dlg'), W = innerWidth, H = innerHeight, w = box.offsetWidth, h = box.offsetHeight; v.set(a.x, a.mesh.position.y + a.tall, a.z).project(cam);
+  if (box.classList.contains('verse')) { box.style.transform = `translate(${((W - w + $('#dlg .face').offsetWidth * .62) / 2).toFixed(1)}px,${(H - h - Math.max(26, H * .045)).toFixed(1)}px)`; return; }
   const px = (v.x * .5 + .5) * W, py = (.5 - v.y * .5) * H, pic = box.classList.contains('pic') ? $('#dlg .face').offsetWidth * .62 : 0, m = 18;
   const y0 = Math.min(H - h - 70, Math.max(m + (pic ? $('#dlg .face').offsetHeight - h : 0), py - h - 30));
   const at = f => Math.min(W - w - m, Math.max(m + pic, px - w * f));
