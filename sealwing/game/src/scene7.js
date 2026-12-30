@@ -2,7 +2,7 @@
 // 演出順序：多倫發現洞穴快塌了（從這裡起換緊張的曲子）→ 牆前，阿路思護住女子；她還是指著那面牆 → 他走過去，她讓開，音樂整個停掉 → 一劍劈下去，牆破了，外面的光照進來，換〈出口〉→ 鏡頭沿著路一路拉回多倫、派蒂亞身上，玩家往光的方向跑，曲子不停 → 兩人走進光裡，曲子不停，接到第八段。他們不知道牆是誰劈開的
 import { say, wait, walk, turn, look, fade, until, tween } from './director.js';
 import { playMusic, sfx } from './audio.js';
-import { burst, slash } from './fx.js';
+import { burst, chop } from './fx.js';
 import { SEAM, lift } from './warren.js';
 const D = '多倫', P = '派蒂亞', A = '阿路思', L = '白髮女子', BACK = [[49.4, -3.0], [45.4, -1.0], [40.6, -1.0], [36.6, -3.0], [32.6, -3.0], [28.6, -1.6], [24.6, -1.4]];      // BACK：鏡頭拉回來時沿著走的路
 
@@ -20,8 +20,8 @@ export async function scene7(g) {
   await aS('你在說什麼？那是牆壁啊。\n沒有路的！', 'tense'); await wait(.4); await wS('是這邊。', point); g.quake(.7, 1.2); await wait(.5); await aS('好、好，我知道了！', 'tense');
   await walk(al, [48.8, -4.7], 1.6); turn(al, 'up'); await wait(.7); turn(al, 'right'); await aS('……你說的，是這裡吧。', 'calm'); await wait(.3); point.show(false); la.show(true); la.x = 49.7; la.z = -4.0; await walk(la, [[50.6, -3.6], [51.6, -3.3]], .8); turn(la, 'left'); await wait(.5);
   // ── 一劍
-  playMusic(null, .25); await walk(al, [49.3, -4.2], 1.4); turn(al, 'up'); await wait(1.2); al.show(false); blade.cell(0, 0); blade.at(49.3, -4.2).show(true); sfx('unsheathe'); spark(10, .9); await wait(.9); const lamp = g.lamp(warren.scene, 0x9cc8ff, SEAM[0], Y + 1.5, -4.0, 0, 6); tween(1.1, k => { lamp.intensity = 14 * k; }); sfx('aura'); spark(16, .5); wait(.35).then(() => spark(16, .8)); wait(.7).then(() => spark(18, 1.1)); await wait(.8); blade.cell(1, 0); await wait(.75);
-  blade.cell(2, 0); sfx('slash'); slash(warren.air, SEAM[0], Y + 1.35, -4.5, { size: 3.6, rot: .5, color: 0xbfe0ff, life: .34 }); await wait(.13); sfx('smash'); g.quake(1.5, 1.6); burst(warren.air, SEAM[0], Y + 1.4, -5.2, { n: 46, v: 4.2, up: 4.2, size: .1, life: 1.0, color: [0xa88c70, 0x6b5646, 0xfff0c8], glow: 1.1 }); await fade(1, .12, '#fffaf0');
+  playMusic(null, .25); await walk(al, [49.3, -4.2], 1.4); turn(al, 'up'); await wait(1.2); al.show(false); const stroke = (a, b, t) => tween(t, k => blade.cell(Math.min(b, a + Math.floor(k * (b - a + 1))), 0)); blade.cell(0, 0); blade.at(49.3, -4.2).show(true); sfx('unsheathe'); spark(10, .9); await wait(.9); const lamp = g.lamp(warren.scene, 0x9cc8ff, SEAM[0], Y + 1.5, -4.0, 0, 6); tween(1.1, k => { lamp.intensity = 14 * k; }); sfx('aura'); spark(16, .5); wait(.35).then(() => spark(16, .8)); wait(.7).then(() => spark(18, 1.1)); await stroke(1, 3, .8); await stroke(4, 9, .42); await stroke(10, 13, .4);      // 蓄勢 → 舉過肩 → 停在肩上
+  sfx('slash'); chop(warren.air, SEAM[0] - .12, Y + 1.3, -4.6, { rot: -.12, w: .55, h: 2.7 }); await stroke(14, 19, .24); stroke(20, 23, .3); sfx('smash'); g.quake(1.5, 1.6); burst(warren.air, SEAM[0], Y + 1.4, -5.2, { n: 46, v: 4.2, up: 4.2, size: .1, life: 1.0, color: [0xa88c70, 0x6b5646, 0xfff0c8], glow: 1.1 }); await wait(.18); await fade(1, .12, '#fffaf0');      // 停一下，看得到劍劈到底的樣子
   // ── 光
   warren.crack(true); lamp.removeFromParent(); blade.show(false); al.show(true); al.z = -4.2; turn(al, 'up'); la.show(true); turn(la, 'left'); await wait(1.3); playMusic('wayout', .1, true); await fade(0, 2.0); await wait(.9); await aS('難……難道……', 'tense'); await walk(al, [49.3, -4.7], .9); await aS('破……破掉了……？！', 'tense'); await wait(.3); turn(al, 'right'); await wait(.5);
   await walk(la, [[50.4, -4.0], [49.6, -5.2]], 1.0); const out = walk(la, [49.5, -8.6], 1.0); await wait(.7); turn(al, 'up'); await wait(.6); await all(out, walk(al, [49.4, -8.4], 1.7)); la.show(false); al.show(false);

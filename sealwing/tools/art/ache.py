@@ -13,5 +13,5 @@ def rough():
     cv.save(N.D+'rough_ache.png')
 if arg=='rough': rough()
 else:
-    c=N.cell(arg,(608,0,1216,704),96,152,colors=110); w=c.getbbox(); print(w)
+    c=N.cell(arg,(608,0,1216,704),96,152,colors=110,head=(252,222,.80,40)); w=c.getbbox(); print(w)
     o=Image.new('RGBA',(192,152)); o.paste(c,(0,0)); o.paste(c,(96,0)); cut=w[1]+62; top=c.crop((0,0,96,cut)); o.paste((0,0,0,0),(96,0,192,cut+1)); o.paste(top,(96,1)); o.save('game/assets/ache.png',optimize=True)      # 第二格：上半身低一個像素

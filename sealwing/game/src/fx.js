@@ -10,6 +10,13 @@ export function slash(scene, x, y, z, { size = 2, rot = 0, color = 0x9fc4ff, lif
   const m = new THREE.Mesh(new THREE.PlaneGeometry(size, size), new THREE.ShaderMaterial({ vertexShader: ARC.v, fragmentShader: ARC.f, uniforms: { t: { value: 0 }, col: { value: new THREE.Color(color) } }, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
   m.position.set(x, y, z); m.rotation.set(-.35, 0, rot); if (flip) m.scale.x = -1; scene.add(m); live.push({ m, t: 0, life, tick(o) { o.m.material.uniforms.t.value = o.t / o.life; } });
 }
+// 由上往下劈的一道光：頭往下衝、尾巴在上面變細
+const CHOP = `varying vec2 u; uniform float t; uniform vec3 col; void main(){ float head = mix(1., -.96, min(1., t*2.6)), d = u.y-head, k = step(0., d)*(1.-smoothstep(.2, 1.8, d))*smoothstep(1., .7, u.y); float x = abs(u.x - .45*(1.-u.y*u.y) + .3), w = .34*k*smoothstep(-.02, .5, d+.1);
+    float g = smoothstep(w, w*.15, x)*step(.01, w)*(1.-smoothstep(.45, 1., t)); gl_FragColor = vec4(mix(col, vec3(1.), k*.8)*g*2., 1.); }`;
+export function chop(scene, x, y, z, { w = .9, h = 2.6, rot = 0, color = 0xbfe0ff, life = .34 } = {}) {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.ShaderMaterial({ vertexShader: ARC.v, fragmentShader: CHOP, uniforms: { t: { value: 0 }, col: { value: new THREE.Color(color) } }, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending }));
+  m.position.set(x, y, z); m.rotation.set(-.35, 0, rot); scene.add(m); live.push({ m, t: 0, life, tick(o) { o.m.material.uniforms.t.value = o.t / o.life; } });
+}
 export function burst(scene, x, y, z, { n = 14, color = [0xe8d5bd, 0xc79a86], v = 3, up = 3, size = .09, life = .7, g = 9, glow = 1, dx = 0, front = 0 } = {}) {
   const geo = new THREE.BufferGeometry(), p = new Float32Array(n * 3), c = new Float32Array(n * 3), vel = []; for (let i = 0; i < n; i++) { const a = R() * 6.28, s = v * (.35 + R() * .65); p.set([x, y, z], i * 3); vel.push([Math.cos(a) * s + dx * (.4 + R() * .6), up * (.3 + R() * .7), Math.sin(a) * s * .6]); const k = new THREE.Color(color[R() * color.length | 0]).multiplyScalar(glow); c.set([k.r, k.g, k.b], i * 3); }
   geo.setAttribute('position', new THREE.BufferAttribute(p, 3)); geo.setAttribute('color', new THREE.BufferAttribute(c, 3));

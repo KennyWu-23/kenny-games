@@ -76,19 +76,21 @@ def draw(names,sts,sds):
                 cool.wait(); t=time.time(); r=subprocess.run(['C:/Users/user/ai-draw/bin/sd-cli.exe','--diffusion-model','models/z.gguf','--llm','models/qwen3-4b.gguf','--vae','models/ae.safetensors','--lora-model-dir','models/lora','-p',TEXT[n]+' <lora:pixel:0.4>','--cfg-scale','1.0','--steps','14','-W','1216','-H','704','-i',f'sw/st/rough_{n}.png','--strength',st,'--diffusion-fa','--offload-to-cpu','-s',sd,'-o',out],capture_output=True,text=True,errors='ignore')
                 print(n,st,sd,'ok' if r.returncode==0 else r.stderr[-400:],round(time.time()-t),'s',cool.temp(),'C',flush=True)
 # 哪一格用哪張圖的哪一塊：(檔名, 左, 右, 身體中心離左緣多遠, 吸氣時從哪一列以上往下沉 1 像素)
-CELLS=[('claire_5801_.72',0,608,None,104),('claire_5801_.72',608,1216,None,104),('rio_5801_.6',820,1216,None,112),('rio_5801_.6',420,820,None,112),('oden_5801_.6',820,1216,111,112),('oden_5801_.6',420,820,None,112)]
-def collar(c,cx,y0):                                       # 克蕾亞：脖子下半段改成柔軟的淡紫白高領（跟頭像一致，上面留一點脖子），只換膚色的像素
-    q=c.load()
-    for y in range(y0,y0+7):
-        w=4 if y<y0+2 else 6 if y<y0+3 else 7
-        for x in range(cx-w,cx+w+1):
-            r,g,b,a=q[x,y]
-            if a and r>g+8 and r>150 and (b>r*.36): k=max(0,min(1,((r*.3+g*.6+b*.1)-140)/85)); k*=.86 if (y-y0)%3==2 else 1; q[x,y]=(round(158+82*k),round(150+86*k),round(188+60*k),a)
+CELLS=[('../rd/claire_7801_.5',0,608,None,100),('../rd/claire_7801_.5',608,1216,None,100),('../rd/rio_7701_.8',820,1216,None,108),('../rd/rio_7701_.8',420,820,None,108),('../rd/oden_7201_.72',820,1216,190,106),('../rd/oden_7201_.72',420,820,210,106)]      # 圖是 redo.py 重畫的（照頭像）
+HEAD={'../rd/rio_7701_.8':{820:(1112-820+0,250,.82),420:(612-420,250,.82)}}      # 縮頭：（下巴 x、y，幾倍）
+def pale(a):                                              # 克蕾亞的金髮調淡、不要偏橘，跟頭像一樣；膚色和椅子的紅木不動
+    import numpy as np
+    h=np.asarray(Image.fromarray(np.asarray(a).astype('uint8')).convert('HSV')).astype(float); k=((h[...,0]>18)&(h[...,0]<44)&(h[...,1]>95)&(h[...,2]>120))*1.
+    h[...,0]+=(33-h[...,0])*.6*k; h[...,1]*=1-.36*k; h[...,2]=np.minimum(255,h[...,2]*(1+.07*k)); return np.asarray(Image.fromarray(h.astype('uint8'),'HSV').convert('RGB')).astype(int)
 def build():
-    from down import cell
-    FW,FH=144,152; o=Image.new('RGBA',(FW*2*len(CELLS),FH))
+    from people import matte,cell2; from props import key; import actors as A; import numpy as np
+    FW,FH=144,152; o=Image.new('RGBA',(FW*2*len(CELLS),FH)); M={}
     for i,(f,x0,x1,mid,cut) in enumerate(CELLS):
-        c=cell('../st/'+f,(x0,0,x1,704),FW,FH,mid,90); i<2 and collar(c,72,76+i); b=c.copy(); top=c.crop((0,0,FW,cut)); b.paste((0,0,0,0),(0,0,FW,cut)); b.paste(top,(0,1),top); o.paste(c,(i*2*FW,0)); o.paste(b,((i*2+1)*FW,0))
+        a,m=M[f]=M.get(f) or (key(Image.open(ST+f+'.png').convert('RGB'),84) if 'claire' in f else matte(Image.open(ST+f+'.png'))); m=m&~((a[...,0]-a[...,1]>44)&(a[...,2]-a[...,1]>24)) if i<2 else m; a,m=a[:,x0:x1],m[:,x0:x1]; h=HEAD.get(f,{}).get(x0)
+        if h: a,m=A.smallhead(a,m,*h)
+        if i<2: a=pale(a)
+        c=cell2(a,m,FW,FH,90,mid); b=c.copy(); top=c.crop((0,0,FW,cut)); b.paste((0,0,0,0),(0,0,FW,cut)); b.paste(top,(0,1),top); o.paste(c,(i*2*FW,0)); o.paste(b,((i*2+1)*FW,0))
+    a=np.asarray(o).copy(); a[a[...,3]==0]=0; o=Image.fromarray(a)
     o.save('game/assets/court.png',optimize=True)
 if __name__=='__main__':
     if sys.argv[1:2]==['rough']: rough()

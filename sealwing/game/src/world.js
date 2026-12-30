@@ -1,7 +1,7 @@
 // 自由走動：地圖和地圖之間怎麼走、站在路邊的居民、按 Z 講話、自動存檔。
 // 每一張可以走進去的地圖在 MAPS 登記一次：標題、音樂、出口（走到哪裡會去哪張地圖、從哪裡冒出來）、住在這裡的人、會追人的怪物
 import * as THREE from 'three';
-import { Sprite, Actor, Still, FOOT, APX } from './actor.js';
+import { Sprite, Actor, Still, FOOT, APX, MAN } from './actor.js';
 import { fade, look, walk, toast, wait, turn } from './director.js';
 import { playMusic, sfx } from './audio.js';
 import { grow, need, ITEMS, EQUIP } from './data.js'; import { stage } from './dialog.js';
@@ -12,7 +12,7 @@ const PITCH = .60, POSE = ['doulunL', 'priestL', 'monkL', 'abbotL', 'patiaK', 'd
 export class Folk extends Sprite {
   constructor(scene, img, who, x, z, ground) { super(scene, img, 96, 152, x, z, PITCH, .95, ground); this.n = FOLK[who]; this.rows = Math.round(img.height / 152); this.tall = who === 'boy' || who === 'kid' ? 1.35 : 1.74; this.fwd = FOOT / APX / Math.sin(PITCH); this.dir = 'down'; this.moving = false; this.phase = 0; this.breath = Math.random() * 3; this.sync(0); }
   idle() { const c = { down: 0, left: 2, right: 2, up: 4 }[this.dir] + (!this.moving && (performance.now() / 1000 + this.breath) % 3 > 1.7 ? 1 : 0), k = this.n * 6 + c; this.cell(k % this.cols, k / this.cols | 0); this.mesh.scale.x = this.dir === 'right' ? -1 : 1; }
-  kneel(on) { this.sink = on ? .46 : 0; this.tall = on ? 1.3 : 1.74; this.moving = false; this.sync(0); }                       // 長袍的人跪下：身體沉到地面底下一截就像跪著
+  kneel(on) { this.sink = on ? .46 * MAN : 0; this.tall = on ? 1.3 : 1.74; this.moving = false; this.sync(0); }                       // 長袍的人跪下：身體沉到地面底下一截就像跪著
   face(dx, dz) { if (Math.abs(dx) > Math.abs(dz) * 1.05) this.dir = dx > 0 ? 'right' : 'left'; else if (dz) this.dir = dz > 0 ? 'down' : 'up'; }
   sync(d) { if (this.moving) { this.phase += d; this.hop = Math.abs(Math.sin(this.phase * 3.6)) * .05; } else this.hop = 0; this.idle(); this.place(); }      // 長袍的人走路看不到腳：輕輕一上一下就好
 }
@@ -69,7 +69,7 @@ export function makeWorld(g, ch) {
 }
 // 躺在床上睡覺的人：床是 room.js 的，這裡只放枕頭上的頭（從走路圖剪下來、把眼睛閉上）和蓋著被子的隆起
 export function sleeper(map, img, x, z, who, q0 = 'blue') {
-  const w = 40, h = 44, [c, g] = canvas(w, h); g.drawImage(img, 28, 22, w, h, 0, 0, w, h); const E = SHUT[who]; if (E) for (const [ex, ey, ew] of E.eyes) { g.fillStyle = E.skin; g.fillRect(ex, ey - 2, ew, 5); g.fillStyle = E.line; g.fillRect(ex, ey + 1, ew, 1); }
+  const w = 40, h = 37, [c, g] = canvas(w, h); g.drawImage(img, 28, 35, w, h, 0, 0, w, h); const E = SHUT[who]; if (E) for (const [ex, ey, ew] of E.eyes) { g.fillStyle = E.skin; g.fillRect(ex, ey - 1, ew, 3); g.fillStyle = E.line; g.fillRect(ex, ey + 1, ew, 1); }
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w / APX, h / APX).rotateX(-1.1), new THREE.MeshStandardMaterial({ map: pixTex(c), alphaTest: .5, roughness: 1, side: THREE.DoubleSide, emissive: 0xffffff, emissiveMap: null, emissiveIntensity: 0 })); m.position.set(x, .72, z - .66); const bg = new THREE.SphereGeometry(.42, 18, 10), U = bg.attributes.uv, V = bg.attributes.position; for (let i = 0; i < U.count; i++) U.setXY(i, V.getX(i) + .5, V.getZ(i) * 1.4 + .5); const b = new THREE.Mesh(bg, new THREE.MeshStandardMaterial({ map: cloth(...PLAID[q0]), roughness: 1 })); b.scale.set(.98, .24, 1.62); b.position.set(x, .47, z + .30); b.castShadow = true; const q = new THREE.Group(); q.add(m, b); map.scene.add(q); return q;
 }
-const SHUT = { patia: { skin: '#fcdcc0', line: '#5a3a34', eyes: [[13, 22, 5], [23, 22, 5]] }, doulun: { skin: '#fbd3a4', line: '#4a2c28', eyes: [[13, 20, 5], [24, 20, 4]] } };
+const SHUT = { patia: { skin: '#fcdcc0', line: '#5a3a34', eyes: [[14, 25, 4], [22, 25, 4]] }, doulun: { skin: '#fbd3a4', line: '#4a2c28', eyes: [[15, 20, 4], [22, 20, 4]] } };

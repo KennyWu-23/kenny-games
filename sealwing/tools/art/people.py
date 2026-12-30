@@ -136,6 +136,8 @@ def vary():                                               # 另外兩個團員�
         o=a.copy()
         for m,c in ((hair,hc),(coat,cc)): k=(l[m]/np.percentile(l[m],88)).clip(0,1.25)[:,None]; o[m]=np.array(c)*k
         Image.fromarray(o.clip(0,255).astype('uint8')).save(D+n+'.png')
+# 頭偏大的人縮頭：（下巴在三面圖的第幾列，縮成幾倍）。沒列的人本來就勻稱
+HEAD=dict(priest=(272,.78),monk=(259,.80),smith=(255,.85),wife=(238,.82),maid=(234,.88),lida=(217,.90),rosa=(236,.88),girl=(234,.88),man=(276,.76),elder=(266,.78),keeper=(266,.78),painter=(268,.80),clerk=(255,.82),guard=(251,.82),boy=(366,.88),kid=(366,.88))
 FLIP=('man',)                                                 # 側面畫成朝右的人，要翻過來
 def matte(im):                                            # 去背：底色有漸層，用四邊擬合出來；只從外圍灌進去，碰到深色輪廓就停，紫色紅色的衣服才不會被挖空
     from scipy import ndimage as ndi
@@ -143,15 +145,19 @@ def matte(im):                                            # 去背：底色有�
     for _ in range(4): C=np.linalg.lstsq(M[ok],T[ok],rcond=None)[0]; r=np.abs(T-M@C).sum(1); ok=r<max(24,np.percentile(r[ok],90))
     d=np.abs(a-(f(xx.ravel(),yy.ravel())@C).reshape(h,w,3)).sum(2); near=d<46; l,n=ndi.label(near); edge=np.unique(np.concatenate([l[0],l[-1],l[:,0],l[:,-1]])); sz=ndi.sum(near,l,range(1,n+1)); g=[1+i for i in range(n) if sz[i]>90 and d[l==1+i].mean()<16]; out=np.isin(l,[v for v in set(edge)|set(g) if v]); grow=ndi.binary_dilation(out,iterations=2)&(d<110); pink=ndi.binary_dilation(out,iterations=3)&(a[...,0]-a[...,1]>70)&(a[...,2]-a[...,1]>30)&(d<170)
     m=~(out|grow|pink); m=ndi.binary_opening(m,iterations=1); l,n=ndi.label(ndi.binary_dilation(m,iterations=2)); sz=ndi.sum(m,l,range(1,n+1)); return a,m&np.isin(l,1+np.where(sz>sz.max()*.02)[0])
-def cell2(a,m,FW,FH,colors=96):                           # 縮到跟走路小人同一個比例，站在格子底部中間
-    ys,xs=np.where(m); K=456/437/6; x0,x1,y0,y1=xs.min(),xs.max()+1,ys.min(),ys.max()+1; w,h=round((x1-x0)*K),round((y1-y0)*K); rs=lambda q:np.asarray(Image.fromarray(q.astype('float32')).crop((x0,y0,x1,y1)).resize((w,h),Image.BOX)); from scipy import ndimage as ndi
-    A=rs(m*1.); C=np.stack([rs(a[...,i]*m)/np.maximum(A,1e-3) for i in range(3)],2); lo=np.stack([ndi.uniform_filter(C[...,i]*A,3)/np.maximum(ndi.uniform_filter(A,3),.1) for i in range(3)],2); C=np.clip(C+(C-lo)*.35,0,255).astype('uint8'); q=np.asarray(Image.fromarray(C).quantize(colors,dither=0).convert('RGB')); s=Image.fromarray(np.dstack([q,((A>.5)*255).astype('uint8')])); out=Image.new('RGBA',(FW,FH)); out.paste(s,(round((FW-w)/2),FH-8-h),s); return out
+def cell2(a,m,FW,FH,colors=96,mid=None,K=456/437/6):                           # 縮到跟走路小人同一個比例，站在格子底部中間
+    ys,xs=np.where(m); x0,x1,y0,y1=xs.min(),xs.max()+1,ys.min(),ys.max()+1; w,h=round((x1-x0)*K),round((y1-y0)*K); rs=lambda q:np.asarray(Image.fromarray(q.astype('float32')).crop((x0,y0,x1,y1)).resize((w,h),Image.BOX)); from scipy import ndimage as ndi
+    A=rs(m*1.); C=np.stack([rs(a[...,i]*m)/np.maximum(A,1e-3) for i in range(3)],2); lo=np.stack([ndi.uniform_filter(C[...,i]*A,3)/np.maximum(ndi.uniform_filter(A,3),.1) for i in range(3)],2); C=np.clip(C+(C-lo)*.35,0,255).astype('uint8'); q=np.asarray(Image.fromarray(C).quantize(colors,dither=0).convert('RGB')); s=Image.fromarray(np.dstack([q,((A>.5)*255).astype('uint8')])); out=Image.new('RGBA',(FW,FH)); out.paste(s,(round(FW/2-((mid-x0)*K if mid else w/2)),FH-8-h),s); return out
 def build():                                              # folk.png：一排放兩個人，每人 6 格
     FW,FH=96,152; N=list(SPEC); o=Image.new('RGBA',(FW*12,FH*-(-len(N)//2)))
     for i,n in enumerate(N):
         f=[q for q in sorted(os.listdir(D)) if q.startswith(n+'_') and q.endswith('.png')]
         if not f: print('缺',n); continue
-        a,fg=matte(Image.open(D+f[0])); col=np.convolve(fg[60:690].sum(0),np.ones(5),'same'); cut=[0]+[int(q0+np.argmin(col[q0:q1])) for q0,q1 in ((320,500),(720,900))]+[1216]
+        a,fg=matte(Image.open(D+f[0]))
+        if n in HEAD:
+            import actors as A
+            for v,c in enumerate((211,608,1008)): ys,k=HEAD[n]; q=np.where(fg[ys-70:ys-10,c-110:c+110].any(0))[0]; c0=c-110+(q[0]+q[-1])/2 if v!=1 else c; a,fg=A.smallhead(a,fg,c0,ys,k,40,int(c-108),int(c+108))
+        col=np.convolve(fg[60:690].sum(0),np.ones(5),'same'); cut=[0]+[int(q0+np.argmin(col[q0:q1])) for q0,q1 in ((320,500),(720,900))]+[1216]
         for v in range(3):
             x0,x1=cut[v],cut[v+1]; c=cell2(a[:,x0:x1],fg[:,x0:x1],FW,FH)
             if v==1 and n in FLIP: c=c.transpose(Image.FLIP_LEFT_RIGHT)

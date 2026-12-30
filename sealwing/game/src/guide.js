@@ -1,5 +1,5 @@
 // 設定集（docs/game_guide.html）的程式：圖直接用 game/assets，數值讀 data.js，台詞讀 scene1.js～scene9.js，音效用 audio.js。
-import { EQUIP, SLOT, F, DASH, STEPS, REST, GAIT, RUN, STROLL, SLOW, CHAIN, STEP, SKILLS, ITEMS, FOES, need, newParty } from './data.js';
+import { EQUIP, SLOT, F, DASH, BREATH, CUT, STEPS, REST, GAIT, RUN, STROLL, SLOW, CHAIN, STEP, SKILLS, ITEMS, FOES, need, newParty } from './data.js';
 import { openAudio, sfx } from './audio.js';
 import { readLines } from './lines.js';
 import scene10 from 'script:scene10.js'; import scene11 from 'script:scene11.js'; import scene12 from 'script:scene12.js'; import scene13 from 'script:scene13.js'; import scene14 from 'script:scene14.js'; import scene15 from 'script:scene15.js'; import scene16 from 'script:scene16.js'; import scene17 from 'script:scene17.js'; import scene18 from 'script:scene18.js'; import scene19 from 'script:scene19.js'; import scene20 from 'script:scene20.js'; 
@@ -34,9 +34,9 @@ function rowOf(id, act, name, zoom, note) { const d = el('div', 'act ' + act); d
 const seq = (...a) => { const all = a.reduce((s, x) => s + x[1], 0); return t => { t %= all; for (const [f, d] of a) if ((t -= d) < 0) return f; return a[0][0]; }; };
 const fight = (id, f) => { const c = mover(184, 158, 2, (g, t) => { const k = f(t); put(g, pic(id + '_b.png'), k % 11 * 192 + 4, (k / 11 | 0) * 176 + 18, 184, 158); }); return c; };
 const cyc = (a, n, d) => t => a + Math.floor(t / d) % n, still = f => () => f;
-const cut = a => [[a, .16], [a + 1, .1], [a + 2, .24]];
-const MOVES = id => [['待命', cyc(F.idle, 4, 1 / 4.2)], ['衝過去', cyc(F.run, DASH, .035)], [id === 'doulun' ? '攻擊（兩刀）' : '攻擊', id === 'doulun' ? seq([F.idle, .5], ...cut(F.a), ...cut(F.b)) : seq([F.idle, .5], ...cut(F.a))], ['防禦', still(F.guard)], ['被打中', seq([F.idle, .8], [F.hurt, .3])],
-  [id === 'doulun' ? '四連擊' : '神偷術', id === 'doulun' ? seq([F.idle, .5], [F.a, .5], ...[F.a, F.b, F.a, F.b].flatMap(a => [[a + 1, .09], [a + 2, .08]])) : seq([F.idle, .5], [F.b, .2], [F.b + 1, .35])], [id === 'doulun' ? '聚氣術' : '用道具', seq([F.idle, .5], [F.cast, .6], [F.use, .5])], ['打贏', still(F.win)], ['倒下', still(F.down)]].filter((_, i) => id === 'doulun' || id === 'patia' || i < 5 || i === 8);      // 敵人不會用特技
+const cut = (a, k = 1) => [[a, .06], [a + 1, .08], [a + 2, .04], [a + 3, .07], [a + 4, .05], [a + 5, .12], [a + 6, .06]].map(([f, d]) => [f, d * k]);
+const MOVES = id => [['待命', cyc(F.idle, BREATH, 1 / 12.6)], ['衝過去', cyc(F.run, DASH, .035)], [id === 'doulun' ? '攻擊（兩刀）' : '攻擊', id === 'doulun' ? seq([F.idle, .5], ...cut(F.a), ...cut(F.b)) : seq([F.idle, .5], ...cut(F.a))], ['防禦', still(F.guard)], ['被打中', seq([F.idle, .8], [F.hurt, .3])],
+  [id === 'doulun' ? '四連擊' : '神偷術', id === 'doulun' ? seq([F.idle, .5], [F.a, .05], [F.a + CUT.up, .5], ...[F.a, F.b, F.a, F.b].flatMap(a => cut(a, .65))) : seq([F.idle, .5], [F.b, .06], [F.b + 1, .1], [F.b + 2, .04], [F.b + CUT.hit, .35])], [id === 'doulun' ? '聚氣術' : '用道具', seq([F.idle, .5], [F.cast, .6], [F.use, .5])], ['打贏', still(F.win)], ['倒下', still(F.down)]].filter((_, i) => id === 'doulun' || id === 'patia' || i < 5 || i === 8);      // 敵人不會用特技
 
 // ── 人物
 const FACE = { doulun: { calm: '平常', stern: '警戒', annoyed: '不耐煩', shout: '大喊' }, patia: { calm: '平常', smile: '微笑', grin: '得意', shock: '嚇到', shout: '大喊', worry: '傻眼' }, alus: { calm: '平常', tense: '緊張' }, lady: { calm: '平靜' }, claire: { calm: '平常', worry: '憂心' }, oden: { calm: '平常', sly: '話中有話' }, des: { calm: '平常', stern: '嚴厲' }, kris: { calm: '平常', sly: '冷笑' } }, FIGHTER = ['doulun', 'patia', 'mil', 'mil2', 'mil3', 'des', 'bk', 'kris'];      // FIGHTER：已經有戰鬥動作的人
@@ -61,7 +61,8 @@ const MEN = [
 ];
 const COURT = { claire: [[0, '坐在桌子後面'], [2, '閉上眼睛']], rio: [[4, '背對鏡頭'], [6, '轉頭']], oden: [[8, '背對鏡頭，拄著手杖'], [10, '轉頭看里歐']] };      // 皇宮的三個人還沒有走路圖：court.png 的第幾格（一格 144×152，下一格是吸氣）
 // 劇情裡才用到的姿勢：數字＝down.png 的第幾格（一格 136×112）；其他＝自己一張圖，96×152 一格、輪流放兩格（圖名、從第幾格開始）；第二項給函式＝自己排哪一格放多久，第三項＝一格多寬
-const POSE = { doulun: [[6, '護住派蒂亞'], [['ache', 0], '頭痛，一手扶著額頭']], lady: [[['lady_pose', 0], '拉住阿路思的手'], [['lady_pose', 2], '背對鏡頭，指著牆']], alus: [[0, '昏倒'], [1, '醒來坐起'], [['alus_slash', seq([0, 1], [1, .9], [2, 1.2]), 144], '背對鏡頭，一劍劈下']], knight: [[2, '倒下（仰著）'], [3, '倒下（披風蓋著）']], jis: [[4, '倒下']], ian: [[5, '倒下']] };
+const lie = (k, n) => { const f = el('figure'), y = k > 3 ? 0 : 42; f.append(mover(136, 112 - y, 2, g => put(g, pic('pose.png'), k * 136, y, 136, 112 - y)), el('figcaption', '', n)); return f; };      // 第一章的姿勢（pose.png）
+const POSE = { doulun: [[6, '護住派蒂亞'], [['ache', 0], '頭痛，一手扶著額頭'], [['pose', 0], '倒在地上'], [['pose', 5], '坐在地上，不想說話']], patia: [[['pose', 4], '跪著，握住他的手']], lady: [[['lady_pose', 0], '拉住阿路思的手'], [['lady_pose', 2], '背對鏡頭，指著牆']], alus: [[0, '昏倒'], [1, '醒來坐起'], [['alus_slash', t => { t %= 4.2; const [a, b, s, d] = [[0, 0, 0, .7], [1, 3, .7, .5], [4, 9, 1.2, .42], [10, 13, 1.62, .4], [14, 18, 2.02, .18], [19, 23, 2.2, .3], [23, 23, 2.5, 2]].findLast(q => t >= q[2]); return Math.min(b, a + Math.floor((t - s) / d * (b - a + 1))); }, 176], '背對鏡頭，一劍劈下']], knight: [[2, '倒下（仰著）'], [3, '倒下（披風蓋著）']], jis: [[4, '倒下']], ian: [[5, '倒下']] };
 const looks = (id, name) => { const e = el('div', 'act'), q = el('div', 'faces'); e.append(el('h4', '', '頭像表情')); for (const [k, n] of Object.entries(FACE[id])) { const g = el('figure'); g.append(Object.assign(new Image(), { src: `${IMG}face/${id}_${k}.webp`, alt: name + n, loading: 'lazy' }), el('figcaption', '', n)); q.append(g); } e.append(q); return e; };
 function people() {
   for (const [id, name, job, text, pose] of MEN) {
@@ -73,7 +74,7 @@ function people() {
     if (FIGHTER.includes(id)) {
       const b = el('div', 'act'); b.append(el('h4', '', '戰鬥<small>一律面向左邊，敵人在左</small>')); const r = el('div', 'fights'); for (const [n, f] of MOVES(id)) { const g = el('figure'); g.append(fight(id, f), el('figcaption', '', n)); r.append(g); } b.append(r); c.append(b);
     }
-    if (POSE[id]) { const d = el('div', 'act'), r = el('div', 'fights'); d.append(el('h4', '', '劇情姿勢<small>不能走動，只在劇情裡出現</small>')); for (const [k, n] of POSE[id]) { const f = el('figure'); if (k[0]) { const w = k[2] || 96, c = typeof k[1] === 'function' ? k[1] : t => k[1] + (t % 3.4 > 1.7 ? 1 : 0), top = k[2] ? 0 : CY; f.append(mover(w, CH + CY - top, 2, (g, t) => put(g, pic(k[0] + '.png'), c(t) * w, top, w, CH + CY - top)), el('figcaption', '', n)); r.append(f); continue; } const y = k === 1 || k === 6 ? 0 : 56; f.append(mover(136, 112 - y, 2, g => put(g, pic('down.png'), k * 136, y, 136, 112 - y)), el('figcaption', '', n)); r.append(f); } d.append(r); c.append(d); }
+    if (POSE[id]) { const d = el('div', 'act'), r = el('div', 'fights'); d.append(el('h4', '', '劇情姿勢<small>不能走動，只在劇情裡出現</small>')); for (const [k, n] of POSE[id]) { if (k[0] === 'pose') { r.append(lie(k[1], n)); continue; } const f = el('figure'); if (k[0]) { const w = k[2] || 96, c = typeof k[1] === 'function' ? k[1] : t => k[1] + (t % 3.4 > 1.7 ? 1 : 0), top = k[2] ? 0 : CY; f.append(mover(w, CH + CY - top, 2, (g, t) => put(g, pic(k[0] + '.png'), c(t) * w, top, w, CH + CY - top)), el('figcaption', '', n)); r.append(f); continue; } const y = k === 1 || k === 6 ? 0 : 46; f.append(mover(136, 112 - y, 2, g => put(g, pic('down.png'), k * 136, y, 136, 112 - y)), el('figcaption', '', n)); r.append(f); } d.append(r); c.append(d); }
     if (FACE[id]) c.append(looks(id, name));
     $('#men').append(c);
   }
@@ -83,7 +84,7 @@ function people() {
 function foes() {
   for (const [id, k] of Object.entries(FOES)) {
     const c = el('article', 'foe'), st = el('div', 'stage'), tint = '#' + (k.tint ?? 0xffffff).toString(16).padStart(6, '0');
-    if (k.man) { if (id === 'mil2' || id === 'mil3') { continue; } st.append(fight(k.man, cyc(F.idle, 4, 1 / 4.2)), fight(k.man, seq([F.idle, .5], ...cut(F.a)))); } else if (k.pic) for (const f of [0, k.cols - 1]) st.append(mover(136, 96, 1.5, (g, t) => put(g, pic(k.pic + '.png'), (f || (t % 1.4 > .7 ? 1 : 0)) * 136, 0, 136, 96)));
+    if (k.man) { if (id === 'mil2' || id === 'mil3') { continue; } st.append(fight(k.man, cyc(F.idle, BREATH, 1 / 12.6)), fight(k.man, seq([F.idle, .5], ...cut(F.a)))); } else if (k.pic) for (const f of [0, k.cols - 1]) st.append(mover(136, 96, 1.5, (g, t) => put(g, pic(k.pic + '.png'), (f || (t % 1.4 > .7 ? 1 : 0)) * 136, 0, 136, 96)));
     else for (const open of [0, 1]) st.append(mover(148, 96, k.size * 1.5, (g, t) => { const s = .05 + .05 * Math.sin(t * 2.6 + open), w = 148 * (1 + s * .3), h = 96 * (1 - s * .35), im = pic('clam.png'); if (!im.naturalWidth) return; g.globalCompositeOperation = 'source-over'; g.imageSmoothingEnabled = false; g.drawImage(im, open * 148, 0, 148, 96, (148 - w) / 2, 96 - h, w, h); if (k.tint) { g.globalCompositeOperation = 'multiply'; g.fillStyle = tint; g.fillRect(0, 0, 148, 96); g.globalCompositeOperation = 'destination-in'; g.drawImage(im, open * 148, 0, 148, 96, (148 - w) / 2, 96 - h, w, h); g.globalCompositeOperation = 'source-over'; } }));
     c.append(st, el('h3', '', k.name), el('dl', '', `<dt>HP</dt><dd>${k.hp}</dd><dt>攻擊</dt><dd>${k.atk.join('～')}</dd><dt>集氣</dt><dd>${(1 / k.spd).toFixed(1)} 秒滿</dd><dt>經驗值</dt><dd>${k.exp}</dd><dt>賽格</dt><dd>${k.money}</dd><dt>掉恢復劑</dt><dd>${k.loot ? Math.round(k.loot * 100) + '%' : '不會'}</dd>`)); c.dataset.id = id; $('#foes').append(c);
   }
@@ -133,13 +134,13 @@ function more() {
 }
 // ── 居民：folk.png 每人 6 格（正面、朝左、背面，各兩格呼吸），順序跟 world.js 的 FOLK 一樣
 const TOWN = ['聖職者', '修女　尼爾', '阿德的修士　西斯、西特', '院長　克蕾米歐', '修女　拉亞', '修絲　馬達里的教會', '魔法師　奧登巴克的手下', '宜凡　研究元素的老人', '武器店主人、羅安', '魔法師　旅館的客人', '婦人', '愛瑞斯、拉蒂兒', '利達　賣花的', '愛利西阿　首都來的貴族小姐', '羅詹尼　首都的旅館', '年輕女子', '村民', '老人', '店主', '阿菲德　畫家', '馬里斯', '管理官', '守衛', '捷恩', '小孩', '西娜'];
-function folk() { const box = $('#folk'), d = el('div', 'folk'); TOWN.forEach((n, i) => { const f = el('figure'), r = el('div', 'trio'); for (const c of [0, 2, 4]) r.append(mover(CW, CH, 1, (g, t) => { const k = i * 6 + c + ((t + i * .4) % 3 > 1.7 ? 1 : 0); put(g, pic('folk.png'), k % 12 * 96 + CX, (k / 12 | 0) * 152 + CY, CW, CH); })); f.append(r, el('figcaption', '', n)); d.append(f); }); box.append(d); }
+function folk() { const box = $('#folk'), d = el('div', 'folk'), p = el('div', 'fights'); for (const [k, n] of [[1, '聖職者倒在地下室'], [2, '西斯倒下'], [3, '院長倒下'], [6, '院長撐著地面']]) p.append(lie(k, n)); TOWN.forEach((n, i) => { const f = el('figure'), r = el('div', 'trio'); for (const c of [0, 2, 4]) r.append(mover(CW, CH, 1, (g, t) => { const k = i * 6 + c + ((t + i * .4) % 3 > 1.7 ? 1 : 0); put(g, pic('folk.png'), k % 12 * 96 + CX, (k / 12 | 0) * 152 + CY, CW, CH); })); f.append(r, el('figcaption', '', n)); d.append(f); }); box.append(d, el('h3', '', '倒下和跪著的姿勢'), p); }
 
 // ── 音效
 const SOUND = { 寶箱: { rattle: '寶箱晃動', lid: '箱蓋打開', item: '得到東西' }, 移動: { leap: '跳起來', land: '落地', dash: '衝過去', flee: '逃跑' }, '第三段': { gust: '谷裡的風', creak: '橋吱吱響', snap: '木板斷掉', aura: '教徒發光', stop: '時間停住', back: '時間回來', boom: '自爆', wisp: '光點出現', away: '光點飛走', fall: '撐起身體' }, '第四段': { quake: '洞穴大搖', tremor: '洞穴小搖' }, '第五段': { throb: '頭痛' }, '第七段': { unsheathe: '拔劍', smash: '牆破了' }, '第一章': { splash: '掉進河裡', coin: '付錢' }, 戰鬥: { start: '開打', slash: '多倫的刀', knife: '派蒂亞的短刀', hit: '打中', crack: '打在殼上', break: '敵人被打倒', guard: '防禦', warn: '敵人快出手', charge: '蓄力', steal: '偷東西', heal: '恢復' }, 選單: { ready: '集氣滿了', move: '移動', ok: '決定', no: '不行' } };
 function sounds() { for (const [g, o] of Object.entries(SOUND)) { const d = el('div', 'snd'); d.append(el('h4', '', g)); for (const [k, n] of Object.entries(o)) { const b = el('button', '', n); b.type = 'button'; b.onclick = () => { openAudio(); setTimeout(() => sfx(k), 40); }; d.append(b); } $('#sounds').append(d); } }
 
-for (const n of ['clam.png', 'down.png', 'ache.png', 'lady_pose.png', 'alus_slash.png', ...MEN.flatMap(([id]) => FIGHTER.includes(id) ? [id + '.png', id + '_b.png'] : COURT[id] ? [] : [id + '.png']), 'court.png', 'folk.png', 'mcap.png', 'mbird.png', 'mworm.png', 'mbeet.png']) pic(n);                          // 先載入，圖到齊才能一次畫完
+for (const n of ['clam.png', 'down.png', 'pose.png', 'ache.png', 'lady_pose.png', 'alus_slash.png', ...MEN.flatMap(([id]) => FIGHTER.includes(id) ? [id + '.png', id + '_b.png'] : COURT[id] ? [] : [id + '.png']), 'court.png', 'folk.png', 'mcap.png', 'mbird.png', 'mworm.png', 'mbeet.png']) pic(n);                          // 先載入，圖到齊才能一次畫完
 people(); folk(); foes(); numbers(); lines(); more(); sounds();
 for (const m of movers) seen.observe(m.c);
 for (const b of document.querySelectorAll('#speed button')) b.onclick = () => { speed = +b.dataset.v; document.querySelectorAll('#speed button').forEach(x => x.setAttribute('aria-pressed', x === b)); };

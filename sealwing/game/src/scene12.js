@@ -20,7 +20,7 @@ export async function scene12(g) {
   }
   // ── 地下室：伸手不見五指
   look(1.0, -.4); playMusic(null, 1); g.wash(-.86); await walk(du, [2.4, -1.3], 1.6); turn(du, 'left'); await wait(.9); sfx('creak'); await wait(.8); turn(du, 'down'); await wait(.5); sfx('rattle'); turn(du, 'left'); await wait(.4); await dS('……在那裡！', 'shout'); const lie = g.pose.priest; lie.enter(cellar); lie.show(false);
-  sfx('dash'); await walk(du, [.2, .1], 8); du.strike(true); sfx('unsheathe'); slash(cellar.air, -.9, 1.0, .4, { size: 3, rot: .5 }); shake(.6); await fade(1, .04, '#fff'); sfx('hit'); lie.at(-1.3, .3); lie.show(true); await fade(0, .5); du.strike(false); await wait(.5); sfx('land'); await wait(.9);
+  sfx('dash'); await walk(du, [.2, .1], 8); du.strike(true); sfx('unsheathe'); slash(cellar.air, -.9, .8, .4, { size: 2.5, rot: .5 }); shake(.6); await fade(1, .04, '#fff'); sfx('hit'); lie.at(-1.3, .3); lie.show(true); await fade(0, .5); du.strike(false); await wait(.5); sfx('land'); await wait(.9);
   // 亮起來，才看清楚倒下的是誰
   look(-.4, .1); close(1.18, 2.2); await tween(1.6, k => g.wash(-.86 * (1 - k))); await wait(.5); await dS('…………！', 'shout'); await wait(.5); await dS('是……愛利歐思的\n聖職者……？', 'shout'); await dS('為什麼……\n難道，從一開始就是——', 'stern'); await wait(.3);
   const from = n => ({ x: 3.4, z: -3.4, mesh: { position: { y: 0 }, visible: true }, tall: 1.8 }); await say(from(), '團員', '剛才那是什麼聲音？'); await say(from(), '團員', '地下室有人！'); close(1, 1); turn(du, 'right'); look(1.2, -.4);

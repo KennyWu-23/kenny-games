@@ -16,7 +16,7 @@ export async function scene6(g) {
   await aS('女人……？\n怎麼會在這種地方……', 'tense'); await wS('…………'); await walk(al, [-3.1, -.7], 1.4); turn(al, 'up'); await aS('小姐，你在這裡做什麼？', 'calm'); await wait(.3); await wS('…………'); await wait(.4);
   await walk(al, [-1.4, -2.5], 1.9); turn(al, 'right'); await wait(.5); turn(la, 'left'); await wait(.8); await aS('……是迷路了嗎……？', 'calm', 'think'); await aS('請跟我來吧。這裡太危險了，\n不是你該待的地方。', 'calm'); await aS('來，抓住我的手。', 'calm'); await wait(.3);
   // ── 被拉住
-  turn(al, 'left'); await wait(.35); pose(hold); al.x = la.x - .86; await wait(.4); al.gait = { at: 1, step: .9 }; al.moving = true; let q = 0; await tween(1.7, k => { al.sync((k - q) * 1.9); q = k; }); stop(al); await wait(.6); await wS('…………', hold); turn(al, 'right'); await aS('……怎麼了？', 'tense'); await wait(.5);
+  turn(al, 'left'); await wait(.35); pose(hold); al.x = la.x - .45; await wait(.4); al.gait = { at: 1, step: .9 }; al.moving = true; let q = 0; await tween(1.7, k => { al.sync((k - q) * 1.9); q = k; }); stop(al); await wait(.6); await wS('…………', hold); turn(al, 'right'); await aS('……怎麼了？', 'tense'); await wait(.5);
   hold.show(false); la.show(true); turn(la, 'right'); await walk(la, [[1.4, -2.0], [2.6, -1.7]], .8); look(.2, -1.7); await wait(.6); pose(hold, true); await wait(1.4); await aS('……啊……好、好的。', 'tense'); await wait(.6); await fade(1, 1.4); await wait(1.0);
   // ── 多倫和派蒂亞往裡走
   clear(); g.enter(stele); stele.dark(); g.focus(); set(du, 8.6, -2.9, 'right'); set(pa, 7.4, -2.7, 'right'); look(9, -2.6); g.snap(); playMusic('cave', 1.2, true); fade(0, 1.1); await wait(1.0); await pS('……真的不要緊嗎？', 'worry'); await dS('走了。', 'calm');

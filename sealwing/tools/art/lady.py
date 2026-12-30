@@ -49,7 +49,9 @@ def sheet(f):
     from actors import key; from scipy import ndimage as ndi
     im=Image.open(ST+f+'.png').convert('RGB'); d=ImageDraw.Draw(im)      # 眼睛縮小後太淡，像閉著：瞳孔補成深一點的紫色，再加一點高光
     for x0,x1 in ((175,191),(232,247)): d.pieslice((x0,184,x1,218),0,180,fill=(98,74,166)); d.rectangle((x0+3,203,x0+6,206),fill=(214,206,250))
-    x=558 if f==SRC else 556; d.polygon([(x,201),(x+9,201),(x+8,212),(x+4,217),(x+1,212)],fill=(98,74,166)); a,m=key(im); l,n=ndi.label(m); z=ndi.sum(m,l,range(1,n+1)); return a,np.isin(l,1+np.where(z>400)[0])
+    x=558 if f==SRC else 556; d.polygon([(x,201),(x+9,201),(x+8,212),(x+4,217),(x+1,212)],fill=(98,74,166)); a,m=key(im); l,n=ndi.label(m); z=ndi.sum(m,l,range(1,n+1)); m=np.isin(l,1+np.where(z>400)[0]); from actors import smallhead
+    for c,x0,x1,T in ((211,100,322,120),(604,500 if f==SRC else 440,790,120),(1010,830,1122,160)): a,m=smallhead(a,m,c,262,.84,T,x0,x1)      # 頭縮小，跟大家同一個比例；長髮慢慢變寬
+    return a,m
 def bake(a,m,c,x0,x1,kind,t):                                    # 一格：t＝None 站著、'in' 吸氣、0～1 走到哪裡
     from actors import FH,FW,K,GY,SC,shrink
     H,W=FH*K,FW*K; Y,X=np.mgrid[0:H,0:W].astype(float); sx=(X-W/2)/(SC*SX)+c; sy=(Y-GY)/(SC*SY)+686; w=0 if t in (None,'in') else 1; p=2*math.pi*(t if w else 0); out=np.zeros((H,W,3)); al=np.zeros((H,W))

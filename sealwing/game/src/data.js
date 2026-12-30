@@ -1,8 +1,9 @@
 // 戰鬥的數值：人物、特技、道具、敵人。設定集（docs/game_guide.html）也讀這一份，改這裡兩邊一起變
-export const F = { idle: 0, run: 4, a: 16, b: 19, hurt: 22, guard: 23, cast: 24, use: 25, win: 26, down: 27 }, DASH = 12;       // 戰鬥小人的格子；DASH：衝刺一輪幾格
+export const F = { idle: 0, run: 12, a: 24, b: 31, hurt: 38, guard: 39, cast: 40, use: 41, win: 42, down: 43 }, DASH = 12, BREATH = 12;       // 戰鬥小人的格子（tools/art/battle.py）；DASH：衝刺一輪幾格、BREATH：待命呼吸一輪幾格
+export const CUT = { up: 1, hit: 3, last: 6 };                          // 一刀 7 格：0 起手、1 舉到底、2 半路、3 砍中、4 過去、5 收到底、6 回來
 export const STEPS = 24, REST = 49;                                // 地圖小人：走一輪、跑一輪各幾格；第 0 格站著、1～24 走、25～48 跑、49 站著吸氣（tools/art/actors.py 的 N）
-export const GAIT = { walk: { at: 1, step: .9 }, run: { at: 1 + STEPS, step: 3.05 } };      // at：從圖集第幾欄開始；step：走一輪（左右各一步）前進多少。照原作：跑一輪約 0.73 秒、跨出兩個多身高；慢走步子小
-export const RUN = 4.2, STROLL = 1.4;                              // 每秒走多遠；原作在地圖上一律用跑的
+export const GAIT = { walk: { at: 1, step: .75 }, run: { at: 1 + STEPS, step: 2.55 } };      // at：從圖集第幾欄開始；step：走一輪（左右各一步）前進多少。照原作：跑一輪約 0.65 秒（原作約 0.7）、跨出將近兩個身高；慢走步子小
+export const RUN = 3.9, STROLL = 1.4;                              // 每秒走多遠；原作在地圖上一律用跑的
 export const SLOW = 1 / 3, CHAIN = 1.35, STEP = .14;          // 選指令時的快慢；幾秒內接著打中算連擊；每多一下傷害加多少
 export const SKILLS = {
   steal: { name: '神偷術', ap: 2, xp: 5, tip: '摸走敵人身上的東西，不會傷到牠' },

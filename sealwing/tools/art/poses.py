@@ -39,15 +39,17 @@ def draw(names):
         img=[] if n=='spirit' else ['-i',f'sw/dn/rough_{n}.png','--strength',str(ST.get(n,.74))]; W,H=(704,960) if n=='spirit' else (1216,704)
         cool.wait(72,120); t=time.time(); r=subprocess.run(['C:/Users/user/ai-draw/bin/sd-cli.exe','--diffusion-model','models/z.gguf','--llm','models/qwen3-4b.gguf','--vae','models/ae.safetensors','--lora-model-dir','models/lora','-p',TEXT[n]+' <lora:pixel:0.4>','--cfg-scale','1.0','--steps','14' if img else '10','-W',str(W),'-H',str(H),*img,'--diffusion-fa','--offload-to-cpu','-s',str(SEED[n]),'-o',out],capture_output=True,text=True,errors='ignore')
         print(n,'ok' if r.returncode==0 else r.stderr[-400:],round(time.time()-t),'s',cool.temp(),'C',flush=True)
-CELLS=[('doulunL',(0,0,1216,350)),('priestL',(0,0,1216,350)),('monkL',(0,0,1216,350)),('abbotL',(0,0,1216,350)),('patiaK',None),('doulunS',None),('abbotK',None)]      # 順序要跟 world.js 的 POSE 一樣
+R1,R2,K0=1/6,456/437/6/.92,456/437/6                    # 縮成幾倍：骨架擺的、整塊彎的（草稿縮成 .92）、原本的
+# (名字, 檔案, 縮幾倍, 縮頭：下巴 x、y、幾倍、往下幾像素收完)。順序要跟 world.js 的 POSE 一樣；L 結尾的（倒地）是 redo.py 畫的
+CELLS=[('doulunL','../rd/doulunL_8501_.62',R1,None),('priestL','../rd/priestL_8601_.72',R2,None),('monkL','../rd/monkL_8701_.72',R2,None),('abbotL','../rd/abbotL_8801_.74',R2,None),('patiaK','patiaK_9404',K0,(560,385,.80,40)),('doulunS','../rd/doulunS_8901_.6',R1,None),('abbotK','../rd/abbotK_9001_.68',K0,None)]
 def build():
     from people import matte,cell2; import numpy as np; FW,FH=136,112; o=Image.new('RGBA',(FW*len(CELLS),FH))
-    for i,(n,b) in enumerate(CELLS):
-        f=D+f'{n}_{SEED[n]}.png'
+    for i,(n,f,kk,hd) in enumerate(CELLS):
+        f=D+f+'.png'
         if not os.path.exists(f): print('缺',n); continue
         a,m=matte(Image.open(f)); r,g,b2=a[...,0],a[...,1],a[...,2]; k=m&~((r-g>34)&(b2-g>8)&(b2-g>(r-g)*.30))      # 模型自己畫的紫紅色影子去掉
-        if b: k[:b[1]]=0; k[b[3]:]=0
-        from scipy import ndimage as ndi; l,c=ndi.label(ndi.binary_dilation(k,iterations=3)); sz=ndi.sum(k,l,range(1,c+1)); k&=np.isin(l,1+np.where(sz>sz.max()*.06)[0]); o.paste(cell2(a,k,FW,FH,110),(i*FW,0))
+        if hd: import actors as A; a,k=A.smallhead(a,k,*hd)
+        from scipy import ndimage as ndi; l,c=ndi.label(ndi.binary_dilation(k,iterations=3)); sz=ndi.sum(k,l,range(1,c+1)); k&=np.isin(l,1+np.where(sz>sz.max()*.06)[0]); o.paste(cell2(a,k,FW,FH,110,None,kk),(i*FW,0))
     a=np.asarray(o).copy(); a[a[...,3]==0]=0; Image.fromarray(a).save('game/assets/pose.png',optimize=True); f=D+f"spirit_{SEED['spirit']}.png"
     if os.path.exists(f):                                 # 精靈：黑底、發光的，縮小後直接用加亮的方式疊上去
         im=Image.open(f).convert('RGB').resize((176,240),Image.BOX); q=np.asarray(im).astype(float); q=np.clip(q-14,0,255); Image.fromarray(q.astype('uint8')).quantize(64,dither=0).convert('RGB').save('game/assets/spirit.png',optimize=True)

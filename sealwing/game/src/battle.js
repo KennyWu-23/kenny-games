@@ -9,7 +9,7 @@ import { slash, burst, dust, bolt } from './fx.js';
 import { stage } from './dialog.js';
 import { sfx, playMusic } from './audio.js';
 import { FACES } from './faces.js';
-import { F, DASH, SLOW, CHAIN, STEP, SKILLS, ITEMS, FOES, need, stat, armor, quick, grow } from './data.js';
+import { F, DASH, BREATH, CUT, SLOW, CHAIN, STEP, SKILLS, ITEMS, FOES, need, stat, armor, quick, grow } from './data.js';
 
 const $ = s => document.querySelector(s), BW = 192, BH = 176, COLS = 11, v = new THREE.Vector3(), rnd = (a, b) => a + Math.random() * (b - a);
 export class Fighter extends Sprite {                        // 戰鬥小人：一律面向左邊
@@ -109,10 +109,13 @@ export function makeBattle({ arenas, pics, party, fighters, cam }) {
     if (!live(1).length) B.over = 'win'; else if (!live(0).length) B.over = 'lose'; if (B.over) closeMenu();
   }
 
+  // 一刀的中間格：raise＝起手舉起來到快砍中（t 秒），lower＝砍中之後甩過去、收回來（t 秒）
+  const raise = async (s, q, t) => { for (const [i, k] of [[0, .32], [CUT.up, .42], [2, .26]]) { s.frame(q + i); await wait(t * k); } };
+  const lower = async (u, q, t) => { for (const [i, k] of [[CUT.hit, .26], [4, .18], [5, .36], [CUT.last, .2]]) { if (u.hp > 0) u.s.frame(q + i); await wait(t * k); } };
   // 人形的敵人：跑過來砍，再跳回去
   async function swing(u, aim) {
-    begin(u); const s = u.s, a = live(0), rest = a.filter(q => q.state !== 'act'), t = aim || (rest.length ? rest : a)[Math.random() * (rest.length || a.length) | 0]; if (!t) { end(u); return; } sfx('dash'); await dash(u, t.s.x - 1.02, t.s.z + .1, 11);
-    const sets = u.k.hits > 1 ? [F.a, F.b] : [F.a]; for (const q of sets) { if (u.hp <= 0 || t.hp <= 0) break; s.frame(q); await wait(.16); if (u.hp <= 0) break; s.frame(q + 1); sfx('slash'); slash(arena.air, t.s.x - .1, t.s.mesh.position.y + 1.0, t.s.z + .35, { size: u.k.arc || 2.4, rot: q === F.a ? .5 : -.7, flip: q !== F.a, color: u.k.glow || 0xffd8b0 }); hit(u, t, rnd(...u.k.atk)); await wait(.14); if (u.hp > 0) s.frame(q + 2); await wait(.1); }
+    begin(u); const s = u.s, a = live(0), rest = a.filter(q => q.state !== 'act'), t = aim || (rest.length ? rest : a)[Math.random() * (rest.length || a.length) | 0]; if (!t) { end(u); return; } sfx('dash'); await dash(u, t.s.x - .8, t.s.z + .1, 11);
+    const sets = u.k.hits > 1 ? [F.a, F.b] : [F.a]; for (const q of sets) { if (u.hp <= 0 || t.hp <= 0) break; await raise(s, q, .16); if (u.hp <= 0) break; s.frame(q + CUT.hit); sfx('slash'); slash(arena.air, t.s.x - .1, t.s.mesh.position.y + .8, t.s.z + .35, { size: (u.k.arc || 2.4) * .85, rot: q === F.a ? .5 : -.7, flip: q !== F.a, color: u.k.glow || 0xffd8b0 }); hit(u, t, rnd(...u.k.atk)); await lower(u, q, .24); }
     if (u.hp > 0) await home(u); end(u);
   }
   // ── 我方行動
@@ -121,12 +124,12 @@ export function makeBattle({ arenas, pics, party, fighters, cam }) {
     const s = u.s; let run = 0; return until((o, dt) => { const dx = tx - s.x, dz = tz - s.z, d = Math.hypot(dx, dz), go = Math.min(d, speed * dt); if (d > .001) { s.x += dx / d * go; s.z += dz / d * go; } run += go; s.frame(F.run + (run / .21 | 0) % DASH); s.place(); if ((s.gt += dt) > .035) { s.gt = 0; s.ghost(u.side ? 0xd8a08f : undefined); } return d - go < .02 || u.side && u.hp <= 0; });
   }
   async function approach(u, t) {                             // 跑過去；半路目標倒了，就自動換最近的一隻
-    sfx('dash'); for (; ;) { t = pick(t); if (!t) return null; const side = (t.slot = (t.slot || 0) + 1) % 2; await dash(u, t.s.x + .62 * t.s.wide + .72, t.s.z + (side ? .14 : -.3)); if (t.hp > 0) return t; if (over()) return null; }
+    sfx('dash'); for (; ;) { t = pick(t); if (!t) return null; const side = (t.slot = (t.slot || 0) + 1) % 2; await dash(u, t.s.x + .62 * t.s.wide + .54, t.s.z + (side ? .14 : -.3)); if (t.hp > 0) return t; if (over()) return null; }
   }
   async function home(u) { const s = u.s, X = s.x, Z = s.z, [hx, hz] = u.home; s.frame(F.idle); sfx('leap'); await tween(.36, k => { s.x = X + (hx - X) * k; s.z = Z + (hz - Z) * k; s.hop = 3.2 * k * (1 - k); s.place(); if ((s.gt += .016) > .05) { s.gt = 0; s.ghost(); } }); s.hop = 0; s.place(); }
   const begin = u => { u.state = 'act'; u.gauge = 0; B.busy++; }, end = u => { B.busy--; if (u.hp > 0) u.state = 'wait'; };
   async function cut(u, t, set, base, o) {                    // 一刀：蓄勢 → 斬 → 收
-    const s = u.s; s.frame(set); await wait(.09); s.frame(set + 1); sfx(u.d.id === 'patia' ? 'knife' : 'slash'); if (t.hp > 0 || o.over) { if (o.bolt) { sfx('steal'); bolt(arena.air, t.s.x + .1, t.s.mesh.position.y + .5 * t.s.size + .15, t.s.z + .4); } slash(arena.air, t.s.x + .1, t.s.mesh.position.y + .6 * t.s.size + .1, t.s.z + .35, o); hit(u, t, base); } await wait(.13); s.frame(set + 2); await wait(.08);
+    const s = u.s; await raise(s, set, .1); s.frame(set + CUT.hit); sfx(u.d.id === 'patia' ? 'knife' : 'slash'); if (t.hp > 0 || o.over) { if (o.bolt) { sfx('steal'); bolt(arena.air, t.s.x + .1, t.s.mesh.position.y + .5 * t.s.size + .15, t.s.z + .4); } slash(arena.air, t.s.x + .1, t.s.mesh.position.y + .6 * t.s.size + .1, t.s.z + .35, { ...o, size: (o.size || 2) * .78 }); hit(u, t, base); } await lower(u, set, .21);
   }
   const ARC = { patia: [{ size: 1.9, rot: .4, color: 0xb8ffd0 }, { size: 1.7, rot: 2.2, color: 0xb8ffd0 }], doulun: [{ size: 2.6, rot: .5 }, { size: 2.6, rot: -.7, flip: true }] };
   async function attack(u, t) {
@@ -136,14 +139,14 @@ export function makeBattle({ arenas, pics, party, fighters, cam }) {
   const SKILL = {
     async steal(u, t) {                                       // 神偷術：只偷，不扣血
       begin(u); pay(u, 'steal'); t = await approach(u, t); let msg = '哎呀，撲了個空……', face = 'worry';
-      if (t) { u.s.frame(F.b); await wait(.16); u.s.frame(F.b + 1); sfx('steal'); burst(arena.air, t.s.x + .3, t.s.mesh.position.y + .5 * t.s.size, t.s.z + .3, { n: 9, v: 1.6, up: 2.4, size: .07, color: [0xffe08a, 0xffffff], glow: 2 }); tween(.18, k => { t.s.squash = .5 * (1 - k); }); await wait(.3);
+      if (t) { await raise(u.s, F.b, .16); u.s.frame(F.b + CUT.hit); sfx('steal'); burst(arena.air, t.s.x + .3, t.s.mesh.position.y + .5 * t.s.size, t.s.z + .3, { n: 9, v: 1.6, up: 2.4, size: .07, color: [0xffe08a, 0xffffff], glow: 2 }); tween(.18, k => { t.s.squash = .5 * (1 - k); }); await wait(.3);
         if (t.stolen) msg = '牠身上已經空空如也了！'; else if (Math.random() < .2) msg = '什麼都沒有！'; else { t.stolen = true; face = 'grin'; if (Math.random() < .3 + (t.k.loot || 0)) { bag.heal++; msg = '哇，偷到了！是恢復劑！'; } else { const n = Math.round(t.k.money * rnd(.8, 1.3)); party.money += n; msg = `哇，偷到了！${n} 賽格！`; } } }
       note(u, msg, face, 2000); await home(u); end(u);
     },
     async four(u, t) {                                        // 四連擊：衝到面前，刀影散開蓄勢，再四下閃電般的連斬
       begin(u); pay(u, 'four'); t = await approach(u, t);
-      if (t) { const s = u.s; s.frame(F.a); sfx('charge'); for (let i = 0; i < 9; i++) { s.ghost(0xc4d4ff, (i - 4) * .11); s.flash.value = i * .03; await wait(.055); } s.flash.value = 0;
-        for (let i = 0; i < 4; i++) { if (t.hp <= 0) { const q = pick(t); if (q && i < 4) { t = q; await dash(u, t.s.x + .62 * t.s.wide + .72, t.s.z + .14, 20); } } await cut(u, t, i % 2 ? F.b : F.a, stat(u.d, 'atk'), { size: 3, rot: [.5, -.7, 1.1, -.1][i], flip: i % 2 === 1, color: 0x5a6cc0, bolt: true, over: true }); await wait(i ? .06 : .14); } }
+      if (t) { const s = u.s; s.frame(F.a); await wait(.04); s.frame(F.a + CUT.up); sfx('charge'); for (let i = 0; i < 9; i++) { s.ghost(0xc4d4ff, (i - 4) * .11); s.flash.value = i * .03; await wait(.055); } s.flash.value = 0;
+        for (let i = 0; i < 4; i++) { if (t.hp <= 0) { const q = pick(t); if (q && i < 4) { t = q; await dash(u, t.s.x + .62 * t.s.wide + .54, t.s.z + .14, 20); } } await cut(u, t, i % 2 ? F.b : F.a, stat(u.d, 'atk'), { size: 3, rot: [.5, -.7, 1.1, -.1][i], flip: i % 2 === 1, color: 0x5a6cc0, bolt: true, over: true }); await wait(i ? .06 : .14); } }
       await home(u); end(u);
     },
     async cure(u, t) {                                        // 恢復術：派蒂亞在修道院學會的
@@ -171,7 +174,7 @@ export function makeBattle({ arenas, pics, party, fighters, cam }) {
   // ── 敵方行動：縮一下，跳過去咬；毛蟲、天牛（crawl）貼著地面衝過去
   async function bite(u, aim, dmg) {
     begin(u); const s = u.s, a = live(0), rest = a.filter(q => q.state !== 'act'), t = aim || (rest.length ? rest : a)[Math.random() * (rest.length || a.length) | 0]; if (!t) { end(u); return; }
-    s.pose(1); await tween(.24, k => { s.squash = k; }); if (u.hp <= 0) { B.busy--; return; } sfx('leap'); const X = s.x, Z = s.z, gx = t.s.x - .55 - .5 * s.wide, gz = t.s.z + .12, up = u.k.crawl ? 0 : 1; if (s.cols > 2) s.pose(2); await tween(u.k.crawl ? .28 : .34, k => { if (u.hp <= 0) return; s.squash = 1 - k * 1.5; s.x = X + (gx - X) * k; s.z = Z + (gz - Z) * k; s.hop = up * 5.2 * k * (1 - k); if (!up && (s.trail = (s.trail || 0) + 1) % 4 === 0) dust(arena.air, s.x - .3, s.z); });
+    s.pose(1); await tween(.24, k => { s.squash = k; }); if (u.hp <= 0) { B.busy--; return; } sfx('leap'); const X = s.x, Z = s.z, gx = t.s.x - .43 - .5 * s.wide, gz = t.s.z + .12, up = u.k.crawl ? 0 : 1; if (s.cols > 2) s.pose(2); await tween(u.k.crawl ? .28 : .34, k => { if (u.hp <= 0) return; s.squash = 1 - k * 1.5; s.x = X + (gx - X) * k; s.z = Z + (gz - Z) * k; s.hop = up * 5.2 * k * (1 - k); if (!up && (s.trail = (s.trail || 0) + 1) % 4 === 0) dust(arena.air, s.x - .3, s.z); });
     if (u.hp > 0) { s.squash = 0; if (t.hp > 0) hit(u, t, dmg || rnd(...u.k.atk)); await wait(.1); const x = s.x, z = s.z; if (!up) s.pose(0); await tween(.42, k => { if (u.hp <= 0) return; s.x = x + (u.home[0] - x) * k; s.z = z + (u.home[1] - z) * k; s.hop = up * 4 * k * (1 - k); }); if (u.hp > 0) { s.hop = 0; s.pose(0); sfx('land'); dust(arena.air, s.x, s.z); tween(.2, k => { s.squash = .7 * (1 - k); }); } }
     end(u);
   }
@@ -181,8 +184,8 @@ export function makeBattle({ arenas, pics, party, fighters, cam }) {
     if (!B) return; for (const u of B.units) u.s.fadeGhosts?.(dt); if (B.stop > 0) B.stop -= dt; B.t += dt; const run = !B.talk && !B.over, rt = dt * (B.menu ? SLOW : 1); if (run) B.clock += rt;
     for (const u of B.units) {
       const s = u.s; if (u.hurt > 0) u.hurt -= dt;
-      if (u.d) { if (u.state === 'down') s.frame(F.down); else if (u.state !== 'act' && !B.done) s.frame(u.hurt > 0 ? F.hurt : u.guard ? F.guard : F.idle + (B.t * 4.2 + u.i * 1.7 | 0) % 4); if (B.menu?.u === u) s.flash.value = .12 + .12 * Math.sin(B.t * 9); }
-      else if (s.rival) { if (u.hp > 0) { if (u.state !== 'act') s.frame(u.hurt > 0 ? F.hurt : u.state === 'warn' ? F.a : F.idle + (B.t * 4.2 + u.i * 1.7 | 0) % 4); s.sync(); } }
+      if (u.d) { if (u.state === 'down') s.frame(F.down); else if (u.state !== 'act' && !B.done) s.frame(u.hurt > 0 ? F.hurt : u.guard ? F.guard : F.idle + (B.t * 12.6 + u.i * 5 | 0) % BREATH); if (B.menu?.u === u) s.flash.value = .12 + .12 * Math.sin(B.t * 9); }
+      else if (s.rival) { if (u.hp > 0) { if (u.state !== 'act') s.frame(u.hurt > 0 ? F.hurt : u.state === 'warn' ? F.a + CUT.up : F.idle + (B.t * 12.6 + u.i * 5 | 0) % BREATH); s.sync(); } }
       else if (u.hp > 0) { if (u.state !== 'act' && s.squash < .12) s.squash = .05 + .05 * Math.sin(B.t * 2.6 + u.i); s.sync(); }
       if (!run || u.hp <= 0) continue;
       if (u.state === 'wait') { u.gauge = Math.min(1, u.gauge + u.spd * rt); if (u.gauge >= 1) { if (u.d) { u.state = 'ready'; u.guard = false; B.queue.push(u); B.held = false; sfx('ready'); } else { u.state = 'warn'; u.warn = 1; sfx('warn'); } } }
