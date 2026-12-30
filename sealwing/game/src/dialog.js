@@ -7,7 +7,7 @@ export const stage = { cast: [] };                        // 台上的人：泡�
 let cur = null; const PAUSE = { '，': .10, '、': .08, '。': .20, '！': .18, '？': .18, '…': .07, '—': .06 };
 
 export const talking = () => !!cur;
-// who：名字；actor：泡泡跟著誰；face：表情；mode：''（一般）、'think'（心裡的話）、'soft'（小聲說）、'verse'（唸石碑：人在畫面外，固定在畫面下方）
+// who：名字；actor：泡泡跟著誰；face：表情；mode：''（一般）、'think'（心裡的話）、'soft'（小聲說）、'verse'（唸石碑：人在畫面外，固定在畫面下方）、'poem'（當面唸預言：深色泡泡，跟著說話的人）
 export function say(actor, who, text, { face = 'calm', mode = '' } = {}) {
   const box = $('#dlg'), pic = FACES[who]?.[face] || FACES[who]?.calm;
   box.className = `${mode} ${pic ? 'pic' : ''}`; $('#dlg .face').src = pic || 'data:,'; $('#dlg .name').textContent = who + (mode === 'soft' ? '（小聲）' : '');
@@ -32,12 +32,12 @@ function place(a, cam) {
   const px = (v.x * .5 + .5) * W, py = (.5 - v.y * .5) * H, pic = box.classList.contains('pic') ? $('#dlg .face').offsetWidth * .62 : 0, m = 18;
   const y0 = Math.min(H - h - 70, Math.max(m + (pic ? $('#dlg .face').offsetHeight - h : 0), py - h - 30));
   const at = f => Math.min(W - w - m, Math.max(m + pic, px - w * f));
-  if (cur.f === undefined) {                                // 這句話開始時挑一個不會蓋到人臉的左右位置，都閃不開就往上抬一點（尾巴跟著拉長），之後不再變，免得跳來跳去
+  if (cur.f === undefined) {                                // 這句話開始時挑一個不會蓋到人臉的左右位置，都閃不開就往上抬一點（尾巴跟著拉長；最多抬多高看 reach，沒寫是 120），之後不再變，免得跳來跳去
     const s = w / 500, faces = stage.cast.filter(o => o !== a && o.mesh.visible).map(o => { v.set(o.x, o.mesh.position.y + o.tall * .8, o.z).project(cam); return [(v.x * .5 + .5) * W, (.5 - v.y * .5) * H]; });
     const hit = (f, up) => { const l = at(f) - pic - 24 * s, r = at(f) + w + 24 * s, t = y0 - up - 24 * s, b = y0 - up + h + 24 * s; return faces.filter(([X, Y]) => X > l && X < r && Y > t && Y < b); };
     let best = 1e9; [.42, .16, .72, .06, .9].forEach((f, i) => {
       let up = 0, q = hit(f, 0); const n = q.length; for (let k = 0; k < 4 && q.length; k++) { up = y0 + h + 26 * s - Math.min(...q.map(p => p[1])); q = hit(f, up); }
-      if (q.length || up > 120 * s || y0 - up < m + (pic ? $('#dlg .face').offsetHeight - h : 0)) up = 0; const cost = (n && !up ? 200 + n * 100 : up / s) + i; if (cost < best) { best = cost; cur.f = f; cur.up = up; }
+      if (q.length || up > (a.reach || 120) * s || y0 - up < m + (pic ? $('#dlg .face').offsetHeight - h : 0)) up = 0; const cost = (n && !up ? 200 + n * 100 : up / s) + i; if (cost < best) { best = cost; cur.f = f; cur.up = up; }
     }); box.style.setProperty('--l', cur.up.toFixed(1) + 'px');
   }
   const y = y0 - cur.up, x = at(cur.f); box.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; const t = Math.min(w - 34, Math.max(34, px - x)); box.style.setProperty('--t', t.toFixed(1) + 'px');

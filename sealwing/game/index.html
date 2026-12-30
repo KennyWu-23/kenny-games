@@ -39,6 +39,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #dlg.think::after{width:calc(9px*var(--k));height:calc(7px*var(--k));top:calc(100% + 21px*var(--k));margin-left:calc(-2px*var(--k))}
 #dlg.verse{--paper:rgba(22,18,28,.74);--ink:#f3e6c4;--edge:#a98a52;width:calc(600px*var(--k));box-shadow:0 calc(8px*var(--k)) calc(30px*var(--k)) rgba(0,0,0,.6)}
 #dlg.verse .name{color:#d9a24f}#dlg.verse .text{line-height:1.6;letter-spacing:.08em}#dlg.verse .next{border-top-color:#d9a24f}#dlg.verse::before,#dlg.verse::after{display:none}
+#dlg.poem{--paper:rgba(22,18,28,.88);--ink:#f3e6c4;--edge:#a98a52}#dlg.poem::after{border-top-color:#1b1722}#dlg.poem .name{color:#d9a24f}#dlg.poem .text{line-height:1.6;letter-spacing:.08em}#dlg.poem .next{border-top-color:#d9a24f}
 #load,#end{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:20px;background:radial-gradient(ellipse at 50% 42%,rgba(5,3,8,.35),rgba(5,3,8,.88));transition:opacity 1s;text-shadow:0 2px 8px #000,0 0 26px #000}
 #load{background:radial-gradient(ellipse at 50% 42%,rgba(5,3,8,.25),rgba(5,3,8,.86))}
 #load h1,#end h1{margin:0;font-size:min(76px,12vw);font-weight:600;letter-spacing:.3em;text-indent:.3em}
@@ -98,7 +99,7 @@ html{--k:1}
 <div id="hint"></div>
 <div id="say" role="status"></div>
 <div id="dlg" aria-live="polite"><img class="face" alt=""><div class="name"></div><div class="text"></div><span class="next"></span></div>
-<div id="end"><h1>第八段　完</h1><p>接下來：皇宮<br>按 Z 從頭再看一次</p></div>
+<div id="end"><h1>第九段　完</h1><p>接下來：前往西倫森林<br>按 Z 從頭再看一次</p></div>
 <div id="load"><h1>封翼之詩</h1><h2>SEALWING</h2><div id="go">載入中</div></div>
 <script src="app.js"></script>
 </body>

@@ -9,7 +9,9 @@ SRC='C:/Users/user/ai-draw/sw/'; OUT='game/assets/face/'; Z=420
 WHO={'doulun':('fdu_1101_0',.52,505,4,(300,300,690,585),{'stern':('fdu2_stern',(385,285,700,392)),'annoyed':'fdu2_annoyed','shout':'fdu2_shout'}),
      'patia':('fpb_base',.53,440,2,(345,255,645,565),{e:'fpb_'+e for e in ('calm','grin','shock','shout','worry')}),
      'alus':('fal_4412',.52,500,4,(415,270,725,560),{'tense':'fal_tense4'}),
-     'lady':('flb_5601',.52,425,4,(255,260,520,560),{})}
+     'lady':('flb_5601',.52,425,4,(255,260,520,560),{}),
+     'claire':('fcl_6023',.52,470,4,(400,195,625,440),{'worry':'fclaire_x.74'}),
+     'oden':('fod_6101',.52,520,4,(375,235,670,500),{'sly':'foden_x.74'})}
 def cut(im):                                            # 去掉洋紅底：取四邊的顏色，邊緣往內收一點免得留粉紅邊
     a=np.asarray(im.convert('RGB')).astype(float); h,w=a.shape[:2]; yy,xx=np.mgrid[0:h,0:w]; e=np.zeros((h,w),bool); e[:14]=1; e[:int(h*.45),:14]=1; e[:int(h*.45),-14:]=1
     X=np.stack([np.ones(e.sum()),xx[e]/w,yy[e]/h],1); bg=np.stack([np.ones(h*w),xx.ravel()/w,yy.ravel()/h],1)@np.linalg.lstsq(X,a[e],rcond=None)[0]; d=np.abs(a-bg.reshape(h,w,3)).sum(2)
@@ -33,7 +35,14 @@ def main():
                 m=Image.new('L',B.size); ImageDraw.Draw(m).ellipse(bx,fill=255); E=Image.open(f).convert('RGB')
                 if e=='shout' and name=='doulun':                     # 嘴角多畫了一顆直的怪牙，塗成嘴巴裡的暗色
                     k=ImageDraw.Draw(E); k.polygon([(550,472),(565,474),(561,480),(558,494),(556,503),(551,503),(552,494),(549,482)],fill=(52,18,26))
+                if name in('claire','oden'):                           # 臉頰多一顆黑點，補成旁邊的膚色；主教這張的眼珠畫淺了，壓回跟平常那張一樣深
+                    q=np.asarray(E).astype(float).copy(); yy,xx=np.mgrid[:q.shape[0],:q.shape[1]]; d=np.hypot(xx-460,yy-346); q[d<9]=np.median(q[(d>10)&(d<15)],0)
+                    if name=='oden':
+                        for x,y in((479,291),(589,303)): t=np.clip(13-np.hypot(xx-x,(yy-y)*1.05),0,2)[...,None]/2; q=q*(1-t)+q*t*np.clip((q.mean(2,keepdims=True)-150)/90,.28,1)
+                    E=Image.fromarray(q.astype('uint8'))
                 im=Image.composite(E,B,m.filter(ImageFilter.GaussianBlur(16)))
+            if name=='oden':                                         # 白色的交叉領像和服，改成金色聖帶（跟小人的金領圈一致）
+                q=np.asarray(im).astype(float); y=q[455:665,365:600]; g=y.mean(2); w=((g>95)&(y.max(2)-y.min(2)<34)); w=ndi.binary_dilation(ndi.binary_opening(w,iterations=2),iterations=2)&(y.max(2)-y.min(2)<60)&(g>80); t=np.clip(y*.82+30,0,255)*np.array([.93,.74,.36]); q=q.copy(); q[455:665,365:600]=np.where(w[...,None],t,y); im=Image.fromarray(q.astype('uint8'))
             c=Image.fromarray(cut(im)); k=s*2; c=c.resize((round(c.width*k),round(c.height*k)),Image.LANCZOS); fig=Image.new('RGBA',(Z*2,Z*2)); fig.paste(c,(round(Z-cx*k),top*2))
             P=panel(); clip=Image.new('L',(Z*2,Z*2)); d=ImageDraw.Draw(clip); d.rounded_rectangle((32,236,Z*2-32,Z*2-14),40,fill=255); d.rectangle((60,0,Z*2-60,430),fill=255); a=np.asarray(fig).copy(); a[...,3]=np.minimum(a[...,3],np.asarray(clip)); P.alpha_composite(Image.fromarray(a))
             rim=Image.new('RGBA',(Z*2,Z*2)); r=ImageDraw.Draw(rim); r.rounded_rectangle((26,230,Z*2-26,Z*2-8),46,outline=(122,90,52,255),width=9); r.rounded_rectangle((31,235,Z*2-31,Z*2-13),42,outline=(226,190,120,255),width=3); q=np.asarray(rim).copy(); body=(a[...,3]>40)&(np.arange(Z*2)[:,None]<520); q[body,3]=0; P.alpha_composite(Image.fromarray(q))
