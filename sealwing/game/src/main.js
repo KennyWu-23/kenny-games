@@ -1,4 +1,4 @@
-// 封翼之詩：序章（寶箱相遇 → 空地會合 → 吊橋、自爆、倖存 → 橋斷了 → 石碑 → 白髮女子）。演出、對話、走動，碰到敵人就切到戰場打集氣條戰鬥（battle.js）。
+// 封翼之詩：序章（寶箱相遇 → 空地會合 → 吊橋、自爆、倖存 → 橋斷了 → 石碑 → 白髮女子 → 牆破了）。演出、對話、走動，碰到敵人就切到戰場打集氣條戰鬥（battle.js）。
 import * as THREE from 'three';
 import { Post } from './post.js';
 import { buildCave, CHEST, START } from './cave.js';
@@ -9,12 +9,12 @@ import { makeBattle, Fighter } from './battle.js'; import { newParty } from './d
 import { directorTick, view, viewTick, handOver, toast, fade, wait, tween, shake } from './director.js';
 import { advance, dialogTick, talking, stage } from './dialog.js';
 import { fxTick, fxCount, burst } from './fx.js';
-import { scene1 } from './scene1.js'; import { scene2 } from './scene2.js'; import { scene3 } from './scene3.js'; import { scene4 } from './scene4.js'; import { scene5 } from './scene5.js'; import { scene6 } from './scene6.js';
+import { scene1 } from './scene1.js'; import { scene2 } from './scene2.js'; import { scene3 } from './scene3.js'; import { scene4 } from './scene4.js'; import { scene5 } from './scene5.js'; import { scene6 } from './scene6.js'; import { scene7 } from './scene7.js';
 import { loadImage, pixTex, clamp } from './util.js';
-import { startAudio, toggleMusic, step, sfx, audioState, playMusic } from './audio.js';
+import { startAudio, toggleMusic, step, sfx, audioState, playMusic, tune } from './audio.js';
 import wall from '../assets/wall.png'; import floor from '../assets/floor.png'; import sand from '../assets/sand.png'; import web from '../assets/web.png';
 import mushroom from '../assets/mushroom.png'; import fern from '../assets/fern.png'; import bones from '../assets/bones.png'; import rock from '../assets/rock.png';
-import doulun from '../assets/doulun.png'; import patia from '../assets/patia.png'; import jis from '../assets/jis.png'; import ian from '../assets/ian.png'; import alus from '../assets/alus.png'; import knight from '../assets/knight.png'; import clamPic from '../assets/clam.png'; import down_ from '../assets/down.png'; import cult from '../assets/cult.png'; import ache from '../assets/ache.png'; import lady from '../assets/lady.png'; import ladyPose from '../assets/lady_pose.png'; import doulunB from '../assets/doulun_b.png'; import patiaB from '../assets/patia_b.png';
+import doulun from '../assets/doulun.png'; import patia from '../assets/patia.png'; import jis from '../assets/jis.png'; import ian from '../assets/ian.png'; import alus from '../assets/alus.png'; import knight from '../assets/knight.png'; import clamPic from '../assets/clam.png'; import down_ from '../assets/down.png'; import cult from '../assets/cult.png'; import ache from '../assets/ache.png'; import lady from '../assets/lady.png'; import ladyPose from '../assets/lady_pose.png'; import alusSlash from '../assets/alus_slash.png'; import doulunB from '../assets/doulun_b.png'; import patiaB from '../assets/patia_b.png';
 
 const $ = s => document.querySelector(s), PITCH = .60, DIST = 17.5, FOV = 25;
 const renderer = new THREE.WebGLRenderer({ canvas: $('#c'), antialias: false, powerPreference: 'high-performance' });
@@ -45,9 +45,9 @@ g.enter = m => { map = m; for (const a of g.cast) { a.enter(m); a.trip = (a.trip
 g.title = text => { const e = $('#area'); e.textContent = text; e.classList.add('on'); setTimeout(() => e.classList.remove('on'), 3600); };
 // 開打：閃一下切到戰場。打輸了就把東西還原、HP 補滿，再來一次。回來時畫面是黑的，由呼叫的人決定怎麼亮起來
 g.fight = async o => {
-  g.mode = 'cut'; hint(''); sfx('start'); playMusic('battle', .25); $('#zap').className = 'on'; await wait(.34); await fade(1, .22); const save = JSON.stringify(g.party); let r;
+  const back = tune() || 'cave'; g.mode = 'cut'; hint(''); sfx('start'); playMusic('battle', .25); $('#zap').className = 'on'; await wait(.34); await fade(1, .22); const save = JSON.stringify(g.party); let r;
   for (; ;) { g.mode = 'battle'; r = await BT.run(o); g.mode = 'cut'; if (r !== 'lose') break; const p = JSON.parse(save); g.party.money = p.money; Object.assign(g.party.bag, p.bag); p.list.forEach((d, i) => Object.assign(g.party.list[i], d, { hp: d.hpMax })); playMusic('battle', .2); o = { ...o, intro: o.retry, who: undefined }; }
-  $('#zap').className = ''; playMusic('cave', .8); return r;
+  $('#zap').className = ''; playMusic(back, .8); return r;
 };
 g.spawn = (x, z, tint, size, foes) => { const b = new Beast(map.scene, g.clamImg, x, z, PITCH, { size, tint, ground: map.height }); b.home = x; b.home2 = z; b.foes = foes; b.t = Math.random() * 3; b.way = -1; g.roam.push(b); };
 async function encounter(b) {
@@ -121,8 +121,8 @@ function frameBattle(dt) {
 }
 function loop(ms) { const dt = Math.min(.05, (ms - last) / 1000 || 0); last = ms; update(dt); frame(dt); requestAnimationFrame(loop); }
 
-// 網址後面加 #2～#6：直接從第二段（空地會合）、第三段（吊橋）、第四段（橋斷了）、第五段（石碑）、第六段（白髮女子）開始
-function begin() { g.mode = 'cut'; const f = $('#fade'); f.style.transition = 'none'; f.style.opacity = 1; f.offsetWidth; $('#load').classList.add('off'); document.body.classList.add('run'); (async () => { const from = +location.hash.slice(1) || 1; if (from > 1) fade(1, 0); for (const [i, s] of [scene1, scene2, scene3, scene4, scene5, scene6].entries()) if (i + 1 >= from) await s(g); g.end(); })().catch(e => { console.error('劇本出錯', e); }); }
+// 網址後面加 #2～#7：直接從第二段（空地會合）、第三段（吊橋）、第四段（橋斷了）、第五段（石碑）、第六段（白髮女子）、第七段（牆破了）開始
+function begin() { g.mode = 'cut'; const f = $('#fade'); f.style.transition = 'none'; f.style.opacity = 1; f.offsetWidth; $('#load').classList.add('off'); document.body.classList.add('run'); (async () => { const from = +location.hash.slice(1) || 1; if (from > 1) fade(1, 0); for (const [i, s] of [scene1, scene2, scene3, scene4, scene5, scene6, scene7].entries()) if (i + 1 >= from) await s(g); g.end(); })().catch(e => { console.error('劇本出錯', e); }); }
 function act() { startAudio(); if (g.mode === 'title') { if (g.ready) begin(); } else if (talking()) advance(); else if (g.mode === 'battle') BT.key('KeyZ', true); else if (g.mode === 'play') examine(); else if (g.mode === 'end') location.reload(); }
 addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return; startAudio(); down.add(e.code); if (g.mode === 'battle' && (!talking() || e.code === 'Tab') && !['KeyM', 'Digit1', 'KeyH'].includes(e.code)) { if (/^(Arrow|Key|Tab|Space|Enter|Back)/.test(e.code)) e.preventDefault(); if (e.code === 'KeyX') keys.add('fast'); if (!e.repeat || e.code.startsWith('Arrow')) BT.key(e.code); return; } if (K[e.code]) { keys.add(K[e.code]); e.preventDefault(); } if (e.repeat) return;
@@ -133,7 +133,7 @@ addEventListener('keyup', e => { down.delete(e.code); if (K[e.code]) keys.delete
 
 (async () => {
   const load = o => Promise.all(Object.entries(o).map(async ([k, v]) => [k, await loadImage(v)])).then(Object.fromEntries);
-  const [tx, pr, ch] = await Promise.all([load({ wall, floor, sand, web }), load({ mushroom, fern, bones, rock }), load({ doulun, patia, jis, ian, alus, knight, clamPic, doulunB, patiaB, down: down_, cult, ache, lady, ladyPose })]);
+  const [tx, pr, ch] = await Promise.all([load({ wall, floor, sand, web }), load({ mushroom, fern, bones, rock }), load({ doulun, patia, jis, ian, alus, knight, clamPic, doulunB, patiaB, down: down_, cult, ache, lady, ladyPose, alusSlash })]);
   tx.web = pixTex(tx.web); tx.props = Object.fromEntries(Object.entries(pr).map(([k, i]) => [k, { tex: pixTex(i), w: i.width, h: i.height }]));
   resize(); const scene = new THREE.Scene(), cave = buildCave(scene, tx), hall = buildHall(tx), bridge = buildBridge(tx), lair = buildLair(tx), deep = buildDeep(tx), nest = buildNest(tx), stele = buildStele(tx), fork = buildFork(tx), warren = buildWarren(tx), A = (img, x, z) => new Actor(scene, img, x, z, PITCH); map = cave; 
   Object.assign(g, { cave, hall, bridge, lair, deep, nest, stele, fork, warren }); const lift = m => { let k = 0; const o = setInterval(() => { m.open(Math.min(1, k += .09)); if (k >= 1) clearInterval(o); }, 16); sfx('lid'); }; const box = (m, x, z, r, first, get) => { const s = { map: m, x, z, r, use(h) { if (first?.(h)) return; if (s.empty) return toast('箱子已經空了。'); s.empty = true; get(); sfx('item'); } }; return s; };
@@ -144,13 +144,13 @@ addEventListener('keyup', e => { down.delete(e.code); if (K[e.code]) keys.delete
   g.du = A(ch.doulun, START.x, START.z); g.pa = A(ch.patia, 4, -10); g.ji = A(ch.jis, -13, -1); g.ia = A(ch.ian, -13, 1); g.clam = new Beast(scene, ch.clamPic, CHEST[0], CHEST[1], PITCH); g.clamImg = ch.clamPic; g.air = cave.air; g.al = A(ch.alus, -13, 0); g.kn = [0, 1, 2].map(() => A(ch.knight, -13, 0)); { const B = (c, o) => { const s = new Still(lair.scene, ch.down, 136, c, 8, 0, PITCH, { tall: .75, sw: 1.7, ground: lair.height, ...o }); s.show(false); return s; }; g.lie = { al: B(0), ka: B(3), kb: B(2), kc: B(3, { flip: true }), ji: B(4, { flip: true }), ia: B(5) }; g.hug = B(6, { tall: 1.5 }); g.hug.he = { get x() { return g.hug.x + .22; }, get z() { return g.hug.z; }, mesh: g.hug.mesh, tall: 1.5 }; g.hug.she = { get x() { return g.hug.x - .42; }, get z() { return g.hug.z; }, mesh: g.hug.mesh, tall: 1.15 };
     g.cult = [0, 1, 2].map(() => { const s = new Still(lair.scene, ch.cult, 96, 0, 11, -5, PITCH, { tall: 1.62, sw: 1.2, ground: lair.height }); s.show(false); return s; }); }      // 倒地的人、護住派蒂亞的多倫、教徒：只在教徒那張地圖上出現
   { const s = g.ache = new Still(stele.scene, ch.ache, 96, 0, 7.2, -3.2, PITCH, { tall: 1.78, sw: .95, flip: true, ground: stele.height }); s.show(false); }      // 多倫扶著額頭
-  g.la = A(ch.lady, -13, 0); g.la.glide = { at: 1, step: .66 }; { const B = (m, c, x, z) => { const s = new Still(m.scene, ch.ladyPose, 96, c, x, z, PITCH, { tall: 1.7, sw: .95, ground: m.height }); s.show(false); return s; }; g.hold = B(fork, 0, 0, 0); g.point = B(warren, 2, 32, -3); }      // 白髮女子：走路步子很小；伸手拉人、背對鏡頭舉手指路
+  g.la = A(ch.lady, -13, 0); g.la.glide = { at: 1, step: .66 }; { const B = (m, c, x, z) => { const s = new Still(m.scene, ch.ladyPose, 96, c, x, z, PITCH, { tall: 1.7, sw: .95, ground: m.height }); s.show(false); return s; }; g.hold = B(fork, 0, 0, 0); g.point = B(warren, 2, 32, -3); const b = g.blade = new Still(warren.scene, ch.alusSlash, 144, 0, 49, -4, PITCH, { tall: 1.7, sw: .95, ground: warren.height }); b.show(false); }      // 白髮女子：走路步子很小；伸手拉人、背對鏡頭舉手指路；blade：阿路思背對鏡頭劈牆
   g.cast = stage.cast = [g.du, g.pa, g.ji, g.ia, g.al, g.la, ...g.kn]; scene.add(heroLight);
   for (const a of [...g.cast, g.clam]) a.show(false); hero = g.du; mate = null; view.x = view.tx = -2; view.z = view.tz = -.3;
   $('#hud').innerHTML = '<b>方向鍵</b> 移動　<b>Shift</b> 慢走　<b>Z</b> 調查、下一句<br><b>按住 X</b> 快轉　<b>1</b> 開關景深和光暈　<b>M</b> 音樂　<b>H</b> 隱藏說明';
   window.__sw = { get map() { return map; }, g, view, cam, renderer, keys, audioState, post, talking, fxCount, get hero() { return hero; }, get mate() { return mate; }, warp(x, z, d) { hero.x = x; hero.z = z; if (d) hero.dir = d; trail.length = 0; if (mate) { mate.x = x + 1; mate.z = z; trail.push({ x: mate.x, z: mate.z }); } trail.push({ x, z }); }, ready: true };
   // 戰場先建好、先畫一次，開打時才不會頓一下
   arena = buildArena(tx); BT = makeBattle({ arena, clamPic: ch.clamPic, party: g.party, cam, fighters: { doulun: new Fighter(arena.scene, ch.doulunB, PITCH), patia: new Fighter(arena.scene, ch.patiaB, PITCH) } }); renderer.compile(arena.scene, cam); cam.position.set(0, 9, 12); cam.lookAt(0, 1, 0); cam.updateMatrixWorld(); post.render(arena.scene, cam, 0, 14, arena.air);
-  { const m = [...g.cast]; for (const q of [hall, bridge, lair, deep, nest, stele, fork, warren]) { m.forEach(a => a.enter(q)); q.scene.add(heroLight); q.burn?.(true); q.snap?.(true); renderer.compile(q.scene, cam); post.render(q.scene, cam, 0, 14, q.air); q.burn?.(false); q.snap?.(false); } m.forEach(a => a.enter(cave)); cave.scene.add(heroLight); }      // 每張地圖都先畫一次，換地圖時才不會頓
+  { const m = [...g.cast]; for (const q of [hall, bridge, lair, deep, nest, stele, fork, warren]) { m.forEach(a => a.enter(q)); q.scene.add(heroLight); q.burn?.(true); q.crack?.(true); q.snap?.(true); renderer.compile(q.scene, cam); post.render(q.scene, cam, 0, 14, q.air); q.burn?.(false); q.crack?.(false); q.snap?.(false); } m.forEach(a => a.enter(cave)); cave.scene.add(heroLight); }      // 每張地圖都先畫一次，換地圖時才不會頓
   window.__sw.BT = BT; update(0); frame(0); g.ready = true; $('#go').textContent = '按任意鍵開始'; requestAnimationFrame(ms => { last = ms; loop(ms); });
 })();

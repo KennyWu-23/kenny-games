@@ -129,5 +129,5 @@ def main(which,out):
     h=ir(); w=np.stack([fftconvolve(wet[:,c],h[:,c])[:len(dry)] for c in range(2)],1); y=sosfilt(butter(2,32,'high',fs=SR,output='sos'),dry*.85+w*.9,axis=0)
     if which=='battle': z=y[:L].copy(); tail=y[L:]; z[:len(tail)]+=tail      # 餘音疊回開頭，循環沒有斷點
     else: z=y[:L]; f=SR; z[-f:]*=np.linspace(1,0,f)[:,None]
-    z=np.tanh(z/np.abs(z).max()*1.9)/np.tanh(1.9)*.82; wavfile.write(out,SR,(z*32767).astype(np.int16)); print(which,f'{len(z)/SR:.2f}s rms {20*np.log10(np.sqrt((z**2).mean())):.1f} dB')
-main(sys.argv[1],sys.argv[2])
+    z=np.tanh(z/np.abs(z).max()*1.9)/np.tanh(1.9)*.82; wavfile.write(out,SR,(z*32767).astype(np.int16)); print(os.path.basename(out),f'{len(z)/SR:.2f}s rms {20*np.log10(np.sqrt((z**2).mean())):.1f} dB')
+if __name__=='__main__': main(sys.argv[1],sys.argv[2])

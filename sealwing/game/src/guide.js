@@ -1,7 +1,7 @@
-// 設定集（docs/game_guide.html）的程式：圖直接用 game/assets，數值讀 data.js，台詞讀 scene1.js～scene6.js，音效用 audio.js。
+// 設定集（docs/game_guide.html）的程式：圖直接用 game/assets，數值讀 data.js，台詞讀 scene1.js～scene7.js，音效用 audio.js。
 import { F, DASH, STEPS, REST, GAIT, RUN, STROLL, SLOW, CHAIN, STEP, SKILLS, ITEMS, FOES, need, newParty } from './data.js';
 import { openAudio, sfx } from './audio.js';
-import scene1 from 'script:scene1.js'; import scene2 from 'script:scene2.js'; import scene3 from 'script:scene3.js'; import scene4 from 'script:scene4.js'; import scene5 from 'script:scene5.js'; import scene6 from 'script:scene6.js';
+import scene1 from 'script:scene1.js'; import scene2 from 'script:scene2.js'; import scene3 from 'script:scene3.js'; import scene4 from 'script:scene4.js'; import scene5 from 'script:scene5.js'; import scene6 from 'script:scene6.js'; import scene7 from 'script:scene7.js';
 
 const IMG = '../game/assets/', $ = s => document.querySelector(s), el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; };
 const pics = {}, pic = n => pics[n] ||= Object.assign(new Image(), { src: IMG + n });
@@ -47,8 +47,8 @@ const MEN = [
   ['knight', '騎士', '聖麗慈騎士團・三個人同一套裝備', '兩個老鳥滿腦子賞金和摸魚，隊長只管催人動。誰也說不清教徒的消息是誰報的。', '站得筆直，披風垂在背後'],
   ['cult', '法莉亞教徒', '拜卡莉蓮恩的邪教徒・三個人', '從頭到腳纏著灰布，像石像一樣，只露出一雙粉紅色的眼睛。唸咒把自己的命獻出去，跟周圍的人同歸於盡。', '雙手合在胸前唸咒'],
 ];
-// 劇情裡才用到的姿勢：數字＝down.png 的第幾格（一格 136×112）；其他＝自己一張圖，96×152 一格、輪流放兩格（圖名、從第幾格開始）
-const POSE = { doulun: [[6, '護住派蒂亞'], [['ache', 0], '頭痛，一手扶著額頭']], lady: [[['lady_pose', 0], '拉住阿路思的手'], [['lady_pose', 2], '背對鏡頭，指著牆']], alus: [[0, '昏倒'], [1, '醒來坐起']], knight: [[2, '倒下（仰著）'], [3, '倒下（披風蓋著）']], jis: [[4, '倒下']], ian: [[5, '倒下']] };
+// 劇情裡才用到的姿勢：數字＝down.png 的第幾格（一格 136×112）；其他＝自己一張圖，96×152 一格、輪流放兩格（圖名、從第幾格開始）；第二項給函式＝自己排哪一格放多久，第三項＝一格多寬
+const POSE = { doulun: [[6, '護住派蒂亞'], [['ache', 0], '頭痛，一手扶著額頭']], lady: [[['lady_pose', 0], '拉住阿路思的手'], [['lady_pose', 2], '背對鏡頭，指著牆']], alus: [[0, '昏倒'], [1, '醒來坐起'], [['alus_slash', seq([0, 1], [1, .9], [2, 1.2]), 144], '背對鏡頭，一劍劈下']], knight: [[2, '倒下（仰著）'], [3, '倒下（披風蓋著）']], jis: [[4, '倒下']], ian: [[5, '倒下']] };
 function people() {
   for (const [id, name, job, text, pose] of MEN) {
     const c = el('article', 'man'); c.id = id; const h = el('div', 'who'); if (FACE[id]) h.append(Object.assign(new Image(), { src: `${IMG}face/${id}_calm.webp`, alt: name, className: 'big' }));
@@ -58,7 +58,7 @@ function people() {
     if (FIGHTER.includes(id)) {
       const b = el('div', 'act'); b.append(el('h4', '', '戰鬥<small>一律面向左邊，敵人在左</small>')); const r = el('div', 'fights'); for (const [n, f] of MOVES(id)) { const g = el('figure'); g.append(fight(id, f), el('figcaption', '', n)); r.append(g); } b.append(r); c.append(b);
     }
-    if (POSE[id]) { const d = el('div', 'act'), r = el('div', 'fights'); d.append(el('h4', '', '劇情姿勢<small>不能走動，只在劇情裡出現</small>')); for (const [k, n] of POSE[id]) { const f = el('figure'); if (k[0]) { f.append(mover(96, CH, 2, (g, t) => put(g, pic(k[0] + '.png'), (k[1] + (t % 3.4 > 1.7 ? 1 : 0)) * 96, CY, 96, CH)), el('figcaption', '', n)); r.append(f); continue; } const y = k === 1 || k === 6 ? 0 : 56; f.append(mover(136, 112 - y, 2, g => put(g, pic('down.png'), k * 136, y, 136, 112 - y)), el('figcaption', '', n)); r.append(f); } d.append(r); c.append(d); }
+    if (POSE[id]) { const d = el('div', 'act'), r = el('div', 'fights'); d.append(el('h4', '', '劇情姿勢<small>不能走動，只在劇情裡出現</small>')); for (const [k, n] of POSE[id]) { const f = el('figure'); if (k[0]) { const w = k[2] || 96, c = typeof k[1] === 'function' ? k[1] : t => k[1] + (t % 3.4 > 1.7 ? 1 : 0), top = k[2] ? 0 : CY; f.append(mover(w, CH + CY - top, 2, (g, t) => put(g, pic(k[0] + '.png'), c(t) * w, top, w, CH + CY - top)), el('figcaption', '', n)); r.append(f); continue; } const y = k === 1 || k === 6 ? 0 : 56; f.append(mover(136, 112 - y, 2, g => put(g, pic('down.png'), k * 136, y, 136, 112 - y)), el('figcaption', '', n)); r.append(f); } d.append(r); c.append(d); }
     if (FACE[id]) {
       const e = el('div', 'act'); e.append(el('h4', '', '頭像表情')); const q = el('div', 'faces'); for (const [k, n] of Object.entries(FACE[id])) { const g = el('figure'); g.append(Object.assign(new Image(), { src: `${IMG}face/${id}_${k}.webp`, alt: name + n, loading: 'lazy' }), el('figcaption', '', n)); q.append(g); } e.append(q); c.append(e);
     }
@@ -89,8 +89,8 @@ function numbers() {
 // ── 台詞：把劇本裡的台詞照順序列出來
 function lines() {
   const WHO = { dS: ['多倫', 'doulun'], pS: ['派蒂亞', 'patia'], jS: ['吉絲'], iS: ['宜安'], bd: ['多倫', 'doulun'], bp: ['派蒂亞', 'patia'], aS: ['阿路思', 'alus'], kaS: ['騎士'], kbS: ['騎士'], kcS: ['騎士隊長'], lS: ['阿路思', 'alus'], wS: ['白髮女子', 'lady'], hdS: ['多倫', 'doulun'], hpS: ['派蒂亞', 'patia'], c1S: ['法莉亞教徒'], c2S: ['法莉亞教徒'], c3S: ['法莉亞教徒'] }, box = $('#lines');
-  for (const [title, src] of [['第一段　寶箱相遇', scene1], ['第二段　空地會合', scene2], ['第三段　吊橋、自爆、倖存', scene3], ['第四段　橋斷了', scene4], ['第五段　石碑', scene5], ['第六段　白髮女子', scene6]]) {
-    const sec = el('details', 'scene'); sec.open = src === scene6;      // 最新的一段先打開
+  for (const [title, src] of [['第一段　寶箱相遇', scene1], ['第二段　空地會合', scene2], ['第三段　吊橋、自爆、倖存', scene3], ['第四段　橋斷了', scene4], ['第五段　石碑', scene5], ['第六段　白髮女子', scene6], ['第七段　牆破了', scene7]]) {
+    const sec = el('details', 'scene'); sec.open = src === scene7;      // 最新的一段先打開
     sec.append(el('summary', '', title)); box.append(sec); let part;
     for (const m of src.slice(src.indexOf('// ── ')).matchAll(/\/\/ ── (.+)|\b(dS|pS|jS|iS|bd|bp|aS|lS|wS|hdS|hpS|kaS|kbS|kcS|c1S|c2S|c3S)\('((?:[^'\\]|\\.)*)'(?:, '(\w+)')?(?:, '(\w+)')?(?:, \w+)?\)|g\.play\([^']*'([^']*)'|\bread\(\d, '([^']*)'/g)) {
       if (m[1]) { sec.append(el('h3', '', m[1].split('：')[0])); part = el('div', 'talk'); sec.append(part); continue; }
@@ -103,10 +103,10 @@ function lines() {
 }
 
 // ── 音效
-const SOUND = { 寶箱: { rattle: '寶箱晃動', lid: '箱蓋打開', item: '得到東西' }, 移動: { leap: '跳起來', land: '落地', dash: '衝過去', flee: '逃跑' }, '第三段': { gust: '谷裡的風', creak: '橋吱吱響', snap: '木板斷掉', aura: '教徒發光', stop: '時間停住', back: '時間回來', boom: '自爆', wisp: '光點出現', away: '光點飛走', fall: '撐起身體' }, '第四段': { quake: '洞穴大搖', tremor: '洞穴小搖' }, '第五段': { throb: '頭痛' }, 戰鬥: { start: '開打', slash: '多倫的刀', knife: '派蒂亞的短刀', hit: '打中', crack: '打在殼上', break: '敵人被打倒', guard: '防禦', warn: '敵人快出手', charge: '蓄力', steal: '偷東西', heal: '恢復' }, 選單: { ready: '集氣滿了', move: '移動', ok: '決定', no: '不行' } };
+const SOUND = { 寶箱: { rattle: '寶箱晃動', lid: '箱蓋打開', item: '得到東西' }, 移動: { leap: '跳起來', land: '落地', dash: '衝過去', flee: '逃跑' }, '第三段': { gust: '谷裡的風', creak: '橋吱吱響', snap: '木板斷掉', aura: '教徒發光', stop: '時間停住', back: '時間回來', boom: '自爆', wisp: '光點出現', away: '光點飛走', fall: '撐起身體' }, '第四段': { quake: '洞穴大搖', tremor: '洞穴小搖' }, '第五段': { throb: '頭痛' }, '第七段': { unsheathe: '拔劍', smash: '牆破了' }, 戰鬥: { start: '開打', slash: '多倫的刀', knife: '派蒂亞的短刀', hit: '打中', crack: '打在殼上', break: '敵人被打倒', guard: '防禦', warn: '敵人快出手', charge: '蓄力', steal: '偷東西', heal: '恢復' }, 選單: { ready: '集氣滿了', move: '移動', ok: '決定', no: '不行' } };
 function sounds() { for (const [g, o] of Object.entries(SOUND)) { const d = el('div', 'snd'); d.append(el('h4', '', g)); for (const [k, n] of Object.entries(o)) { const b = el('button', '', n); b.type = 'button'; b.onclick = () => { openAudio(); setTimeout(() => sfx(k), 40); }; d.append(b); } $('#sounds').append(d); } }
 
-for (const n of ['clam.png', 'down.png', 'ache.png', 'lady_pose.png', ...MEN.flatMap(([id]) => FIGHTER.includes(id) ? [id + '.png', id + '_b.png'] : [id + '.png'])]) pic(n);                          // 先載入，圖到齊才能一次畫完
+for (const n of ['clam.png', 'down.png', 'ache.png', 'lady_pose.png', 'alus_slash.png', ...MEN.flatMap(([id]) => FIGHTER.includes(id) ? [id + '.png', id + '_b.png'] : [id + '.png'])]) pic(n);                          // 先載入，圖到齊才能一次畫完
 people(); foes(); numbers(); lines(); sounds();
 for (const m of movers) seen.observe(m.c);
 for (const b of document.querySelectorAll('#speed button')) b.onclick = () => { speed = +b.dataset.v; document.querySelectorAll('#speed button').forEach(x => x.setAttribute('aria-pressed', x === b)); };

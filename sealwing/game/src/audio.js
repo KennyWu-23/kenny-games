@@ -1,6 +1,6 @@
 // 音樂和腳步聲。瀏覽器規定要先按過鍵或點過滑鼠才能出聲。
-import cave from '../assets/cave.ogg'; import battle from '../assets/battle.ogg'; import win from '../assets/win.ogg'; import chant from '../assets/chant.ogg'; import grief from '../assets/grief.ogg'; import verse from '../assets/verse.ogg'; import omen from '../assets/omen.ogg';
-const TRACK = { cave: { src: cave, vol: .8 }, battle: { src: battle, vol: .62 }, win: { src: win, vol: .7, once: true }, chant: { src: chant, vol: .74 }, grief: { src: grief, vol: .74 }, verse: { src: verse, vol: .78 }, omen: { src: omen, vol: .62 } };
+import cave from '../assets/cave.ogg'; import battle from '../assets/battle.ogg'; import win from '../assets/win.ogg'; import chant from '../assets/chant.ogg'; import grief from '../assets/grief.ogg'; import verse from '../assets/verse.ogg'; import omen from '../assets/omen.ogg'; import crumble from '../assets/crumble.ogg'; import wayout from '../assets/wayout.ogg';
+const TRACK = { cave: { src: cave, vol: .8, keep: true }, battle: { src: battle, vol: .62 }, win: { src: win, vol: .7, once: true }, chant: { src: chant, vol: .74 }, grief: { src: grief, vol: .74 }, verse: { src: verse, vol: .78 }, omen: { src: omen, vol: .62 }, crumble: { src: crumble, vol: .66 }, wayout: { src: wayout, vol: .66, keep: true } };      // keep：打完一場回來，從停下的地方接著放
 let ac, gain, duck, quiet = false, noiseBuf, on = true, now = null, want = 'cave';
 const bytes = u => { const s = atob(u.slice(u.indexOf(',') + 1)), a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a.buffer; };
 const load = k => TRACK[k].buf ||= ac.decodeAudioData(bytes(TRACK[k].src));
@@ -14,11 +14,12 @@ export async function startAudio() {
   openAudio(); await play(want, 1.5); load('battle'); load('win');                     // 戰鬥曲先準備好，開打時才不會慢半拍
 }
 export function playMusic(k, fade = .5, fresh = false) { want = k; if (fresh) TRACK[k].at = 0; if (ac) k ? play(k, fade) : now && (now.g.gain.linearRampToValueAtTime(0, ac.currentTime + fade), now.s.stop(ac.currentTime + fade + .05), now = null); }      // k 給 null：停掉音樂；fresh：從頭放
-async function play(k, fade) {                                          // 換曲：舊的淡出、新的淡入；洞穴曲會從上次停的地方接著放
+async function play(k, fade) {                                          // 換曲：舊的淡出、新的淡入；有 keep 的會從上次停的地方接著放
   const T = TRACK[k], buf = await load(k); if (want !== k || now?.k === k) return; const t = ac.currentTime;
-  if (now) { const o = now, O = TRACK[o.k]; if (!O.once && o.k === 'cave') O.at = (o.from + t - o.t0) % o.s.buffer.duration; o.g.gain.cancelScheduledValues(t); o.g.gain.setValueAtTime(o.g.gain.value, t); o.g.gain.linearRampToValueAtTime(0, t + Math.min(fade, .45)); o.s.stop(t + .5); }
+  if (now) { const o = now, O = TRACK[o.k]; if (O.keep) O.at = (o.from + t - o.t0) % o.s.buffer.duration; o.g.gain.cancelScheduledValues(t); o.g.gain.setValueAtTime(o.g.gain.value, t); o.g.gain.linearRampToValueAtTime(0, t + Math.min(fade, .45)); o.s.stop(t + .5); }
   const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = buf; s.loop = !T.once; g.gain.setValueAtTime(k === 'cave' ? 0 : T.vol, t); if (k === 'cave') g.gain.linearRampToValueAtTime(T.vol, t + fade); s.connect(g).connect(gain); s.start(t, T.at || 0); now = { k, s, g, t0: t, from: T.at || 0 };
 }
+export const tune = () => want;                                             // 現在該放哪一首
 export function hush(on, s = 1) { quiet = on; if (!ac) return; const t = ac.currentTime; duck.gain.cancelScheduledValues(t); duck.gain.setValueAtTime(duck.gain.value, t); duck.gain.linearRampToValueAtTime(on ? 0 : 1, t + s); }      // 時間停住：音樂、腳步、打字聲全部收掉，一點聲音都沒有
 export function toggleMusic() { on = !on; if (gain) gain.gain.linearRampToValueAtTime(on ? 1 : 0, ac.currentTime + .4); return on; }
 export function step(vol = 1, wood = false) { // 踩在枯葉上：兩小段很輕的沙沙聲；踩在木板上：悶悶的一聲，偶爾吱一下
@@ -40,6 +41,7 @@ export const SFX = {
   quake() { hiss(0, 150, 60, 2.2, .42, .6, 'lowpass'); tone(0, 44, 30, 2.1, .26, 'sine'); tone(.25, 57, 34, 1.5, .14, 'sine'); for (let i = 0; i < 9; i++) hiss(.35 + i * .2 + Math.random() * .12, 1500 + Math.random() * 900, 500, .06, .05 + Math.random() * .03, 2); }, tremor() { hiss(0, 120, 55, 1.5, .24, .6, 'lowpass'); tone(0, 40, 31, 1.4, .13, 'sine'); for (let i = 0; i < 4; i++) hiss(.4 + i * .25 + Math.random() * .1, 1800, 700, .05, .03, 2); },
   throb() { for (const [t, v] of [[0, 1], [.26, .7], [1.05, .75], [1.31, .5]]) { tone(t, 62, 34, .30, .34 * v, 'sine'); hiss(t, 160, 60, .16, .16 * v, .7, 'lowpass'); } tone(0, 3140, 3120, 2.0, .010, 'sine'); tone(.05, 2090, 2082, 1.7, .007, 'sine'); },
   wisp() { [1568, 2093, 2637, 3136, 2349].forEach((f, i) => { tone(i * .085, f, f * 1.003, .7, .035, 'sine'); tone(i * .085 + .02, f * 2, f * 2.002, .3, .010, 'sine'); }); }, away() { [3136, 2637, 2349, 1976, 1568].forEach((f, i) => tone(i * .07, f, f * 1.12, .4, .028, 'sine')); hiss(0, 2400, 7600, .7, .05, 2.4); }, fall() { tone(0, 120, 48, .16, .2, 'sine'); hiss(0, 800, 260, .14, .12); },
+  unsheathe() { hiss(0, 2600, 7400, .34, .09, 5); [2217, 3322, 4435].forEach((f, i) => tone(.16 + i * .015, f, f * .998, 1.1, .026 - i * .006, 'sine')); }, smash() { tone(0, 120, 30, .9, .5, 'sine'); hiss(0, 4200, 160, .7, .5, .5, 'lowpass'); for (let i = 0; i < 7; i++) { hiss(i * .04 + i * i * .006, 3800 - i * 380, 700, .11, .3 - i * .03, 1.4); } for (let i = 0; i < 12; i++) hiss(.5 + i * .13 + Math.random() * .1, 1900 - i * 90, 500, .07, .11 - i * .008, 2); creak(.06, .22); },
   rattle() { for (let i = 0; i < 5; i++) { tone(i * .11, 170 - i * 9, 75, .09, .15 - i * .02); hiss(i * .11, 1400, 700, .05, .05, 2); } },
   lid() { hiss(0, 500, 1500, .22, .10, 5); tone(.05, 260, 420, .16, .035, 'sawtooth'); tone(.2, 120, 55, .18, .28); hiss(.2, 900, 300, .12, .14); },
   leap() { hiss(0, 400, 1800, .3, .12, 1.4); }, land() { tone(0, 105, 42, .22, .34, 'sine'); hiss(0, 700, 180, .16, .16, .7, 'lowpass'); },

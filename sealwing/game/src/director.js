@@ -19,8 +19,9 @@ export const flash = (a, s = .18) => tween(s, k => { a.flash.value = 1 - k; });
 export const look = (x, z) => { view.tx = x; view.tz = z; };
 // 鏡頭往上抬 h（0＝平常的高度），同時從俯看慢慢變成抬頭看
 export const crane = (h = 0, s = 0) => { const a = view.y, put = y => { view.y = y; const t = Math.min(1, y / 3); view.k = t * t * (3 - 2 * t); }; return s ? tween(s, k => put(a + (h - a) * k * k * (3 - 2 * k))) : put(h); };
+// fade：to 1＝蓋住、0＝亮回來；color 不給就是黑的，給了就是那個顏色（例如走進光裡變白）
 export const shake = p => { view.shake = Math.max(view.shake, p); };
-export const fade = (to, s = .8) => { const e = $('#fade'); e.style.transition = `opacity ${s}s`; e.style.opacity = to; return wait(s); };
+export const fade = (to, s = .8, color = '') => { const e = $('#fade'); if (to) e.style.background = color; e.style.transition = `opacity ${s}s`; e.style.opacity = to; return wait(s); };
 export function toast(text, s = 2.6) { const e = $('#say'); e.textContent = text; e.classList.add('on'); clearTimeout(toast.id); toast.id = setTimeout(() => e.classList.remove('on'), s * 1000); }
 export { say };
 export function directorTick(dt) { for (const j of jobs.slice()) if (j.tick(j, dt)) { jobs.splice(jobs.indexOf(j), 1); j.ok(); } }
