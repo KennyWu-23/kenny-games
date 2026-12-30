@@ -6,6 +6,19 @@ const G = window.G = { W: 320, H: 200, T: 16, K: 1.5, AT: 24, VW: 480, VH: 300, 
 // 新的精緻圖可以用 R 倍密度來畫（canvas.hd = R），一個美術單位裡就有 R×R 個真正的像素。網址加 ?res=1～4 可以切換
 G.R = Math.max(1, Math.min(4, Math.round(+new URLSearchParams(location.search).get('res') || 2)));
 G.BW = G.VW * G.R; G.BH = G.VH * G.R;
+// 語言（lang.js）：tw 繁中、cn 簡中、en 英文。G.FONT 介面的字、G.signFont 招牌的字；G.tw(s) 這串字有多寬（幾個中文字寬）、G.signW(s) 招牌要多寬
+G.lang = window.LANG ? LANG.id : 'tw';
+G.FONT = { tw: '"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif', cn: '"Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif', en: '"Segoe UI","Helvetica Neue",Arial,"Microsoft JhengHei","PingFang TC",sans-serif' }[G.lang];
+G.signFont = size => `900 ${size}px ` + (G.lang === 'cn' ? 'KaiTi,"Kaiti SC","Noto Serif SC",serif' : '"DFKai-SB","Noto Serif TC",serif');
+G.tw = s => s.length; G.signW = s => s.length * 20;
+if (G.lang === 'en') {
+  const mx = document.createElement('canvas').getContext('2d'), M = new Map();
+  G.tw = s => { let w = M.get(s); if (w == null) { if (M.size > 4000) M.clear(); mx.font = 'bold 40px ' + G.FONT; w = mx.measureText(s).width / 40; M.set(s, w); } return w; };
+  G.signEn = size => `900 ${size}px Georgia,"Times New Roman",serif`;
+  G.signW = s => /[\u3400-\u9fff]/.test(s) ? s.length * 20 : (mx.font = G.signEn(15), Math.ceil(mx.measureText(s).width) + 6);
+}
+// 在圖上寫招牌的字（c 是 2 倍密度的圖）；英文用襯線體、比招牌寬就縮小。vert：直寫
+G.signText = (g, s, x, y, size, col, max) => { const en = G.lang === 'en' && !/[\u3400-\u9fff]/.test(s); g.font = en ? G.signEn(size - 1) : G.signFont(size); if (en && max) { const w = g.measureText(s).width; if (w > max) g.font = G.signEn((size - 1) * max / w); } g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = col; g.fillText(s, x, y); };
 
 G.mk = function (w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 // 高密度圖：canvas.hd = k 表示這張圖每個美術單位有 k×k 個像素。畫的時候一律當成 (寬/k)×(高/k) 的圖來用，

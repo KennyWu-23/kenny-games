@@ -1171,7 +1171,7 @@
   // 地圖的 decor：[代號, 格子x, 格子y]。貼地的（後牆的靶場布景、地毯）畫在地面上；其他的依前後順序跟角色一起畫，(x, y) 是物件左下角那一格
   const CLOTH = ramp('#34427c', 5, 0.32), LAC = ramp('#b4362a', 5, 0.36), INK = ramp('#2c201c', 3, 0.22), CARPET = ramp('#9c2e2a', 5, 0.3),
     ROPE = ramp('#cc3a30', 4, 0.38), STRAW = ramp('#d2ac5a', 5, 0.3), CLAY = ramp('#b46a3c', 4, 0.32), JADE = ramp('#3f8a78', 4, 0.36), PEB = ramp('#8e8c94', 4, 0.36),
-    DFONT = '"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif';
+    DFONT = G.FONT;
   function writeOn(c, lines, cx, cy, size, col, gap, flat) { // 在 2 倍密度的圖上寫字：先寫在另一張圖上、去掉半透明的邊（像素字），再加一層深色的影子
     const D = HD, t = G.mk(c.width, c.height), x = t.getContext('2d');
     x.font = `bold ${size * D}px ${DFONT}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#000';

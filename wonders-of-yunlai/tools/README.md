@@ -35,6 +35,8 @@ Chrome 每用一個**全新的**設定檔，就會用空白密碼試登入一次
 | `dun_docs.sh` | 重新產生 `docs/game_guide.html` 的「迷宮」一節（配置圖從地圖資料畫，標出寶物、鑰匙、地圖、羅盤在哪間；說明文字在 `dun_docs.js`） |
 | `terrain_docs.sh` | 重新產生 `docs/game_guide.html` 的「地形」一節（小圖從遊戲畫面裁下來，程式在 `terrain.js`；說明文字在 `terrain_docs.js`） |
 | `text_docs.js` | 把遊戲裡所有的文字抽出來分類，寫成 `docs/game_text.js`，`docs/game_guide.html` 的「全部文案」一節讀這個檔案。改了台詞、說明或提示之後跑一次：`node tools/text_docs.js`（加 `--list` 印出每一組有幾句）；「故事怎麼接起來」的兩張表手寫在這支程式裡 |
+| `i18n/i18n.js` | 多語言：從 `game/src/` 抽出文字、產生簡中和英文版的程式（`game/lang/`）；用法見下面「多語言」 |
+| `i18n/lang_docs.js` | 更新 `docs/game_guide.html` 的「語言版本」一節（logo 和名稱對照表） |
 | `sheet.py` | 把好幾張截圖拼成一張（每排 3 張） |
 | `doc_imgs.py` | 把 `docs/game_guide.html` 裡內嵌的圖搬到 `docs/img/`（無損重新壓縮、捲到才載入、刪掉沒用到的舊圖） |
 | `chrome_guard.sh` | Chrome 設定檔的保護（見上面的規則） |
@@ -49,6 +51,7 @@ Chrome 每用一個**全新的**設定檔，就會用空白密碼試登入一次
 | `q_twin.js`、`q_twin2.js` | 門的兩側一致：從另一側擋得住、打得開、重新載入還是開著 |
 | `q_stuck.js` | 突然出現的寶箱會不會把主角卡住 |
 | `q_retry.js`、`q_retry2.js` | 打魔王打輸重來、打到一半走出魔王房：喝掉的葫蘆瓶有沒有補回來 |
+| `q_lang.sh [設定檔名稱]` | 真的切換語言、重開頁面：取消、先存檔再切換、不存檔直接切換、迷宮裡、換回繁中，存檔有沒有共用 |
 | `q_again.js` | 倒下後從入口再來（十座迷宮、野外、魔王房）、切到別的視窗自動暫停；要分三份跑，前面加 `const PART=0`／`1`／`2` |
 | `q_games.js` | 滑冰比賽和踩雲：兩位主角三級都玩一次；要分兩份跑，`const PART=0`／`1` |
 | `q_wolf.js` | 霜狼的兩層冰甲：火一次一層、撞柱只裂第一層、有防備時都沒用、要主角站在柱子前面才引得到 |
@@ -69,6 +72,23 @@ Chrome 每用一個**全新的**設定檔，就會用空白密碼試登入一次
 `logo/`：標題 logo 和圖示的產生程式，在該資料夾跑 `uv run --with pillow --with numpy --with scipy python make.py`。重畫字要的字型（`fonts/`，都是 OFL 授權）太大，不進版控，檔名在 `eng.py`。
 
 ## 用法
+
+### i18n/i18n.js：多語言
+
+繁中的 `game/src/` 是唯一的原稿。改了程式或文字之後（只改程式也要）：
+
+```bash
+node tools/i18n/i18n.js todo          # 列出還沒翻的句子 → tools/shots/todo_<檔名>.txt（有編號）
+# 照 i18n/glossary_en.md 的用詞翻好，存成 tools/shots/en_<檔名>.txt，每行「編號<Tab>英文」
+node tools/i18n/i18n.js lint tools/shots/en_game.txt   # 檢查漏翻、按鍵記號、程式片段
+node tools/i18n/i18n.js add tools/shots/en_game.txt    # 收進 en.json
+node tools/i18n/i18n.js build         # 產生 game/lang/cn、game/lang/en；最後要兩行都是 OK
+node tools/i18n/i18n.js check         # 只檢查：有沒有漏翻、產生的檔案是不是最新的
+```
+
+- `en.json`：原文 → 英文。同一個詞在不同地方要翻不一樣，鍵寫成 `檔名::原文`
+- `cn_fix.json`：簡中是自動轉換（含用語），轉錯的寫在這裡
+- 標題 logo：`cd tools/logo; uv run --with pillow --with numpy --with scipy python langs.py cn en`
 
 ### r.sh：跑一次、看狀態、截圖
 

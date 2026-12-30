@@ -30,16 +30,17 @@
     window.addEventListener('error',function(e){
       var t=e.target; if(!t||t.tagName!=='SCRIPT'||bad)return; bad=true;
       var n=9; try{n=+sessionStorage.getItem(K)||0;sessionStorage.setItem(K,n+1)}catch(x){}
+      var TX={tw:['載入中斷，正在重試…… ','遊戲有檔案沒有載到，請檢查網路。<br>存檔不受影響。<br><button>重新整理</button>'],cn:['加载中断，正在重试…… ','游戏有文件没有加载到，请检查网络。<br>存档不受影响。<br><button>刷新</button>'],en:['Loading was interrupted. Retrying... ','Some game files did not load. Please check your connection.<br>Your saves are safe.<br><button>Reload</button>']}[window.LANG?LANG.id:'tw'];
       var d=document.createElement('div'); d.id='load'; document.body.appendChild(d); document.documentElement.className='bad';
-      if(n<3){d.textContent='載入中斷，正在重試……（'+(n+1)+'／3）';setTimeout(function(){location.reload()},700+n*1300);return}
+      if(n<3){d.textContent=TX[0]+'('+(n+1)+'/3)';setTimeout(function(){location.reload()},700+n*1300);return}
       try{sessionStorage.removeItem(K)}catch(x){}
-      d.innerHTML='遊戲有檔案沒有載到，請檢查網路。<br>存檔不受影響。<br><button>重新整理</button>'; d.querySelector('button').onclick=function(){location.reload()};
+      d.innerHTML=TX[1]; d.querySelector('button').onclick=function(){location.reload()};
     },true);
     window.addEventListener('load',function(){if(!bad)try{sessionStorage.removeItem(K)}catch(x){}});
   })();
   window.onerror=function(m,s,l,c){document.getElementById('err').textContent+='ERR '+m+' @'+(s||'').split('/').pop()+':'+l+':'+c+'\n';};
 </script>
-<script src="src/gfx.js"></script>
+<script src="src/lang.js"></script><script src="src/gfx.js"></script>
 <script src="src/hdkit.js"></script>
 <script src="src/monkey.js"></script><script src="src/girl.js"></script><script src="src/fishart.js"></script><script src="src/critters.js"></script>
 <script src="src/npcs.js"></script><script src="src/npcs2.js"></script><script src="src/npcs3.js"></script><script src="src/npcs4.js"></script><script src="src/npcs5.js"></script>
@@ -47,12 +48,12 @@
 <script src="src/shots.js"></script>
 <script src="src/items.js"></script>
 <script src="src/props.js"></script>
-<script src="src/maps.js"></script>
-<script src="src/paint.js"></script><script src="src/towns.js"></script><script src="src/towns2.js"></script><script src="src/townfix.js"></script>
+<script>LANG.load('maps')</script>
+<script>LANG.load('paint towns towns2 townfix')</script>
 <script src="src/facepics.js"></script><script src="src/faces.js"></script><script src="src/light.js"></script><script src="src/ground.js"></script>
 <script src="src/halls.js"></script><script src="src/stairs.js"></script><script src="src/ults.js"></script><script src="src/water.js"></script><script src="src/cliffs.js"></script>
-<script src="src/world.js"></script>
-<script src="src/logo.js"></script><script src="src/quests.js"></script><script src="src/games.js"></script><script src="src/foes.js"></script><script src="src/folk.js"></script><script src="src/folk2.js"></script><script src="src/folk3.js"></script><script src="src/game.js"></script>
+<script>LANG.load('world')</script>
+<script>LANG.load('logo quests games foes folk folk2 folk3 game')</script>
 <script src="src/orch.js"></script><script src="src/scores.js"></script><script src="src/scores_world.js"></script><script src="src/scores_town.js"></script>
 <script src="src/music.js"></script><script src="src/sounds.js"></script>
 <script>if(document.documentElement.className!=='bad'){G.warmFaces(); G.warmHero();}</script>

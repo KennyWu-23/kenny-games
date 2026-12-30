@@ -43,7 +43,7 @@
     sx.setTransform(S, 0, 0, S, 0, 0); sx.imageSmoothingEnabled = false;
   }
   addEventListener('resize', resize); resize();
-  const FONT = '"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif';
+  const FONT = G.FONT, EN = G.lang === 'en';
   // 選單彈出、對話框滑上來：fn 裡畫的圖和字一起縮放、位移、淡入（字是最後才畫到螢幕上的，所以要另外換算座標）
   let ui = null;
   const ease = k => 1 - (1 - k) ** 3, since = (o, len) => { if (o.t0 == null || o.t0 > st.t) o.t0 = st.t; return Math.min(1, (st.t - o.t0) / len + 0.12); }; // since：這個畫面打開多久了（0～1）
@@ -56,8 +56,21 @@
   const uiX = x => ui ? ui.cx + (x - ui.cx) * ui.z : x, uiY = y => ui ? ui.cy + (y - ui.cy) * ui.z + ui.dy : y;
   // 游標滑過去：o[key] 慢慢靠近 to（跟畫面更新率無關）
   function glide(o, key, to) { const a = key + '_at', dt = Math.min(0.1, Math.max(0, st.t - (o[a] == null ? st.t : o[a]))); o[a] = st.t; if (o[key] == null) o[key] = to; o[key] += (to - o[key]) * (1 - Math.exp(-dt * 26)); return o[key]; }
-  function text(s, x, y, o) { const t = Object.assign({ s: keyfy(s), x, y, size: 10, color: '#fff', align: 'left', outline: true }, o); if (ui) { t.x = uiX(x); t.y = uiY(y); t.size *= ui.z; t.a = ui.a; } texts.push(t); }
+  // 英文版：程式裡沒經過翻譯的全形標點換成半形
+  const HALF = { '：': ': ', '／': '/', '（': ' (', '）': ')', '！': '!', '？': '?', '，': ', ', '。': '. ', '、': ', ', '「': '"', '」': '"' }, half = s => typeof s === 'string' && /[：／（）！？，。、　「」]/.test(s) ? s.replace(/」「/g, '", "').replace(/[：／（）！？，。、「」]/g, c => HALF[c]).replace(/(?!^)　/g, '  ').replace(/^ \(/, '(') : s;
+  // 英文版：排好的字比框（或畫面）寬就縮小；同一行左邊、右邊的字碰在一起也縮小。o.mw 可以指定最寬多少
+  function fitTexts() {
+    const B = [], L = [], cut = (t, k) => { k = Math.max(0.55, k); if (k >= 1) return; t.y += t.size * (1 - k) * 0.5; t.size *= k; t.w *= k; };
+    for (const t of texts) {
+      if (t.cover) { B.push(t.cover); continue; } let b = [-2, -2, 324, 204]; for (const c of B) if (t.x >= c[0] && t.x <= c[0] + c[2] && t.y >= c[1] && t.y + t.size * 0.5 <= c[1] + c[3]) b = c;
+      const l = b[0] + 5, r = b[0] + b[2] - 5, m = Math.min(t.mw || 999, t.align === 'left' ? r - t.x : t.align === 'right' ? t.x - l : 2 * Math.min(t.x - l, r - t.x)); t.w = G.tw(String(t.s)) * t.size; t.b = b;
+      if (m > 12 && t.w > m) cut(t, m / t.w); L.push(t);
+    }
+    for (const t of L) if (t.align === 'right') for (const u of L) if (u.align === 'left' && u.b === t.b && u.x < t.x && Math.abs(u.y - t.y) < 4 && u.x + u.w + 3 > t.x - t.w) { const k = (t.x - u.x - 3) / (u.w + t.w); cut(u, k); cut(t, k); }
+  }
+  function text(s, x, y, o) { const t = Object.assign({ s: EN ? half(keyfy(s)) : keyfy(s), x, y, size: 10, color: '#fff', align: 'left', outline: true }, o); if (ui) { t.x = uiX(x); t.y = uiY(y); t.size *= ui.z; t.a = ui.a; } texts.push(t); }
   function flushText() {
+    if (EN) fitTexts();
     for (let i = 0; i < texts.length; i++) {
       const t = texts[i]; if (t.cover) continue;
       // 這段字之後才畫的框（box）會蓋住它：框的範圍裡不畫這段字（例如雜貨鋪清單蓋住左上角的「法力」）
@@ -636,14 +649,26 @@
   function wrap(s, n) {
     const out = []; s = keyfy(s);
     for (const part of s.split('\n')) {
-      for (let i = 0; i < part.length;) { let j = Math.min(part.length, i + n); if (j < part.length && '，。、！？）」』：；…'.includes(part[j])) j++; out.push(part.slice(i, j)); i = j; }
+      if (EN) { let ln = ''; for (const w of half(part).split(' ')) { const t = ln ? ln + ' ' + w : w; if (ln && G.tw(t) > n) { out.push(ln); ln = w; } else ln = t; } out.push(ln); continue; } // 英文：在空格斷行，照實際的寬度算（n 個中文字寬）
+      for (let i = 0; i < part.length;) { let j = Math.min(part.length, i + n); if (j < part.length && '，。、！？）」』：；…”’'.includes(part[j])) j++; out.push(part.slice(i, j)); i = j; }
       if (!part.length) out.push('');
     }
     return out;
   }
+  // 一段說明放進固定大小的地方：每行 n 個字、最多 m 行；英文放不下就把字縮小（行距跟著縮，行數可以多一點）。回傳 [一行一行的字, 縮小的比例]
+  function para(s, n, m) {
+    if (EN) for (let k = 1; k > 0.6; k -= 0.05) { const L = wrap(s, n / k); if (L.length <= Math.floor(m / k + 0.15)) return [L, k]; }
+    return [wrap(s, n).slice(0, EN ? 99 : m), EN ? 0.6 : 1];
+  }
+  // 英文對話分頁：一頁最多 3 行，盡量在一句話的結尾換頁
+  function pagesEn(s, n) {
+    const out = []; let cur = ''; for (const q of s.split(/(?<=[.!?]["')]*) +|(?<=\n)/)) { const t = cur ? cur + (cur.endsWith('\n') ? '' : ' ') + q : q; if (cur && wrap(t, n).length > 3) { out.push(cur); cur = q; } else cur = t; } out.push(cur);
+    return out.flatMap(p => { p = p.replace(/\n$/, ''); let L = wrap(p, n); const r = [], m = L.length; for (let k = n - 0.5; m > 1 && k > n * 0.7 && G.tw(L[L.length - 1]) < n * 0.35; k -= 0.5) { const q = wrap(p, k); if (q.length > m) break; L = q; } // 最後一行只剩一兩個字：每行縮短一點，排得平均些
+      for (let i = 0; i < L.length; i += 3) r.push(L.slice(i, i + 3)); return r; });
+  }
   // 說話的人：跟 NPC 說話時（st.talker）對話框左邊放頭像、上面放名字；旁白（「得到了…」、括號裡的）不放頭像
   const SPEAKER = { demon: ['幻天魔君', 'demon'], tudi: ['土地公', 'elder'], villager: ['菜嬸', 'villager'], fisher: ['老漁翁', 'fisher'], owner: ['彈弓屋老闆', 'owner'], merchant: ['雜貨鋪掌櫃', 'merchant'], innkeeper: ['客棧老闆娘', 'innkeeper'], soupaunt: ['灣嬸', 'soupaunt'], boatwright: ['船匠', 'boatwright'], fishkid: ['小漁童', 'fishkid'], grandpa: ['阿爺', 'grandpa'], herbgran: ['藥婆', 'herbgran'], mason: ['石匠', 'mason'], drumkid: ['小鼓', 'drumkid'], bathaunt: ['泉娘', 'bathaunt'], hunter: ['獵戶', 'hunter'], snowkid: ['雪妞', 'snowkid'], camelman: ['駝隊長', 'camelman'], bowlman: ['碗攤老闆', 'bowlman'], teller: ['說書先生', 'teller'], smith: ['老鐵匠', 'smith'], gearmaid: ['巧姐', 'gearmaid'], cogboy: ['阿齒', 'cogboy'], breadaunt: ['烤餅大嬸', 'breadaunt'], gemman: ['寶石商人', 'gemman'], jargirl: ['打水姑娘', 'jargirl'], oldchess: ['老棋', 'oldchess'], porter: ['阿扛', 'porter'], fiddler: ['胡琴師傅', 'fiddler'], innhost: ['客棧掌櫃', 'innhost'], coalboy: ['煤車阿黑', 'coalboy'], belltuner: ['試鈴師傅', 'belltuner'], nailkid: ['阿釘', 'nailkid'], rivetkid: ['阿鉚', 'rivetkid'], washgear: ['洗零件大嬸', 'washgear'], wheelbot: ['阿輪', 'wheelbot'], beggar: ['破碗爺', 'beggar'], sugarman: ['糖人師傅', 'sugarman'], waterboy: ['阿牛', 'waterboy'], washmaid: ['阿桂', 'washmaid'], beanaunt: ['林嬸', 'beanaunt'], fatkid: ['小胖', 'fatkid'], polegirl: ['丫丫', 'polegirl'], watchman: ['更夫', 'watchman'], courier: ['阿快', 'courier'], peddler: ['行商', 'peddler'], netmender: ['阿海', 'netmender'], fishmaid: ['阿珠', 'fishmaid'], fishmonger: ['魚販', 'fishmonger'], bigwave: ['大浪', 'bigwave'], smallwave: ['小浪', 'smallwave'], fishgran: ['漁家阿嬤', 'fishgran'], gingerman: ['薑農', 'gingerman'], herbboy: ['藥鋪徒弟', 'herbboy'], bigdrum: ['大力', 'bigdrum'], loudboy: ['大聲', 'loudboy'], thundersage: ['數雷先生', 'thundersage'], weavergran: ['織布阿婆', 'weavergran'], footone: ['泡腳大爺', 'footone'], foottwo: ['泡腳二爺', 'foottwo'], shoveler: ['鏟雪大叔', 'shoveler'], snowball: ['小雪球', 'snowball'], yamman: ['烤地瓜伯', 'yamman'], snowdad: ['雪妞的阿爹', 'snowdad'], wukong: ['悟空', 'hero0'], girl: ['小龍女', 'hero1'] };
-  const narr = s => /^(（|得到了|拿到了|領到了|收下了|買到了|借到了)/.test(s);
+  const NARR = ['（', '(', '得到了', '拿到了', '領到了', '收下了', '買到了', '借到了'], narr = s => NARR.some(k => s.startsWith(k));
   // 悟空和小龍女的台詞不一樣：byHero(悟空的, 小龍女的)；對話裡「＠」開頭的那一頁是主角自己說的（放主角的頭像）
   const byHero = (a, b) => st.p && st.p.hero === 1 ? b : a, me = () => byHero('wukong', 'girl');
   function say(pages, done, o) {
@@ -651,7 +676,8 @@
     for (let s of pages) {
       s = keyfy(s); let w = who && SPEAKER[who] && !narr(s) ? who : null;
       if (s[0] === '＠') { s = s.slice(1); w = me(); }
-      if (w && s.startsWith(SPEAKER[w][0] + '：')) s = s.slice(SPEAKER[w][0].length + 1); // 有頭像和名字牌，就不用再寫「老漁翁：」
+      if (w && s.startsWith(SPEAKER[w][0]) && /^[：:]/.test(s.slice(SPEAKER[w][0].length))) s = s.slice(SPEAKER[w][0].length + 1).trimStart(); // 有頭像和名字牌，就不用再寫「老漁翁：」
+      if (EN) { for (const q of pagesEn(s, w ? 20 : 25)) { pg.push(q); pw.push(w); } continue; }
       const ls = wrap(s, w ? 20 : 22); for (let i = 0; i < ls.length; i += 3) { pg.push(ls.slice(i, i + 3)); pw.push(w); }
     }
     st.dialog = { pg, pw, i: 0, n: 0, done, who, choices: o.choices || null, yesNo: !!o.yesNo, sel: 0 }; if (st.p) stopCharge(st.p);
@@ -676,8 +702,8 @@
   }
   function updateDialog(dt) {
     const d = st.dialog, len = d.pg[d.i].join('').length, before = Math.floor(d.n);
-    d.n = Math.min(len, d.n + dt * 32);
-    if (Math.floor(d.n) > before && Math.floor(d.n) % 3 === 0) snd('talk');
+    d.n = Math.min(len, d.n + dt * (EN ? 64 : 32)); // 英文字母比較多，打字快一倍
+    if (Math.floor(d.n / (EN ? 6 : 3)) > Math.floor(before / (EN ? 6 : 3))) snd('talk');
     const last = d.i === d.pg.length - 1, full = d.n >= len;
     if (d.choices && last && full && (pressed.up || pressed.down || pressed.left || pressed.right)) { const n = d.choices.length; d.sel = (d.sel + (pressed.up || pressed.left ? n - 1 : 1)) % n; snd('move'); }
     if (pressed.act) {
@@ -693,18 +719,18 @@
   // 頭像（faces.js 另外畫的大頭像）：字還在打出來時嘴巴一開一合（標點符號停一下），講完偶爾眨眼
   function npcFace(w, x, y, d) {
     if (w === 'demon') { G.drawFaceArt(bx, G.beasts.pick({ type: 'boss', kind: 'demon', boss: true, enemy: true, state: 'idle', st: 0, t: st.t, x: 0, y: 0, hp: 9, max: 9, phase: 1, vis: 1, face: 1, dir: 0, cd: 1 }, 0), x, y); return; } // 魔王沒有大頭像，用牠自己的圖
-    const s = d.pg[d.i].join(''), n = Math.floor(d.n), going = n < s.length, talk = going && !/[，。、！？…（）「」\s]/.test(s[n] || '') && Math.floor(st.t * 8) % 2 === 0, b = st.t % 3.4;
+    const s = d.pg[d.i].join(''), n = Math.floor(d.n), going = n < s.length, talk = going && !/[，。、！？…（）「」“”.,!?\s]/.test(s[n] || '') && Math.floor(st.t * 8) % 2 === 0, b = st.t % 3.4;
     G.drawFace(bx, SPEAKER[w][1], x, y, { talk, blink: !talk && (b < 0.12 || (b > 0.26 && b < 0.34)) }, S);
   }
   function drawDialog() { popUI(since(st.dialog, 0.16), 160, 166, 8, drawDialog0); }
   function drawDialog0() {
     const d = st.dialog, w = d.pw[d.i], tx = w ? 70 : 22; box(12, 138, 296, 56);
-    if (w) { const nm = SPEAKER[w][0]; box(66, 121, nm.length * 11 + 18, 18); text(nm, 75, 124, { size: 10, color: '#ffe8a0' }); npcFace(w, 18, 143, d); } // 名字牌讓到右邊，頭才能超出框外
+    if (w) { const nm = SPEAKER[w][0]; box(66, 121, G.tw(nm) * (EN ? 10 : 11) + 18, 18); text(nm, 75, 124, { size: 10, color: '#ffe8a0' }); npcFace(w, 18, 143, d); } // 名字牌讓到右邊，頭才能超出框外
     let n = Math.floor(d.n);
     d.pg[d.i].forEach((ln, i) => { const s = ln.slice(0, n); n -= ln.length; if (n < 0) n = 0; text(s, tx, 146 + i * 15, { size: 11 }); });
     const full = d.n >= d.pg[d.i].join('').length, last = d.i === d.pg.length - 1;
     if (d.choices && last && full) { // 選項：疊在對話框右上方，直排
-      const n = d.choices.length, cw = Math.max(...d.choices.map(c => c.length)) * 10.5 + 28, h = n * 15 + 8, x0 = 308 - cw, y0 = 136 - h;
+      const n = d.choices.length, cw = Math.max(...d.choices.map(c => G.tw(keyfy(c)))) * 10.5 + 28, h = n * 15 + 8, x0 = 308 - cw, y0 = (w && x0 < 88 + G.tw(SPEAKER[w][0]) * (EN ? 10 : 11) ? 118 : 136) - h; // 名字和選項都長的時候：選項往上移，不蓋住名字
       box(x0, y0, cw, h);
       d.choices.forEach((c, i) => { const on = d.sel === i; if (on) pickBar(x0 + 3, y0 + 3 + i * 15, cw - 6, 15); text((on ? '▶ ' : '　') + c, x0 + 8, y0 + 5 + i * 15, { size: 10, color: on ? '#ffe066' : '#c9c9d8' }); });
     } else if (full) { const b = Math.abs(Math.sin(st.t * 4)) * 1.6; bx.fillStyle = '#ffd23a'; bx.fillRect(294, 183 + b, 5, 2); bx.fillRect(295, 185 + b, 3, 1); bx.fillRect(296, 186 + b, 1, 1); }
@@ -4121,11 +4147,11 @@
   // ───────────── 小遊戲：彈弓打燈籠 ─────────────
   // 三個難度：生手（燈籠慢、判定寬、4 顆彈丸）、老手（原本的玩法）、神射手（燈籠快、忽快忽慢、判定窄）
   // 每盞燈籠只算一次（打中就亮著，彈丸會穿過去）；老手以上頭一回三盞全中送一片蟠桃碎片
-  // name：老闆的說法；key：存檔裡記全中紀錄的代號（舊存檔用的就是這個，不要改）
+  // name：老闆的說法；key：存檔裡記全中紀錄的代號，就是「初級、中級、高級」（舊存檔用的就是這個，不要改；寫成 \u 是為了不被翻譯換掉）
   const SLING = [
-    { name: '生手', key: '初級', cost: 10, shots: 4, spd: 0.6, win: 9, pay: 5, bonus: 5 },
-    { name: '老手', key: '中級', cost: 20, shots: 3, spd: 1, win: 7, pay: 10, bonus: 10 },
-    { name: '神射手', key: '高級', cost: 30, shots: 3, spd: 1.5, win: 5, pay: 20, bonus: 20, wobble: true }
+    { name: '生手', key: '\u521d\u7d1a', cost: 10, shots: 4, spd: 0.6, win: 9, pay: 5, bonus: 5 },
+    { name: '老手', key: '\u4e2d\u7d1a', cost: 20, shots: 3, spd: 1, win: 7, pay: 10, bonus: 10 },
+    { name: '神射手', key: '\u9ad8\u7d1a', cost: 30, shots: 3, spd: 1.5, win: 5, pay: 20, bonus: 20, wobble: true }
   ];
   function startMini(lv) {
     const p = st.p, L = SLING[lv === undefined ? 1 : lv]; p.x = 10 * T + 8; p.y = 8 * T + 14; p.dir = 1; p.atk = 0;
@@ -4192,9 +4218,9 @@
     const sl = st.slots, go = pressed.up ? SLOTS - 1 : pressed.down ? 1 : 0;
     if (go) { sl.sel = (sl.sel + go) % SLOTS; sl.msg = null; snd('move'); }
     else if (pressed.left || pressed.right) { sl.sel = Math.max(0, Math.min(SLOTS - 1, sl.sel + (pressed.left ? -SLOT_N : SLOT_N))); sl.msg = null; snd('move'); } // 左右：一次翻一頁
-    if (pressed.esc) { st.slots = null; return; }
+    if (pressed.esc) { st.cfgUI = sl.cfg || st.cfgUI; st.slots = null; return; } // 換語言之前來存檔的：取消就回設定頁
     if (pressed.act) {
-      if (sl.mode === 'save') { const ok = writeSlot(sl.sel); if (ok) st.slotI = sl.sel; sl.msg = ok ? '已儲存！之後自動存檔也會存在這一格' : '儲存失敗（瀏覽器不允許儲存）'; snd('ok'); }
+      if (sl.mode === 'save') { const ok = writeSlot(sl.sel); if (ok) st.slotI = sl.sel; sl.msg = ok ? '已儲存！之後自動存檔也會存在這一格' : '儲存失敗（瀏覽器不允許儲存）'; snd('ok'); if (ok && sl.then) sl.then(); }
       else if (readSlot(sl.sel)) { const i = sl.sel; st.slots = null; startFade(() => loadSlot(i)); } else snd('no');
     }
   }
@@ -4211,7 +4237,7 @@
       if (s) {
         G.drawFaceIn(bx, 'hero' + s.hero, 29, y + 4, 30, S);
         const f = s.flags || {}, shards = BOSSES.slice(0, 9).filter(([k]) => f[k]).length;
-        text(HERO[s.hero].name, 66, y + 3, { size: 9.5, color: '#ffe8a0' }); text((G.maps[s.map] || {}).name || '？', 102, y + 3, { size: 9.5 });
+        text(HERO[s.hero].name, 66, y + 3, { size: 9.5, color: '#ffe8a0' }); text((G.maps[s.map] || {}).name || '？', EN ? 74 + G.tw(HERO[s.hero].name) * 9.5 : 102, y + 3, { size: 9.5 });
         for (let h = 0; h < s.maxHp / 2; h++) heart(s.hp >= (h + 1) * 2 ? 2 : s.hp === h * 2 + 1 ? 1 : 0, 66 + h * 10, y + 15);
         text('遊玩時間 ' + playTime(f.playT), 66, y + 26, { size: 7.5, color: '#c9e8ff' });
         text(`鎮雲珠 ${shards}／9`, 160, y + 26, { size: 7.5, color: '#c9e8ff' });
@@ -4276,9 +4302,9 @@
     const [t, name, area, desc] = BESTIARY[sel], n = K[t] || 0;
     box(12, 157, 296, 38);
     if (n) {
-      text(name, 22, 162, { size: 11, color: '#ffe066' }); text('出沒：' + area, 22 + name.length * 11 + 10, 164, { size: 8, color: '#9ad0ff' });
+      text(name, 22, 162, { size: 11, color: '#ffe066' }); text('出沒：' + area, 22 + G.tw(name) * 11 + 10, 164, { size: 8, color: '#9ad0ff' });
       text(`打倒 ${n} 隻`, 298, 163, { size: 9, align: 'right', color: '#ffe8a0' });
-      if (desc.length <= 30) text(desc, 22, 179, { size: 9, color: '#e6e6f0' }); else wrap(desc, 33).slice(0, 2).forEach((l, i) => text(l, 22, 175 + i * 10, { size: 8, color: '#e6e6f0' })); // 比較長的弱點提示分成兩行、字小一點
+      if (G.tw(desc) <= 30) text(desc, 22, 179, { size: 9, color: '#e6e6f0' }); else { const [L, k] = para(desc, 34, 2); L.forEach((l, i) => text(l, 22, 175 + i * 10 * k, { size: 8 * k, color: '#e6e6f0' })); } // 比較長的弱點提示分成兩行、字小一點
     } else { text('？？？', 22, 162, { size: 11, color: '#8f8fa8' }); text('還沒打倒過。打倒一次，圖鑑上就會記下牠的樣子。', 22, 179, { size: 9, color: '#8f8fa8' }); }
   }
 
@@ -4376,7 +4402,7 @@
     const sel = tr.sel < TREASURE[0].length ? TREASURE[0][tr.sel] : TREASURE[1][tr.sel - TREASURE[0].length], info = treasureInfo(sel);
     bx.fillStyle = 'rgba(0,0,0,0.25)'; bx.fillRect(22, 126, 276, 48);
     text(info.name, 30, 130, { size: 10, color: info.has ? '#ffe066' : '#8f8fa8' });
-    wrap(info.desc, 30).slice(0, 3).forEach((s, i) => text(s, 30, 142 + i * 10.5, { size: 8.5, color: '#e6e6f0' }));
+    { const [L, k] = para(info.desc, 30, 3); L.forEach((s, i) => text(s, 30, 142 + i * 10.5 * k, { size: 8.5 * k, color: '#e6e6f0' })); }
     text('方向鍵選擇　{act}／{esc} 返回', 160, 178, { size: 8, align: 'center', color: '#c9c9d8' });
   }
 
@@ -4402,14 +4428,14 @@
     bx.setLineDash([]);
     WORLD.forEach((r, i) => {
       if (r.town) { // 小鎮：去過才寫名字
-        const on = lit(r), w = on ? r.name.length * 8 + 10 : 20; bx.fillStyle = on ? '#5a3a20' : '#24223a'; bx.fillRect(r.x - w / 2, r.y - 6, w, 12); bx.strokeStyle = i === here && blink ? '#ffe066' : on ? '#c8a860' : '#4a4868'; bx.lineWidth = i === here ? 2 : 1; bx.strokeRect(r.x - w / 2 + 0.5, r.y - 5.5, w - 1, 11);
+        const on = lit(r), w = on ? G.tw(r.name) * 8 + 10 : 20; bx.fillStyle = on ? '#5a3a20' : '#24223a'; bx.fillRect(r.x - w / 2, r.y - 6, w, 12); bx.strokeStyle = i === here && blink ? '#ffe066' : on ? '#c8a860' : '#4a4868'; bx.lineWidth = i === here ? 2 : 1; bx.strokeRect(r.x - w / 2 + 0.5, r.y - 5.5, w - 1, 11);
         text(on ? r.name : '？', r.x, r.y - 4.4, { size: 7.5, align: 'center', color: on ? '#ffe8b0' : '#6a6a88' }); return;
       }
       const on = lit(r), x = r.x - 25, y = r.y - 11;
       bx.fillStyle = on ? (i === 0 ? '#5a3a20' : '#2e4a3a') : '#24223a'; bx.fillRect(x, y, 50, 22);
       bx.strokeStyle = i === here && blink ? '#ffe066' : on ? '#c8a860' : '#4a4868'; bx.lineWidth = i === here ? 2 : 1; bx.strokeRect(x + 0.5, y + 0.5, 49, 21);
-      text(on ? r.name : '？？？', r.x, y + (r.dun && on ? 2 : 6), { size: 8, align: 'center', color: on ? '#fff' : '#6a6a88' });
-      if (r.dun && on) { const dv = st.flags['vis_' + r.dun]; text((dv ? G.maps[r.dun].name : '？？？') + (st.flags[r.boss] ? '★' : ''), r.x, y + 12, { size: 7, align: 'center', color: dv ? '#9ad0ff' : '#6a6a88' }); }
+      text(on ? r.name : '？？？', r.x, y + (r.dun && on ? 2 : 6), { size: 8, align: 'center', color: on ? '#fff' : '#6a6a88', mw: 47 });
+      if (r.dun && on) { const dv = st.flags['vis_' + r.dun]; text((dv ? G.maps[r.dun].name : '？？？') + (st.flags[r.boss] ? '★' : ''), r.x, y + 12, { size: 7, align: 'center', color: dv ? '#9ad0ff' : '#6a6a88', mw: 47 }); }
     });
     if (here >= 0) { const r = WORLD[here]; bx.fillStyle = blink ? '#ff5a3a' : '#ffe066'; bx.beginPath(); bx.arc(r.x + (r.town ? 19 : 22), r.y - (r.town ? 6 : 9), 3, 0, Math.PI * 2); bx.fill(); }
     text('★ 已打倒魔王　● 目前位置', 160, 166, { size: 8, align: 'center', color: '#c9c9d8' });
@@ -4447,12 +4473,12 @@
     const px = Math.max(24, Math.min(149, x + z / 2)), tri = (h, w, y0) => { bx.beginPath(); bx.moveTo(px - w, y0); bx.lineTo(px, y0 - h); bx.lineTo(px + w, y0); bx.fill(); };
     bx.fillStyle = 'rgba(8,6,24,0.82)'; rr(16, 131, 139, 58, 2); bx.fill(); bx.strokeStyle = '#c8a860'; bx.lineWidth = 0.8; bx.stroke(); bx.fillStyle = '#c8a860'; tri(5, 4.4, 131); bx.fillStyle = '#0c0a20'; tri(4, 3.2, 131.6);
     text(info.name, 21, 133.5, { color: info.has ? '#ffe066' : '#8f8fa8' }); if (it) text(it.mp ? `法力 ${it.mp}` : '不耗法力', 150, 135, { size: 7.5, align: 'right', color: it.mp ? '#9ad0ff' : '#c9c9d8' });
-    let ln = wrap(info.desc, 16), o = [7.8, 10]; if (ln.length > 4) { ln = wrap(info.desc, 19); o = [6.7, 8.3]; } ln.forEach((l, i) => text(l, 21, 146.5 + i * o[1], { size: o[0], color: '#e6e6f0' })); // 說明長的：字小一點、五行
+    let ln = wrap(info.desc, 16), o = [7.8, 10]; if (ln.length > 4) { ln = wrap(info.desc, 19); o = [6.7, 8.3]; } if (EN) { const [L, k] = para(info.desc, 16.6, 4); ln = L; o = [7.8 * k, 10 * k]; } ln.forEach((l, i) => text(l, 21, 146.5 + i * o[1], { size: o[0], color: '#e6e6f0' })); // 說明長的：字小一點、五行
     if (dun()) drawDungeonMap(true); else miniWorld();
     text((it ? id === st.p.item ? '裝備中　' : '{act} 裝備到 {magic} 鍵　' : '') + '{esc} 返回', 236, 177, { size: 8, align: 'center', color: '#c9c9d8' });
   }
   function mapFrame(title) {
-    text(title, 236, 13, { size: title.length > 9 ? 9 : 10, align: 'center', color: '#ffe066' });
+    text(title, 236, 13, { size: G.tw(title) > 9 ? 9 : 10, align: 'center', color: '#ffe066' });
     bx.fillStyle = '#0a0a20'; bx.fillRect(MX - 3.5, MY - 3.5, MW + 7, MH + 7); bx.strokeStyle = '#8a92b8'; bx.lineWidth = 1; bx.strokeRect(MX - 3, MY - 3, MW + 6, MH + 6); bx.strokeStyle = '#4a5080'; bx.lineWidth = 0.6; bx.strokeRect(MX - 1.4, MY - 1.4, MW + 2.8, MH + 2.8);
     const g = bx.createLinearGradient(0, MY, 0, MY + MH); g.addColorStop(0, '#10143c'); g.addColorStop(1, '#0c0e2c'); bx.fillStyle = g; bx.fillRect(MX, MY, MW, MH); bx.fillStyle = 'rgba(120,140,220,0.07)'; for (let x = 8; x < MW; x += 8) bx.fillRect(MX + x, MY, 0.4, MH); for (let y = 8; y < MH; y += 8) bx.fillRect(MX, MY + y, MW, 0.4);
   }
@@ -4471,11 +4497,12 @@
     WORLD.forEach((r, i) => {
       const [x, y] = at(r), w = 23, h = 16, me = i === here;
       if (r.town) { // 小鎮：一間小房子，去過才寫名字
-        const on = lit(r); bx.fillStyle = on ? me && Math.sin(st.t * 6) > 0 ? '#fff2a0' : '#e8c878' : '#3e4068'; bx.beginPath(); bx.moveTo(x - 5, y - 0.6); bx.lineTo(x, y - 5); bx.lineTo(x + 5, y - 0.6); bx.fill(); bx.fillRect(x - 3.4, y - 0.6, 6.8, 4); bx.fillStyle = on ? '#6a3a1c' : '#1c1c3c'; bx.fillRect(x - 1, y + 0.6, 2, 2.8); if (on) text(r.name, r.town[2] ? x : x + 7, r.town[2] ? y + 5 : y - 4.6, { size: 6.2, align: r.town[2] ? 'center' : 'left', color: me ? '#ffe066' : '#fff' }); return;
+        const on = lit(r); bx.fillStyle = on ? me && Math.sin(st.t * 6) > 0 ? '#fff2a0' : '#e8c878' : '#3e4068'; bx.beginPath(); bx.moveTo(x - 5, y - 0.6); bx.lineTo(x, y - 5); bx.lineTo(x + 5, y - 0.6); bx.fill(); bx.fillRect(x - 3.4, y - 0.6, 6.8, 4); bx.fillStyle = on ? '#6a3a1c' : '#1c1c3c'; bx.fillRect(x - 1, y + 0.6, 2, 2.8); if (on) text(r.name, r.town[2] ? x : x + 7, r.town[2] ? y + 5 : y - 4.6, { size: EN ? 5.4 : 6.2, align: r.town[2] ? 'center' : 'left', color: me ? '#ffe066' : '#fff' }); return;
       }
       if (!lit(r)) { bx.fillStyle = '#1c1c3c'; bx.fillRect(x - w / 2, y - h / 2, w, h); bx.strokeStyle = '#3e4068'; bx.lineWidth = 0.7; bx.strokeRect(x - w / 2, y - h / 2, w, h); text('？', x, y - 4.4, { size: 8, align: 'center', color: '#5c608c' }); return; }
       bx.imageSmoothingEnabled = false; bx.drawImage(viewOf(i), x - w / 2, y - h / 2, w, h); bx.strokeStyle = me ? (Math.sin(st.t * 6) > 0 ? '#fff2a0' : '#ffc23a') : '#c8a860'; bx.lineWidth = me ? 1.5 : 0.8; bx.strokeRect(x - w / 2, y - h / 2, w, h);
-      text(r.name, x, y + 9, { size: 6.2, align: 'center', color: me ? '#ffe066' : '#fff' }); if (st.flags[r.boss]) text('★', x + 8.4, y - 11, { size: 6.5, align: 'center', color: '#ffd23a' });
+      if (EN && r.name.includes(' ')) r.name.split(' ').forEach((s, j) => text(s, x, y + 7.8 + j * 4.4, { size: 4.8, align: 'center', color: me ? '#ffe066' : '#fff', mw: 27 })); // 英文地名長，分成兩行
+      else text(r.name, x, y + 9, { size: 6.2, align: 'center', color: me ? '#ffe066' : '#fff' }); if (st.flags[r.boss]) text('★', x + 8.4, y - 11, { size: 6.5, align: 'center', color: '#ffd23a' });
     });
     if (here >= 0) { const [x, y] = at(WORLD[here]); bx.fillStyle = 'rgba(6,4,24,0.5)'; bx.beginPath(); bx.ellipse(x, y + 5, 4, 1.2, 0, 0, 7); bx.fill(); mapHead(x - (WORLD[here].town ? 12 : 0), y + 5 - Math.abs(Math.sin(st.t * 3.4)) * 2); }
     text('★ 已打倒魔王', 236, 156, { size: 7.5, align: 'center', color: '#c9c9d8' });
@@ -4571,12 +4598,21 @@
   }
 
   // ───────────── 設定畫面（暫停選單和標題畫面都進得來） ─────────────
-  // 第一頁：音樂音量、音效音量（0～10 格，0 就是關）、畫面震動、改按鍵；第二頁：改按鍵（兩欄，選一個動作後按想要的新鍵）
+  // 第一頁：音樂音量、音效音量（0～10 格，0 就是關）、畫面震動、自動存檔、改按鍵、語言；第二頁：改按鍵（兩欄，選一個動作後按想要的新鍵）
+  // 語言（lang.js）：← → 挑一種、按確定；遊戲中先問要不要存檔，再重新開啟遊戲
   const menuOpen = () => st.mode === 'title' || st.mode === 'select' || !!(st.pause || st.slots || st.book || st.ebook || st.cfgUI || st.list);
-  const CFG_ROWS = ['音樂音量', '音效音量', '畫面震動', '自動存檔', '改按鍵', '返回'];
+  const CFG_ROWS = ['音樂音量', '音效音量', '畫面震動', '自動存檔', '改按鍵', '語言 Language', '返回'], LG = window.LANG || { id: 'tw', IDS: ['tw'], NAMES: { tw: '' } };
+  function langAsk(c) { // 換語言之前：[要說的話, [選項, 要做什麼]…]
+    const go = () => { st.leaving = true; LG.go(c.lang); }, no = ['取消', () => { c.ask = null; snd('back'); }];
+    if (!st.p || st.mode !== 'play') return [['換成「' + LG.NAMES[c.lang] + '」，遊戲會重新開啟。'], ['切換', go], no];
+    if (dun() || st.dream) return [['換語言要重新開啟遊戲，可是這裡不能存檔。', '現在切換，會從上次存檔的地方再來。'], no, ['不存檔，直接切換', go]];
+    return [['換語言要重新開啟遊戲。', '要先把現在的進度存起來嗎？'], ['先存檔再切換', () => { c.ask = null; openSlots('save'); st.slots.then = go; st.slots.cfg = c; st.cfgUI = null; }], ['不存檔，直接切換', go], no];
+  }
   function updateCfg() {
     const c = st.cfgUI;
     if (c.keys) return updateKeyCfg(c.keys);
+    if (c.lang == null) c.lang = LG.id;
+    if (c.ask) { const Q = langAsk(c).slice(1), m = Q.length; if (pressed.up || pressed.down) { c.ask.sel = (c.ask.sel + (pressed.up ? m - 1 : 1)) % m; snd('move'); } if (pressed.esc) { c.ask = null; snd('back'); } else if (pressed.act) { snd('ok'); Q[c.ask.sel][1](); } return; }
     const n = CFG_ROWS.length;
     if (pressed.up) { c.sel = (c.sel + n - 1) % n; snd('move'); } if (pressed.down) { c.sel = (c.sel + 1) % n; snd('move'); }
     const d = pressed.left ? -1 : pressed.right ? 1 : 0, row = CFG_ROWS[c.sel];
@@ -4585,6 +4621,7 @@
     if ((d || pressed.act) && row === '畫面震動') { CFG.shake = !CFG.shake; saveCfg(); snd('move'); if (CFG.shake) st.quake = 0.25; } // 打開時震一下給你看
     if ((d || pressed.act) && row === '自動存檔') { CFG.autosave = !CFG.autosave; saveCfg(); snd('move'); }
     if (pressed.act && row === '改按鍵') { c.keys = { sel: 0 }; snd('move'); }
+    if (row === '語言 Language') { const L = LG.IDS; if (d) { c.lang = L[(L.indexOf(c.lang) + d + L.length) % L.length]; snd('move'); } if (pressed.act) { if (c.lang === LG.id) snd('no'); else { c.ask = { sel: 0 }; snd('ok'); } } }
     if (pressed.esc || (pressed.act && row === '返回')) { st.cfgUI = null; snd('back'); }
   }
   function updateKeyCfg(k) {
@@ -4610,21 +4647,23 @@
     const c = st.cfgUI;
     bx.fillStyle = 'rgba(8,6,20,0.78)'; bx.fillRect(0, 0, W, H);
     if (c.keys) return drawKeyCfg(c.keys);
-    box(64, 28, 192, 146);
-    text('— 設定 —', 160, 35, { size: 10, align: 'center', color: '#ffe066' });
+    box(58, 22, 204, 152);
+    text('— 設定 —', 160, 29, { size: 10, align: 'center', color: '#ffe066' });
     CFG_ROWS.forEach((r, i) => {
-      const y = 55 + i * 19, on = c.sel === i;
-      if (on) { bx.fillStyle = 'rgba(255,210,58,0.16)'; bx.fillRect(74, y - 3, 172, 16); }
-      text((on ? '▶ ' : '　') + r, 78, y, { size: 10, color: on ? '#ffe066' : '#fff' });
+      const y = 48 + i * 17.4, on = c.sel === i;
+      if (on) { bx.fillStyle = 'rgba(255,210,58,0.16)'; bx.fillRect(68, y - 3, 184, 16); }
+      text((on ? '▶ ' : '　') + r, 72, y, { size: 10, color: on ? '#ffe066' : '#fff' });
       if (i < 2) { // 音量條：10 格
         const v = i ? CFG.sfx : CFG.bgm;
-        for (let j = 0; j < 10; j++) { bx.fillStyle = j < v ? (on ? '#ffd23a' : '#e8e8f0') : 'rgba(255,255,255,0.18)'; bx.fillRect(148 + j * 7, y + 2, 5, 7); }
-        text(v ? String(v) : '關', 240, y, { size: 9, align: 'right', color: on ? '#ffe066' : '#c9c9d8' });
+        for (let j = 0; j < 10; j++) { bx.fillStyle = j < v ? (on ? '#ffd23a' : '#e8e8f0') : 'rgba(255,255,255,0.18)'; bx.fillRect(154 + j * 7, y + 2, 5, 7); }
+        text(v ? String(v) : '關', 246, y, { size: 9, align: 'right', color: on ? '#ffe066' : '#c9c9d8' });
       }
-      if (i === 2 || i === 3) text((i === 2 ? CFG.shake : CFG.autosave) ? '◀ 開 ▶' : '◀ 關 ▶', 238, y, { size: 10, align: 'right', color: on ? '#ffe066' : '#c9c9d8' });
-      if (i === 4) text('▶', 238, y, { size: 10, align: 'right', color: on ? '#ffe066' : '#c9c9d8' });
+      if (i === 2 || i === 3) text((i === 2 ? CFG.shake : CFG.autosave) ? '◀ 開 ▶' : '◀ 關 ▶', 244, y, { size: 10, align: 'right', color: on ? '#ffe066' : '#c9c9d8' });
+      if (i === 4) text('▶', 244, y, { size: 10, align: 'right', color: on ? '#ffe066' : '#c9c9d8' });
+      if (i === 5) text('◀ ' + LG.NAMES[c.lang || LG.id] + ' ▶', 244, y, { size: 10, align: 'right', color: (c.lang || LG.id) !== LG.id ? '#8dff9a' : on ? '#ffe066' : '#c9c9d8' });
     });
-    text(CFG_ROWS[c.sel] === '自動存檔' ? '走到別張地圖時，自動存到這次遊戲用的那格（迷宮裡不存）' : '↑↓ 選擇　←→ 調整　{act} 確定　{esc} 返回', 160, 180, { size: 8, align: 'center', color: '#c9c9d8' });
+    if (c.ask) { const [say, ...Q] = langAsk(c), h = 22 + (say.length + Q.length) * 15, y0 = 100 - h / 2; bx.fillStyle = 'rgba(8,6,20,0.5)'; bx.fillRect(0, 0, W, H); box(48, y0, 224, h); say.forEach((s, i) => text(s, 160, y0 + 9 + i * 14, { size: 9.5, align: 'center' })); Q.forEach(([s], i) => { const y = y0 + 15 + (say.length + i) * 15, on = c.ask.sel === i; if (on) pickBar(98, y - 2, 124, 14); text((on ? '▶ ' : '　') + s, 104, y, { size: 10, color: on ? '#ffe066' : '#c9c9d8' }); }); return; }
+    text(CFG_ROWS[c.sel] === '語言 Language' ? (c.lang || LG.id) === LG.id ? '←→ 選擇語言　{esc} 返回' : '按 {act} 換成這個語言（遊戲會重新開啟）' : CFG_ROWS[c.sel] === '自動存檔' ? '走到別張地圖時，自動存到這次遊戲用的那格（迷宮裡不存）' : '↑↓ 選擇　←→ 調整　{act} 確定　{esc} 返回', 160, 180, { size: 8, align: 'center', color: '#c9c9d8' });
   }
   function drawKeyCfg(k) {
     box(12, 10, 296, 182);
@@ -4712,7 +4751,7 @@
       const im = (warded() ? spr.heartGold : spr.heart)[p.hp >= (h + 1) * 2 ? 2 : p.hp === h * 2 + 1 ? 1 : 0], b = h === Math.ceil(p.hp / 2) - 1 ? Math.max(0, Math.sin(st.t * (p.hp <= 2 ? 9 : 5))) ** 3 * 0.13 : 0, x = 6 + (h % 8) * 10, y = 4 + Math.floor(h / 8) * 9;
       bx.fillStyle = 'rgba(8,4,20,0.4)'; bx.beginPath(); bx.ellipse(x + 4.3, y + 7.7, 3.4, 0.9, 0, 0, 7); bx.fill(); midImg(im, x + G.iw(im) / G.K / 2, y + G.ih(im) / G.K / 2, 1 + b);
     }
-    text('法力', 6, 14 + dy, { size: 8 }); bx.fillStyle = '#1a1020'; rr(27, 16 + dy, 62, 7, 1.6); bx.fill(); bx.fillStyle = '#1c2a5a'; bx.fillRect(28, 17 + dy, 60, 5);
+    text('法力', 6, 14 + dy, { size: 8, mw: 20 }); bx.fillStyle = '#1a1020'; rr(27, 16 + dy, 62, 7, 1.6); bx.fill(); bx.fillStyle = '#1c2a5a'; bx.fillRect(28, 17 + dy, 60, 5);
     { const w = Math.round(p.mp * 0.6), y = 17 + dy; let g = bx.createLinearGradient(0, y, 0, y + 5); g.addColorStop(0, '#8cc6ff'); g.addColorStop(0.35, '#3a8af0'); g.addColorStop(1, '#2058c0'); bx.fillStyle = g; bx.fillRect(28, y, w, 5); bx.fillStyle = '#b4dcff'; bx.fillRect(28, y, w, 0.7);
       const x = 18 + (st.t * 22) % 110, a = Math.max(28, x), b = Math.min(28 + w, x + 10); if (b > a) { g = bx.createLinearGradient(x, 0, x + 10, 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.5, 'rgba(255,255,255,0.5)'); g.addColorStop(1, 'rgba(255,255,255,0)'); bx.fillStyle = g; bx.fillRect(a, y, b - a, 5); } } // 一道反光慢慢滑過去
     for (let k = 0; k < 2; k++) if (lampHas(p, k)) { // 金燈籠（傷害加倍）、綠燈籠（遠距攻擊）：亮著的時候後面有一圈搖曳的光；剛亮起、剛熄掉時閃一下
@@ -4740,7 +4779,8 @@
     if (fishN) { fishIcon('crucian', 254, 3, 13); text('×' + fishN, 268, 5, { size: 9 }); }
     const boss = st.ents.find(e => e.boss && !e.dead); // 魔王的血條（HUD 正下方）
     if (boss) { text(boss.name, 104, 25 + dy, { size: 9, align: 'right', color: '#ffd0a0' }); bar(108, 27 + dy, 108, 5, boss.hp / boss.max, boss.phase >= 3 ? '#ff5a3a' : boss.phase === 2 ? '#ffa23a' : '#7cd050'); }
-    if (st.toast && !st.pause && !st.list) text(st.toast.s, 160, (boss ? 38 : 32) + dy, { size: Math.min(11, 308 / st.toast.s.length), align: 'center', color: '#ffe066' });
+    if (EN && st.toast && !st.pause && !st.list && G.tw(half(keyfy(st.toast.s))) > 30) { const [L, k] = para(st.toast.s, 30, 2); L.forEach((s, i) => text(s, 160, (boss ? 38 : 32) + dy + i * 12 * k, { size: 10 * k, align: 'center', color: '#ffe066' })); } // 英文的提示長，分成兩行
+    else if (st.toast && !st.pause && !st.list) text(st.toast.s, 160, (boss ? 38 : 32) + dy, { size: Math.min(11, 308 / G.tw(st.toast.s)), align: 'center', color: '#ffe066' });
     if (st.asNote && !st.pause && !st.dialog) text(st.asNote.s, 314, 186, { size: 8, align: 'right', color: '#c9e8ff' }); // 自動存檔的提示放右下角，不跟地名搶位置
     if (st.banner && !st.pause) { const b = st.banner, a = Math.min(1, b.t / 0.5, (2.6 - b.t) / 0.4); const g = bx.createLinearGradient(0, 0, W, 0), w = 160 * ease(Math.min(1, Math.max(0, (2.6 - b.t) / 0.5))); g.addColorStop(0, `rgba(10,6,20,${0.2 * a})`); g.addColorStop(0.5, `rgba(10,6,20,${0.62 * a})`); g.addColorStop(1, `rgba(10,6,20,${0.2 * a})`); bx.fillStyle = g; bx.fillRect(0, 74, W, 34); bx.fillStyle = `rgba(232,196,90,${0.55 * a})`; bx.fillRect(160 - w, 74, w * 2, 0.5); bx.fillRect(160 - w, 107.5, w * 2, 0.5); text(b.s, 160, 80, { size: 20, align: 'center', color: `rgba(255,214,120,${a})` }); }
   }
@@ -4808,6 +4848,7 @@
     if (st.banner && !st.dialog && !st.pause) { st.banner.t -= dt; if (st.banner.t <= 0) st.banner = null; } st.quake = Math.max(0, (st.quake || 0) - dt); st.hurtFx = Math.max(0, (st.hurtFx || 0) - dt);
     if (st.fade) { const f = st.fade; f.t += dt; if (f.phase === 0 && f.t >= 0.3) { f.phase = 1; f.t = 0; f.cb(); } if (f.phase === 1) { const m = st.mode === 'play' && st.map || 'hub'; f.w0 = f.w0 || performance.now(); f.wait = !G.world.prep(m, 28) || (st.mode === 'play' && performance.now() - f.w0 < 1500 && !G.beasts.ready(m)); if (f.wait) f.t = 0; else if (f.t >= 0.3) st.fade = null; } return; } // wait：新地圖（和這裡妖怪的站立、走路）還沒畫好，先停在全黑、每格畫一點
     if (st.mode === 'play') faceNpcs(dt);
+    if (st.leaving) return; // 換了語言，正在重新開啟
     if (st.cfgUI) return updateCfg();
     if (st.slots) return updateSlots();
     if (st.book) { if (pressed.left || pressed.right) { const n = bookPages(); st.bookPg = ((st.bookPg || 0) + (pressed.left ? n - 1 : 1)) % n; snd('move'); } if (pressed.act || pressed.esc) { st.book = false; snd('back'); } return; }
@@ -4864,7 +4905,7 @@
   }
 
   // 支線（quests.js）要用的工具
-  const QU = { box, text, wrap, bar: pickBar, head: mapHead };
+  Object.assign(G.dev, { para, half }); const QU = { box, text, wrap, para, bar: pickBar, head: mapHead };
   G.quests.init({ beat: bossesBeaten, byHero, say, snd, toast, talk: talkTo, fade: startFade, sync: syncEnts, heal: healAll, openHerb, mid: midImg, fx: fx_,
     ask: (pages, cb, choices, o) => ask(pages, choices && choices.length < 3 ? c => cb(c === 0) : cb, choices, o), // 兩個選項：第一個算「好」；三個以上：拿到選了第幾個
     kinds: () => BESTIARY.filter(([k]) => (st.flags.kills || {})[k]).length, kindsAll: () => BESTIARY.length,
