@@ -1246,7 +1246,7 @@
     //   下層（墓室）  (0,2) G 骸骨房（樓梯回入口）  (1,2) H 寶物房（長明燈）  (2,2) I 落坑房
     //                 (0,3) J 黑暗迷宮（小鑰匙②、羅盤）  (1,3) K 陰氣墓室（大鑰匙）  (2,3) L 陷阱房（樓梯回大廳）
     tomb: {
-      name: '古墓', indoor: true, dungeon: true, tier: 1, bossHp: 44, theme: 'tomb', dark: 0.9, ver: 2, spring: [1, 1, 10, 3],
+      name: '古墓', indoor: true, dungeon: true, tier: 1, bossHp: 44, bossDmg: 3, theme: 'tomb', dark: 0.9, ver: 2, spring: [1, 1, 10, 3],
       floors: [{ name: '上層（墓道）', tag: '上', x: 0, y: 0, w: 3, h: 2, dark: 0.82 }, { name: '下層（墓室）', tag: '下', x: 0, y: 2, w: 3, h: 2, dark: 0.96 }],
       stairs: [[15, 9, 15, 33], [30, 21, 50, 45], [57, 3, 57, 27]],   // 入口 ↔ 骸骨房、墓室大廳 ↔ 陷阱房、陪葬坑 ↔ 落坑房
       holes: [[24, 17, 2, 2, '0,3'], [35, 17, 2, 2, '2,3']], // 大廳西邊的洞掉到黑暗迷宮、東邊的洞掉到陷阱房（陪葬坑的大洞照預設掉到正下方的落坑房）
@@ -1479,7 +1479,7 @@
     //                                    (2,2) C 地下水道（地圖，一片漆黑）            (4,2) E 市集（小鑰匙②、羅盤）  (5,2) L 王宮前院（大鑰匙）
     //   沙暴：大街一一陣一陣往西吹，躲在石柱的背風處、趁風停往前跑；大街四東半邊的「風口」狂風不停，用芭蕉扇搧風車塔的大風車，風口才停（大街一的沙暴同時轉向）
     sandcity: {
-      name: '流沙古城', indoor: true, dungeon: true, tier: 2, bossHp: 68, theme: 'ruin', ver: 2, spring: [4, 1, 5, 9],
+      name: '流沙古城', indoor: true, dungeon: true, tier: 2, bossHp: 68, bossDmg: 4, theme: 'ruin', ver: 2, spring: [4, 1, 5, 9],
       darkRooms: { '2,2': 0.94 },
       wind: [{ v: [-1, 0], rooms: ['1,1'], str: 110, beat: [3.6, 2.2] },                          // 大街一：一陣一陣的沙暴
         { v: [-1, 0], rooms: ['4,1'], rect: [92, 14, 7, 9], str: 150, revOff: true }],              // 大街四的風口：狂風不停，風車轉向後才停
@@ -1714,7 +1714,7 @@
     //   2F  (3,2) D 雷樁房（窗外打雷）  (4,2) E 樓梯間（地圖）  /  (4,3) F 塌樓板（掉下去回 1F）
     //   1F  (0,4) A 守衛房（小鑰匙①）  (1,4) B 塔門  (2,4) C 升降台下端（靈泉）
     tower: {
-      name: '雷音塔', indoor: true, dungeon: true, tier: 2, bossHp: 56, theme: 'tower', ver: 2, spring: [2, 4, 6, 4],
+      name: '雷音塔', indoor: true, dungeon: true, tier: 2, bossHp: 56, bossDmg: 3, theme: 'tower', ver: 2, spring: [2, 4, 6, 4],
       floors: [{ name: '五樓塔頂', tag: '五樓', x: 3, y: 0, w: 2, h: 1 }, { name: '四樓', tag: '四樓', x: 0, y: 0, w: 2, h: 2 }, { name: '三樓', tag: '三樓', x: 5, y: 0, w: 1, h: 3 },
         { name: '二樓', tag: '二樓', x: 3, y: 2, w: 2, h: 2 }, { name: '一樓', tag: '一樓', x: 0, y: 4, w: 3, h: 1 }],
       stairs: [[4, 57, 69, 31], [94, 45, 105, 9], [110, 33, 8, 9], [36, 9, 65, 9]],   // 1F 守衛房 ↔ 2F 雷樁房、2F 塌樓板 ↔ 3F 雷鳥房、3F 大窗台 ↔ 4F 雷門、4F 大鑰匙房 ↔ 5F 塔頂前廳
@@ -2110,7 +2110,7 @@
       const STAGE = { 1: [], 2: [], 3: [] }; // 每一截要退掉的毒水溝（全地圖座標）
       for (const [k, rows] of Object.entries(ROOMS)) { const [rx, ry] = k.split(',').map(Number); rows.forEach((row, j) => [...row].forEach((c, i) => { if (STAGE[c]) STAGE[c].push([rx * RW + i + 1, ry * RH + j + 2, 'k']); })); }
       return {
-        name: '毒瘴洞', indoor: true, dungeon: true, tier: 2, bossHp: 54, theme: 'bog', ver: 2, spring: [2, 1, 5, 4], freezeDeep: ['1,4'],   // 寒冰珠只凍得住源頭③那間的毒水溝（別的毒水溝要淨化毒泉才退，不然沒拿淨瓶就凍出路溜進西支流，小鑰匙會用錯門）
+        name: '毒瘴洞', indoor: true, dungeon: true, tier: 2, bossHp: 54, bossDmg: 3, theme: 'bog', ver: 2, spring: [2, 1, 5, 4], freezeDeep: ['1,4'],   // 寒冰珠只凍得住源頭③那間的毒水溝（別的毒水溝要淨化毒泉才退，不然沒拿淨瓶就凍出路溜進西支流，小鑰匙會用錯門）
         build() {
           const m = Dungeon(5, 5);
           for (const [k, rows] of Object.entries(ROOMS)) { const [rx, ry] = k.split(',').map(Number); m.room(rx, ry); rows.forEach((row, j) => [...row].forEach((c, i) => { if (c !== '.') m.at(rx, ry, i + 1, j + 2, STAGE[c] ? '&' : c); })); }
@@ -2226,7 +2226,7 @@
     //       → 左軸 G 轉一下（B→C 打開）→ 乾坤圈卡住 F 的刀輪閘 → A 拿地圖 → 開鎖門到 B → C 清房（往南回中樞的柵門打開）
     //       → 右軸轉回來（C→D 打開）→ D 清房拿大鑰匙 → C 往北的魔王大門
     gearworks: {
-      name: '機關樓', indoor: true, dungeon: true, tier: 3, bossHp: 90, theme: 'works', ver: 2, spring: [2, 2, 6, 8],
+      name: '機關樓', indoor: true, dungeon: true, tier: 3, bossHp: 90, bossDmg: 4, theme: 'works', ver: 2, spring: [2, 2, 6, 8],
       mobHp: 2, waveMsg: ['地板打開，又一批機關動起來了！', '喀啦喀啦……最後一批機關動起來了！'], // 妖怪的血比同一段的迷宮再多一點；清房的房間分兩波（2026-12-28：月牙變成 2 點之後太好打）
       build() {
         const m = Dungeon(5, 4);
@@ -2476,7 +2476,7 @@
         { type: 'sign', x: 17, y: 9, text: ['【天外雲宮】', '大門被兩塊石板封住了。兩盞天燈都亮起來，石板才會移開。'] },
         { type: 'tsoldier', x: 16, y: 12 }, { type: 'cloudram', x: 23, y: 12 }, { type: 'tsoldier', x: 5, y: 11 }, { type: 'cloudram', x: 33, y: 11 },
         { type: 'cloudbeast', x: 10, y: 8 }, { type: 'cloudbeast', x: 28, y: 21 }, { type: 'cloudbeast', x: 22, y: 9 },
-        { type: 'tiangou', x: 8, y: 20 }, { type: 'mirrorboy', x: 31, y: 5 },
+        { type: 'tiangou', x: 8, y: 20 }, { type: 'mirrorboy', x: 31, y: 5 }, { type: 'lamb', x: 23.4, y: 26.2, solid: true, face: 0 }, // 小雲羊：跟牠踩雲（games.js）
         { type: 'chest', id: 'c_sky_heart', item: 'peachbit', x: 4, y: 24 },
         { type: 'chest', id: 'c_sky_gold', item: 'money', amount: 150, x: 34, y: 3 }
       ],
@@ -2493,7 +2493,7 @@
     // 每座外島：登雲台降落的房間用一組舊道具解謎 → 拿島上的小鑰匙 → 開鎖門打倒封印守衛（之前魔王的幻影），封印就破了
     // 四道封印都破了（mechs），大殿北邊的石閘門打開 → 天梯三波妖兵 → 幻天魔君。四座島的順序自己選
     cloudpalace: {
-      name: '天外雲宮', indoor: true, dungeon: true, tier: 3, bossHp: 98, theme: 'heaven', sky: true, ver: 2, spring: [3, 2, 13, 6], cool: true,
+      name: '天外雲宮', indoor: true, dungeon: true, tier: 3, bossHp: 98, bossDmg: 4, theme: 'heaven', sky: true, ver: 2, spring: [3, 2, 13, 6], cool: true,
       storms: ['6,1'], tide: { '1,0': [5.2, 2, 'x', 1] }, darkRooms: { '0,3': 0.9, '0,4': 0.96, '1,4': 0.9 },
       stands: [[64, 28], [75, 28], [64, 33], [75, 33], [14, 15], [134, 15], [34, 51], [114, 51]],
       build() {

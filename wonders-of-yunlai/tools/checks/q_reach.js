@@ -4,6 +4,9 @@ L.push('有新判定 '+!!D.swingAt);const BOSS=new Set('catfish crow wolf toad m
 const keys=Object.keys(G.beasts.BEAST).filter(k=>!BOSS.has(k)&&G.beasts.BEAST[k].acts.includes('idle'));
 // 刀光掃過的範圍（世界座標，相對腳底）：從身體中間到弧的外緣
 const inArc=(d,x,y)=>{const go=2.3,cx=DV[d][0]*go,cy=-7.3+DV[d][1]*go*0.6,u=(x-cx)/21.3,v=(y-cy)/17;if(u*u+v*v>1)return false;let a=Math.atan2(v,u);const lo=Math.min(...ARC[d]),hi=Math.max(...ARC[d]);while(a<lo)a+=Math.PI*2;return a<=hi};
+// 拼裝兵的零件、滾動的雪獾這種不是單獨一種妖怪，直接叫會出錯：略過，最後列出名字
+const ALIAS=k=>k==='wolfA'||k==='tiangouS'||k==='guardC'||k==='turretW'||k==='stormletD'||k==='molehole'?'kappa':k,skip=[];for(const k of keys.slice())try{G.beasts.pick({type:ALIAS(k),enemy:true,x:0,y:0,t:0,state:'idle',hx:0,hy:0,kvx:0,kvy:0,wind:0,dash:0},st.t)}catch(e){skip.push(k);keys.splice(keys.indexOf(k),1)}
+if(skip.length)L.push('略過 '+skip.join('、'));
 const M=[0,1,2,3].map(()=>({see:0,miss:0,extra:0,map:{}})),bad=[];
 for(const k of keys){let F;try{F=G.beasts.get(k,'idle',0,0)}catch(e){L.push('跳過 '+k);continue}
   const im=F.im,h=im.hd||1,c=im.getContext?im.getContext('2d').getImageData(0,0,im.width,im.height).data:im.d.data,pt=[];

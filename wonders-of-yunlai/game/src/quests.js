@@ -31,6 +31,8 @@
     { id: 'lampSpring', t: 3, lamp: 3, name: '結冰的泉眼', who: '泉娘', list: () => [['融開的泉眼', got('g_ice', 3), 3]], tip: () => got('g_ice', 3) < 3 ? '寒霜嶺上有三口結冰的泉眼，用火葫蘆的火融開。' : '泉眼都融開了，回暖泉村的澡堂找泉娘。', pay: '梅燈、澡堂開張、驛站' },
     { id: 'snowman', t: 3, name: '雪人的行頭', who: '雪妞', list: f => [['舊斗笠（老漁翁）', f.g_hat ? 1 : 0, 1], ['紅蘿蔔（菜嬸）', f.g_carrot ? 1 : 0, 1], ['圍巾（客棧老闆娘）', f.g_scarf ? 1 : 0, 1]], tip: f => f.g_hat && f.g_carrot && f.g_scarf ? '都借到了，拿去暖泉村給雪妞。' : '到雲來鎮跟老漁翁、菜嬸、客棧老闆娘借東西。', pay: '30 兩' },
     { id: 'wolf', t: 3, name: '落單的狼崽', who: '獵戶', tip: f => f.pup ? '小狼跟著你呢，帶牠回暖泉村找獵戶。' : beat('icepalace') ? f.a_wolf ? '寒霜嶺往南的路旁邊，有一隻落單的小狼。' : '在暖泉村打聽，有沒有人看到落單的小狼。' : '山上的狼怕的是冰晶宮裡的霜狼，先打倒牠。', pay: '聚寶鈴' },
+    { id: 'skate', t: 3, name: '滑冰比賽', who: '雪妞', tip: f => `在暖泉村找雪妞比滑冰，照順序碰七面旗子，滑完兩圈。她輸了，下次會滑得更快。（贏了 ${f.skateWin || 0}／3 次）`, pay: '每次 20 兩，共 60 兩' },
+    { id: 'lamb', t: 6, name: '小雲羊', who: '小雲羊', tip: f => `雲海天路南邊的雲島上，跟著小雲羊踩雲走一圈。（走完 ${f.lambWin || 0}／3 次）`, pay: '每次 20 兩，共 60 兩' },
     { id: 'lampPoplar', t: 4, lamp: 4, name: '迷路的駝隊', who: '駝隊長', list: () => [['找回來的駱駝', got('g_camel', 3), 3]], tip: f => got('g_camel', 3) < 3 ? heard(f, 'camel', '蜃氣沙漠裡：', ['北邊那圈石頭', '西南的流沙中間', '東北的小廟'], '三隻駱駝走散在蜃氣沙漠裡。', '胡楊驛') : '駱駝都自己跑回去了，回胡楊驛找駝隊長。', pay: '駝鈴燈、驛站' },
     { id: 'bowls', t: 4, name: '猜碗', who: '碗攤老闆', tip: f => `在胡楊驛的碗攤猜碗，贏到 100 兩他就認輸。（已經贏了 ${f.bowlWin || 0} 兩）`, pay: '最多 100 兩' },
     { id: 'monsterbook', t: 4, name: '妖怪誌', who: '說書先生', list: () => [['打倒過的妖怪', Math.min(K.kindsAll(), K.kinds()), F().mb30 ? K.kindsAll() : F().mb15 ? 30 : 15]], tip: () => `打倒沒打過的妖怪，再去胡楊驛的茶館說給說書先生聽。（圖鑑 ${K.kinds()}／${K.kindsAll()}）`, pay: '尋寶圖、50 兩、稱號' },
@@ -171,7 +173,8 @@
       { m: 1, c: () => s('snowman') === 0 && n() >= 3, run() {
         K.say(['你看，我堆的雪人！可是他光溜溜的，好冷喔。', '我想給他一頂帽子、一個鼻子，還有一條圍巾。可是村子裡的都要自己戴。', '雲來鎮的人是不是很多？你可以幫我跟他們借嗎？'], () => start('snowman')); } },
       { c: () => s('snowman') === 1, run() { K.say(['帽子、鼻子、圍巾！雲來鎮釣魚的老爺爺、菜嬸，還有客棧的阿姨，他們一定會借的！']); } },
-      { c: () => 1, run() { K.say([s('snowman') === 2 ? (s('lampSpring') === 2 ? '村子變暖了，可是阿白都沒有融化喔！泉娘說，因為他有圍巾。' : '阿白今天也站得好直！') : '下雪了！我要堆一個比我還高的雪人！']); } }
+      { m: 1, c: f => !f.s_skate, run() { G.games.skateAsk(); } },
+      { c: () => 1, run() { K.say([s('snowman') === 2 ? (s('lampSpring') === 2 ? '村子變暖了，可是阿白都沒有融化喔！泉娘說，因為他有圍巾。' : '阿白今天也站得好直！') : '下雪了！我要堆一個比我還高的雪人！'], () => G.games.skateAsk()); } }
     ],
     // ── 胡楊驛 ──
     camelman: [
@@ -405,7 +408,7 @@
   }
   // 晚上打光
   const LC = [[255, 236, 200], [150, 210, 255], [255, 150, 90], [255, 170, 190], [255, 206, 110], [255, 190, 120]];
-  function lightOf(st, e) { if (e.type === 'lampstand') return s(LQ[e.n]) === 2 ? [76, LC[e.n], 1] : null; if (e.type === 'runlamp') return [110, [255, 200, 110], 1]; if (e.type === 'gather') return [34, e.k === 'ore' ? [255, 220, 160] : [150, 255, 140], 0.6]; return null; }
+  function lightOf(st, e) { if (e.type === 'lampstand') return s(LQ[e.n]) === 2 ? [76, LC[e.n], 1] : null; if (e.type === 'glowlamp') return [96, [255, 170, 90], 0.9]; if (e.type === 'runlamp') return [110, [255, 200, 110], 1]; if (e.type === 'gather') return [34, e.k === 'ore' ? [255, 220, 160] : [150, 255, 140], 0.6]; return null; }
 
   // ───────────── 畫面上的東西：天燈、比賽的分數、決戰的花燈光 ─────────────
   function sky(b, t) { for (let i = 0; i < 16; i++) { const u = (t * (0.035 + (i % 5) * 0.006) + i * 0.137) % 1, z = 0.6 + (i % 4) * 0.22, x = 14 + (i * 61.7) % 296 + sin(t * 0.5 + i) * 7, y = 196 - u * 215, a = Math.min(1, u * 6, (1 - u) * 5); if (a <= 0) continue; const g = b.createRadialGradient(x, y, 0, x, y, 15 * z); g.addColorStop(0, `rgba(255,190,96,${0.5 * a})`); g.addColorStop(1, 'rgba(255,170,80,0)'); b.fillStyle = g; b.fillRect(x - 15 * z, y - 15 * z, 30 * z, 30 * z); b.globalAlpha = a; b.fillStyle = '#7a2c18'; b.fillRect(x - 3.6 * z, y - 5 * z, 7.2 * z, 9.4 * z); b.fillStyle = '#ffb04a'; b.fillRect(x - 3 * z, y - 4.4 * z, 6 * z, 8 * z); b.fillStyle = '#ffe9a0'; b.fillRect(x - 1.6 * z, y - 0.4 * z, 3.2 * z, 3.4 * z); b.globalAlpha = 1; } }
@@ -430,7 +433,7 @@
     if (!L.length) { U.text('還沒有接到任務。', 70, 66, { size: 9, align: 'center', color: '#a8a8c0' }); U.wrap('在鎮上走走，頭上冒出「！」的人有事想找你。', 17).forEach((l, i) => U.text(l, 140, 60 + i * 13, { size: 9, color: '#e6e6f0' })); }
     L.slice(top, top + rows).forEach((r, i) => { const y = 30 + i * 14.4, on = top + i === sel, d = s(r.id) === 2; if (on) U.bar(14, y - 1.6, 113, 13.4); if (r.lamp != null) K.mid(G.spr['qlamp' + r.lamp], 21, y + 4.6, 0.3); else U.text('・', 21, y + 0.4, { size: 8, align: 'center', color: d ? '#6c70a0' : '#ffe066' }); U.text(r.name, 29, y, { size: 9, color: d ? '#8f93b4' : on ? '#ffe066' : '#fff' }); if (d) U.text('✔', 122, y + 0.4, { size: 8, align: 'right', color: '#8dff9a' }); });
     if (top > 0) U.text('▲', 124, 20, { size: 7, align: 'center', color: '#c8a860' }); if (top + rows < L.length) U.text('▼', 124, 140, { size: 7, align: 'center', color: '#c8a860' });
-    if (q) { const d = s(q.id) === 2; U.text(q.name, 138, 29, { size: 11, color: '#ffe066' }); U.text(`${TOWN[q.t]}　${q.who}`, 138, 44, { size: 8.5, color: '#9ad0ff' }); let y = 58; const f = F(), ls = !d && q.list ? q.list(f) : null;
+    if (q) { const d = s(q.id) === 2; U.text(q.name, 138, 29, { size: 11, color: '#ffe066' }); U.text(`${TOWN[q.t] || '雲海天路'}　${q.who}`, 138, 44, { size: 8.5, color: '#9ad0ff' }); let y = 58; const f = F(), ls = !d && q.list ? q.list(f) : null;
       if (ls) for (const [a, h, k] of ls) { const ok = h >= k; U.text((ok ? '✔ ' : '・ ') + a, 138, y, { size: 8.5, color: ok ? '#8dff9a' : '#fff' }); U.text(`${h}／${k}`, 300, y, { size: 8.5, align: 'right', color: ok ? '#8dff9a' : '#ffe8a0' }); y += 12; }
       if (ls) y += 4; if (d) U.text('已經完成了。', 138, y, { size: 9, color: '#8dff9a' }); else U.wrap(q.tip(f), 18).slice(0, 5).forEach((l, i) => U.text(l, 138, y + i * 12, { size: 8.8, color: '#e6e6f0' })); U.text('謝禮：' + q.pay, 138, 134, { size: 8.5, color: '#ffe8a0' }); }
     LAMP.forEach((l, i) => { const on = s(LQ[i]) === 2, x = 27 + i * 32; b.save(); b.globalAlpha *= on ? 1 : 0.2; if (on) { const g = b.createRadialGradient(x, 161, 0, x, 161, 13); g.addColorStop(0, `rgba(${LC[i]},0.45)`); g.addColorStop(1, `rgba(${LC[i]},0)`); b.fillStyle = g; b.fillRect(x - 13, 148, 26, 26); } K.mid(G.spr['qlamp' + i], x, 161, 0.62); b.restore(); U.text(on ? l : '？', x, 173, { size: 7, align: 'center', color: on ? '#ffe8b0' : '#6a6a88' }); });

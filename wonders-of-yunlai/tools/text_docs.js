@@ -101,6 +101,10 @@ for (const f of ['folk', 'folk2', 'folk3']) {
 
 // ── 其他檔案 ──
 for (const q of strings(read('game/src/foes.js'))) put(...HINT, '第 5 座迷宮以後的妖怪', '', q.t, q.l);
+for (const q of strings(read('game/src/townfix.js'))) if (show(q.t).length > 2) put('道具和商店', '商店', '刀光染料、替雲來鎮添東西', '', q.t, q.l);
+{ // 小遊戲：雪妞說的話標上名字，小雲羊那段是旁白
+  const s = read('game/src/games.js'), B = lineOf(s, /─ 雲海天路：/), C = lineOf(s, /─ 畫面 ─/); for (const q of strings(s)) put('支線任務', '其他', q.l > C ? '小遊戲畫面上的字' : q.l > B ? '小雲羊' : '滑冰比賽', q.l < B && show(q.t).length > 5 && !/^領到/.test(q.t) ? '雪妞' : '', q.t, q.l);
+}
 for (const f of ['towns.js', 'towns2.js', 'world.js']) for (const q of strings(read('game/src/' + f))) if (show(q.t).length > 1) put('地點和牌子', '小鎮', '招牌、掛字', '', q.t, q.l);
 
 for (const q of strings(read('game/index.html').match(/<script>[\s\S]*?<\/script>/g).join('\n').replace(/<\/?script>/g, ''))) put('選單', '選單', '載入', '', q.t.replace(/（$/, ''), q.l);

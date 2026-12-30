@@ -15,7 +15,7 @@ function pic(key, alt, s, maxH) {
 function section(id, fn) { // 對那一節的每張卡片跑一次 fn(卡片 HTML, code, 名字)
   const a = doc.indexOf(`<section id="${id}"`), b = doc.indexOf('</section>', a); if (a < 0) { bad.push('找不到 ' + id); return; }
   let s = doc.slice(a, b), n = 0;
-  s = s.replace(/<article [\s\S]*?<\/article>/g, c => { const m = c.match(/<h3>([\s\S]*?)<code>([^<]+)<\/code>/); n++; return fn(c, m[2].split('·').pop().trim(), m[1].replace(/<[^>]*>[^<]*<\/[^>]*>/g, '').trim(), m[2]); });
+  s = s.replace(/<article [\s\S]*?<\/article>/g, c => { const m = c.match(/<h3>([\s\S]*?)<code>([^<]+)<\/code>/); if (!m) return c; n++; return fn(c, m[2].split('·').pop().trim(), m[1].replace(/<[^>]*>[^<]*<\/[^>]*>/g, '').trim(), m[2]); });
   doc = doc.slice(0, a) + s + doc.slice(b); return n;
 }
 const setPic = (c, h) => c.replace(/<div class="pic">[\s\S]*?<\/div>/, () => `<div class="pic">${h}</div>`);
