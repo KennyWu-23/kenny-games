@@ -248,7 +248,7 @@
     talk(id) {
       const q = asked(id); if (q) { F()['a_' + q.k] = 1; const e = ent(id); if (e) { e.sayT = 0; e.cd = 14; } K.snd('solve', 1, 0.5); K.say(q.say); return true; }
       const w = WHO[id]; if (!w) return false; const e = ent(id); if (e) { e.sayT = 0; e.cd = 14; if (id === 'watchman') { e.spr = 'watchmanup'; e.up = 3; K.snd('clang', 0.8, 0.8); } }
-      if (w.talk) w.talk(); else K.say(turn(id, w.say(age()))); return true;
+      if (w.talk) w.talk(); else K.say(turn(id, w.say(age())), w.after); return true;
     }
   };
 })();

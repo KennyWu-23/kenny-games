@@ -2912,5 +2912,9 @@
 "沒事，打個招呼": "Just saying hello",
 "這一趟辛苦了，元氣已經替你補滿了。要是找不到路，再回來問老夫。": "Well done out there. I've healed you up. If you lose your way, come back and ask me.",
 "要是找不到路，再回來問老夫。": "If you lose your way, come back and ask me.",
-"這一趟辛苦了，元氣已經替你補滿了。": "Well done out there. I've healed you up."
+"這一趟辛苦了，元氣已經替你補滿了。": "Well done out there. I've healed you up.",
+"在暖泉村找小雪球比滑冰，照順序碰七面旗子，滑完兩圈。他輸了，下次會滑得更快。（贏了 ${f.skateWin || 0}／3 次）": "Race Snowball on the ice in Warmspring. Touch seven flags in order, two laps. He gets faster each time he loses. (Won ${f.skateWin || 0}/3)",
+"你會滑冰嗎？寒霜嶺那個大湖整個都結冰了，我滑得超快，沒有人追得上我！": "Can you skate? That big lake on Frost Ridge is frozen solid. I'm so fast on it, nobody can catch me!",
+"我插了七面旗子，照順序碰一圈，再來一圈，先滑完的就贏。敢不敢跟我比？": "I put up seven flags. Touch them in order, two laps, and the first one done wins. Dare to race me?",
+"小雪球先到了！": "Snowball got there first!"
 }

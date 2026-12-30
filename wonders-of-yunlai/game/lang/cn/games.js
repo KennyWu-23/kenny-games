@@ -13,14 +13,14 @@
   const TWO = q => q % FLAGS.length;
   function skateAsk() {
     const w = F().skateWin || 0, L = Math.min(2, w), first = !F().s_skate;
-    K.ask(first ? ['你会滑冰吗？寒霜岭那个大湖，整个都结冰了，超好滑的！', '我插了七面旗子，照顺序碰一圈，再来一圈，先滑完的就赢！要不要比？'] : [w >= 3 ? `还要比吗？${F().skateBest ? `你最快是 ${sec(F().skateBest)}哦！` : ''}` : '再来比滑冰嘛！' + RIVAL[L].say], y => {
-      if (!y) return K.say(['好吧，那你想比的时候再来找我！'], null, { who: 'snowkid' });
+    K.ask(first ? ['你会滑冰吗？寒霜岭那个大湖整个都结冰了，我滑得超快，没有人追得上我！', '我插了七面旗子，照顺序碰一圈，再来一圈，先滑完的就赢。敢不敢跟我比？'] : [w >= 3 ? `还要比吗？${F().skateBest ? `你最快是 ${sec(F().skateBest)}哦！` : ''}` : '再来比滑冰嘛！' + RIVAL[L].say], y => {
+      if (!y) { if (first) F().skateNo = 1; return K.say(['好吧，那你想比的时候再来找我！'], null, { who: 'snowball' }); }
       if (first) F().s_skate = 1; K.fade(() => { K.go('frost', 17, 19, 1); skateStart(L); });
-    }, ['比！', '下次吧'], { who: 'snowkid' });
+    }, ['比！', '下次吧'], { who: 'snowball' });
   }
   function skateStart(L) {
     const st = S(), p = st.p; st.ents = st.ents.filter(e => !e.enemy && e.type !== 'shot'); st.toast = null; const [x, y] = C(17.4, 17.6);
-    K.place(16, 17.4, 2); g = { kind: 'skate', map: st.map, L, t: -3, k: 0, rk: 0, cd: 4, rival: { type: 'npc', id: 'skater', spr: 'snowkid', x: x + 10, y: y + 5, t: 0, face: 2, want: 2, vx: 0, vy: 0 } };
+    K.place(16, 17.4, 2); g = { kind: 'skate', map: st.map, L, t: -3, k: 0, rk: 0, cd: 4, rival: { type: 'npc', id: 'skater', spr: 'snowball', x: x + 10, y: y + 5, t: 0, face: 2, want: 2, vx: 0, vy: 0 } };
     FLAGS.forEach(([fx, fy], i) => st.ents.push({ type: 'gflag', i, x: fx, y: fy, t: i })); st.ents.push(g.rival); p.ivx = p.ivy = 0;
   }
   function skateStep(dt, press) {
@@ -38,9 +38,9 @@
   function skateEnd() {
     const win = g.win, L = g.L, t = g.time, f = F(); g = null; K.fade(() => {
       K.go('hotspring', 30, 18, 3); const p = S().p; p.ivx = p.ivy = 0; const old = f.skateBest; if (win && (!old || t < old)) f.skateBest = Math.round(t * 10) / 10;
-      if (!win) return K.say(['我先到了！耶！', '你刚才转弯甩太远了啦。快到旗子的时候，要先往下一面旗子那边按哦！'], null, { who: 'snowkid' });
+      if (!win) return K.say(['我先到了！耶！', '你刚才转弯甩太远了啦。快到旗子的时候，要先往下一面旗子那边按哦！'], null, { who: 'snowball' });
       const up = (f.skateWin || 0) === L; if (up) { f.skateWin = L + 1; K.pay(20); if (L === 2) f.s_skate = 2; }
-      K.say([`哇，你赢了！花了 ${sec(t)}` + (old && t < old ? '，比上次还快！' : '！'), up ? L === 2 ? '我真的滑不过你了……这是我最后的零用钱，给你！以后你就是寒霜岭滑冰第一名！' : '这个给你，是我的零用钱！下次我会滑更快哦！' : '下次我一定会赢回来！'], up ? () => { K.snd('coin'); K.toast('领到了 20 两！', 2.2); } : null, { who: 'snowkid' });
+      K.say([`哇，你赢了！花了 ${sec(t)}` + (old && t < old ? '，比上次还快！' : '！'), up ? L === 2 ? '我真的滑不过你了……这是我最后的零用钱，给你！以后你就是寒霜岭滑冰第一名！' : '这个给你，是我的零用钱！下次我会滑更快哦！' : '下次我一定会赢回来！'], up ? () => { K.snd('coin'); K.toast('领到了 20 两！', 2.2); } : null, { who: 'snowball' });
     });
   }
 
@@ -119,7 +119,7 @@
       const n = FLAGS.length, lap = q => Math.min(LAPS, Math.floor(q / n) + 1), me = Math.min(g.k, n * LAPS), ri = Math.min(g.rk, n * LAPS); U.box(38, 180, 244, 17); U.text(g.t < 0 ? '准备……' : `第 ${lap(g.k)}／${LAPS} 圈`, 46, 183, { size: 8, color: '#ffe066' }); U.text((g.time || Math.max(0, g.t)).toFixed(1) + ' 秒', 276, 183, { size: 8, align: 'right', color: '#ffe066' });
       const X0 = 92, XW = 144, N = n * LAPS; b.fillStyle = '#1a1020'; b.fillRect(X0, 187, XW, 3); b.fillStyle = '#ffe066'; b.fillRect(X0 + XW / 2 - 0.5, 185.5, 1, 6);
       for (const [v, col] of [[ri, '#8ac8ff'], [me, '#ff7a5a']]) { const x = X0 + XW * v / N; b.fillStyle = '#1a1020'; b.beginPath(); b.arc(x, 188.5, 4.4, 0, 7); b.fill(); b.fillStyle = col; b.beginPath(); b.arc(x, 188.5, 3.2, 0, 7); b.fill(); }
-      if (g.t < 0) U.text(String(Math.ceil(-g.t)), 160, 34, { size: 34, align: 'center', color: '#ffe066' }); else if (g.t < 0.8) U.text('开始！', 160, 42, { size: 24, align: 'center', color: '#ffe066' }); else if (g.over) U.text(g.win ? '你赢了！' : '雪妞先到了！', 160, 42, { size: 20, align: 'center', color: g.win ? '#8dff9a' : '#ff9a8a' });
+      if (g.t < 0) U.text(String(Math.ceil(-g.t)), 160, 34, { size: 34, align: 'center', color: '#ffe066' }); else if (g.t < 0.8) U.text('开始！', 160, 42, { size: 24, align: 'center', color: '#ffe066' }); else if (g.over) U.text(g.win ? '你赢了！' : '小雪球先到了！', 160, 42, { size: 20, align: 'center', color: g.win ? '#8dff9a' : '#ff9a8a' });
       const [fx, fy] = FLAGS[TWO(g.k)], x = fx - st.cam.x, y = fy - 8 - st.cam.y; if (g.t >= 0 && !g.over && (x < 6 || x > 314 || y < 26 || y > 180)) { const X = Math.max(14, Math.min(306, x)), Y = Math.max(34, Math.min(172, y)), a = Math.atan2(y - Y, x - X); b.save(); b.translate(X, Y); b.rotate(a); b.fillStyle = '#3a1424'; b.beginPath(); b.moveTo(9, 0); b.lineTo(-6, -7); b.lineTo(-6, 7); b.fill(); b.fillStyle = '#ff7a5a'; b.beginPath(); b.moveTo(7, 0); b.lineTo(-4.5, -5); b.lineTo(-4.5, 5); b.fill(); b.restore(); }
     }
   }

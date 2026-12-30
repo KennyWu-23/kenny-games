@@ -13,14 +13,14 @@
   const TWO = q => q % FLAGS.length;
   function skateAsk() {
     const w = F().skateWin || 0, L = Math.min(2, w), first = !F().s_skate;
-    K.ask(first ? ['Can you skate? That big lake on Frost Ridge is frozen solid. It\'s so slippery and fun!', 'I put up seven flags. Touch them in order, two laps, and the first one done wins! Wanna race?'] : [w >= 3 ? `Wanna race again? ${F().skateBest ? `Your best is ${sec(F().skateBest)}!` : ''}` : 'Come race me again!' + RIVAL[L].say], y => {
-      if (!y) return K.say(['Okay. Come find me when you wanna race!'], null, { who: 'snowkid' });
+    K.ask(first ? ['Can you skate? That big lake on Frost Ridge is frozen solid. I\'m so fast on it, nobody can catch me!', 'I put up seven flags. Touch them in order, two laps, and the first one done wins. Dare to race me?'] : [w >= 3 ? `Wanna race again? ${F().skateBest ? `Your best is ${sec(F().skateBest)}!` : ''}` : 'Come race me again!' + RIVAL[L].say], y => {
+      if (!y) { if (first) F().skateNo = 1; return K.say(['Okay. Come find me when you wanna race!'], null, { who: 'snowball' }); }
       if (first) F().s_skate = 1; K.fade(() => { K.go('frost', 17, 19, 1); skateStart(L); });
-    }, ['Race!', 'Maybe later'], { who: 'snowkid' });
+    }, ['Race!', 'Maybe later'], { who: 'snowball' });
   }
   function skateStart(L) {
     const st = S(), p = st.p; st.ents = st.ents.filter(e => !e.enemy && e.type !== 'shot'); st.toast = null; const [x, y] = C(17.4, 17.6);
-    K.place(16, 17.4, 2); g = { kind: 'skate', map: st.map, L, t: -3, k: 0, rk: 0, cd: 4, rival: { type: 'npc', id: 'skater', spr: 'snowkid', x: x + 10, y: y + 5, t: 0, face: 2, want: 2, vx: 0, vy: 0 } };
+    K.place(16, 17.4, 2); g = { kind: 'skate', map: st.map, L, t: -3, k: 0, rk: 0, cd: 4, rival: { type: 'npc', id: 'skater', spr: 'snowball', x: x + 10, y: y + 5, t: 0, face: 2, want: 2, vx: 0, vy: 0 } };
     FLAGS.forEach(([fx, fy], i) => st.ents.push({ type: 'gflag', i, x: fx, y: fy, t: i })); st.ents.push(g.rival); p.ivx = p.ivy = 0;
   }
   function skateStep(dt, press) {
@@ -38,9 +38,9 @@
   function skateEnd() {
     const win = g.win, L = g.L, t = g.time, f = F(); g = null; K.fade(() => {
       K.go('hotspring', 30, 18, 3); const p = S().p; p.ivx = p.ivy = 0; const old = f.skateBest; if (win && (!old || t < old)) f.skateBest = Math.round(t * 10) / 10;
-      if (!win) return K.say(['I got here first! Yay!', 'You swung too wide on the turns. When you get near a flag, start pushing toward the next one!'], null, { who: 'snowkid' });
+      if (!win) return K.say(['I got here first! Yay!', 'You swung too wide on the turns. When you get near a flag, start pushing toward the next one!'], null, { who: 'snowball' });
       const up = (f.skateWin || 0) === L; if (up) { f.skateWin = L + 1; K.pay(20); if (L === 2) f.s_skate = 2; }
-      K.say([`Wow, you won! Your time was ${sec(t)}` + (old && t < old ? ', even faster than before!' : '！'), up ? L === 2 ? 'I really can\'t beat you... Here\'s the last of my pocket money. You\'re the best skater on all of Frost Ridge!' : 'Here, it\'s my pocket money! I\'ll skate even faster next time!' : 'I\'ll win it back next time!'], up ? () => { K.snd('coin'); K.toast('Received 20 silver!', 2.2); } : null, { who: 'snowkid' });
+      K.say([`Wow, you won! Your time was ${sec(t)}` + (old && t < old ? ', even faster than before!' : '！'), up ? L === 2 ? 'I really can\'t beat you... Here\'s the last of my pocket money. You\'re the best skater on all of Frost Ridge!' : 'Here, it\'s my pocket money! I\'ll skate even faster next time!' : 'I\'ll win it back next time!'], up ? () => { K.snd('coin'); K.toast('Received 20 silver!', 2.2); } : null, { who: 'snowball' });
     });
   }
 
@@ -119,7 +119,7 @@
       const n = FLAGS.length, lap = q => Math.min(LAPS, Math.floor(q / n) + 1), me = Math.min(g.k, n * LAPS), ri = Math.min(g.rk, n * LAPS); U.box(38, 180, 244, 17); U.text(g.t < 0 ? 'Ready...' : `Lap ${lap(g.k)}/${LAPS}`, 46, 183, { size: 8, color: '#ffe066' }); U.text((g.time || Math.max(0, g.t)).toFixed(1) + ' sec', 276, 183, { size: 8, align: 'right', color: '#ffe066' });
       const X0 = 92, XW = 144, N = n * LAPS; b.fillStyle = '#1a1020'; b.fillRect(X0, 187, XW, 3); b.fillStyle = '#ffe066'; b.fillRect(X0 + XW / 2 - 0.5, 185.5, 1, 6);
       for (const [v, col] of [[ri, '#8ac8ff'], [me, '#ff7a5a']]) { const x = X0 + XW * v / N; b.fillStyle = '#1a1020'; b.beginPath(); b.arc(x, 188.5, 4.4, 0, 7); b.fill(); b.fillStyle = col; b.beginPath(); b.arc(x, 188.5, 3.2, 0, 7); b.fill(); }
-      if (g.t < 0) U.text(String(Math.ceil(-g.t)), 160, 34, { size: 34, align: 'center', color: '#ffe066' }); else if (g.t < 0.8) U.text('Start!', 160, 42, { size: 24, align: 'center', color: '#ffe066' }); else if (g.over) U.text(g.win ? 'You won!' : 'Xueniu got there first!', 160, 42, { size: 20, align: 'center', color: g.win ? '#8dff9a' : '#ff9a8a' });
+      if (g.t < 0) U.text(String(Math.ceil(-g.t)), 160, 34, { size: 34, align: 'center', color: '#ffe066' }); else if (g.t < 0.8) U.text('Start!', 160, 42, { size: 24, align: 'center', color: '#ffe066' }); else if (g.over) U.text(g.win ? 'You won!' : 'Snowball got there first!', 160, 42, { size: 20, align: 'center', color: g.win ? '#8dff9a' : '#ff9a8a' });
       const [fx, fy] = FLAGS[TWO(g.k)], x = fx - st.cam.x, y = fy - 8 - st.cam.y; if (g.t >= 0 && !g.over && (x < 6 || x > 314 || y < 26 || y > 180)) { const X = Math.max(14, Math.min(306, x)), Y = Math.max(34, Math.min(172, y)), a = Math.atan2(y - Y, x - X); b.save(); b.translate(X, Y); b.rotate(a); b.fillStyle = '#3a1424'; b.beginPath(); b.moveTo(9, 0); b.lineTo(-6, -7); b.lineTo(-6, 7); b.fill(); b.fillStyle = '#ff7a5a'; b.beginPath(); b.moveTo(7, 0); b.lineTo(-4.5, -5); b.lineTo(-4.5, 5); b.fill(); b.restore(); }
     }
   }

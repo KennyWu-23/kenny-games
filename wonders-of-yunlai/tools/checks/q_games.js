@@ -7,7 +7,7 @@ const run=async(fn,max)=>{let a=st.t,n=0;const e=performance.now()+25000;while(s
 const talkOut=async()=>{let s='';await run(()=>{if(st.dialog){const d=st.dialog;if(d.i!==talkOut.i||d!==talkOut.d){talkOut.i=d.i;talkOut.d=d;s+=d.pg[d.i].join('')+'｜'}d.n=1e4;tap('KeyZ')}return !st.dialog&&!st.fade},8);return s};
 const p=st.p,X=G.games;
 const part=typeof PART==='undefined'?-1:PART;
-if(part!==1)for(const h of [0,1])for(const L of [0,1,2]){p.hero=h;f().skateWin=L;f().s_skate=1;D.loadMap('hotspring',30,18,0);const m0=p.money,hp0=p.hp;D.talkTo('snowkid');let s0=await talkOut();
+if(part!==1)for(const h of [0,1])for(const L of [0,1,2]){p.hero=h;f().skateWin=L;f().s_skate=1;D.loadMap('hotspring',30,18,0);const m0=p.money,hp0=p.hp;D.talkTo('snowball');let s0=await talkOut();
   await run(()=>X.on()&&!st.fade,5);if(!X.on()){A('比賽沒開始 '+s0,0);continue}const g=X.state();let lead=0;
   const done=await run(()=>{const q=X.state();if(!q)return true;if(q.over){mv(0,0);lead=q.k-q.rk;return false}const n=X.FLAGS.length,a=X.FLAGS[q.k%n],b=X.FLAGS[(q.k+1)%n],d=Math.hypot(a[0]-p.x,a[1]-p.y),near=d<34,tx=near?a[0]*0.55+b[0]*0.45:a[0],ty=near?a[1]*0.55+b[1]*0.45:a[1],ex=tx-p.x-(p.ivx||0)*0.28,ey=ty-p.y+3-(p.ivy||0)*0.28;if(Math.floor(st.t*60)%9===0)mv(Math.abs(ex)>5?ex:0,Math.abs(ey)>5?ey:0);return false},60);
   const t=g.time||g.t;const s=await talkOut();A(`滑冰 ${h?'龍女':'悟空'} 第${L+1}級：${g.win?'贏':'輸'} ${t.toFixed(1)} 秒、領先 ${lead} 面、錢 +${p.money-m0}、在 ${st.map}、${s.slice(0,30)}`,done&&st.map==='hotspring'&&(!g.win||p.money-m0===20&&f().skateWin===L+1)&&p.hp===hp0)}

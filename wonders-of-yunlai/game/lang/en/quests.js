@@ -31,7 +31,7 @@
     { id: 'lampSpring', t: 3, lamp: 3, name: 'Frozen Springs', who: 'Spring Lady', list: () => [['Springs thawed', got('g_ice', 3), 3]], tip: () => got('g_ice', 3) < 3 ? 'Three springs on Frost Ridge are frozen over. Thaw them with the Fire Gourd.' : 'All the springs are thawed! See Spring Lady in Warmspring.', pay: 'Plum Lantern, bathhouse, Waystation' },
     { id: 'snowman', t: 3, name: 'Dress the Snowman', who: 'Xueniu', list: f => [['Straw hat (Old Fisherman)', f.g_hat ? 1 : 0, 1], ['Carrot (Auntie Cai)', f.g_carrot ? 1 : 0, 1], ['Scarf (Innkeeper)', f.g_scarf ? 1 : 0, 1]], tip: f => f.g_hat && f.g_carrot && f.g_scarf ? 'You have it all! Take it to Xueniu.' : 'Go to Yunlai and borrow from Old Fisherman, Auntie Cai, and the Innkeeper.', pay: '30 silver' },
     { id: 'wolf', t: 3, name: 'The Lone Wolf Pup', who: 'Hunter', tip: f => f.pup ? 'Lead the pup back to the Hunter in Warmspring.' : beat('icepalace') ? f.a_wolf ? 'There\'s a lone wolf pup by the road south of Frost Ridge.' : 'Ask around Warmspring to see if anyone has spotted a lone wolf pup.' : 'The wolves fear the Frost Wolf in Crystal Palace. Beat him first.', pay: 'Lucky Bell' },
-    { id: 'skate', t: 3, name: 'The Skating Race', who: 'Xueniu', tip: f => `Race Xueniu on the ice in Warmspring. Touch seven flags in order, two laps. She gets faster each time she loses. (Won ${f.skateWin || 0}/3)`, pay: '20 silver per win, 60 in all' },
+    { id: 'skate', t: 3, name: 'The Skating Race', who: 'Snowball', tip: f => `Race Snowball on the ice in Warmspring. Touch seven flags in order, two laps. He gets faster each time he loses. (Won ${f.skateWin || 0}/3)`, pay: '20 silver per win, 60 in all' },
     { id: 'lamb', t: 6, name: 'Cloud Lamb', who: 'Cloud Lamb', tip: f => `On the cloud island in the south of Cloudsea Path, hop along behind the Cloud Lamb for a full lap. (Done ${f.lambWin || 0}/3)`, pay: '20 silver per win, 60 in all' },
     { id: 'lampPoplar', t: 4, lamp: 4, name: 'The Lost Camels', who: 'Caravan Leader', list: () => [['Camels found', got('g_camel', 3), 3]], tip: f => got('g_camel', 3) < 3 ? heard(f, 'camel', 'In Mirage Desert: ', ['the stone ring up north', 'the middle of the southwest quicksand', 'the little temple in the northeast'], 'Three camels are lost in Mirage Desert.', 'Poplar Station') : 'All the camels are home! See the Caravan Leader.', pay: 'Camel Bell Lantern, Waystation' },
     { id: 'bowls', t: 4, name: 'Guess the Bowl', who: 'Bowl Vendor', tip: f => `Play the bowl game at Poplar Station. Win 100 silver and the vendor gives up. (Won so far: ${f.bowlWin || 0} silver)`, pay: 'Up to 100 silver' },
@@ -173,9 +173,10 @@
       { m: 1, c: () => s('snowman') === 0 && n() >= 3, run() {
         K.say(['Look, I made a snowman! But he\'s got nothing on. He must be so cold.', 'I wanna give him a hat, a nose, and a scarf. But everybody here needs their own.', 'Are there lots of people in Yunlai? Could you ask to borrow some for me?'], () => start('snowman')); } },
       { c: () => s('snowman') === 1, run() { K.say(['A hat, a nose, and a scarf! The fishing grandpa in Yunlai, Auntie Cai, and the inn lady will lend them, I just know it!']); } },
-      { m: 1, c: f => !f.s_skate, run() { G.games.skateAsk(); } },
-      { c: () => 1, run() { K.say([s('snowman') === 2 ? (s('lampSpring') === 2 ? 'It\'s warm now, but Snowy hasn\'t melted one bit! Spring Lady says it\'s because he has a scarf.' : 'Snowy\'s standing up nice and straight today too!') : 'It\'s snowing! I\'m gonna make a snowman taller than me!'], () => G.games.skateAsk()); } }
+      { c: () => 1, run() { K.say([s('snowman') === 2 ? (s('lampSpring') === 2 ? 'It\'s warm now, but Snowy hasn\'t melted one bit! Spring Lady says it\'s because he has a scarf.' : 'Snowy\'s standing up nice and straight today too!') : 'It\'s snowing! I\'m gonna make a snowman taller than me!']); } }
     ],
+
+    snowball: [{ m: 1, c: f => !f.s_skate && !f.skateNo && !(s('wolf') === 1 && beat('icepalace') && !f.a_wolf && !f.pup), run() { G.games.skateAsk(); } }],
 
     camelman: [
       { m: 1, c: () => s('lampPoplar') === 0 && n() >= 5, run() {

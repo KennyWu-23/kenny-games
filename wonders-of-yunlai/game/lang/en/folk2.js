@@ -74,7 +74,8 @@
     },
     snowball: {
       hi: () => [],
-      say: () => end([[pick(['Hee hee, no hitting back! I\'m a kid!', 'My snowballs are big, round, and handmade!']), hero('＠I used to throw peaches too. I never missed!', '＠Next time, watch me dodge.')], done('snowman') ? ['Xueniu says snowmen walk at night. Is it true?', 'So yesterday I left him a pair of shoes.'] : ['Xueniu\'s looking for clothes for the snowman.', 'Snowmen don\'t get cold! ...Do they?'], ['Dad says to say sorry if you hit.', 'Sorry! Okay, can I throw another one now?']], ['Everyone says you beat the big demon lord.', 'If I can hit you, am I tougher than the demon?'])
+      say: () => end([[pick(['Hee hee, no hitting back! I\'m a kid!', 'My snowballs are big, round, and handmade!']), hero('＠I used to throw peaches too. I never missed!', '＠Next time, watch me dodge.')], done('snowman') ? ['Xueniu says snowmen walk at night. Is it true?', 'So yesterday I left him a pair of shoes.'] : ['Xueniu\'s looking for clothes for the snowman.', 'Snowmen don\'t get cold! ...Do they?'], ['Dad says to say sorry if you hit.', 'Sorry! Okay, can I throw another one now?']], ['Everyone says you beat the big demon lord.', 'If I can hit you, am I tougher than the demon?']),
+      after() { G.games.skateAsk(); }
     },
     yamman: {
       hi: () => ['Roasted yams! Hot yams!', 'Sweet, soft, and hot!'],
