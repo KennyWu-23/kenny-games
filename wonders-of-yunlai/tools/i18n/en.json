@@ -1202,7 +1202,7 @@
 "儲存進度": "Save Game",
 "回到標題": "Quit to Title",
 "從夢裡醒來": "Wake Up",
-"在此無法存檔！": "You can't save here!",
+"迷宮裡不能存檔！": "You can't save here!",
 "土地公令牌": "Earth God's Token",
 "土地公的令牌。給雲來鎮南邊的石獅看，石獅就會讓出往赤沙河的路。": "Show it to the stone lion south of Yunlai Town to open the way to Redsand River.",
 "竹釣竿": "Bamboo Rod",
@@ -1274,7 +1274,7 @@
 "方向鍵選擇　{act} 修改　{esc} 返回": "Arrows Select  {act} Change  {esc} Back",
 "方向鍵、Esc、Enter、1 是固定的，改了別的鍵也一直能用": "Arrow keys, Esc, Enter, and 1 are fixed. They always work.",
 "開始新遊戲": "New Game",
-"取回舊進度": "Load Game",
+"讀取進度": "Load Game",
 "操作說明": "How to Play",
 "方向鍵${(m => m === '↑←↓→' ? '' : '／' + m)(['up', 'left', 'down', 'right'].map(kn).join(''))}：移動（可斜走）": "Arrow keys${(m => m === '↑←↓→' ? '' : '／' + m)(['up', 'left', 'down', 'right'].map(kn).join(''))}: Move (diagonals too)",
 "{act}：攻擊、對話（按住集氣、放開迴旋斬）": "{act}: Attack, talk (hold to charge, let go to spin)",
@@ -1286,7 +1286,7 @@
 "手把：A 攻擊　B 道具　X 衝刺　Y 釣魚　LB／RB 紅／藍泉水": "Pad: A Attack  B Item  X Dash  Y Fish  LB/RB Red/Blue Water",
 "按 {act} 返回　按鍵可以在「設定」裡改": "{act} Back  You can change keys in Settings",
 "方向鍵選擇　{act} 確定": "Arrows Select  {act} OK",
-"請選擇主角上場": "Choose Your Hero",
+"選一位主角出發": "Choose Your Hero",
 "← → 選擇　{act} 確定　{esc} 返回": "← → Select  {act} OK  {esc} Back",
 "法力": "Magic",
 "靜待浮標下沉……（按 {act} 收竿）": "Wait for the float to sink... ({act} to quit)",
@@ -2939,5 +2939,10 @@
 "還有一個齒輪沒找到。到銅鈴坊問問看，有沒有人看過。": "One gear is still missing. Ask around Bronzebell to see if anyone has seen it.",
 "還有兩個齒輪沒找到。到銅鈴坊問問看，有沒有人看過。": "Two gears are still missing. Ask around Bronzebell to see if anyone has seen them.",
 "三個齒輪掉在千機城裡。到銅鈴坊問問看，有沒有人看過。": "Three gears fell in Clockwork City. Ask around Bronzebell to see if anyone has seen them.",
-"魚簍裡這 ${cnt} 樣，老夫出 ${val} 兩收購，賣不賣？": "That's ${cnt} in your basket. I'll give you ${val} silver for the lot. Deal?"
+"魚簍裡這 ${cnt} 樣，老夫出 ${val} 兩收購，賣不賣？": "That's ${cnt} in your basket. I'll give you ${val} silver for the lot. Deal?",
+"── 致敬 ──": "── A Tribute ──",
+"本作的靈感來自 1996 年的 DOS 遊戲": "Inspired by the 1996 DOS game",
+"《龍之傳奇》，謹向原作團隊致敬。": "The Legend of Dragon, with our respect.",
+"本作為獨立製作，與原開發商、發行商無關，": "An independent work, not affiliated with,",
+"也未經其授權或背書。": "authorized or endorsed by its makers."
 }

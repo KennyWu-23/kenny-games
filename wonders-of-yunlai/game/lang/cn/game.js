@@ -3441,7 +3441,7 @@
   function homeAgain() { const p = st.p; loadMap('hub', 20, 14, 0); p.hp = p.maxHp; p.mp = 100; st.retry = null; }
   function endLines() {
     const p = st.p, peach = Math.max(0, (p.maxHp - 8) / 2), beat = BOSSES.filter(([f]) => st.flags[f]).length, fish = Object.keys(st.flags.book || {}).length;
-    return ['云来奇谈', '', `${HERO[p.hero].name}打倒了幻天魔君，`, '云来镇一带的妖怪作乱，终于平息了。', '', '九片碎片合成的镇云珠，', '又回到了广场的供台上。', '', '土地公笑着说：', '“天上的云散了，大家又能安心过日子了。”', '', '── 冒险纪录 ──', `打倒的魔王　${beat}／10`, `镇云珠碎片　${shardCount()}／9`, `蟠桃　${peach} 颗`, `鱼类图鉴　${fish}／${Object.keys(G.fish).length} 种`, `银两　${p.money} 两`, '', ...G.quests.endLines(), '', '全剧终', '', '感谢游玩！'];
+    return ['云来奇谈', '', `${HERO[p.hero].name}打倒了幻天魔君，`, '云来镇一带的妖怪作乱，终于平息了。', '', '九片碎片合成的镇云珠，', '又回到了广场的供台上。', '', '土地公笑着说：', '“天上的云散了，大家又能安心过日子了。”', '', '── 冒险纪录 ──', `打倒的魔王　${beat}／10`, `镇云珠碎片　${shardCount()}／9`, `蟠桃　${peach} 颗`, `鱼类图鉴　${fish}／${Object.keys(G.fish).length} 种`, `银两　${p.money} 两`, '', ...G.quests.endLines(), '', '全剧终', '', '── 致敬 ──', '本作的灵感来自 1996 年的 DOS 游戏', '《龙之传奇》，谨向原作团队致敬。', '本作为独立制作，与原开发商、发行商无关，', '也未经其授权或背书。', '', '感谢游玩！'];
   }
   const END_SPEED = 15;
   function updateEnding(dt) {
@@ -4409,7 +4409,7 @@
       else if (s === '妖怪图鉴') { st.ebook = { sel: 0 }; snd('move'); }
       else if (s === '钓鱼图鉴') { st.book = true; st.bookPg = 0; }
       else if (s === '设置') { st.cfgUI = { sel: 0 }; snd('move'); }
-      else if (s === '保存进度') { if (dun()) { pz.msg = '在此无法存档！'; snd('no'); } else openSlots('save'); }
+      else if (s === '保存进度') { if (dun()) { pz.msg = '迷宫里不能存档！'; snd('no'); } else openSlots('save'); }
       else if (st.dream) { st.pause = null; dreamEnd(false, 'quit'); }
       else { st.pause = null; startFade(() => { st.mode = 'title'; st.menu = 0; }); }
     }
@@ -4747,7 +4747,7 @@
   }
 
 
-  const MENU = ['开始新游戏', '取回旧进度', '设置', '操作说明'];
+  const MENU = ['开始新游戏', '读取进度', '设置', '操作说明'];
   function updateTitle() {
     if (st.help) { if (pressed.act || pressed.esc) st.help = false; return; }
     const n = MENU.length; if (pressed.up) { st.menu = (st.menu + n - 1) % n; snd('move'); } if (pressed.down) { st.menu = (st.menu + 1) % n; snd('move'); }
@@ -4796,7 +4796,7 @@
   function drawSelect() {
     backdrop(160, 150);
     bx.fillStyle = 'rgba(10,8,30,0.6)'; bx.fillRect(0, 0, W, H);
-    text('请选择主角上场', 160, 16, { size: 14, align: 'center', color: '#ffe066' });
+    text('选一位主角出发', 160, 16, { size: 14, align: 'center', color: '#ffe066' });
     for (let i = 0; i < 2; i++) {
       const on = st.heroSel === i, x = 44 + i * 136; box(x, 42, 96, 106);
       if (on) { bx.fillStyle = 'rgba(255,210,58,0.16)'; bx.fillRect(x + 3, 45, 90, 100); }

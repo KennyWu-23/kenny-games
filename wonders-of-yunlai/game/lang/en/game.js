@@ -3441,7 +3441,7 @@
   function homeAgain() { const p = st.p; loadMap('hub', 20, 14, 0); p.hp = p.maxHp; p.mp = 100; st.retry = null; }
   function endLines() {
     const p = st.p, peach = Math.max(0, (p.maxHp - 8) / 2), beat = BOSSES.filter(([f]) => st.flags[f]).length, fish = Object.keys(st.flags.book || {}).length;
-    return ['Wonders of Yunlai', '', `${HERO[p.hero].name} defeated Lord Mirage,`, 'and peace returned to the lands around Yunlai.', '', 'The Cloud Pearl, made whole from nine shards,', 'returned to its altar in the square.', '', 'The Earth God said with a smile:', '"The clouds are gone. We can all rest easy again."', '', '── Your Adventure ──', `Bosses Defeated  ${beat}/10`, `Cloud Pearl Shards  ${shardCount()}/9`, `Immortal Peaches  ${peach}`, `Fish Log  ${fish}/${Object.keys(G.fish).length}`, `Silver  ${p.money}`, '', ...G.quests.endLines(), '', 'The End', '', 'Thanks for playing!'];
+    return ['Wonders of Yunlai', '', `${HERO[p.hero].name} defeated Lord Mirage,`, 'and peace returned to the lands around Yunlai.', '', 'The Cloud Pearl, made whole from nine shards,', 'returned to its altar in the square.', '', 'The Earth God said with a smile:', '"The clouds are gone. We can all rest easy again."', '', '── Your Adventure ──', `Bosses Defeated  ${beat}/10`, `Cloud Pearl Shards  ${shardCount()}/9`, `Immortal Peaches  ${peach}`, `Fish Log  ${fish}/${Object.keys(G.fish).length}`, `Silver  ${p.money}`, '', ...G.quests.endLines(), '', 'The End', '', '── A Tribute ──', 'Inspired by the 1996 DOS game', 'The Legend of Dragon, with our respect.', 'An independent work, not affiliated with,', 'authorized or endorsed by its makers.', '', 'Thanks for playing!'];
   }
   const END_SPEED = 15;
   function updateEnding(dt) {
