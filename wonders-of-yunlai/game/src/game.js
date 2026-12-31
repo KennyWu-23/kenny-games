@@ -126,10 +126,10 @@
   const KV2 = { up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight', esc: 'KeyA' }; // 2026-12-29～30 的預設（只用方向鍵、A 選單）：沒改過的就換成現在的預設，自己改過的留著
   const FIXED = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', Escape: 'esc', Enter: 'esc', NumpadEnter: 'esc', Digit1: 'esc', Numpad1: 'esc' }; // 固定不能改的鍵（改壞了也還有這些可以用）
   const EXTRA = { Space: 'act', KeyJ: 'act', KeyK: 'magic', KeyL: 'fish' }; // 預設的備用鍵；被指定給別的動作就讓出來
-  const CFG = { bgm: 10, sfx: 10, shake: true, autosave: true, kv: 3, keys: Object.assign({}, DEF_KEYS) };
+  const CFG = { bgm: 10, sfx: 10, shake: true, autosave: true, fps: 60, kv: 3, keys: Object.assign({}, DEF_KEYS) };
   try {
     const o = JSON.parse(localStorage.getItem('yunlai_cfg') || 'null');
-    if (o) { for (const k of ['bgm', 'sfx', 'lastBgm']) if (typeof o[k] === 'number') CFG[k] = Math.max(0, Math.min(10, Math.round(o[k]))); for (const k of ['shake', 'autosave']) if (typeof o[k] === 'boolean') CFG[k] = o[k]; if (o.keys) { for (const [a] of ACTS) if (a in o.keys) CFG.keys[a] = o.keys[a] || null; if (o.kv === 2) for (const a of ['esc', 'up', 'down', 'left', 'right']) if (CFG.keys[a] === KV2[a] && !ACTS.some(([b]) => b !== a && CFG.keys[b] === DEF_KEYS[a])) CFG.keys[a] = DEF_KEYS[a];
+    if (o) { for (const k of ['bgm', 'sfx', 'lastBgm']) if (typeof o[k] === 'number') CFG[k] = Math.max(0, Math.min(10, Math.round(o[k]))); for (const k of ['shake', 'autosave']) if (typeof o[k] === 'boolean') CFG[k] = o[k]; if (o.fps === 0) CFG.fps = 0; if (o.keys) { for (const [a] of ACTS) if (a in o.keys) CFG.keys[a] = o.keys[a] || null; if (o.kv === 2) for (const a of ['esc', 'up', 'down', 'left', 'right']) if (CFG.keys[a] === KV2[a] && !ACTS.some(([b]) => b !== a && CFG.keys[b] === DEF_KEYS[a])) CFG.keys[a] = DEF_KEYS[a];
       for (const [a] of ACTS) if (FIXED[CFG.keys[a]] && FIXED[CFG.keys[a]] !== a) CFG.keys[a] = ACTS.some(([b]) => CFG.keys[b] === DEF_KEYS[a]) ? null : DEF_KEYS[a]; } } // 以前指定的鍵後來變成固定鍵（例如 1）：換回預設，免得沒有鍵可以按
     else if (localStorage.getItem('yunlai_bgm') === '0') CFG.bgm = 0; // 舊版只有音樂開關
   } catch (e) { /* 不能讀設定就用預設值 */ }
@@ -4675,7 +4675,7 @@
   // 語言（lang.js）：← → 挑一種、按確定；遊戲中先問要不要存檔，再重新開啟遊戲
   const menuOpen = () => st.mode === 'title' || st.mode === 'select' || !!(st.pause || st.slots || st.book || st.ebook || st.cfgUI || st.list);
   const PC = window.PC; // PC 版外殼（pc/）給的功能；網頁版沒有
-  const CFG_ROWS = ['音樂音量', '音效音量', '畫面震動', '自動存檔', ...(PC ? ['全螢幕'] : []), '改按鍵', '語言 Language', '返回'], LG = window.LANG || { id: 'tw', IDS: ['tw'], NAMES: { tw: '' } };
+  const CFG_ROWS = ['音樂音量', '音效音量', '畫面震動', '自動存檔', ...(PC ? ['全螢幕'] : []), '每秒格數', '改按鍵', '語言 Language', '返回'], LG = window.LANG || { id: 'tw', IDS: ['tw'], NAMES: { tw: '' } };
   function langAsk(c) { // 換語言之前：[要說的話, [選項, 要做什麼]…]
     const go = () => { st.leaving = true; LG.go(c.lang); }, no = ['取消', () => { c.ask = null; snd('back'); }];
     if (!st.p || st.mode !== 'play') return [['換成「' + LG.NAMES[c.lang] + '」，遊戲會重新開啟。'], ['切換', go], no];
@@ -4695,6 +4695,7 @@
     if ((d || pressed.act) && row === '畫面震動') { CFG.shake = !CFG.shake; saveCfg(); snd('move'); if (CFG.shake) st.quake = 0.25; } // 打開時震一下給你看
     if ((d || pressed.act) && row === '自動存檔') { CFG.autosave = !CFG.autosave; saveCfg(); snd('move'); }
     if ((d || pressed.act) && row === '全螢幕') { PC.setFull(!PC.isFull()); snd('move'); }
+    if ((d || pressed.act) && row === '每秒格數') { CFG.fps = CFG.fps ? 0 : 60; saveCfg(); snd('move'); }
     if (pressed.act && row === '改按鍵') { c.keys = { sel: 0 }; snd('move'); }
     if (row === '語言 Language') { const L = LG.IDS; if (d) { c.lang = L[(L.indexOf(c.lang) + d + L.length) % L.length]; snd('move'); } if (pressed.act) { if (c.lang === LG.id) snd('no'); else { c.ask = { sel: 0 }; snd('ok'); } } }
     if (pressed.esc || (pressed.act && row === '返回')) { st.cfgUI = null; snd('back'); }
@@ -4724,9 +4725,10 @@
     if (c.keys) return drawKeyCfg(c.keys);
     box(58, 22, 204, 152);
     text('— 設定 —', 160, 29, { size: 10, align: 'center', color: '#ffe066' });
+    const lh = PC ? 14 : 15.4;
     CFG_ROWS.forEach((r, i) => {
-      const y = 48 + i * (PC ? 15.4 : 17.4), on = c.sel === i;
-      if (on) { bx.fillStyle = 'rgba(255,210,58,0.16)'; bx.fillRect(68, y - 3, 184, 16); }
+      const y = (PC ? 45 : 48) + i * lh, on = c.sel === i;
+      if (on) { bx.fillStyle = 'rgba(255,210,58,0.16)'; bx.fillRect(68, y + 5 - lh / 2, 184, lh); }
       text((on ? '▶ ' : '　') + r, 72, y, { size: 10, color: on ? '#ffe066' : '#fff' });
       if (i < 2) { // 音量條：10 格
         const v = i ? CFG.sfx : CFG.bgm;
@@ -4734,11 +4736,12 @@
         text(v ? String(v) : '關', 246, y, { size: 9, align: 'right', color: on ? '#ffe066' : '#c9c9d8' });
       }
       const sw = r === '畫面震動' ? CFG.shake : r === '自動存檔' ? CFG.autosave : r === '全螢幕' ? PC.isFull() : null; if (sw != null) text(sw ? '◀ 開 ▶' : '◀ 關 ▶', 244, y, { size: 10, align: 'right', color: on ? '#ffe066' : '#c9c9d8' });
+      if (r === '每秒格數') text(CFG.fps ? '◀ 60 ▶' : '◀ 不限 ▶', 244, y, { size: 10, align: 'right', color: on ? '#ffe066' : '#c9c9d8' });
       if (r === '改按鍵') text('▶', 244, y, { size: 10, align: 'right', color: on ? '#ffe066' : '#c9c9d8' });
       if (r === '語言 Language') text('◀ ' + LG.NAMES[c.lang || LG.id] + ' ▶', 244, y, { size: 10, align: 'right', color: (c.lang || LG.id) !== LG.id ? '#8dff9a' : on ? '#ffe066' : '#c9c9d8' });
     });
     if (c.ask) { const [say, ...Q] = langAsk(c), h = 22 + (say.length + Q.length) * 15, y0 = 100 - h / 2; bx.fillStyle = 'rgba(8,6,20,0.5)'; bx.fillRect(0, 0, W, H); box(48, y0, 224, h); say.forEach((s, i) => text(s, 160, y0 + 9 + i * 14, { size: 9.5, align: 'center' })); Q.forEach(([s], i) => { const y = y0 + 15 + (say.length + i) * 15, on = c.ask.sel === i; if (on) pickBar(98, y - 2, 124, 14); text((on ? '▶ ' : '　') + s, 104, y, { size: 10, color: on ? '#ffe066' : '#c9c9d8' }); }); return; }
-    text(CFG_ROWS[c.sel] === '語言 Language' ? (c.lang || LG.id) === LG.id ? '←→ 選擇語言　{esc} 返回' : '按 {act} 換成這個語言（遊戲會重新開啟）' : CFG_ROWS[c.sel] === '自動存檔' ? '走到別張地圖時，自動存到這次遊戲用的那格（迷宮裡不存）' : '↑↓ 選擇　←→ 調整　{act} 確定　{esc} 返回', 160, 180, { size: 8, align: 'center', color: '#c9c9d8' });
+    text(CFG_ROWS[c.sel] === '語言 Language' ? (c.lang || LG.id) === LG.id ? '←→ 選擇語言　{esc} 返回' : '按 {act} 換成這個語言（遊戲會重新開啟）' : CFG_ROWS[c.sel] === '自動存檔' ? '走到別張地圖時，自動存到這次遊戲用的那格（迷宮裡不存）' : CFG_ROWS[c.sel] === '每秒格數' ? '60 省電、不容易發熱；不限在高更新率螢幕上更滑順' : '↑↓ 選擇　←→ 調整　{act} 確定　{esc} 返回', 160, 180, { size: 8, align: 'center', color: '#c9c9d8' });
   }
   function drawKeyCfg(k) {
     box(12, 10, 296, 182);
@@ -4971,8 +4974,10 @@
     if (ahead && G.world.prep(ahead, ms)) ahead = null;
   }
   let froze = false; // 這一格是不是停在打擊停頓
+  let next = 0; // 每秒 60 格：下一格最早什麼時候畫
   let last = 0, gap = 16; // gap：這台螢幕一格畫面多久（毫秒）
   function frame(ts) {
+    if (CFG.fps) { if (next - ts > 50) next = ts; if (ts < next - 2) return requestAnimationFrame(frame); next = Math.max(next + 1000 / 60, ts); } // 螢幕更新比 60 格快的，多出來的不算也不畫，省電、不發熱
     const t0 = performance.now(), d = ts - last; if (d > 3 && d < 40) gap += (d - gap) * (d < gap ? 0.3 : 0.02);
     const dt = Math.max(0, Math.min(0.05, (ts - last) / 1000 || 0.016)); last = ts; // 時間不會倒退
     pollPad(); froze = false; update(dt); if (!G.noDraw) draw(); if (!froze) for (const k in pressed) pressed[k] = false; // 打擊停頓時按的鍵先留著，停完馬上算，不會漏掉

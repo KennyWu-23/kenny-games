@@ -2,7 +2,7 @@
 # q_lang.sh [設定檔]：設定頁換語言的整個流程（真的重開頁面）：繁中 →（不存檔）英文 →（先存檔）簡中 → 讀檔 → 迷宮裡不能存 → 換回繁中
 D="$(cd "$(dirname "$0")/.." && pwd -W)"; . "$D/chrome_guard.sh"; P="$PROF/${1:-r_review}"; ensure_prof "$P"; T="$D/shots"
 w() { { echo "(async()=>{"; cat "$D/checks/q_lib.js"; echo "$2; return L.join('\\n')})()"; } > "$T/_ql$1.js"; }
-SW="const sw=async(to,opt)=>{st.pause={sel:7};await key('KeyZ');const c=st.cfgUI;A('設定頁打得開',!!c);for(let i=0;i<9&&c.sel!==5;i++)await key('ArrowDown');for(let i=0;i<4&&c.lang!==to;i++)await key('ArrowRight');await key('KeyZ');A('問要不要存檔',!!c.ask);for(let i=0;i<opt;i++)await key('ArrowDown')}"
+SW="const sw=async(to,opt)=>{st.pause={sel:7};await key('KeyZ');const c=st.cfgUI;A('設定頁打得開',!!c);for(let i=0;i<9&&c.sel!==6;i++)await key('ArrowDown');for(let i=0;i<4&&c.lang!==to;i++)await key('ArrowRight');await key('KeyZ');A('問要不要存檔',!!c.ask);for(let i=0;i<opt;i++)await key('ArrowDown')}"
 # 先清掉上次留下的語言設定再重開（不然會從英文開始，步驟全部錯開）；最後多等一下，讓瀏覽器把清掉的設定寫進硬碟
 w 0 "localStorage.removeItem('yunlai_lang');localStorage.removeItem('kenny_games_adventure_slot9');setTimeout(()=>location.reload(),60)"
 w 1 "A('一開始是繁中',G.lang==='tw'&&document.title==='雲來奇談');localStorage.removeItem('kenny_games_adventure_slot9');$SW;await sw('en',2);await key('KeyZ');A('取消：留在設定頁',!st.cfgUI.ask&&G.lang==='tw');st.cfgUI=null;await sw('en',1);setTimeout(()=>dispatchEvent(new KeyboardEvent('keydown',{code:'KeyZ'})),60)"

@@ -227,9 +227,10 @@
     if (s.length <= 11) return [s]; const m = s.length / 2; let k = 0; for (let i = 1; i < s.length; i++) if ('，。！？、…～'.includes(s[i - 1]) && !'，。！？、…～'.includes(s[i]) && Math.abs(i - m) < Math.abs(k - m)) k = i;
     if (Math.abs(k - m) > 3) { k = Math.ceil(m); while (k < s.length - 1 && '，。！？、…～'.includes(s[k])) k++; } return [s.slice(0, k), s.slice(k)];
   }
+  const BZ = G.lang === 'en' ? 5 : 5.5, BH = BZ * 4 / 3; // 泡泡裡字的大小、行高
   // 泡泡的大小和原本的位置（螢幕座標；x、y 是頭頂）
   function box0(e, s) {
-    const st = S(), L = halve(s), w = Math.max(...L.map(q => G.lang === 'en' ? G.tw(q) : [...q].reduce((n, c) => n + (c.charCodeAt(0) < 256 ? 0.6 : 1), 0))) * 7.5 + 9, h = L.length * 10 + 5, x = e.x - st.cam.x, y = e.y - st.cam.y - headH(e) - 2;
+    const st = S(), L = halve(s), w = Math.max(...L.map(q => G.lang === 'en' ? G.tw(q) : [...q].reduce((n, c) => n + (c.charCodeAt(0) < 256 ? 0.6 : 1), 0))) * BZ + 9, h = L.length * BH + 5, x = e.x - st.cam.x, y = e.y - st.cam.y - headH(e) - 2;
     return { e, L, w, h, x, y, x0: Math.max(4, Math.min(316 - w, x - w / 2)), y0: y - h - 4 };
   }
   const lap = (a, b, g) => a.x0 < b.x0 + b.w + g && b.x0 < a.x0 + a.w + g && a.y0 < b.y0 + b.h + g && b.y0 < a.y0 + a.h + g;
@@ -250,9 +251,8 @@
     return A;
   }
   function bubble(b, U, { L, w, h, x, y, dx: x0, dy: y0 }) {
-    const z = 7.5;
     const box = (g, c) => { b.fillStyle = c; b.beginPath(); b.roundRect(x0 - g, y0 - g, w + g * 2, h + g * 2, 4); b.fill(); const u = Math.max(x0 + 6, Math.min(x0 + w - 6, x)); b.beginPath(); b.moveTo(u - 3 - g, y0 + h - 0.5); b.lineTo(u + 3 + g, y0 + h - 0.5); b.lineTo(u + (x - u) * 0.75, y + g * 1.4); b.fill(); };
-    box(0.9, '#3a2440'); box(0, '#fffaf0'); L.forEach((q, i) => U.text(q, x0 + w / 2, y0 + 3 + i * 10, { size: z, align: 'center', color: '#3a2440', outline: false }));
+    box(0.9, '#3a2440'); box(0, '#fffaf0'); L.forEach((q, i) => U.text(q, x0 + w / 2, y0 + 3 + i * BH, { size: BZ, align: 'center', color: '#3a2440', outline: false }));
   }
   let dv = null;
   function dreamDraw(b, U) { // 夢裡：四周一圈淡淡的紫霧，右上角記時間

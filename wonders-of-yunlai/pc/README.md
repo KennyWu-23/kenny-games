@@ -10,6 +10,7 @@
 | 直接玩玩看 | `npm start` |
 | 打包 | `npm run pack` → `dist/Wonders of Yunlai-win32-x64/WondersOfYunlai.exe` |
 | 檢查 | `node build.js`，再 `npx electron test/run.js tw`（`cn`、`en` 各跑一次），圖在 `test/out/` |
+| 量用量 | `npx electron test/perf.js play 0`：全螢幕量顯示卡、處理器、記憶體（數字是螢幕編號；加 `free` 是不限格數；`mem`、`mem2` 是把地圖換過一輪、兩輪看記憶體） |
 
 ## 檔案
 

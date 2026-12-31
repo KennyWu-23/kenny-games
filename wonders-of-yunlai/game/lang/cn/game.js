@@ -126,10 +126,10 @@
   const KV2 = { up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight', esc: 'KeyA' };
   const FIXED = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', Escape: 'esc', Enter: 'esc', NumpadEnter: 'esc', Digit1: 'esc', Numpad1: 'esc' };
   const EXTRA = { Space: 'act', KeyJ: 'act', KeyK: 'magic', KeyL: 'fish' };
-  const CFG = { bgm: 10, sfx: 10, shake: true, autosave: true, kv: 3, keys: Object.assign({}, DEF_KEYS) };
+  const CFG = { bgm: 10, sfx: 10, shake: true, autosave: true, fps: 60, kv: 3, keys: Object.assign({}, DEF_KEYS) };
   try {
     const o = JSON.parse(localStorage.getItem('yunlai_cfg') || 'null');
-    if (o) { for (const k of ['bgm', 'sfx', 'lastBgm']) if (typeof o[k] === 'number') CFG[k] = Math.max(0, Math.min(10, Math.round(o[k]))); for (const k of ['shake', 'autosave']) if (typeof o[k] === 'boolean') CFG[k] = o[k]; if (o.keys) { for (const [a] of ACTS) if (a in o.keys) CFG.keys[a] = o.keys[a] || null; if (o.kv === 2) for (const a of ['esc', 'up', 'down', 'left', 'right']) if (CFG.keys[a] === KV2[a] && !ACTS.some(([b]) => b !== a && CFG.keys[b] === DEF_KEYS[a])) CFG.keys[a] = DEF_KEYS[a];
+    if (o) { for (const k of ['bgm', 'sfx', 'lastBgm']) if (typeof o[k] === 'number') CFG[k] = Math.max(0, Math.min(10, Math.round(o[k]))); for (const k of ['shake', 'autosave']) if (typeof o[k] === 'boolean') CFG[k] = o[k]; if (o.fps === 0) CFG.fps = 0; if (o.keys) { for (const [a] of ACTS) if (a in o.keys) CFG.keys[a] = o.keys[a] || null; if (o.kv === 2) for (const a of ['esc', 'up', 'down', 'left', 'right']) if (CFG.keys[a] === KV2[a] && !ACTS.some(([b]) => b !== a && CFG.keys[b] === DEF_KEYS[a])) CFG.keys[a] = DEF_KEYS[a];
       for (const [a] of ACTS) if (FIXED[CFG.keys[a]] && FIXED[CFG.keys[a]] !== a) CFG.keys[a] = ACTS.some(([b]) => CFG.keys[b] === DEF_KEYS[a]) ? null : DEF_KEYS[a]; } }
     else if (localStorage.getItem('yunlai_bgm') === '0') CFG.bgm = 0;
   } catch (e) {  }
@@ -4675,7 +4675,7 @@
 
   const menuOpen = () => st.mode === 'title' || st.mode === 'select' || !!(st.pause || st.slots || st.book || st.ebook || st.cfgUI || st.list);
   const PC = window.PC;
-  const CFG_ROWS = ['音乐音量', '音效音量', '画面震动', '自动存档', ...(PC ? ['全屏幕'] : []), '改按键', '语言 Language', '返回'], LG = window.LANG || { id: 'tw', IDS: ['tw'], NAMES: { tw: '' } };
+  const CFG_ROWS = ['音乐音量', '音效音量', '画面震动', '自动存档', ...(PC ? ['全屏幕'] : []), '每秒格数', '改按键', '语言 Language', '返回'], LG = window.LANG || { id: 'tw', IDS: ['tw'], NAMES: { tw: '' } };
   function langAsk(c) {
     const go = () => { st.leaving = true; LG.go(c.lang); }, no = ['取消', () => { c.ask = null; snd('back'); }];
     if (!st.p || st.mode !== 'play') return [['换成“' + LG.NAMES[c.lang] + '”，游戏会重新打开。'], ['切换', go], no];
@@ -4695,6 +4695,7 @@
     if ((d || pressed.act) && row === '画面震动') { CFG.shake = !CFG.shake; saveCfg(); snd('move'); if (CFG.shake) st.quake = 0.25; }
     if ((d || pressed.act) && row === '自动存档') { CFG.autosave = !CFG.autosave; saveCfg(); snd('move'); }
     if ((d || pressed.act) && row === '全屏幕') { PC.setFull(!PC.isFull()); snd('move'); }
+    if ((d || pressed.act) && row === '每秒格数') { CFG.fps = CFG.fps ? 0 : 60; saveCfg(); snd('move'); }
     if (pressed.act && row === '改按键') { c.keys = { sel: 0 }; snd('move'); }
     if (row === '语言 Language') { const L = LG.IDS; if (d) { c.lang = L[(L.indexOf(c.lang) + d + L.length) % L.length]; snd('move'); } if (pressed.act) { if (c.lang === LG.id) snd('no'); else { c.ask = { sel: 0 }; snd('ok'); } } }
     if (pressed.esc || (pressed.act && row === '返回')) { st.cfgUI = null; snd('back'); }
@@ -4724,9 +4725,10 @@
     if (c.keys) return drawKeyCfg(c.keys);
     box(58, 22, 204, 152);
     text('— 设置 —', 160, 29, { size: 10, align: 'center', color: '#ffe066' });
+    const lh = PC ? 14 : 15.4;
     CFG_ROWS.forEach((r, i) => {
-      const y = 48 + i * (PC ? 15.4 : 17.4), on = c.sel === i;
-      if (on) { bx.fillStyle = 'rgba(255,210,58,0.16)'; bx.fillRect(68, y - 3, 184, 16); }
+      const y = (PC ? 45 : 48) + i * lh, on = c.sel === i;
+      if (on) { bx.fillStyle = 'rgba(255,210,58,0.16)'; bx.fillRect(68, y + 5 - lh / 2, 184, lh); }
       text((on ? '▶ ' : '　') + r, 72, y, { size: 10, color: on ? '#ffe066' : '#fff' });
       if (i < 2) {
         const v = i ? CFG.sfx : CFG.bgm;
@@ -4734,11 +4736,12 @@
         text(v ? String(v) : '关', 246, y, { size: 9, align: 'right', color: on ? '#ffe066' : '#c9c9d8' });
       }
       const sw = r === '画面震动' ? CFG.shake : r === '自动存档' ? CFG.autosave : r === '全屏幕' ? PC.isFull() : null; if (sw != null) text(sw ? '◀ 开 ▶' : '◀ 关 ▶', 244, y, { size: 10, align: 'right', color: on ? '#ffe066' : '#c9c9d8' });
+      if (r === '每秒格数') text(CFG.fps ? '◀ 60 ▶' : '◀ 不限 ▶', 244, y, { size: 10, align: 'right', color: on ? '#ffe066' : '#c9c9d8' });
       if (r === '改按键') text('▶', 244, y, { size: 10, align: 'right', color: on ? '#ffe066' : '#c9c9d8' });
       if (r === '语言 Language') text('◀ ' + LG.NAMES[c.lang || LG.id] + ' ▶', 244, y, { size: 10, align: 'right', color: (c.lang || LG.id) !== LG.id ? '#8dff9a' : on ? '#ffe066' : '#c9c9d8' });
     });
     if (c.ask) { const [say, ...Q] = langAsk(c), h = 22 + (say.length + Q.length) * 15, y0 = 100 - h / 2; bx.fillStyle = 'rgba(8,6,20,0.5)'; bx.fillRect(0, 0, W, H); box(48, y0, 224, h); say.forEach((s, i) => text(s, 160, y0 + 9 + i * 14, { size: 9.5, align: 'center' })); Q.forEach(([s], i) => { const y = y0 + 15 + (say.length + i) * 15, on = c.ask.sel === i; if (on) pickBar(98, y - 2, 124, 14); text((on ? '▶ ' : '　') + s, 104, y, { size: 10, color: on ? '#ffe066' : '#c9c9d8' }); }); return; }
-    text(CFG_ROWS[c.sel] === '语言 Language' ? (c.lang || LG.id) === LG.id ? '←→ 选择语言　{esc} 返回' : '按 {act} 换成这个语言（游戏会重新打开）' : CFG_ROWS[c.sel] === '自动存档' ? '走到别张地图时，自动存到这次游戏用的那格（迷宫里不存）' : '↑↓ 选择　←→ 调整　{act} 确定　{esc} 返回', 160, 180, { size: 8, align: 'center', color: '#c9c9d8' });
+    text(CFG_ROWS[c.sel] === '语言 Language' ? (c.lang || LG.id) === LG.id ? '←→ 选择语言　{esc} 返回' : '按 {act} 换成这个语言（游戏会重新打开）' : CFG_ROWS[c.sel] === '自动存档' ? '走到别张地图时，自动存到这次游戏用的那格（迷宫里不存）' : CFG_ROWS[c.sel] === '每秒格数' ? '60 省电、不容易发热；不限在高更新率屏幕上更滑顺' : '↑↓ 选择　←→ 调整　{act} 确定　{esc} 返回', 160, 180, { size: 8, align: 'center', color: '#c9c9d8' });
   }
   function drawKeyCfg(k) {
     box(12, 10, 296, 182);
@@ -4971,8 +4974,10 @@
     if (ahead && G.world.prep(ahead, ms)) ahead = null;
   }
   let froze = false;
+  let next = 0;
   let last = 0, gap = 16;
   function frame(ts) {
+    if (CFG.fps) { if (next - ts > 50) next = ts; if (ts < next - 2) return requestAnimationFrame(frame); next = Math.max(next + 1000 / 60, ts); }
     const t0 = performance.now(), d = ts - last; if (d > 3 && d < 40) gap += (d - gap) * (d < gap ? 0.3 : 0.02);
     const dt = Math.max(0, Math.min(0.05, (ts - last) / 1000 || 0.016)); last = ts;
     pollPad(); froze = false; update(dt); if (!G.noDraw) draw(); if (!froze) for (const k in pressed) pressed[k] = false;
