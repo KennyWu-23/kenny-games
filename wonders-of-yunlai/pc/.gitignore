@@ -1,0 +1,7 @@
+build/
+dist/
+node_modules/
+fonts/*.ttf
+test/.data/
+test/out/
+steam/output/

@@ -1,0 +1,14 @@
+// 上傳到 Steam：先把 APPID、DEPOTID 換成後台拿到的號碼（pc/steam.json 也要填），再跑
+//   steamcmd +login 帳號 +run_app_build <這個檔的完整路徑> +quit
+// 上傳後不會自己公開，要到 Steamworks 後台按「設為預設分支」
+"AppBuild"
+{
+	"AppID" "APPID"
+	"Desc" "Wonders of Yunlai"
+	"ContentRoot" "..\dist\Wonders of Yunlai-win32-x64\"
+	"BuildOutput" "output\"
+	"Depots"
+	{
+		"DEPOTID" { "FileMapping" { "LocalPath" "*" "DepotPath" "." "recursive" "1" } }
+	}
+}

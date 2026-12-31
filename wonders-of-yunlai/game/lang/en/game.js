@@ -141,7 +141,9 @@
     AltLeft: 'L Alt', AltRight: 'R Alt', Tab: 'Tab', Backspace: 'Backspace', CapsLock: 'Caps', Semicolon: ';', Quote: "'", Comma: ',', Period: '.', Slash: '/', Backslash: '\\', BracketLeft: '[', BracketRight: ']', Minus: '-', Equal: '=', Backquote: '`' };
   const keyName = c => !c ? '(none)' : KNAME[c] || c.replace(/^Key|^Digit/, '').replace(/^Numpad/, 'Num ');
   const kn = a => keyName(CFG.keys[a] || Object.keys(FIXED).find(c => FIXED[c] === a));
-  const keyfy = s => typeof s === 'string' && s.indexOf('{') >= 0 ? s.replace(/\{(\w+)\}/g, (m, a) => a in DEF_KEYS ? kn(a) : m) : s;
+  let padUse = false;
+  const PADN = { act: 'A', magic: 'B', dash: 'X', fish: 'Y', red: 'LB', green: 'RB', esc: 'Start' }, hint = a => padUse && PADN[a] ? a === 'esc' && menuOpen() ? 'B' : PADN[a] : kn(a);
+  const keyfy = s => typeof s === 'string' && s.indexOf('{') >= 0 ? (padUse && EN ? s.replace(/^Arrows\b/, 'D-pad') : s).replace(/\{(\w+)\}/g, (m, a) => a in DEF_KEYS ? hint(a) : m) : s;
   function bindKey(a, code) {
     const old = CFG.keys[a], b = ACTS.map(x => x[0]).find(x => x !== a && CFG.keys[x] === code);
     CFG.keys[a] = code; if (b) CFG.keys[b] = old && !FIXED[old] ? old : null;
@@ -161,7 +163,7 @@
 
   let away = false;
   addEventListener('blur', () => { for (const k in down) down[k] = false; away = true; });
-  addEventListener('focus', () => { away = false; }); addEventListener('pointerdown', () => { away = false; }, true); addEventListener('keydown', () => { away = false; }, true);
+  addEventListener('focus', () => { away = false; }); addEventListener('pointerdown', () => { away = false; }, true); addEventListener('keydown', () => { away = false; padUse = false; }, true);
 
 
 
@@ -227,7 +229,7 @@
       if (ax < -0.45) now.left = true; if (ax > 0.45) now.right = true; if (ay < -0.45) now.up = true; if (ay > 0.45) now.down = true;
       if (now.magic && menuOpen()) { now.esc = true; delete now.magic; }
     }
-    for (const a of new Set([...Object.keys(now), ...Object.keys(padOn)])) if (!!now[a] !== !!padOn[a]) { setKey(a, !!now[a]); if (now[a]) unlockAudio(); }
+    for (const a of new Set([...Object.keys(now), ...Object.keys(padOn)])) if (!!now[a] !== !!padOn[a]) { setKey(a, !!now[a]); if (now[a]) { unlockAudio(); padUse = true; } }
     for (const k in padOn) delete padOn[k]; Object.assign(padOn, now);
   }
   addEventListener('gamepadconnected', () => toast('Controller connected', 1.6));
@@ -672,14 +674,22 @@
   const NARR = ['（', '(', 'You got ', 'You got ', 'Received ', 'Received ', 'Bought ', 'Borrowed '], narr = s => NARR.some(k => s.startsWith(k));
 
   const byHero = (a, b) => st.p && st.p.hero === 1 ? b : a, me = () => byHero('wukong', 'girl');
+
+  const DZ = EN ? 7 : 8, DH = EN ? 12 : 13, dlgN = w => Math.floor((w ? 222 : 262) / DZ);
+
+  function wrapDlg(s, n) {
+    const cut = m => { const out = []; for (const part of s.split('\n')) { let q = part; while (q.length > m) { let j = m; while (j < q.length && '，。、！？）」』：；…”’'.includes(q[j])) j++; if (j > m + 2) j = m - 1; if (j < q.length && /[\w-]/.test(q[j]) && /[\w-]/.test(q[j - 1])) { let k = j; while (k > 1 && /[\w-]/.test(q[k - 1])) k--; if (k > m * 0.5) j = k; } out.push(q.slice(0, j).trimEnd()); q = q.slice(j).trimStart(); } if (q || !part) out.push(q); } return out; };
+    const L = cut(n); for (let m = n - 1; L.length > 1 && L[L.length - 1].length < 4 && m > n * 0.7; m--) { const q = cut(m); if (q.length > L.length) break; if (q[q.length - 1].length >= 4) return q; }
+    return L;
+  }
   function say(pages, done, o) {
     o = o || {}; const who = o.who !== undefined ? o.who : st.talker || null, pg = [], pw = [];
     for (let s of pages) {
       s = keyfy(s); let w = who && SPEAKER[who] && !narr(s) ? who : null;
       if (s[0] === '＠') { s = s.slice(1); w = me(); }
       if (w && s.startsWith(SPEAKER[w][0]) && /^[：:]/.test(s.slice(SPEAKER[w][0].length))) s = s.slice(SPEAKER[w][0].length + 1).trimStart();
-      if (EN) { for (const q of pagesEn(s, w ? 20 : 25)) { pg.push(q); pw.push(w); } continue; }
-      const ls = wrap(s, w ? 20 : 22); for (let i = 0; i < ls.length; i += 3) { pg.push(ls.slice(i, i + 3)); pw.push(w); }
+      if (EN) { for (const q of pagesEn(s, dlgN(w))) { pg.push(q); pw.push(w); } continue; }
+      const ls = wrapDlg(s, dlgN(w)); for (let i = 0; i < ls.length; i += 3) { pg.push(ls.slice(i, i + 3)); pw.push(w); }
     }
     st.dialog = { pg, pw, i: 0, n: 0, done, who, choices: o.choices || null, yesNo: !!o.yesNo, sel: 0 }; if (st.p) stopCharge(st.p);
   }
@@ -726,14 +736,14 @@
   function drawDialog() { popUI(since(st.dialog, 0.16), 160, 166, 8, drawDialog0); }
   function drawDialog0() {
     const d = st.dialog, w = d.pw[d.i], tx = w ? 70 : 22; box(12, 138, 296, 56);
-    if (w) { const nm = SPEAKER[w][0]; box(66, 121, G.tw(nm) * (EN ? 10 : 11) + 18, 18); text(nm, 75, 124, { size: 10, color: '#ffe8a0' }); npcFace(w, 18, 143, d); }
+    if (w) { const nm = SPEAKER[w][0]; const z = DZ - 0.4, h = z + 8; box(66, 139 - h, G.tw(nm) * z * (EN ? 1 : 1.1) + 18, h); text(nm, 75, 142 - h, { size: z, color: '#ffe8a0' }); npcFace(w, 18, 143, d); }
     let n = Math.floor(d.n);
-    d.pg[d.i].forEach((ln, i) => { const s = ln.slice(0, n); n -= ln.length; if (n < 0) n = 0; text(s, tx, 146 + i * 15, { size: 11 }); });
+    d.pg[d.i].forEach((ln, i) => { const s = ln.slice(0, n); n -= ln.length; if (n < 0) n = 0; text(s, tx, 166.5 - DH - DZ / 2 + i * DH, { size: DZ }); });
     const full = d.n >= d.pg[d.i].join('').length, last = d.i === d.pg.length - 1;
     if (d.choices && last && full) {
-      const n = d.choices.length, cw = Math.max(...d.choices.map(c => G.tw(keyfy(c)))) * 10.5 + 28, h = n * 15 + 8, x0 = 308 - cw, y0 = (w && x0 < 88 + G.tw(SPEAKER[w][0]) * (EN ? 10 : 11) ? 118 : 136) - h;
+      const lh = DZ + 5, n = d.choices.length, cw = Math.max(...d.choices.map(c => G.tw(keyfy(c)))) * DZ * 1.05 + 28, h = n * lh + 8, x0 = 308 - cw, y0 = (w && x0 < 88 + G.tw(SPEAKER[w][0]) * DZ * 1.1 ? 121 : 136) - h;
       box(x0, y0, cw, h);
-      d.choices.forEach((c, i) => { const on = d.sel === i; if (on) pickBar(x0 + 3, y0 + 3 + i * 15, cw - 6, 15); text((on ? '▶ ' : '　') + c, x0 + 8, y0 + 5 + i * 15, { size: 10, color: on ? '#ffe066' : '#c9c9d8' }); });
+      d.choices.forEach((c, i) => { const on = d.sel === i; if (on) pickBar(x0 + 3, y0 + 3 + i * lh, cw - 6, lh); text((on ? '▶ ' : '　') + c, x0 + 8, y0 + 5 + i * lh, { size: DZ, color: on ? '#ffe066' : '#c9c9d8' }); });
     } else if (full) { const b = Math.abs(Math.sin(st.t * 4)) * 1.6; bx.fillStyle = '#ffd23a'; bx.fillRect(294, 183 + b, 5, 2); bx.fillRect(295, 185 + b, 3, 1); bx.fillRect(296, 186 + b, 1, 1); }
   }
 
@@ -4664,7 +4674,8 @@
 
 
   const menuOpen = () => st.mode === 'title' || st.mode === 'select' || !!(st.pause || st.slots || st.book || st.ebook || st.cfgUI || st.list);
-  const CFG_ROWS = ['Music', 'Sound', 'Screen Shake', 'Auto-Save', 'Change Keys', 'Language', 'Back'], LG = window.LANG || { id: 'tw', IDS: ['tw'], NAMES: { tw: '' } };
+  const PC = window.PC;
+  const CFG_ROWS = ['Music', 'Sound', 'Screen Shake', 'Auto-Save', ...(PC ? ['Fullscreen'] : []), 'Change Keys', 'Language', 'Back'], LG = window.LANG || { id: 'tw', IDS: ['tw'], NAMES: { tw: '' } };
   function langAsk(c) {
     const go = () => { st.leaving = true; LG.go(c.lang); }, no = ['Cancel', () => { c.ask = null; snd('back'); }];
     if (!st.p || st.mode !== 'play') return [['Switch to "' + LG.NAMES[c.lang] + '"? The game will restart.'], ['Switch', go], no];
@@ -4683,6 +4694,7 @@
     if (d && row === 'Sound') { CFG.sfx = Math.max(0, Math.min(10, CFG.sfx + d)); saveCfg(); snd('ok'); }
     if ((d || pressed.act) && row === 'Screen Shake') { CFG.shake = !CFG.shake; saveCfg(); snd('move'); if (CFG.shake) st.quake = 0.25; }
     if ((d || pressed.act) && row === 'Auto-Save') { CFG.autosave = !CFG.autosave; saveCfg(); snd('move'); }
+    if ((d || pressed.act) && row === 'Fullscreen') { PC.setFull(!PC.isFull()); snd('move'); }
     if (pressed.act && row === 'Change Keys') { c.keys = { sel: 0 }; snd('move'); }
     if (row === 'Language') { const L = LG.IDS; if (d) { c.lang = L[(L.indexOf(c.lang) + d + L.length) % L.length]; snd('move'); } if (pressed.act) { if (c.lang === LG.id) snd('no'); else { c.ask = { sel: 0 }; snd('ok'); } } }
     if (pressed.esc || (pressed.act && row === 'Back')) { st.cfgUI = null; snd('back'); }
@@ -4713,7 +4725,7 @@
     box(58, 22, 204, 152);
     text('— Settings —', 160, 29, { size: 10, align: 'center', color: '#ffe066' });
     CFG_ROWS.forEach((r, i) => {
-      const y = 48 + i * 17.4, on = c.sel === i;
+      const y = 48 + i * (PC ? 15.4 : 17.4), on = c.sel === i;
       if (on) { bx.fillStyle = 'rgba(255,210,58,0.16)'; bx.fillRect(68, y - 3, 184, 16); }
       text((on ? '▶ ' : '　') + r, 72, y, { size: 10, color: on ? '#ffe066' : '#fff' });
       if (i < 2) {
@@ -4721,9 +4733,9 @@
         for (let j = 0; j < 10; j++) { bx.fillStyle = j < v ? (on ? '#ffd23a' : '#e8e8f0') : 'rgba(255,255,255,0.18)'; bx.fillRect(154 + j * 7, y + 2, 5, 7); }
         text(v ? String(v) : 'Off', 246, y, { size: 9, align: 'right', color: on ? '#ffe066' : '#c9c9d8' });
       }
-      if (i === 2 || i === 3) text((i === 2 ? CFG.shake : CFG.autosave) ? '◀ On ▶' : '◀ Off ▶', 244, y, { size: 10, align: 'right', color: on ? '#ffe066' : '#c9c9d8' });
-      if (i === 4) text('▶', 244, y, { size: 10, align: 'right', color: on ? '#ffe066' : '#c9c9d8' });
-      if (i === 5) text('◀ ' + LG.NAMES[c.lang || LG.id] + ' ▶', 244, y, { size: 10, align: 'right', color: (c.lang || LG.id) !== LG.id ? '#8dff9a' : on ? '#ffe066' : '#c9c9d8' });
+      const sw = r === 'Screen Shake' ? CFG.shake : r === 'Auto-Save' ? CFG.autosave : r === 'Fullscreen' ? PC.isFull() : null; if (sw != null) text(sw ? '◀ On ▶' : '◀ Off ▶', 244, y, { size: 10, align: 'right', color: on ? '#ffe066' : '#c9c9d8' });
+      if (r === 'Change Keys') text('▶', 244, y, { size: 10, align: 'right', color: on ? '#ffe066' : '#c9c9d8' });
+      if (r === 'Language') text('◀ ' + LG.NAMES[c.lang || LG.id] + ' ▶', 244, y, { size: 10, align: 'right', color: (c.lang || LG.id) !== LG.id ? '#8dff9a' : on ? '#ffe066' : '#c9c9d8' });
     });
     if (c.ask) { const [say, ...Q] = langAsk(c), h = 22 + (say.length + Q.length) * 15, y0 = 100 - h / 2; bx.fillStyle = 'rgba(8,6,20,0.5)'; bx.fillRect(0, 0, W, H); box(48, y0, 224, h); say.forEach((s, i) => text(s, 160, y0 + 9 + i * 14, { size: 9.5, align: 'center' })); Q.forEach(([s], i) => { const y = y0 + 15 + (say.length + i) * 15, on = c.ask.sel === i; if (on) pickBar(98, y - 2, 124, 14); text((on ? '▶ ' : '　') + s, 104, y, { size: 10, color: on ? '#ffe066' : '#c9c9d8' }); }); return; }
     text(CFG_ROWS[c.sel] === 'Language' ? (c.lang || LG.id) === LG.id ? '←→ Pick a language  {esc} Back' : 'Press {act} to switch (the game will restart)' : CFG_ROWS[c.sel] === 'Auto-Save' ? 'Saves to your current slot when you enter a new area (not in dungeons)' : '↑↓ Select  ←→ Adjust  {act} OK  {esc} Back', 160, 180, { size: 8, align: 'center', color: '#c9c9d8' });
@@ -4747,11 +4759,11 @@
   }
 
 
-  const MENU = ['New Game', 'Load Game', 'Settings', 'How to Play'];
+  const MENU = ['New Game', 'Load Game', 'Settings', 'How to Play', ...(PC ? ['Quit Game'] : [])];
   function updateTitle() {
     if (st.help) { if (pressed.act || pressed.esc) st.help = false; return; }
     const n = MENU.length; if (pressed.up) { st.menu = (st.menu + n - 1) % n; snd('move'); } if (pressed.down) { st.menu = (st.menu + 1) % n; snd('move'); }
-    if (pressed.act) { snd('ok'); if (st.menu === 0) st.mode = 'select'; else if (st.menu === 1) openSlots('load'); else if (st.menu === 2) st.cfgUI = { sel: 0 }; else st.help = true; }
+    if (pressed.act) { snd('ok'); if (st.menu === 0) st.mode = 'select'; else if (st.menu === 1) openSlots('load'); else if (st.menu === 2) st.cfgUI = { sel: 0 }; else if (st.menu === 3) st.help = true; else PC.quit(); }
   }
 
   let endL = null;
@@ -4783,7 +4795,7 @@
       text('{act} Back  You can change keys in Settings', 160, 172, { size: 9, align: 'center', color: '#c9c9d8' });
     } else {
       box(104, 90, 112, 84);
-      MENU.forEach((s, i) => text((st.menu === i ? '▶ ' : '　') + s, 116, 99 + i * 18, { size: 11, color: st.menu === i ? '#ffe066' : '#fff' }));
+      MENU.forEach((s, i) => text((st.menu === i ? '▶ ' : '　') + s, 116, (PC ? 95.5 : 99) + i * (PC ? 15.4 : 18), { size: 11, color: st.menu === i ? '#ffe066' : '#fff' }));
       text('Arrows Select  {act} OK', 160, 182, { size: 9, align: 'center', color: '#c9c9d8' });
     }
     text('v' + VERSION, 314, 188, { size: 7, align: 'right', color: '#a8a8bc' });
