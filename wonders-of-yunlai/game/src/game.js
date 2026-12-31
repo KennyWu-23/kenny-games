@@ -4386,7 +4386,7 @@
   function updatePause() {
     const pz = st.pause, p = st.p;
     if (pz.items) { // 道具頁：上下左右選圖示，選到的道具裝到 X 鍵
-      const b = pz.items; for (const k of ['up', 'down', 'left', 'right']) if (pressed[k]) { const s = bagMove(b.sel, k); if (s !== b.sel) { b.sel = s; snd('move'); } }
+      const b = pz.items; for (const k of ['up', 'down', 'left', 'right']) if (pressed[k]) { const s = bagMove(b, k); if (s !== b.sel) { b.sel = s; snd('move'); } }
       if (pressed.esc) { pz.items = null; snd('back'); }
       else if (pressed.act) { const id = BAG[b.sel]; if (ITEMS[id] && p.items.includes(id)) { p.item = id; snd('ok'); } else snd('no'); }
       return;
@@ -4515,40 +4515,42 @@
     text(!dun() && G.quests.areaOk() ? '← → 切換尋寶圖　{act}／{esc} 返回' : dun() ? '← → 切換迷宮地圖　{act}／{esc} 返回' : '{act}／{esc} 返回', 160, 178, { size: 8, align: 'center', color: '#c9c9d8' });
   }
   // ═════════ 道具頁（照原作）：左邊圖示格＋下方說明，右邊是目前所在地的地圖 ═════════
-  // 上面 5×3 格是主道具、下面一排是重要物品；沒拿到的顯示「？」。在迷宮裡，右邊是這座迷宮（目前這一層）的地圖，其他地方是大地圖
+  // 主道具和重要物品都在同一頁；沒拿到的顯示「？」。在迷宮裡，右邊是這座迷宮（目前這一層）的地圖，其他地方是大地圖
   const BAG = TREASURE[0].concat(TREASURE[1]), BN = TREASURE[0].length, MX = 168, MY = 28, MW = 136, MH = 118;
-  const bagRect = i => i < BN ? [19 + (i % 5) * 27.2, 28 + Math.floor(i / 5) * 26, 24] : [18.7 + (i - BN) * 17, 108, 15.4];
-  function bagMove(s, k) {
-    const rows = [], mid = i => bagRect(i)[0] + bagRect(i)[2] / 2; for (let i = 0; i < BN; i += 5) rows.push(BAG.map((_, j) => j).slice(i, Math.min(BN, i + 5))); rows.push(BAG.map((_, j) => j).slice(BN));
-    const r = rows.findIndex(a => a.includes(s)), c = rows[r].indexOf(s), n = rows[r].length;
-    if (k === 'left') return rows[r][(c + n - 1) % n]; if (k === 'right') return rows[r][(c + 1) % n];
-    return rows[(r + (k === 'down' ? 1 : rows.length - 1)) % rows.length].reduce((b, i) => Math.abs(mid(i) - mid(s)) < Math.abs(mid(b) - mid(s)) ? i : b); // 上下：移到位置最近的那一格
+  // 龜甲格：六角形排成蜂巢，法寶四、五、四，下面一排小的是重要物品；每一格 [中心 x, 中心 y, 半徑]
+  const BAGROW = [[4, 31, 30.2, 16.6], [5, 57, 30.2, 16.6], [4, 83, 30.2, 16.6], [TREASURE[1].length, 114, 20.6, 11]].map(([n, y, w, r]) => Array.from({ length: n }, (_, j) => [100 + (j - (n - 1) / 2) * w, y, r])), HEX = BAGROW.flat();
+  // 左右在同一排繞；上下換一排，走到最靠近 b.wx 的那一格（b.wx：原本在哪一直行，連按上下才不會越走越歪）
+  function bagMove(b, k) {
+    const s = b.sel; let r = 0, i0 = 0; while (s >= i0 + BAGROW[r].length) i0 += BAGROW[r++].length; const n = BAGROW[r].length;
+    if (k === 'left' || k === 'right') { b.wx = null; return i0 + (s - i0 + (k === 'left' ? n - 1 : 1)) % n; }
+    if (b.wx == null) b.wx = HEX[s][0]; const q = (r + (k === 'down' ? 1 : BAGROW.length - 1)) % BAGROW.length, i1 = BAGROW.slice(0, q).reduce((t, L) => t + L.length, 0), d = i => Math.abs(HEX[i1 + i][0] - b.wx);
+    return i1 + BAGROW[q].reduce((m, _, i) => d(i) < d(m) - 0.01 ? i : m, 0);
   }
+  const hexPath = (x, y, r) => { bx.beginPath(); for (let a = 0; a < 6; a++) bx.lineTo(x + Math.sin(a * Math.PI / 3) * r, y - Math.cos(a * Math.PI / 3) * r); bx.closePath(); };
   function bagSlot(i, sel) {
-    const [x, y, z] = bagRect(i), id = BAG[i], info = treasureInfo(id), own = info.has, key = i >= BN, g = bx.createLinearGradient(0, y, 0, y + z);
-    g.addColorStop(0, key ? own ? '#6a5434' : '#2c2638' : own ? '#46529a' : '#282c56'); g.addColorStop(1, key ? own ? '#463420' : '#221e30' : own ? '#2c3370' : '#1e2146');
-    bx.fillStyle = 'rgba(6,4,18,0.6)'; bx.fillRect(x - 0.7, y - 0.7, z + 1.4, z + 1.4); bx.fillStyle = g; bx.fillRect(x, y, z, z);
-    bx.fillStyle = own ? 'rgba(200,214,255,0.32)' : 'rgba(200,214,255,0.1)'; bx.fillRect(x, y, z, 0.7); bx.fillRect(x, y, 0.7, z); bx.fillStyle = 'rgba(6,4,24,0.45)'; bx.fillRect(x, y + z - 0.7, z, 0.7); bx.fillRect(x + z - 0.7, y, 0.7, z);
-    if (!own) { text('？', x + z / 2, y + z / 2 - (key ? 4 : 5), { size: key ? 7 : 9, align: 'center', color: '#5c608c' }); return; }
-    const hop = i === sel ? Math.abs(Math.sin(st.t * 4)) * 1.4 : 0; bx.fillStyle = 'rgba(6,4,24,0.4)'; bx.beginPath(); bx.ellipse(x + z / 2, y + z * 0.85, z * 0.27 - hop * 0.5, z * 0.06, 0, 0, 7); bx.fill();
-    midImg(spr[info.icon], x + z / 2, y + z / 2 - hop, key ? 1 : 1.5);
-    if (id === st.p.item) { bx.fillStyle = '#1a1020'; bx.fillRect(x + z - 7.4, y - 0.4, 7.8, 8); bx.fillStyle = '#ffd23a'; bx.fillRect(x + z - 6.8, y + 0.2, 6.6, 6.8); text('X', x + z - 3.5, y + 0.4, { size: 6, align: 'center', color: '#3a2008', outline: false }); } // 裝備中
+    const [x, y, r] = HEX[i], id = BAG[i], info = treasureInfo(id), own = info.has, key = i >= BN, g = bx.createLinearGradient(0, y - r, 0, y + r);
+    g.addColorStop(0, key ? own ? '#6a5434' : '#2c2638' : own ? '#4c5aa8' : '#282c56'); g.addColorStop(1, key ? own ? '#3c2c1c' : '#221e30' : own ? '#262c62' : '#1c1f42');
+    hexPath(x, y, r + 0.9); bx.fillStyle = own ? key ? '#a8844a' : '#8a7440' : '#2e3058'; bx.fill(); hexPath(x, y, r); bx.fillStyle = g; bx.fill();
+    if (!own) { const z = key ? 7 : 9.5; text('？', x, y - z / 2, { size: z, align: 'center', color: '#5c608c' }); return; }
+    if (!key) { hexPath(x, y, r - 2.4); bx.strokeStyle = 'rgba(200,214,255,0.16)'; bx.lineWidth = 0.5; bx.stroke(); }
+    const k = key ? 0.95 : 1.4, hop = i === sel ? Math.abs(Math.sin(st.t * 4)) * 1.4 : 0; bx.fillStyle = 'rgba(6,4,24,0.35)'; bx.beginPath(); bx.ellipse(x, y + 6 * k, 4.8 * k - hop * 0.5, 1.3 * k, 0, 0, 7); bx.fill(); midImg(spr[info.icon], x, y - hop, k);
+    if (id === st.p.item) { const u = x + r * 0.62, v = y - r * 0.68; bx.fillStyle = '#1a1020'; rr(u - 4.4, v - 4.4, 8.8, 8.8, 2); bx.fill(); bx.fillStyle = '#ffd23a'; rr(u - 3.7, v - 3.7, 7.4, 7.4, 1.5); bx.fill(); text('X', u, v - 3.4, { size: 6, align: 'center', color: '#3a2008', outline: false }); } // 裝備中
   }
+  // 小地圖整塊縮成 k 倍，左上角放在 (x, y)；字是另外畫的，座標和大小用 ui 一起換算
+  function mapAt(x, y, k) {
+    const o = ui, z = (o ? o.z : 1) * k, X = x - (MX - 3.5) * k, Y = y - 13 * k; bx.save(); bx.translate(X, Y); bx.scale(k, k); ui = { z, cx: uiX(X) / (1 - z), cy: 0, dy: uiY(Y), a: o ? o.a : 1 };
+    try { if (dun()) drawDungeonMap(true); else miniWorld(); } finally { bx.restore(); ui = o; }
+  }
+  // 道具頁：左邊龜甲格、右邊地圖、下面說明
   function drawBag() {
     const b = st.pause.items, sel = b.sel, id = BAG[sel], info = treasureInfo(id), it = info.has && ITEMS[id];
-    box(8, 7, 304, 186); text('道具', 86, 13, { align: 'center', color: '#ffe066' }); bx.fillStyle = 'rgba(232,196,90,0.3)'; bx.fillRect(160.5, 14, 0.6, 172);
-    for (let i = BN; i < 15; i++) { const [x, y, z] = [19 + (i % 5) * 27.2, 28 + Math.floor(i / 5) * 26, 24]; bx.fillStyle = 'rgba(8,8,30,0.4)'; bx.fillRect(x, y, z, z); }
-    BAG.forEach((_, i) => bagSlot(i, sel));
-    // 游標：四個角框住選到的那一格，滑過去
-    const [rx, ry, rz] = bagRect(sel), x = glide(b, 'x', rx), y = glide(b, 'y', ry), z = glide(b, 'z', rz), e = 1.4 + Math.sin(st.t * 6) * 0.5, L = z * 0.3; bx.lineWidth = 1.5; bx.strokeStyle = '#ffe066';
-    for (const [p, q] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const X = x + p * z + (p ? e : -e), Y = y + q * z + (q ? e : -e); bx.beginPath(); bx.moveTo(X, Y + (q ? -L : L)); bx.lineTo(X, Y); bx.lineTo(X + (p ? -L : L), Y); bx.stroke(); }
-    // 說明框：上緣的小三角指著選到的那一格
-    const px = Math.max(24, Math.min(149, x + z / 2)), tri = (h, w, y0) => { bx.beginPath(); bx.moveTo(px - w, y0); bx.lineTo(px, y0 - h); bx.lineTo(px + w, y0); bx.fill(); };
-    bx.fillStyle = 'rgba(8,6,24,0.82)'; rr(16, 131, 139, 58, 2); bx.fill(); bx.strokeStyle = '#c8a860'; bx.lineWidth = 0.8; bx.stroke(); bx.fillStyle = '#c8a860'; tri(5, 4.4, 131); bx.fillStyle = '#0c0a20'; tri(4, 3.2, 131.6);
-    text(info.name, 21, 133.5, { color: info.has ? '#ffe066' : '#8f8fa8' }); if (it) text(it.mp ? `法力 ${it.mp}` : '不耗法力', 150, 135, { size: 7.5, align: 'right', color: it.mp ? '#9ad0ff' : '#c9c9d8' });
-    let ln = wrap(info.desc, 16), o = [7.8, 10]; if (ln.length > 4) { ln = wrap(info.desc, 19); o = [6.7, 8.3]; } if (EN) { const [L, k] = para(info.desc, 16.6, 4); ln = L; o = [7.8 * k, 10 * k]; } ln.forEach((l, i) => text(l, 21, 146.5 + i * o[1], { size: o[0], color: '#e6e6f0' })); // 說明長的：字小一點、五行
-    if (dun()) drawDungeonMap(true); else miniWorld();
-    text((it ? id === st.p.item ? '裝備中　' : '{act} 裝備到 {magic} 鍵　' : '') + '{esc} 返回', 236, 177, { size: 8, align: 'center', color: '#c9c9d8' });
+    box(8, 7, 304, 186); BAG.forEach((_, i) => bagSlot(i, sel)); mapAt(193, 12, 0.79);
+    const [hx, hy, hr] = HEX[sel], x = glide(b, 'x', hx), y = glide(b, 'y', hy), r = glide(b, 'r', hr) + 1 + Math.sin(st.t * 6) * 0.4; hexPath(x, y, r); bx.strokeStyle = '#ffe066'; bx.lineWidth = 1.7; bx.stroke(); // 游標：金色六角框滑過去
+    bx.fillStyle = 'rgba(8,8,32,0.5)'; rr(14, 138.5, 292, 49.5, 2); bx.fill(); bx.strokeStyle = 'rgba(232,196,90,0.5)'; bx.lineWidth = 0.7; bx.stroke();
+    const g = bx.createRadialGradient(38, 159, 0, 38, 159, 23); g.addColorStop(0, 'rgba(255,214,120,0.36)'); g.addColorStop(1, 'rgba(255,214,120,0)'); bx.fillStyle = g; bx.fillRect(14.5, 139, 48, 48); if (info.has) midImg(spr[info.icon], 38, 158 + Math.sin(st.t * 2.4), 2.1); else text('？', 38, 153, { size: 18, align: 'center', color: '#5c608c' });
+    text(info.name, 64, 142.5, { size: 10.5, color: info.has ? '#ffe066' : '#8f8fa8' }); if (it) text(it.mp ? `法力 ${it.mp}` : '不耗法力', 38, 176.5, { size: 7.2, align: 'center', mw: 46, color: it.mp ? '#9ad0ff' : '#c9c9d8' });
+    let ln, k = 1; if (EN) [ln, k] = para(info.desc, 30, 3); else ln = wrapDlg(keyfy(info.desc), 29); ln.forEach((l, i) => text(l, 64, 156.5 + i * 10.3 * k, { size: 7.8 * k, color: '#e6e6f0' })); // 說明最多三行
+    text((it ? id === st.p.item ? '裝備中　' : '{act} 裝備到 {magic} 鍵　' : '') + '{esc} 返回', 301, 144.5, { size: 7.3, align: 'right', color: '#c9c9d8' });
   }
   function mapFrame(title) {
     text(title, 236, 13, { size: G.tw(title) > 9 ? 9 : 10, align: 'center', color: '#ffe066' });
