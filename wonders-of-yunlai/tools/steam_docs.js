@@ -1,0 +1,98 @@
+// steam_docs.js：把 steam/store.js（商店頁文案、標籤、成就）寫進設定集的「Steam 上架準備」一節，順便產生成就圖示：node tools/steam_docs.js
+//   簡中用 tools/i18n 的轉換表。規格數字是 2026-12-31 讀 Steamworks 官方文件核對的，真的要上架時再對一次。先跑 char_docs.sh（圖示用設定集裡的圖）
+const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process'), { toCn } = require('./i18n/i18n.js'), R = path.join(__dirname, '..'), { ACH, SHORT, ABOUT, TAGS } = require('../steam/store.js');
+const F = path.join(R, 'docs/game_guide.html'); let s = fs.readFileSync(F, 'utf8');
+const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;'), all = ACH.flatMap(g => g[1]);
+if (SHORT.tw.length > 300 || SHORT.en.length > 300) throw new Error('簡短說明太長');
+const cn = toCn([SHORT.tw, ...ABOUT.tw.split('\n'), ...all.flatMap(a => [a.tw, a.d])]), C = t => cn.get(t) || t;
+if (/[黑雲選]/.test(SHORT.tw) && C(SHORT.tw) === SHORT.tw) throw new Error('簡中沒有轉到');
+
+// ── 圖示：從設定集找同名的圖 ──
+const FIX = { lantern: { src: 'img/fix-lights.png', crop: [540, 52, 598, 110], full: 1 }, dye: { src: 'img/dye-slash.png', crop: [124, 4, 236, 116], full: 1 } }, find = ([sec, alt]) => {
+  if (sec === 'fix') return FIX[alt];
+  const i = s.indexOf(`<section id="${sec}"`), t = s.slice(i, s.indexOf('</section>', i)), m = new RegExp(`(?:--n:(\\d+)[^>]*>\\s*)?<img[^>]*src="(img/[^"]+)"[^>]*alt="${alt}"`).exec(t); if (!m) throw new Error('設定集找不到圖：' + sec + ' ' + alt); return { src: m[2], n: +(m[1] || 1) };
+};
+const list = ACH.flatMap(([, L], g) => L.map(a => Object.assign({ id: a.id, g }, find(a.icon), a.iconOpt)));
+fs.mkdirSync(path.join(R, 'steam/icons'), { recursive: true }); const tmp = path.join(R, 'tools/shots/_steam_icons.json'); fs.writeFileSync(tmp, JSON.stringify(list));
+for (const f of fs.readdirSync(path.join(R, 'steam/icons'))) if (/^ACH_.*\.png$/.test(f) && !all.some(a => a.id + '.png' === f)) fs.unlinkSync(path.join(R, 'steam/icons', f)); // 改掉代號的舊圖示
+console.log(execFileSync('uv', ['run', '-q', '--no-project', '--with', 'pillow', 'python', path.join(__dirname, 'steam_icons.py'), tmp], { encoding: 'utf8' }).trim());
+
+// ── 版面 ──
+const tb = (head, rows, cls = '') => `<div class="stw"><table class="t st ${cls}"><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('\n')}</tbody></table></div>`;
+const copy = (name, text, open) => `<details class="cp"${open ? ' open' : ''}><summary>${name}<small>${text.length} 字元</small></summary><button class="mb" type="button" data-copy>複製</button><pre>${esc(text)}</pre></details>`;
+const ach = ACH.map(([g, L]) => `<h4>${g}<small>${L.length} 個</small></h4>` + tb(['', '名稱', '達成條件', '什麼時候給', '代號'], L.map(a => [`<img loading="lazy" src="../steam/icons/${a.id}.png" width="56" height="56" alt="${a.tw}的圖示">`,
+  `<b>${a.tw}</b>${a.hide ? ' <span class="tag dun">防劇透</span>' : ''}<br><small>${C(a.tw)}<br>${esc(a.en)}</small>`, `${a.d}<br><small>${C(a.d)}<br>${esc(a.de)}</small>`, a.how + (a.stat ? `<br><small>可以顯示進度：${a.stat}</small>` : ''), `<code>${a.id}</code>`]), 'ach')).join('\n');
+const html = `<!--STEAM--><section id="steam"><h2>Steam 上架準備<small>先備好的文案、成就和清單；遊戲裡還沒接上 Steam</small></h2>
+  <p>這一節是草稿，還沒送出去任何東西。規格是 2026-12-31 照 Steam 官方文件核對的，真的要上架時再對一次。</p>
+
+  <h3 class="group" id="steam-text">商店頁文案<small>三種語言，按「複製」就能貼到 Steam 後台</small></h3>
+  <p><b>簡短說明</b>：放在商店頁最上面。只能是純文字、不能換行，也不能寫「現已推出」這種跟時間有關的話。</p>
+  ${copy('繁體中文', SHORT.tw, 1)}${copy('簡體中文', C(SHORT.tw))}${copy('English', SHORT.en, 1)}
+  <p><b>關於這款遊戲</b>：方括號是 Steam 的排版標記，貼上去就會變成標題和清單。裡面不能放任何連結。</p>
+  ${copy('繁體中文', ABOUT.tw, 1)}${copy('簡體中文', ABOUT.tw.split('\n').map(C).join('\n'))}${copy('English', ABOUT.en)}
+
+  <h3 class="group" id="steam-info">商店頁要填的資料</h3>
+  ${tb(['項目', '準備填什麼', '狀態'], [
+    ['遊戲名稱', '雲來奇談／云来奇谈／Wonders of Yunlai', '上架前再查一次商標'],
+    ['類型', '動作、冒險、獨立製作', '好了'],
+    ['標籤（至少 5 個，最多顯示 20 個）', TAGS.map(([e, t], i) => `${i < 5 ? '<b>' + t + '</b>' : t}（${e}）`).join('、') + '<br><small>粗體的前 5 個最重要，Steam 靠它們決定推薦給誰。實際名稱以後台的標籤精靈為準。</small>', '好了'],
+    ['支援語言', '繁體中文、簡體中文、英文：介面和字幕都有，沒有語音', '好了'],
+    ['功能', '單人、Steam 成就、Steam 雲端存檔、手把', '成就和雲端存檔要等 PC 版'],
+    ['手把', '左類比或十字鍵移動，A 攻擊、B 道具、X 衝刺、Y 釣魚、LB 紅泉水、RB 藍泉水、Start 選單', '能玩；畫面上的提示還是鍵盤按鍵'],
+    ['系統需求', '還沒定。要等 PC 版做出來，在舊一點的電腦上實測才能寫', '還沒做'],
+    ['價格、開發者名稱、客服信箱', '還沒決定', '還沒定']
+  ])}
+
+  <h3 class="group" id="steam-ach">成就<small>${all.length} 個；圖示是用遊戲裡的圖做的草稿</small></h3>
+  <p>條件全部能從現在的存檔判斷，所以舊存檔讀進來，已經做到的也會補發。破關後可以繼續玩，沒拿到的都能回頭補；只有兩個結局要用兩位主角各破關一次。標了「防劇透」的，Steam 會先藏起名稱和條件，等玩家解開或自己選擇要看才顯示。</p>
+  ${ach}
+  <p class="legend">Steam 的規定：圖示建議 256×256 的 PNG，沒拿到時的灰階版後台可以自動產生；新遊戲通過審核前最多 100 個成就；名稱、條件和圖示要適合所有年齡。</p>
+
+  <h3 class="group" id="steam-pics">要準備的圖片和影片</h3>
+  ${tb(['項目', '大小', '要放什麼', '必要'], [
+    ['主要橫幅（Header）', '920×430', '主角、logo。除了遊戲名稱不能有其他字', '必要'], ['小橫幅（Small）', '462×174', 'logo 幾乎填滿，縮到很小也要看得清楚', '必要'], ['大橫幅（Main）', '1232×706', '主角、魔王、logo', '必要'], ['直式橫幅（Vertical）', '748×896', '主角、logo，直的構圖', '必要'], ['商店頁背景', '1438×810', '淡淡的雲海或雲來鎮夜景', '可以不放'],
+    ['收藏庫封面', '600×900', '直式海報，要有 logo', '必要'], ['收藏庫橫幅', '920×430', '可以跟主要橫幅用同一張', '必要'], ['收藏庫大圖（Hero）', '3840×1240', '完全不能有字；重點放在中間 860×380 裡', '必要'], ['收藏庫 logo', '寬 1280 或高 720', '透明背景的 PNG，只有遊戲名稱', '必要'],
+    ['桌面捷徑圖示', '256×256 或 512×512', '月亮、兩顆頭和祥雲那一款', '必要'], ['社群圖示', '184×184 JPG', '同上', '必要'],
+    ['遊戲截圖', '至少 5 張，1920×1080 以上、16:9', '只能是真的遊戲畫面；至少 4 張標成適合所有年齡', '必要'], ['預告片', '最高 1920×1080，MP4（H.264）', '一開頭就是遊戲畫面', '必要']
+  ], 'wd')}
+  <div class="grid wide" style="margin-top:12px">
+    <article class="card"><h3>截圖要拍哪些</h3><ol><li>雲來鎮廣場，白天，人來人往</li><li>集氣放出四方月牙，打一群妖怪</li><li>冰晶宮用寒冰珠凍出一條路</li><li>雷鼓獸戰，牠一頭撞上發光的雷樁</li><li>幻天魔君放大招</li><li>六鄉燈會的晚上，滿天天燈</li><li>在月牙湖釣到稀有魚</li><li>跟小雪球比滑冰</li><li>跟土地公說話，看得到對話頭像</li><li>大地圖，十個地區都亮了</li></ol></article>
+    <article class="card"><h3>預告片大綱（約 60 秒）</h3><ol><li>0～8 秒：直接從戰鬥開始，揮棍、月牙、妖怪被打飛</li><li>8～16 秒：黑雲裡伸出一隻手，奪走鎮雲珠</li><li>16～30 秒：十個地區各閃過一個畫面，配合音樂的拍子切</li><li>30～42 秒：四隻魔王，各一個最好認的招式</li><li>42～52 秒：音樂放慢，釣魚、摸狗、滑冰、跟居民聊天</li><li>52～60 秒：六盞花燈亮起來，接遊戲名稱</li></ol></article>
+  </div>
+
+  <h3 class="group" id="steam-survey">內容問卷草稿<small>送審前一定要填，填的內容要照實</small></h3>
+  ${tb(['題目', '照遊戲現在的內容', '要注意'], [
+    ['暴力', '卡通式的打妖怪，沒有血腥畫面，妖怪打倒後會冒煙消失', ''],
+    ['恐怖', '荒墳坡和古墓有殭屍、骷髏、鬼火，畫風可愛', ''],
+    ['賭博', '胡楊驛的「猜碗」要押 10 兩遊戲裡的錢，猜中拿回 20 兩；彈弓屋玩一局也要付錢。遊戲裡的錢不能用真錢買', '問卷問到模擬賭博時要照實寫'],
+    ['酒', '客棧裡擺著酒罈當裝飾，主角不會喝', ''],
+    ['內購、連線、聊天', '都沒有', ''],
+    ['AI 產生的內容（開發時做的）', '有，要揭露。對話頭像是用本機的繪圖模型產生，再挑選、修改；程式、像素圖、音樂、音效、文字和翻譯，是在 AI 工具協助下做的', '送出前要再逐項確認一次'],
+    ['AI 產生的內容（遊戲進行中做的）', '沒有。遊戲執行時不會用到 AI', '']
+  ], 'wd')}
+
+  <h3 class="group" id="steam-todo">上架前還要做的事<small>照順序</small></h3>
+  <ol class="todo">
+    <li><b>做 PC 版外殼</b>：視窗、全螢幕、存檔寫成檔案（現在存在瀏覽器裡，Steam 雲端存檔抓不到）。</li>
+    <li><b>寬螢幕</b>：遊戲畫面是 16:10，一般螢幕是 16:9，左右會各留一條黑邊。要決定留著、加邊框圖，還是把畫面加寬；截圖也會受影響，所以要先決定。</li>
+    <li><b>字型</b>：現在用的是電腦內建的字型，每台電腦看起來不一樣。PC 版要附上一套可以商用的字型。</li>
+    <li><b>手把提示</b>：接手把的時候，畫面上的按鍵提示要換成手把的按鈕。</li>
+    <li><b>接上成就和雲端存檔</b>，再用三種語言各測一次。</li>
+    <li><b>註冊 Steam 開發者</b>：填身分、銀行和稅務資料，稅務審核最久可能要 30 天。每款遊戲要付 100 美元，不能退；賣到 1,000 美元後可以拿回來。</li>
+    <li><b>做圖片、截圖、預告片</b>。</li>
+    <li><b>商店頁送審</b>：大約 3～5 個工作天，最好提早 7 個工作天送。通過後，「即將推出」的頁面至少要公開兩個星期。</li>
+    <li><b>遊戲送審</b>：商店頁要先送，遊戲才能送。從付款到上市，至少要隔 21 天。</li>
+    <li><b>按下發行</b>：通過之後不會自己上架，要自己按。</li>
+  </ol>
+  <p class="legend">規格出處（Steam 官方文件）：${[['商店圖片', 'store/assets/standard'], ['收藏庫圖片', 'store/assets/libraryassets'], ['圖示', 'store/assets/community'], ['圖片規則', 'store/assets/rules'], ['文字說明', 'store/page/description'], ['標籤', 'store/tags'], ['預告片', 'store/trailer'], ['成就', 'features/achievements/ach_guide'], ['雲端存檔', 'features/cloud'], ['內容問卷', 'gettingstarted/contentsurvey'], ['註冊', 'gettingstarted/onboarding'], ['費用', 'gettingstarted/appfee'], ['即將推出', 'store/coming_soon'], ['發行流程', 'store/releasing']].map(([n, u]) => `<a href="https://partner.steamgames.com/doc/${u}">${n}</a>`).join('、')}</p>
+  <script>document.getElementById('steam').addEventListener('click', e => { const b = e.target.closest('[data-copy]'); if (!b) return; const t = b.nextElementSibling, ok = () => { b.textContent = '複製好了'; setTimeout(() => { b.textContent = '複製'; }, 1500); }, pick = () => { const r = document.createRange(); r.selectNodeContents(t); const g = getSelection(); g.removeAllRanges(); g.addRange(r); if (document.execCommand('copy')) ok(); }; navigator.clipboard ? navigator.clipboard.writeText(t.textContent).then(ok, pick) : pick(); });</script>
+</section><!--/STEAM-->`;
+if (!s.includes('<!--STEAM-->')) {
+  const put = (a, b) => { if (s.split(a).length !== 2) throw new Error('設定集找不到唯一的位置：' + a); s = s.replace(a, () => b); };
+  put('  <section id="secret">', '  <!--STEAM--><!--/STEAM-->\n  <section id="secret">'); put('<a href="#secret">', '<a href="#steam">Steam 上架準備</a><a class="r" href="#steam-text">商店頁文案</a><a class="r" href="#steam-ach">成就</a><a class="r" href="#steam-todo">還要做的事</a><a href="#secret">');
+  put('</style>\n</head>', `  #steam h4 { margin:16px 0 6px; font-size:15px; color:#d9d2f2; } #steam h4 small { color:var(--dim); font-weight:normal; margin-left:8px; } #steam a { color:var(--gold); } #steam h3.group { scroll-margin-top:104px; } #steam ol { font-size:14px; color:#d6d0ea; margin:6px 0 0; padding-left:24px; } #steam .todo li { margin:5px 0; }
+  .stw { overflow-x:auto; } table.t.st td:first-child { color:var(--gold); width:11em; } table.t.st td small { color:var(--dim); } table.t.st td:last-child { width:13em; color:var(--dim); } table.t.st.wd td:nth-child(2) { min-width:9em; } table.t.st.ach { min-width:760px; } table.t.st.ach td:first-child { width:76px; } table.t.st.ach td:nth-child(2) { width:14em; } table.t.st.ach td:nth-child(4) { width:13em; color:var(--dim); } table.t.st.ach img { image-rendering:auto; }
+  .cp { background:var(--card); border:1px solid var(--line); border-radius:10px; margin:8px 0; padding:8px 14px; } .cp summary { cursor:pointer; color:var(--gold); } .cp summary small { color:var(--dim); margin-left:10px; } .cp pre { white-space:pre-wrap; overflow-wrap:anywhere; font:14px/1.7 "Noto Sans TC","Microsoft JhengHei",sans-serif; margin:8px 0 4px; } .cp .mb { float:right; margin:6px 0 6px 12px; }
+</style>\n</head>`);
+}
+s = s.replace(/<!--STEAM-->[\s\S]*?<!--\/STEAM-->/, () => html); fs.writeFileSync(F, s); console.log('寫好 Steam 一節：成就', all.length, '個、標籤', TAGS.length, '個、簡短說明', SHORT.tw.length + '／' + SHORT.en.length, '字元');

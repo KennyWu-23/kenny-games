@@ -36,6 +36,7 @@ Chrome 每用一個**全新的**設定檔，就會用空白密碼試登入一次
 | `dun_docs.sh` | 重新產生 `docs/game_guide.html` 的「迷宮」一節（配置圖從地圖資料畫，標出寶物、鑰匙、地圖、羅盤在哪間；說明文字在 `dun_docs.js`） |
 | `terrain_docs.sh` | 重新產生 `docs/game_guide.html` 的「地形」一節（小圖從遊戲畫面裁下來，程式在 `terrain.js`；說明文字在 `terrain_docs.js`） |
 | `text_docs.js` | 把遊戲裡所有的文字抽出來分類，寫成 `docs/game_text.js`，`docs/game_guide.html` 的「全部文案」一節讀這個檔案。改了台詞、說明或提示之後跑一次：`node tools/text_docs.js`（加 `--list` 印出每一組有幾句）；「故事怎麼接起來」的兩張表手寫在這支程式裡 |
+| `steam_docs.js`、`steam_icons.py` | 把 `steam/store.js`（商店頁文案、標籤、成就）寫進設定集的「Steam 上架準備」，順便產生 `steam/icons/` 的成就圖示：`node tools/steam_docs.js` |
 | `i18n/i18n.js` | 多語言：從 `game/src/` 抽出文字、產生簡中和英文版的程式（`game/lang/`）；用法見下面「多語言」 |
 | `i18n/lang_docs.js` | 更新 `docs/game_guide.html` 的「語言版本」一節（logo 和名稱對照表） |
 | `sheet.py` | 把好幾張截圖拼成一張（每排 3 張） |
@@ -74,6 +75,7 @@ Chrome 每用一個**全新的**設定檔，就會用空白密碼試登入一次
 | `q_fk*.js`、`q_fest3.js` | 小鎮居民講話、走動、任務，和整場燈會 |
 | `q_fish.js` | 釣魚：小鎮的每段岸邊能不能拋竿、實際釣一條、圖鑑翻頁、釣魚大師的條件 |
 | `q_bounty.js` | 懸賞告示牌：10 張要打幾隻、差一隻不能領、打夠了領得到；舊存檔照舊數量打夠的還是能領 |
+| `q_ach.js` | Steam 成就的條件：新存檔一個都不達成、紀錄補齊後全部達成、少一樣就不算 |
 | `q_fishval.js` | 賣魚：20 種的價錢、整簍賣給老漁翁拿到的錢、草鞋和駝鈴不能拿去抵灣嬸的魚湯 |
 | `q_sling.js` | 彈弓屋「神射手」：真的玩幾局，看得準的人打不打得中、燈籠有沒有忽快忽慢 |
 | `sling_sim.js` | 彈弓三種難度的命中率模擬（新手、一般、熟練各玩 3000 局）；調速度、判定之前先跑：`node tools/checks/sling_sim.js "速度/判定/幅度/節奏"` |

@@ -4334,6 +4334,7 @@
     ['tsoldier', '天兵', '雲海天路', '金盾擋得住正面，要繞到側面或背後打。'], ['cloudbeast', '雲獸', '雲海天路', '化成雲霧時打不到，芭蕉扇一搧就散。'], ['mirrorboy', '捧鏡仙童', '雲海天路等', '捧著銅鏡，正面打來的月牙、火球、冰氣都原路彈回來，刀棍也被擋開；牠會一直轉身面向你，趁轉身的空檔從側面或背後打。'], ['tiangou', '天狗', '雲海天路等', '一發現你就把光吞掉，躲在暗處撲過來咬人；暗處的牠打不到。用長明燈照牠，牠就把光吐出來逃開，這時打得到。'],
     ['cloudram', '啃雲羊', '雲海天路等', '把腳下的雲啃出一個洞，再低頭把你撞下去。打牠一下就把雲吐回來、洞也補好；不管它，過一陣子也會長回來。']
   ];
+  G.bestiary = BESTIARY; // 成就的條件（steam/store.js）要用
   const ICON_POSE = { mole: { under: false }, carp: { state: 'flop', under: false }, leech: { state: 'crawl', under: false }, marionette: { state: 'idle' }, tiangou: { state: 'idle' }, mirrorboy: { dir: 0 }, kitbot: { state: 'walk', under: false }, gongman: { state: 'watch', face: 0 }, puppet: { face: 0 }, xbow: { face: 0 }, stormlet: { state: 'drift' }, sandworm: { state: 'bite', st: 0.1, under: false }, turret: { up: true, st: 0.5 }, ghosthand: { state: 'grab', st: 0.2, under: false }, mud: { state: 'walk', up: 1 }, mistghost: { state: 'tired', mist: false, vis: 1 }, sandfox: { state: 'gloat', got: 10 }, webspider: { state: 'crawl' } }; // 平常躲著看不到的，圖鑑裡畫牠現身的樣子
   const iconCache = {}; Object.assign(G.dev, { BESTIARY, ICON_POSE }); // 文件工具用
   function enemyIcon(type) {
@@ -4896,7 +4897,7 @@
     const m = st.mini, cy = Math.round(st.cam.y);
     for (const t of m.targets) pxImg(t.hit > 0 || t.lit ? spr.lanternHit : spr.lantern, Math.round(t.x) - 6, 32 - cy);
     bx.fillStyle = '#d0d4dc'; for (const s of m.stones) bx.fillRect(Math.round(s.x) - 1, Math.round(s.y) - cy, 3, 3);
-    text(`【${m.L.name}】彈丸 ×` + m.shots + '　看準時機按 {act} 發射', 160, 122, { size: 10, align: 'center', color: '#ffe066' });
+    text(`【${m.L.name}】彈丸 ×` + m.shots + '　看準時機按 {act} 發射', 160, 184, { size: 10, align: 'center', color: '#ffe066' });
   }
 
   // ───────────── 主迴圈 ─────────────

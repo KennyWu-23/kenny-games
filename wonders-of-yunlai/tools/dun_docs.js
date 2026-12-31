@@ -68,7 +68,7 @@ cloudpalace:{n:10,ent:'雲海天路北邊的宮殿，兩座天燈都點亮才打
 const REG={cellar:'迷霧竹林',palace:'赤沙河',lavacave:'赤焰谷',icepalace:'寒霜嶺',tomb:'荒墳坡',sandcity:'蜃氣沙漠',tower:'鳴雷山',bogcave:'幽影沼澤',gearworks:'千機城',cloudpalace:'雲海天路'};
 const leg=[['#7a8ab0','一般通道'],['#e8b830','小鑰匙門'],['#d8402e','魔王門'],['#a89a80','裂牆（霹靂彈）'],['#b8743a','木柵（火葫蘆）'],['#b48ae0','清房柵門'],['#8fa8a0','石閘門'],['#5ad0f0','雷門'],['#ff8a50','齒輪閘門'],['#5a9ae0','急流']];
 let h=[];
-h.push(`  <section id="dungeons"><h2>迷宮<small>十座迷宮，每座一種整體形狀和招牌機關（2026-12-25 重新規劃後的版本）</small></h2>`);
+h.push(`  <section id="dungeons"><h2>迷宮<small>十座迷宮，每座一種整體形狀和招牌機關</small></h2>`);
 h.push(`    <p class="legend">配置圖：方格是房間（入＝入口、王＝魔王房、泉＝靈泉、封＝封印守衛；下面一排小字是房裡拿得到的東西：`+MKO.map(k=>`<b style="color:${MK[k][1]};font-weight:normal">${MK[k][0]}</b>＝${{tre:'寶物',key:'小鑰匙',bk:'大鑰匙',map:'地圖',cmp:'羅盤',peach:'蟠桃碎片'}[k]}`).join('、')+`），房間之間的色塊是門：`+leg.map(([c,t])=>`<span class="sw" style="background:${c}"></span>${t}`).join('　')+`；虛線是樓梯、升降台或登雲台的航線，紅色點線箭頭是掉洞（掉到哪一間）。</p>`);
 h.push(`    <div class="grid wide">`);
 for(const d of L){const I=INFO[d.id];

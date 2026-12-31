@@ -4334,6 +4334,7 @@
     ['tsoldier', 'Sky Soldier', 'Cloudsea Path', 'Shield blocks the front. Hit its side or back.'], ['cloudbeast', 'Cloud Beast', 'Cloudsea Path', 'Can\'t be hit as mist. Scatter it with the Palm-Leaf Fan.'], ['mirrorboy', 'Mirror Page', 'Cloudsea Path and more', 'Its bronze mirror bounces back shots and blocks weapons. It keeps turning to face you, so hit its side or back while it turns.'], ['tiangou', 'Tiangou', 'Cloudsea Path and more', 'Swallows the light to hunt in the dark, where you can\'t hit it. The Everlight Lamp makes it give up the light and flee. Strike then!'],
     ['cloudram', 'Cloud Sheep', 'Cloudsea Path and more', 'Eats a hole in the clouds, then butts you in. Hit it and it spits the cloud back to fill the hole. Holes also refill over time.']
   ];
+  G.bestiary = BESTIARY;
   const ICON_POSE = { mole: { under: false }, carp: { state: 'flop', under: false }, leech: { state: 'crawl', under: false }, marionette: { state: 'idle' }, tiangou: { state: 'idle' }, mirrorboy: { dir: 0 }, kitbot: { state: 'walk', under: false }, gongman: { state: 'watch', face: 0 }, puppet: { face: 0 }, xbow: { face: 0 }, stormlet: { state: 'drift' }, sandworm: { state: 'bite', st: 0.1, under: false }, turret: { up: true, st: 0.5 }, ghosthand: { state: 'grab', st: 0.2, under: false }, mud: { state: 'walk', up: 1 }, mistghost: { state: 'tired', mist: false, vis: 1 }, sandfox: { state: 'gloat', got: 10 }, webspider: { state: 'crawl' } };
   const iconCache = {}; Object.assign(G.dev, { BESTIARY, ICON_POSE });
   function enemyIcon(type) {
@@ -4896,7 +4897,7 @@
     const m = st.mini, cy = Math.round(st.cam.y);
     for (const t of m.targets) pxImg(t.hit > 0 || t.lit ? spr.lanternHit : spr.lantern, Math.round(t.x) - 6, 32 - cy);
     bx.fillStyle = '#d0d4dc'; for (const s of m.stones) bx.fillRect(Math.round(s.x) - 1, Math.round(s.y) - cy, 3, 3);
-    text(`[${m.L.name}] Shots ×` + m.shots + '  Press {act} at the right time to shoot', 160, 122, { size: 10, align: 'center', color: '#ffe066' });
+    text(`[${m.L.name}] Shots ×` + m.shots + '  Press {act} at the right time to shoot', 160, 184, { size: 10, align: 'center', color: '#ffe066' });
   }
 
 

@@ -73,18 +73,21 @@
   @media (max-width:560px) { .song { grid-template-columns:3em 1fr; } .song > .d { grid-column:2; } body.playing { padding-bottom:200px; } #music .grid.wide { grid-template-columns:1fr; } }
   .logo3 { display:flex; flex-wrap:wrap; gap:16px; margin:12px 0; } .logo3 img { flex:1 1 260px; min-width:0; max-width:412px; height:auto; }
   .ltab { overflow-x:auto; } .ltab table { border-collapse:collapse; width:100%; max-width:720px; } .ltab th, .ltab td { text-align:left; padding:4px 12px; border-bottom:1px solid rgba(128,128,128,.3); width:33%; }
+  #steam h4 { margin:16px 0 6px; font-size:15px; color:#d9d2f2; } #steam h4 small { color:var(--dim); font-weight:normal; margin-left:8px; } #steam a { color:var(--gold); } #steam h3.group { scroll-margin-top:104px; } #steam ol { font-size:14px; color:#d6d0ea; margin:6px 0 0; padding-left:24px; } #steam .todo li { margin:5px 0; }
+  .stw { overflow-x:auto; } table.t.st td:first-child { color:var(--gold); width:11em; } table.t.st td small { color:var(--dim); } table.t.st td:last-child { width:13em; color:var(--dim); } table.t.st.wd td:nth-child(2) { min-width:9em; } table.t.st.ach { min-width:760px; } table.t.st.ach td:first-child { width:76px; } table.t.st.ach td:nth-child(2) { width:14em; } table.t.st.ach td:nth-child(4) { width:13em; color:var(--dim); } table.t.st.ach img { image-rendering:auto; }
+  .cp { background:var(--card); border:1px solid var(--line); border-radius:10px; margin:8px 0; padding:8px 14px; } .cp summary { cursor:pointer; color:var(--gold); } .cp summary small { color:var(--dim); margin-left:10px; } .cp pre { white-space:pre-wrap; overflow-wrap:anywhere; font:14px/1.7 "Noto Sans TC","Microsoft JhengHei",sans-serif; margin:8px 0 4px; } .cp .mb { float:right; margin:6px 0 6px 12px; }
 </style>
 </head>
 <body>
 <header>
   <div class="logo"><img loading="lazy" src="img/logo.png?v=2" width="618" height="256" alt="雲來奇談"><img loading="lazy" src="img/badge.png?v=2" width="256" height="256" alt="雲來奇談的徽章：悟空和小龍女坐在筋斗雲上，背後是月亮"></div>
   <h1>雲來奇談：遊戲設定集<small id="ver">1.0.0 版</small></h1>
-  <p class="sub">主角 2 位、鎮上人物 63 位、鎮上的動物 15 種、六座小鎮和支線任務、其他角色 2 個、妖怪 56 種（圖鑑收 54 種，另外 2 種是召喚或分裂出來的）、地形 43 種、十座迷宮（配置圖和流程）、魔王 10 隻，釣魚圖鑑的 20 種魚，道具 36 種（怎麼拿、有什麼用），音樂 40 首（可以直接試聽），以及遊戲裡的全部文案（可以搜尋）。圖片都是直接從遊戲的繪圖程式匯出的（2026-12-31 的版本，跟遊戲裡一樣打過光），放大顯示；會動的就是遊戲裡的動作。</p>
+  <p class="sub">主角 2 位、鎮上人物 63 位、鎮上的動物 15 種、六座小鎮和支線任務、其他角色 2 個、妖怪 56 種（圖鑑收 54 種，另外 2 種是召喚或分裂出來的）、地形 43 種、十座迷宮（配置圖和流程）、魔王 10 隻，釣魚圖鑑的 20 種魚，道具 36 種（怎麼拿、有什麼用），音樂 40 首（可以直接試聽），以及遊戲裡的全部文案（可以搜尋）。圖片都是直接從遊戲的繪圖程式匯出的（1.0.0 版，跟遊戲裡一樣打過光），放大顯示；會動的就是遊戲裡的動作。</p>
 </header>
 <nav><div>
-  <a href="#heroes">主角</a><a href="#npcs">鎮上人物</a><a href="#towns">六座小鎮</a><a href="#quests">支線</a><a href="#others">其他角色</a><a href="#enemies">妖怪</a>
+  <a href="#heroes">主角</a><a href="#npcs">鎮上人物</a><a href="#towns">六座小鎮</a><a href="#quests">支線</a><a class="r" href="#bounty">懸賞</a><a class="r" href="#sling">彈弓屋</a><a href="#others">其他角色</a><a href="#enemies">妖怪</a>
   <a class="r" href="#r-迷霧竹林">迷霧竹林</a><a class="r" href="#r-赤沙河">赤沙河</a><a class="r" href="#r-赤焰谷">赤焰谷</a><a class="r" href="#r-寒霜嶺">寒霜嶺</a><a class="r" href="#r-荒墳坡">荒墳坡</a><a class="r" href="#r-蜃氣沙漠">蜃氣沙漠</a><a class="r" href="#r-鳴雷山">鳴雷山</a><a class="r" href="#r-幽影沼澤">幽影沼澤</a><a class="r" href="#r-千機城">千機城</a><a class="r" href="#r-雲海天路">雲海天路</a><a class="r" href="#r-魔王召喚／分裂出來的">魔王召喚／分裂出來的</a>
-  <a href="#terrain">地形</a><a href="#dungeons">迷宮</a><a href="#bosses">魔王</a><a href="#fish">釣魚圖鑑</a><a href="#music">音樂</a><a href="#sounds">音效</a><a href="#items">道具</a><a class="r" href="#i-main">主道具</a><a class="r" href="#i-treasure">寶物</a><a class="r" href="#i-dungeon">迷宮裡用的</a><a class="r" href="#i-consume">回復和消耗品</a><a class="r" href="#i-late">雜貨鋪的新貨</a><a class="r" href="#i-peach">蟠桃一覽</a><a href="#script">全部文案</a><a href="#langs">語言版本</a><a href="#secret">小秘密</a>
+  <a href="#terrain">地形</a><a href="#dungeons">迷宮</a><a href="#bosses">魔王</a><a href="#fish">釣魚圖鑑</a><a href="#music">音樂</a><a href="#sounds">音效</a><a href="#items">道具</a><a class="r" href="#i-main">主道具</a><a class="r" href="#i-treasure">寶物</a><a class="r" href="#i-dungeon">迷宮裡用的</a><a class="r" href="#i-consume">回復和消耗品</a><a class="r" href="#i-late">雜貨鋪的新貨</a><a class="r" href="#i-peach">蟠桃一覽</a><a href="#script">全部文案</a><a href="#langs">語言版本</a><a href="#steam">Steam 上架準備</a><a class="r" href="#steam-text">商店頁文案</a><a class="r" href="#steam-ach">成就</a><a class="r" href="#steam-todo">還要做的事</a><a href="#secret">小秘密</a>
 </div></nav>
 <main>
   <section id="heroes"><h2>主角<small>開場時二選一</small></h2><div class="grid wide">
@@ -666,6 +669,19 @@
     <h3 class="group">最後一個任務</h3>
     <article class="card"><h3>六鄉燈會</h3><p>六盞花燈都掛上廣場、木甲將軍也打倒之後，找土地公。入夜，六鄉的人都來到雲來鎮，花燈一盞一盞亮起來，大家把天燈放上天。</p>
     <p>辦過燈會再去打幻天魔君，體力耗盡的那一刻，六盞花燈的光會把你扶起來一次，體力回復一半（每次挑戰一次）。結局也會多出燈會的畫面，還有每個人後來怎麼樣了。</p></article>
+    <h3 class="group" id="bounty">懸賞告示牌<small>在雲來鎮的廣場；去過那一區才會貼出來，以前打倒的也算，每張領一次</small></h3>
+    <!--BOUNTY--><table class="t q"><thead><tr><th>地區</th><th>要打的妖怪</th><th>幾隻</th><th>賞金</th></tr></thead><tbody>
+      <tr><td>迷霧竹林</td><td>地鼠</td><td>5 隻</td><td>20 兩</td></tr>
+      <tr><td>赤沙河</td><td>河童</td><td>8 隻</td><td>30 兩</td></tr>
+      <tr><td>赤焰谷</td><td>爆竹鼠</td><td>6 隻</td><td>40 兩</td></tr>
+      <tr><td>寒霜嶺</td><td>雪獾</td><td>5 隻</td><td><b>葫蘆瓶</b></td></tr>
+      <tr><td>荒墳坡</td><td>紙人</td><td>6 隻</td><td>60 兩</td></tr>
+      <tr><td>蜃氣沙漠</td><td>沙狐賊</td><td>5 隻</td><td><b>葫蘆瓶</b></td></tr>
+      <tr><td>鳴雷山</td><td>雷電雙童（兩隻一組，各算一隻）</td><td>6 隻</td><td>80 兩</td></tr>
+      <tr><td>幽影沼澤</td><td>結網蛛</td><td>6 隻</td><td><b>葫蘆瓶</b></td></tr>
+      <tr><td>千機城</td><td>拼裝兵</td><td>7 隻</td><td>110 兩</td></tr>
+      <tr><td>雲海天路</td><td>啃雲羊</td><td>5 隻</td><td>150 兩</td></tr>
+    </tbody></table><!--/BOUNTY-->
     <h3 class="group">小鎮裡的小事<small>不會出現在任務頁，也沒有「！」，自己逛到才知道</small></h3>
     <table class="t q"><thead><tr><th>小事</th><th>在哪裡</th><th>怎麼開始</th><th>會發生什麼</th></tr></thead><tbody>
       <tr><td>碗裡的夢</td><td>雲來鎮的破碗爺</td><td>給他 10 兩</td><td>可以重打打倒過的魔王，記下最快的時間。每隻頭一次 10 兩，之後不用錢；輸贏都不影響進度，道具和體力也不會少。十隻都在夢裡贏過，他會說一段往事，並把 100 兩還給你</td></tr>
@@ -675,6 +691,18 @@
       <tr><td>沒有名字的曲子</td><td>胡楊驛的胡琴師傅</td><td>辦過燈會之後</td><td>替新曲子取名，三個裡面選一個</td></tr>
       <tr><td>摸摸小動物</td><td>暖泉村以外的五個鎮</td><td>走到旁邊按 Z</td><td>黃狗、貓、山羊、小毛驢和睡覺的黑貓都可以摸</td></tr>
     </tbody></table>
+    <h3 class="group" id="sling">彈弓屋<small>在雲來鎮的西北邊，跟老闆說話就能玩</small></h3>
+    <div class="grid wide"><article class="card item">
+      <div class="pic" style="height:auto;min-height:0;padding:0"><img loading="lazy" style="width:100%;height:auto;max-width:none;max-height:none;display:block" src="img/game-sling.png" width="444" height="186" alt="彈丸飛向桿子上跑來跑去的燈籠"></div>
+      <h3>彈弓打燈籠</h3>
+      <p><b>怎麼玩：</b>三盞燈籠在桿子上左右跑，站著不動，看準時機按 Z 發射。彈丸要飛半秒才到，所以要抓提前量。打中的燈籠會亮著，三盞都亮就是全中。</p>
+      <p><b>碎片：</b>老手或神射手頭一回三盞全中，老闆送一片蟠桃碎片。</p>
+    </article></div>
+    <!--SLING--><table class="t q" style="margin-top:12px"><thead><tr><th>難度</th><th>玩一局</th><th>彈丸</th><th>每盞</th><th>三盞全中</th><th>特色</th></tr></thead><tbody>
+      <tr><td>生手</td><td>10 兩</td><td>4 顆</td><td>5 兩</td><td>再加 5 兩（淨賺 10 兩）</td><td>燈籠慢，打中的範圍大</td></tr>
+      <tr><td>老手</td><td>20 兩</td><td>3 顆</td><td>10 兩</td><td>再加 10 兩（淨賺 20 兩）</td><td>燈籠比較快，打中的範圍小一點</td></tr>
+      <tr><td>神射手</td><td>30 兩</td><td>3 顆</td><td>20 兩</td><td>再加 20 兩（淨賺 50 兩）</td><td>燈籠最快，而且忽快忽慢，打中的範圍最小</td></tr>
+    </tbody></table><!--/SLING-->
     <h3 class="group">各區小遊戲<small>在真的地圖上用平常的走路玩；輸了不扣體力，可以一直再玩。各有三級，每一級頭一次贏給 20 兩，記在任務頁</small></h3>
     <div class="grid wide">
     <article class="card item">
@@ -1342,7 +1370,7 @@
     </article>
     </div>
   </section>
-  <section id="dungeons"><h2>迷宮<small>十座迷宮，每座一種整體形狀和招牌機關（2026-12-25 重新規劃後的版本）</small></h2>
+  <section id="dungeons"><h2>迷宮<small>十座迷宮，每座一種整體形狀和招牌機關</small></h2>
     <p class="legend">配置圖：方格是房間（入＝入口、王＝魔王房、泉＝靈泉、封＝封印守衛；下面一排小字是房裡拿得到的東西：<b style="color:#ffd23a;font-weight:normal">寶</b>＝寶物、<b style="color:#ff9a50;font-weight:normal">大</b>＝大鑰匙、<b style="color:#f0c860;font-weight:normal">鑰</b>＝小鑰匙、<b style="color:#8ee08a;font-weight:normal">圖</b>＝地圖、<b style="color:#7ad0f0;font-weight:normal">盤</b>＝羅盤、<b style="color:#ff9ac0;font-weight:normal">桃</b>＝蟠桃碎片），房間之間的色塊是門：<span class="sw" style="background:#7a8ab0"></span>一般通道　<span class="sw" style="background:#e8b830"></span>小鑰匙門　<span class="sw" style="background:#d8402e"></span>魔王門　<span class="sw" style="background:#a89a80"></span>裂牆（霹靂彈）　<span class="sw" style="background:#b8743a"></span>木柵（火葫蘆）　<span class="sw" style="background:#b48ae0"></span>清房柵門　<span class="sw" style="background:#8fa8a0"></span>石閘門　<span class="sw" style="background:#5ad0f0"></span>雷門　<span class="sw" style="background:#ff8a50"></span>齒輪閘門　<span class="sw" style="background:#5a9ae0"></span>急流；虛線是樓梯、升降台或登雲台的航線，紅色點線箭頭是掉洞（掉到哪一間）。</p>
     <div class="grid wide">
     <article class="card dun" id="d-cellar">
@@ -2059,6 +2087,211 @@
   <h3 class="group">魔王</h3><div class="ltab"><table><tr><th>繁體中文</th><th>簡體中文</th><th>English</th></tr><tr><td>青竹妖</td><td>青竹妖</td><td>Bamboo Fiend</td></tr><tr><td>鯰魚大王</td><td>鲇鱼大王</td><td>Catfish King</td></tr><tr><td>火鴉王</td><td>火鸦王</td><td>Fire Crow King</td></tr><tr><td>霜狼</td><td>霜狼</td><td>Frost Wolf</td></tr><tr><td>殭屍將軍</td><td>僵尸将军</td><td>Jiangshi General</td></tr><tr><td>沙蠍女王</td><td>沙蝎女王</td><td>Scorpion Queen</td></tr><tr><td>雷電雙童</td><td>雷电双童</td><td>Thunder Twins</td></tr><tr><td>雷鼓獸</td><td>雷鼓兽</td><td>Thunder Drummer</td></tr><tr><td>蟾蜍王</td><td>蟾蜍王</td><td>Toad King</td></tr><tr><td>木甲將軍</td><td>木甲将军</td><td>Wooden General</td></tr><tr><td>幻天魔君</td><td>幻天魔君</td><td>Lord Mirage</td></tr></table></div>
   <h3 class="group">道具和寶物</h3><div class="ltab"><table><tr><th>繁體中文</th><th>簡體中文</th><th>English</th></tr><tr><td>霹靂彈</td><td>霹雳弹</td><td>Thunder Bomb</td></tr><tr><td>伸縮棍</td><td>伸缩棍</td><td>Extending Staff</td></tr><tr><td>水龍珠</td><td>水龙珠</td><td>Water Dragon Pearl</td></tr><tr><td>火葫蘆</td><td>火葫芦</td><td>Fire Gourd</td></tr><tr><td>飛雲履</td><td>飞云履</td><td>Cloud Boots</td></tr><tr><td>寒冰珠</td><td>寒冰珠</td><td>Frost Pearl</td></tr><tr><td>照妖鏡</td><td>照妖镜</td><td>Demon Mirror</td></tr><tr><td>長明燈</td><td>长明灯</td><td>Everlight Lamp</td></tr><tr><td>隱身衣</td><td>隐身衣</td><td>Shadow Cloak</td></tr><tr><td>芭蕉扇</td><td>芭蕉扇</td><td>Palm-Leaf Fan</td></tr><tr><td>雷令旗</td><td>雷令旗</td><td>Thunder Banner</td></tr><tr><td>淨瓶</td><td>净瓶</td><td>Purity Vase</td></tr><tr><td>乾坤圈</td><td>乾坤圈</td><td>Cosmic Ring</td></tr><tr><td>定風珠</td><td>定风珠</td><td>Wind Pearl</td></tr><tr><td>風火輪</td><td>风火轮</td><td>Wind-Fire Wheels</td></tr><tr><td>避毒珠</td><td>避毒珠</td><td>Antidote Pearl</td></tr><tr><td>筋斗雲</td><td>筋斗云</td><td>Somersault Cloud</td></tr><tr><td>土地公令牌</td><td>土地公令牌</td><td>Earth God's Token</td></tr><tr><td>蟠桃碎片</td><td>蟠桃碎片</td><td>Peach Shard</td></tr><tr><td>紅泉水</td><td>红泉水</td><td>Red Spring Water</td></tr><tr><td>藍泉水</td><td>蓝泉水</td><td>Blue Spring Water</td></tr><tr><td>葫蘆瓶</td><td>葫芦瓶</td><td>Gourd Bottle</td></tr></table></div>
 </section><!--/LANG-->
+  <!--STEAM--><section id="steam"><h2>Steam 上架準備<small>先備好的文案、成就和清單；遊戲裡還沒接上 Steam</small></h2>
+  <p>這一節是草稿，還沒送出去任何東西。規格是 2026-12-31 照 Steam 官方文件核對的，真的要上架時再對一次。</p>
+
+  <h3 class="group" id="steam-text">商店頁文案<small>三種語言，按「複製」就能貼到 Steam 後台</small></h3>
+  <p><b>簡短說明</b>：放在商店頁最上面。只能是純文字、不能換行，也不能寫「現已推出」這種跟時間有關的話。</p>
+  <details class="cp" open><summary>繁體中文<small>102 字元</small></summary><button class="mb" type="button" data-copy>複製</button><pre>保佑雲來鎮的鎮雲珠被黑雲奪走，碎成九片。選孫悟空或小龍女，走過十個地區，破解十座迷宮，打倒十隻魔王，把天空要回來。累了就去釣魚、打彈弓，或是幫六座小鎮把花燈重新點亮。一款溫暖又好笑的中國神話像素動作冒險。</pre></details><details class="cp"><summary>簡體中文<small>102 字元</small></summary><button class="mb" type="button" data-copy>複製</button><pre>保佑云来镇的镇云珠被黑云夺走，碎成九片。选孙悟空或小龙女，走过十个地区，破解十座迷宫，打倒十只魔王，把天空要回来。累了就去钓鱼、打弹弓，或是帮六座小镇把花灯重新点亮。一款温暖又好笑的中国神话像素动作冒险。</pre></details><details class="cp" open><summary>English<small>274 字元</small></summary><button class="mb" type="button" data-copy>複製</button><pre>A black cloud has stolen the Cloud Pearl and broken it into nine shards. Play as Sun Wukong or Little Dragon, solve ten dungeons, face ten bosses and win back the sky. Or go fishing, and help six towns relight their lanterns. A warm, funny pixel adventure from Chinese myth.</pre></details>
+  <p><b>關於這款遊戲</b>：方括號是 Steam 的排版標記，貼上去就會變成標題和清單。裡面不能放任何連結。</p>
+  <details class="cp" open><summary>繁體中文<small>714 字元</small></summary><button class="mb" type="button" data-copy>複製</button><pre>[h2]天上的黑雲，大半年沒有散過[/h2]
+那一夜，黑雲裡伸出一隻手，奪走了保佑雲來鎮的鎮雲珠。珠子碎成九片，被各地的妖怪撿了去。
+妖怪越來越兇，路斷了，六座小鎮也不再往來。
+這時候，鎮上來了一位陌生的客人。
+
+[h2]選一位主角[/h2]
+[list]
+[*][b]孫悟空[/b]：揮著金箍棒，衝動、愛逞強，天不怕地不怕。
+[*][b]小龍女[/b]：背著一把長劍，沉穩有禮，話不多，劍很快。
+[/list]
+兩位主角的台詞不一樣，鎮上的人對他們說的話也不一樣。
+
+[h2]十座迷宮，十種機關[/h2]
+竹林地窖、河底水府、熔岩窟、冰晶宮……每一座迷宮都有自己的形狀和招牌機關。用火葫蘆點火，用寒冰珠凍出一條路，用照妖鏡照出藏起來的東西。
+一共 13 種道具，解謎用得到，打架也用得到。
+
+[h2]十隻魔王，十種打法[/h2]
+有的要引牠一頭撞上柱子，有的要等牠的尾巴卡在沙裡，有的要把牠吹熄的燭火一座一座點回來。輸了，可以從魔王房門口馬上再來一次。
+
+[h2]也可以先不要打架[/h2]
+[list]
+[*]在五個地方釣 20 種魚，填滿釣魚圖鑑
+[*]在彈弓屋打燈籠、跟小雪球比滑冰、跟著小雲羊踩雲
+[*]認識六座小鎮的 63 位居民，幫他們完成 20 個支線任務
+[*]摸摸路邊的狗。貓要摸三次才肯理你
+[/list]
+六盞花燈都點亮的那天晚上，停辦多年的燈會，會再辦一次。
+
+[h2]其他[/h2]
+[list]
+[*]54 種妖怪，打倒過就會記進妖怪圖鑑
+[*]40 首國樂冒險風格的原創音樂，會跟著白天晚上和戰況變化
+[*]支援繁體中文、簡體中文、英文
+[*]鍵盤或手把都能玩，鍵盤按鍵可以自己改
+[/list]</pre></details><details class="cp"><summary>簡體中文<small>714 字元</small></summary><button class="mb" type="button" data-copy>複製</button><pre>[h2]天上的黑云，大半年没有散过[/h2]
+那一夜，黑云里伸出一只手，夺走了保佑云来镇的镇云珠。珠子碎成九片，被各地的妖怪捡了去。
+妖怪越来越凶，路断了，六座小镇也不再往来。
+这时候，镇上来了一位陌生的客人。
+
+[h2]选一位主角[/h2]
+[list]
+[*][b]孙悟空[/b]：挥着金箍棒，冲动、爱逞强，天不怕地不怕。
+[*][b]小龙女[/b]：背着一把长剑，沉稳有礼，话不多，剑很快。
+[/list]
+两位主角的台词不一样，镇上的人对他们说的话也不一样。
+
+[h2]十座迷宫，十种机关[/h2]
+竹林地窖、河底水府、熔岩窟、冰晶宫……每一座迷宫都有自己的形状和招牌机关。用火葫芦点火，用寒冰珠冻出一条路，用照妖镜照出藏起来的东西。
+一共 13 种道具，解谜用得到，打架也用得到。
+
+[h2]十只魔王，十种打法[/h2]
+有的要引牠一头撞上柱子，有的要等牠的尾巴卡在沙里，有的要把牠吹熄的烛火一座一座点回来。输了，可以从魔王房门口马上再来一次。
+
+[h2]也可以先不要打架[/h2]
+[list]
+[*]在五个地方钓 20 种鱼，填满钓鱼图鉴
+[*]在弹弓屋打灯笼、跟小雪球比滑冰、跟着小云羊踩云
+[*]认识六座小镇的 63 位居民，帮他们完成 20 个支线任务
+[*]摸摸路边的狗。猫要摸三次才肯理你
+[/list]
+六盏花灯都点亮的那天晚上，停办多年的灯会，会再办一次。
+
+[h2]其他[/h2]
+[list]
+[*]54 种妖怪，打倒过就会记进妖怪图鉴
+[*]40 首国乐冒险风格的原创音乐，会跟著白天晚上和战况变化
+[*]支持繁体中文、简体中文、英文
+[*]键盘或手把都能玩，键盘按键可以自己改
+[/list]</pre></details><details class="cp"><summary>English<small>2040 字元</small></summary><button class="mb" type="button" data-copy>複製</button><pre>[h2]The black cloud has not moved in over half a year[/h2]
+One night, a hand reached out of a black cloud and seized the Cloud Pearl, the treasure that protects Yunlai Town. It broke into nine shards, and monsters all over the land picked them up.
+The monsters grew meaner, the roads were cut off, and the six towns lost touch with one another.
+Then a stranger walked into town.
+
+[h2]Choose your hero[/h2]
+[list]
+[*][b]Sun Wukong[/b] swings a golden staff. He is loud, proud and afraid of nothing.
+[*][b]Little Dragon[/b] carries a long sword. She is calm and polite, and very quick with a blade.
+[/list]
+Each hero has their own lines, and the townsfolk talk to them differently.
+
+[h2]Ten dungeons, each with its own trick[/h2]
+The Bamboo Cellar, the Sunken Palace, the Lava Cavern, the Crystal Palace... Every dungeon has its own shape and its own signature mechanism. Light fires with the Fire Gourd, freeze a path with the Frost Pearl, and reveal hidden things with the Demon Mirror.
+There are 13 tools in all, as handy in a fight as they are in a puzzle.
+
+[h2]Ten bosses, ten ways to win[/h2]
+Bait one headfirst into a pillar. Wait for another to get its tail stuck in the sand. Relight the candles a third keeps blowing out. If you lose, you can try again right from the boss room door.
+
+[h2]Or skip the fighting for a while[/h2]
+[list]
+[*]Fish in five different places and fill a log of 20 catches
+[*]Shoot lanterns at the Slingshot House, race Snowball on the ice, and follow a lamb across the clouds
+[*]Meet 63 townsfolk in six towns and finish 20 side quests
+[*]Pet the dogs. The cats will ignore you the first two times
+[/list]
+On the night all six lanterns are lit, a festival nobody has held for years will begin again.
+
+[h2]Also[/h2]
+[list]
+[*]54 kinds of monsters to meet, beat and record in the Bestiary
+[*]40 original tracks inspired by traditional Chinese music, shifting with day, night and battle
+[*]Traditional Chinese, Simplified Chinese and English
+[*]Play with a keyboard or a controller, with remappable keys
+[/list]</pre></details>
+
+  <h3 class="group" id="steam-info">商店頁要填的資料</h3>
+  <div class="stw"><table class="t st "><thead><tr><th>項目</th><th>準備填什麼</th><th>狀態</th></tr></thead><tbody><tr><td>遊戲名稱</td><td>雲來奇談／云来奇谈／Wonders of Yunlai</td><td>上架前再查一次商標</td></tr>
+<tr><td>類型</td><td>動作、冒險、獨立製作</td><td>好了</td></tr>
+<tr><td>標籤（至少 5 個，最多顯示 20 個）</td><td><b>動作冒險</b>（Action-Adventure）、<b>像素風格</b>（Pixel Graphics）、<b>探索</b>（Exploration）、<b>神話</b>（Mythology）、<b>解謎</b>（Puzzle）、2D（2D）、俯視（Top-Down）、冒險（Adventure）、動作（Action）、奇幻（Fantasy）、單人（Singleplayer）、可愛（Cute）、好笑（Funny）、色彩繽紛（Colorful）、釣魚（Fishing）、有氣氛（Atmospheric）、劇情豐富（Story Rich）、小遊戲（Minigames）、獨立製作（Indie）、手把（Controller）<br><small>粗體的前 5 個最重要，Steam 靠它們決定推薦給誰。實際名稱以後台的標籤精靈為準。</small></td><td>好了</td></tr>
+<tr><td>支援語言</td><td>繁體中文、簡體中文、英文：介面和字幕都有，沒有語音</td><td>好了</td></tr>
+<tr><td>功能</td><td>單人、Steam 成就、Steam 雲端存檔、手把</td><td>成就和雲端存檔要等 PC 版</td></tr>
+<tr><td>手把</td><td>左類比或十字鍵移動，A 攻擊、B 道具、X 衝刺、Y 釣魚、LB 紅泉水、RB 藍泉水、Start 選單</td><td>能玩；畫面上的提示還是鍵盤按鍵</td></tr>
+<tr><td>系統需求</td><td>還沒定。要等 PC 版做出來，在舊一點的電腦上實測才能寫</td><td>還沒做</td></tr>
+<tr><td>價格、開發者名稱、客服信箱</td><td>還沒決定</td><td>還沒定</td></tr></tbody></table></div>
+
+  <h3 class="group" id="steam-ach">成就<small>36 個；圖示是用遊戲裡的圖做的草稿</small></h3>
+  <p>條件全部能從現在的存檔判斷，所以舊存檔讀進來，已經做到的也會補發。破關後可以繼續玩，沒拿到的都能回頭補；只有兩個結局要用兩位主角各破關一次。標了「防劇透」的，Steam 會先藏起名稱和條件，等玩家解開或自己選擇要看才顯示。</p>
+  <h4>主線<small>11 個</small></h4><div class="stw"><table class="t st ach"><thead><tr><th></th><th>名稱</th><th>達成條件</th><th>什麼時候給</th><th>代號</th></tr></thead><tbody><tr><td><img loading="lazy" src="../steam/icons/ACH_BOSS_01.png" width="56" height="56" alt="竹林開路的圖示"></td><td><b>竹林開路</b><br><small>竹林开路<br>Out of the Bamboo</small></td><td>打倒青竹妖<br><small>打倒青竹妖<br>Defeat the Bamboo Fiend</small></td><td>打倒的當下</td><td><code>ACH_BOSS_01</code></td></tr>
+<tr><td><img loading="lazy" src="../steam/icons/ACH_BOSS_02.png" width="56" height="56" alt="水落石出的圖示"></td><td><b>水落石出</b><br><small>水落石出<br>Low Tide</small></td><td>打倒鯰魚大王<br><small>打倒鲇鱼大王<br>Defeat the Catfish King</small></td><td>打倒的當下</td><td><code>ACH_BOSS_02</code></td></tr>
+<tr><td><img loading="lazy" src="../steam/icons/ACH_BOSS_03.png" width="56" height="56" alt="燒不壞的膽子的圖示"></td><td><b>燒不壞的膽子</b><br><small>烧不坏的胆子<br>Fireproof</small></td><td>打倒火鴉王<br><small>打倒火鸦王<br>Defeat the Fire Crow King</small></td><td>打倒的當下</td><td><code>ACH_BOSS_03</code></td></tr>
+<tr><td><img loading="lazy" src="../steam/icons/ACH_BOSS_04.png" width="56" height="56" alt="破冰的圖示"></td><td><b>破冰</b><br><small>破冰<br>Icebreaker</small></td><td>打倒霜狼<br><small>打倒霜狼<br>Defeat the Frost Wolf</small></td><td>打倒的當下</td><td><code>ACH_BOSS_04</code></td></tr>
+<tr><td><img loading="lazy" src="../steam/icons/ACH_BOSS_05.png" width="56" height="56" alt="將軍請安息的圖示"></td><td><b>將軍請安息</b><br><small>将军请安息<br>At Ease, General</small></td><td>打倒殭屍將軍<br><small>打倒僵尸将军<br>Defeat the Jiangshi General</small></td><td>打倒的當下</td><td><code>ACH_BOSS_05</code></td></tr>
+<tr><td><img loading="lazy" src="../steam/icons/ACH_BOSS_06.png" width="56" height="56" alt="小心尾巴的圖示"></td><td><b>小心尾巴</b><br><small>小心尾巴<br>Mind the Tail</small></td><td>打倒沙蠍女王<br><small>打倒沙蝎女王<br>Defeat the Scorpion Queen</small></td><td>打倒的當下</td><td><code>ACH_BOSS_06</code></td></tr>
+<tr><td><img loading="lazy" src="../steam/icons/ACH_BOSS_07.png" width="56" height="56" alt="鼓聲停了的圖示"></td><td><b>鼓聲停了</b><br><small>鼓声停了<br>The Drumming Stops</small></td><td>打倒雷鼓獸<br><small>打倒雷鼓兽<br>Defeat the Thunder Drummer</small></td><td>打倒的當下</td><td><code>ACH_BOSS_07</code></td></tr>
+<tr><td><img loading="lazy" src="../steam/icons/ACH_BOSS_08.png" width="56" height="56" alt="百毒不侵的圖示"></td><td><b>百毒不侵</b><br><small>百毒不侵<br>Poison? What Poison?</small></td><td>打倒蟾蜍王<br><small>打倒蟾蜍王<br>Defeat the Toad King</small></td><td>打倒的當下</td><td><code>ACH_BOSS_08</code></td></tr>
+<tr><td><img loading="lazy" src="../steam/icons/ACH_BOSS_09.png" width="56" height="56" alt="拆解完成的圖示"></td><td><b>拆解完成</b><br><small>拆解完成<br>Some Disassembly Required</small></td><td>打倒木甲將軍<br><small>打倒木甲将军<br>Defeat the Wooden General</small></td><td>打倒的當下</td><td><code>ACH_BOSS_09</code></td></tr>
+<tr><td><img loading="lazy" src="../steam/icons/ACH_END_WUKONG.png" width="56" height="56" alt="老孫來也的圖示"></td><td><b>老孫來也</b> <span class="tag dun">防劇透</span><br><small>老孙来也<br>Make Way for Wukong</small></td><td>用孫悟空打倒幻天魔君<br><small>用孙悟空打倒幻天魔君<br>Defeat Lord Mirage as Sun Wukong</small></td><td>打倒的當下，看現在是哪位主角</td><td><code>ACH_END_WUKONG</code></td></tr>
+<tr><td><img loading="lazy" src="../steam/icons/ACH_END_DRAGON.png" width="56" height="56" alt="雲開見日的圖示"></td><td><b>雲開見日</b> <span class="tag dun">防劇透</span><br><small>云开见日<br>Clear Skies</small></td><td>用小龍女打倒幻天魔君<br><small>用小龙女打倒幻天魔君<br>Defeat Lord Mirage as Little Dragon</small></td><td>打倒的當下，看現在是哪位主角</td><td><code>ACH_END_DRAGON</code></td></tr></tbody></table></div>
+<h4>小鎮和支線<small>12 個</small></h4><div class="stw"><table class="t st ach"><thead><tr><th></th><th>名稱</th><th>達成條件</th><th>什麼時候給</th><th>代號</th></tr></thead><tbody><tr><td><img loading="lazy" src="../steam/icons/ACH_TOWNS.png" width="56" height="56" alt="六鄉走透透的圖示"></td><td><b>六鄉走透透</b><br><small>六乡走透透<br>Six Towns, One Pair of Shoes</small></td><td>走訪全部六座小鎮<br><small>走访全部六座小镇<br>Visit all six towns</small></td><td>走進第六座小鎮的時候</td><td><code>ACH_TOWNS</code></td></tr>
+<tr><td><img loading="lazy" src="../steam/icons/ACH_LAMP.png" width="56" height="56" alt="第一盞燈的圖示"></td><td><b>第一盞燈</b><br><small>第一盏灯<br>First Light</small></td><td>替雲來鎮點亮花燈<br><small>替云来镇点亮花灯<br>Light Yunlai's lantern</small></td><td>任務完成的當下</td><td><code>ACH_LAMP</code></td></tr>
+<tr><td><img loading="lazy" src="../steam/icons/ACH_FESTIVAL.png" width="56" height="56" alt="燈會又亮了的圖示"></td><td><b>燈會又亮了</b> <span class="tag dun">防劇透</span><br><small>灯会又亮了<br>The Lanterns Return</small></td><td>點亮六盞花燈，辦成六鄉燈會<br><small>点亮六盏花灯，办成六乡灯会<br>Light all six lanterns and hold the Lantern Festival</small></td><td>任務完成的當下</td><td><code>ACH_FESTIVAL</code></td></tr>
+<tr><td><img loading="lazy" src="../steam/icons/ACH_QUESTS.png" width="56" height="56" alt="有求必應的圖示"></td><td><b>有求必應</b><br><small>有求必应<br>Happy to Help</small></td><td>完成全部 20 個支線任務<br><small>完成全部 20 个支线任务<br>Finish all 20 side quests</small></td><td>最後一個任務完成的當下（滑冰、踩雲另外算）<br><small>可以顯示進度：STAT_QUESTS／20</small></td><td><code>ACH_QUESTS</code></td></tr>
+<tr><td><img loading="lazy" src="../steam/icons/ACH_WOLF.png" width="56" height="56" alt="回家吧，小狼的圖示"></td><td><b>回家吧，小狼</b><br><small>回家吧，小狼<br>Homeward Pup</small></td><td>把落單的狼崽帶回暖泉村<br><small>把落单的狼崽带回暖泉村<br>Bring the lost wolf pup back to Warmspring Village</small></td><td>任務完成的當下</td><td><code>ACH_WOLF</code></td></tr>
+<tr><td><img loading="lazy" src="../steam/icons/ACH_FORGE.png" width="56" height="56" alt="最後一爐火的圖示"></td><td><b>最後一爐火</b><br><small>最后一炉火<br>One Last Fire</small></td><td>讓老鐵匠重新開爐，把新槌子送到船匠手上<br><small>让老铁匠重新开炉，把新槌子送到船匠手上<br>Relight the Old Smith's forge and deliver the new hammer</small></td><td>任務完成的當下</td><td><code>ACH_FORGE</code></td></tr>
+<tr><td><img loading="lazy" src="../steam/icons/ACH_LETTER.png" width="56" height="56" alt="最後一封信的圖示"></td><td><b>最後一封信</b> <span class="tag dun">防劇透</span><br><small>最后一封信<br>The Last Letter</small></td><td>幫阿快找到最後一封信的收信人<br><small>帮阿快找到最后一封信的收信人<br>Find out who Swift's last letter is for</small></td><td>收信人讀完信的當下</td><td><code>ACH_LETTER</code></td></tr>
+<tr><td><img loading="lazy" src="../steam/icons/ACH_TUNE.png" width="56" height="56" alt="這首曲子叫什麼的圖示"></td><td><b>這首曲子叫什麼</b><br><small>这首曲子叫什么<br>Name That Tune</small></td><td>替胡琴師傅的新曲子取名字<br><small>替胡琴师傅的新曲子取名字<br>Name the fiddler's new tune</small></td><td>選好曲名的當下</td><td><code>ACH_TUNE</code></td></tr>
+<tr><td><img loading="lazy" src="../steam/icons/ACH_PEARL.png" width="56" height="56" alt="天底下最棒的彈珠的圖示"></td><td><b>天底下最棒的彈珠</b><br><small>天底下最棒的弹珠<br>Best Marble in the World</small></td><td>把「祖傳的夜明珠」交給真正喜歡它的人<br><small>把“祖传的夜明珠”交给真正喜欢它的人<br>Pass the "heirloom" Glow Pearl to someone who truly loves it</small></td><td>交給他的當下</td><td><code>ACH_PEARL</code></td></tr>
+<tr><td><img loading="lazy" src="../steam/icons/ACH_DONATE.png" width="56" height="56" alt="添磚添瓦的圖示"></td><td><b>添磚添瓦</b><br><small>添砖添瓦<br>Pillar of the Community</small></td><td>替雲來鎮出錢種花、種荷、掛燈籠、蓋牌坊<br><small>替云来镇出钱种花、种荷、挂灯笼、盖牌坊<br>Pay for the flowers, lotuses, lanterns and archway in Yunlai</small></td><td>捐完第四項的當下</td><td><code>ACH_DONATE</code></td></tr>
+<tr><td><img loading="lazy" src="../steam/icons/ACH_DYE.png" width="56" height="56" alt="五彩雲霞的圖示"></td><td><b>五彩雲霞</b><br><small>五彩云霞<br>Rainbow Cloud</small></td><td>買下五種顏色輪流換的刀光染料<br><small>买下五种颜色轮流换的刀光染料<br>Buy the slash dye that cycles through five colors</small></td><td>買下的當下</td><td><code>ACH_DYE</code></td></tr>
+<tr><td><img loading="lazy" src="../steam/icons/ACH_PETS.png" width="56" height="56" alt="摸摸頭的圖示"></td><td><b>摸摸頭</b><br><small>摸摸头<br>Good Boy, Good Kitty</small></td><td>把六座小鎮裡肯給摸的動物都摸過一遍（貓要多點耐心）<br><small>把六座小镇里肯给摸的动物都摸过一遍（猫要多点耐心）<br>Pet every animal in the six towns that will let you (cats need patience)</small></td><td>摸到最後一種的當下</td><td><code>ACH_PETS</code></td></tr></tbody></table></div>
+<h4>妖怪<small>4 個</small></h4><div class="stw"><table class="t st ach"><thead><tr><th></th><th>名稱</th><th>達成條件</th><th>什麼時候給</th><th>代號</th></tr></thead><tbody><tr><td><img loading="lazy" src="../steam/icons/ACH_BESTIARY_15.png" width="56" height="56" alt="見多識廣的圖示"></td><td><b>見多識廣</b><br><small>见多识广<br>Field Notes</small></td><td>打倒過 15 種妖怪<br><small>打倒过 15 种妖怪<br>Defeat 15 kinds of monsters</small></td><td>打倒新種類的當下<br><small>可以顯示進度：STAT_MONSTER_KINDS／15</small></td><td><code>ACH_BESTIARY_15</code></td></tr>
+<tr><td><img loading="lazy" src="../steam/icons/ACH_BESTIARY_ALL.png" width="56" height="56" alt="降妖大師的圖示"></td><td><b>降妖大師</b><br><small>降妖大师<br>Monster Queller</small></td><td>打倒過全部 54 種妖怪，填滿妖怪圖鑑<br><small>打倒过全部 54 种妖怪，填满妖怪图鉴<br>Defeat all 54 kinds of monsters and fill the Bestiary</small></td><td>打倒新種類的當下<br><small>可以顯示進度：STAT_MONSTER_KINDS／54</small></td><td><code>ACH_BESTIARY_ALL</code></td></tr>
+<tr><td><img loading="lazy" src="../steam/icons/ACH_BOUNTY.png" width="56" height="56" alt="懸賞全領的圖示"></td><td><b>懸賞全領</b><br><small>悬赏全领<br>Paid in Full</small></td><td>領完告示牌上全部 10 張懸賞<br><small>领完告示牌上全部 10 张悬赏<br>Collect all 10 bounties on the notice board</small></td><td>領到最後一張的當下<br><small>可以顯示進度：STAT_BOUNTIES／10</small></td><td><code>ACH_BOUNTY</code></td></tr>
+<tr><td><img loading="lazy" src="../steam/icons/ACH_DREAM.png" width="56" height="56" alt="夢裡再打一次的圖示"></td><td><b>夢裡再打一次</b> <span class="tag dun">防劇透</span><br><small>梦里再打一次<br>In Your Dreams</small></td><td>在破碗爺的夢裡，打贏全部 10 隻魔王<br><small>在破碗爷的梦里，打赢全部 10 只魔王<br>Defeat all 10 bosses again in the Old Beggar's dreams</small></td><td>夢裡打贏第十隻的當下<br><small>可以顯示進度：STAT_DREAMS／10</small></td><td><code>ACH_DREAM</code></td></tr></tbody></table></div>
+<h4>釣魚和小遊戲<small>7 個</small></h4><div class="stw"><table class="t st ach"><thead><tr><th></th><th>名稱</th><th>達成條件</th><th>什麼時候給</th><th>代號</th></tr></thead><tbody><tr><td><img loading="lazy" src="../steam/icons/ACH_FISH_1.png" width="56" height="56" alt="願者上鉤的圖示"></td><td><b>願者上鉤</b><br><small>愿者上钩<br>First Bite</small></td><td>釣到第一尾魚<br><small>钓到第一尾鱼<br>Catch your first fish</small></td><td>釣起來的當下</td><td><code>ACH_FISH_1</code></td></tr>
+<tr><td><img loading="lazy" src="../steam/icons/ACH_FISH_ALL.png" width="56" height="56" alt="釣魚大師的圖示"></td><td><b>釣魚大師</b><br><small>钓鱼大师<br>Master Angler</small></td><td>釣魚圖鑑 20 種全部釣到<br><small>钓鱼图鉴 20 种全部钓到<br>Catch all 20 entries in the Fish Log</small></td><td>釣到最後一種的當下<br><small>可以顯示進度：STAT_FISH_KINDS／20</small></td><td><code>ACH_FISH_ALL</code></td></tr>
+<tr><td><img loading="lazy" src="../steam/icons/ACH_WAGER.png" width="56" height="56" alt="三十年的賭約的圖示"></td><td><b>三十年的賭約</b><br><small>三十年的赌约<br>A Thirty-Year Wager</small></td><td>在釣魚比賽贏過蘆灣村的阿爺<br><small>在钓鱼比赛赢过芦湾村的阿爷<br>Out-fish Grandpa in Reedbay Village</small></td><td>任務完成的當下</td><td><code>ACH_WAGER</code></td></tr>
+<tr><td><img loading="lazy" src="../steam/icons/ACH_SLING.png" width="56" height="56" alt="神射手的圖示"></td><td><b>神射手</b><br><small>神射手<br>Sharpshooter</small></td><td>在彈弓屋的「神射手」難度，一局打中三盞燈籠<br><small>在弹弓屋的“神射手”难度，一局打中三盏灯笼<br>Hit all three lanterns on Sharpshooter at the Slingshot House</small></td><td>那一局結束的當下</td><td><code>ACH_SLING</code></td></tr>
+<tr><td><img loading="lazy" src="../steam/icons/ACH_SKATE.png" width="56" height="56" alt="冰上飛的圖示"></td><td><b>冰上飛</b><br><small>冰上飞<br>Ice Legs</small></td><td>滑冰贏小雪球三次<br><small>滑冰赢小雪球三次<br>Beat Snowball at ice skating three times</small></td><td>贏第三次的當下</td><td><code>ACH_SKATE</code></td></tr>
+<tr><td><img loading="lazy" src="../steam/icons/ACH_LAMB.png" width="56" height="56" alt="踩著雲走的圖示"></td><td><b>踩著雲走</b><br><small>踩着云走<br>Cloud Walker</small></td><td>跟著小雲羊踩雲，走完三次<br><small>跟着小云羊踩云，走完三次<br>Follow Cloud Lamb's trail of clouds three times</small></td><td>走完第三次的當下</td><td><code>ACH_LAMB</code></td></tr>
+<tr><td><img loading="lazy" src="../steam/icons/ACH_BOWLS.png" width="56" height="56" alt="好眼力的圖示"></td><td><b>好眼力</b><br><small>好眼力<br>Eagle Eye</small></td><td>猜碗猜到碗攤老闆認輸<br><small>猜碗猜到碗摊老板认输<br>Win the bowl game until the Bowl Vendor gives up</small></td><td>任務完成的當下</td><td><code>ACH_BOWLS</code></td></tr></tbody></table></div>
+<h4>收集<small>2 個</small></h4><div class="stw"><table class="t st ach"><thead><tr><th></th><th>名稱</th><th>達成條件</th><th>什麼時候給</th><th>代號</th></tr></thead><tbody><tr><td><img loading="lazy" src="../steam/icons/ACH_PEACH.png" width="56" height="56" alt="蟠桃吃到飽的圖示"></td><td><b>蟠桃吃到飽</b><br><small>蟠桃吃到饱<br>All the Peaches</small></td><td>體力上限加到 16 顆心<br><small>体力上限加到 16 颗心<br>Raise your health to 16 hearts</small></td><td>吃下最後一顆蟠桃的當下</td><td><code>ACH_PEACH</code></td></tr>
+<tr><td><img loading="lazy" src="../steam/icons/ACH_GOURD.png" width="56" height="56" alt="一人四葫蘆的圖示"></td><td><b>一人四葫蘆</b><br><small>一人四葫芦<br>Four of a Kind</small></td><td>找齊 4 個葫蘆瓶<br><small>找齐 4 个葫芦瓶<br>Find all 4 Gourd Bottles</small></td><td>拿到第四個的當下</td><td><code>ACH_GOURD</code></td></tr></tbody></table></div>
+  <p class="legend">Steam 的規定：圖示建議 256×256 的 PNG，沒拿到時的灰階版後台可以自動產生；新遊戲通過審核前最多 100 個成就；名稱、條件和圖示要適合所有年齡。</p>
+
+  <h3 class="group" id="steam-pics">要準備的圖片和影片</h3>
+  <div class="stw"><table class="t st wd"><thead><tr><th>項目</th><th>大小</th><th>要放什麼</th><th>必要</th></tr></thead><tbody><tr><td>主要橫幅（Header）</td><td>920×430</td><td>主角、logo。除了遊戲名稱不能有其他字</td><td>必要</td></tr>
+<tr><td>小橫幅（Small）</td><td>462×174</td><td>logo 幾乎填滿，縮到很小也要看得清楚</td><td>必要</td></tr>
+<tr><td>大橫幅（Main）</td><td>1232×706</td><td>主角、魔王、logo</td><td>必要</td></tr>
+<tr><td>直式橫幅（Vertical）</td><td>748×896</td><td>主角、logo，直的構圖</td><td>必要</td></tr>
+<tr><td>商店頁背景</td><td>1438×810</td><td>淡淡的雲海或雲來鎮夜景</td><td>可以不放</td></tr>
+<tr><td>收藏庫封面</td><td>600×900</td><td>直式海報，要有 logo</td><td>必要</td></tr>
+<tr><td>收藏庫橫幅</td><td>920×430</td><td>可以跟主要橫幅用同一張</td><td>必要</td></tr>
+<tr><td>收藏庫大圖（Hero）</td><td>3840×1240</td><td>完全不能有字；重點放在中間 860×380 裡</td><td>必要</td></tr>
+<tr><td>收藏庫 logo</td><td>寬 1280 或高 720</td><td>透明背景的 PNG，只有遊戲名稱</td><td>必要</td></tr>
+<tr><td>桌面捷徑圖示</td><td>256×256 或 512×512</td><td>月亮、兩顆頭和祥雲那一款</td><td>必要</td></tr>
+<tr><td>社群圖示</td><td>184×184 JPG</td><td>同上</td><td>必要</td></tr>
+<tr><td>遊戲截圖</td><td>至少 5 張，1920×1080 以上、16:9</td><td>只能是真的遊戲畫面；至少 4 張標成適合所有年齡</td><td>必要</td></tr>
+<tr><td>預告片</td><td>最高 1920×1080，MP4（H.264）</td><td>一開頭就是遊戲畫面</td><td>必要</td></tr></tbody></table></div>
+  <div class="grid wide" style="margin-top:12px">
+    <article class="card"><h3>截圖要拍哪些</h3><ol><li>雲來鎮廣場，白天，人來人往</li><li>集氣放出四方月牙，打一群妖怪</li><li>冰晶宮用寒冰珠凍出一條路</li><li>雷鼓獸戰，牠一頭撞上發光的雷樁</li><li>幻天魔君放大招</li><li>六鄉燈會的晚上，滿天天燈</li><li>在月牙湖釣到稀有魚</li><li>跟小雪球比滑冰</li><li>跟土地公說話，看得到對話頭像</li><li>大地圖，十個地區都亮了</li></ol></article>
+    <article class="card"><h3>預告片大綱（約 60 秒）</h3><ol><li>0～8 秒：直接從戰鬥開始，揮棍、月牙、妖怪被打飛</li><li>8～16 秒：黑雲裡伸出一隻手，奪走鎮雲珠</li><li>16～30 秒：十個地區各閃過一個畫面，配合音樂的拍子切</li><li>30～42 秒：四隻魔王，各一個最好認的招式</li><li>42～52 秒：音樂放慢，釣魚、摸狗、滑冰、跟居民聊天</li><li>52～60 秒：六盞花燈亮起來，接遊戲名稱</li></ol></article>
+  </div>
+
+  <h3 class="group" id="steam-survey">內容問卷草稿<small>送審前一定要填，填的內容要照實</small></h3>
+  <div class="stw"><table class="t st wd"><thead><tr><th>題目</th><th>照遊戲現在的內容</th><th>要注意</th></tr></thead><tbody><tr><td>暴力</td><td>卡通式的打妖怪，沒有血腥畫面，妖怪打倒後會冒煙消失</td><td></td></tr>
+<tr><td>恐怖</td><td>荒墳坡和古墓有殭屍、骷髏、鬼火，畫風可愛</td><td></td></tr>
+<tr><td>賭博</td><td>胡楊驛的「猜碗」要押 10 兩遊戲裡的錢，猜中拿回 20 兩；彈弓屋玩一局也要付錢。遊戲裡的錢不能用真錢買</td><td>問卷問到模擬賭博時要照實寫</td></tr>
+<tr><td>酒</td><td>客棧裡擺著酒罈當裝飾，主角不會喝</td><td></td></tr>
+<tr><td>內購、連線、聊天</td><td>都沒有</td><td></td></tr>
+<tr><td>AI 產生的內容（開發時做的）</td><td>有，要揭露。對話頭像是用本機的繪圖模型產生，再挑選、修改；程式、像素圖、音樂、音效、文字和翻譯，是在 AI 工具協助下做的</td><td>送出前要再逐項確認一次</td></tr>
+<tr><td>AI 產生的內容（遊戲進行中做的）</td><td>沒有。遊戲執行時不會用到 AI</td><td></td></tr></tbody></table></div>
+
+  <h3 class="group" id="steam-todo">上架前還要做的事<small>照順序</small></h3>
+  <ol class="todo">
+    <li><b>做 PC 版外殼</b>：視窗、全螢幕、存檔寫成檔案（現在存在瀏覽器裡，Steam 雲端存檔抓不到）。</li>
+    <li><b>寬螢幕</b>：遊戲畫面是 16:10，一般螢幕是 16:9，左右會各留一條黑邊。要決定留著、加邊框圖，還是把畫面加寬；截圖也會受影響，所以要先決定。</li>
+    <li><b>字型</b>：現在用的是電腦內建的字型，每台電腦看起來不一樣。PC 版要附上一套可以商用的字型。</li>
+    <li><b>手把提示</b>：接手把的時候，畫面上的按鍵提示要換成手把的按鈕。</li>
+    <li><b>接上成就和雲端存檔</b>，再用三種語言各測一次。</li>
+    <li><b>註冊 Steam 開發者</b>：填身分、銀行和稅務資料，稅務審核最久可能要 30 天。每款遊戲要付 100 美元，不能退；賣到 1,000 美元後可以拿回來。</li>
+    <li><b>做圖片、截圖、預告片</b>。</li>
+    <li><b>商店頁送審</b>：大約 3～5 個工作天，最好提早 7 個工作天送。通過後，「即將推出」的頁面至少要公開兩個星期。</li>
+    <li><b>遊戲送審</b>：商店頁要先送，遊戲才能送。從付款到上市，至少要隔 21 天。</li>
+    <li><b>按下發行</b>：通過之後不會自己上架，要自己按。</li>
+  </ol>
+  <p class="legend">規格出處（Steam 官方文件）：<a href="https://partner.steamgames.com/doc/store/assets/standard">商店圖片</a>、<a href="https://partner.steamgames.com/doc/store/assets/libraryassets">收藏庫圖片</a>、<a href="https://partner.steamgames.com/doc/store/assets/community">圖示</a>、<a href="https://partner.steamgames.com/doc/store/assets/rules">圖片規則</a>、<a href="https://partner.steamgames.com/doc/store/page/description">文字說明</a>、<a href="https://partner.steamgames.com/doc/store/tags">標籤</a>、<a href="https://partner.steamgames.com/doc/store/trailer">預告片</a>、<a href="https://partner.steamgames.com/doc/features/achievements/ach_guide">成就</a>、<a href="https://partner.steamgames.com/doc/features/cloud">雲端存檔</a>、<a href="https://partner.steamgames.com/doc/gettingstarted/contentsurvey">內容問卷</a>、<a href="https://partner.steamgames.com/doc/gettingstarted/onboarding">註冊</a>、<a href="https://partner.steamgames.com/doc/gettingstarted/appfee">費用</a>、<a href="https://partner.steamgames.com/doc/store/coming_soon">即將推出</a>、<a href="https://partner.steamgames.com/doc/store/releasing">發行流程</a></p>
+  <script>document.getElementById('steam').addEventListener('click', e => { const b = e.target.closest('[data-copy]'); if (!b) return; const t = b.nextElementSibling, ok = () => { b.textContent = '複製好了'; setTimeout(() => { b.textContent = '複製'; }, 1500); }, pick = () => { const r = document.createRange(); r.selectNodeContents(t); const g = getSelection(); g.removeAllRanges(); g.addRange(r); if (document.execCommand('copy')) ok(); }; navigator.clipboard ? navigator.clipboard.writeText(t.textContent).then(ok, pick) : pick(); });</script>
+</section><!--/STEAM-->
   <section id="secret"><h2>小秘密：鎖血<small>真的過不去的時候用，遊戲裡不會提示</small></h2>
     <div class="grid wide">
     <article class="card item">
@@ -2071,7 +2304,7 @@
     </div>
   </section>
 </main>
-<footer>圖和數字是從遊戲程式匯出的快照。之後改了角色、地形或迷宮，要重跑 tools 的 char_docs.sh、terrain_docs.sh、dun_docs.sh 才會更新；全部文案要重跑 tools 的 text_docs.js；音樂直接讀遊戲的曲譜，會自動跟著變。</footer>
+<footer>圖和數字是從遊戲程式匯出的快照。之後改了角色、地形或迷宮，要重跑 tools 的 char_docs.sh、terrain_docs.sh、dun_docs.sh 才會更新；全部文案要重跑 tools 的 text_docs.js；Steam 一節改 steam/store.js 再跑 tools 的 steam_docs.js；音樂直接讀遊戲的曲譜，會自動跟著變。</footer>
 <div id="player" hidden><div><b id="pn"></b><div class="st" id="ps"></div><span class="now" id="pt" aria-live="off"></span><label>音量 <input id="pv" type="range" min="0" max="100" value="80"></label><button class="mb" id="px">停止</button><div class="bar"><i id="pb"></i></div></div></div>
 <script>window.G = {};</script>
 <script src="../game/src/orch.js"></script><script src="../game/src/scores.js"></script><script src="../game/src/scores_world.js"></script><script src="../game/src/scores_town.js"></script>

@@ -4334,6 +4334,7 @@
     ['tsoldier', '天兵', '云海天路', '金盾挡得住正面，要绕到侧面或背后打。'], ['cloudbeast', '云兽', '云海天路', '化成云雾时打不到，芭蕉扇一搧就散。'], ['mirrorboy', '捧镜仙童', '云海天路等', '捧着铜镜，正面打来的月牙、火球、冰气都原路弹回来，刀棍也被挡开；牠会一直转身面向你，趁转身的空档从侧面或背后打。'], ['tiangou', '天狗', '云海天路等', '一发现你就把光吞掉，躲在暗处扑过来咬人；暗处的牠打不到。用长明灯照牠，牠就把光吐出来逃开，这时打得到。'],
     ['cloudram', '啃云羊', '云海天路等', '把脚下的云啃出一个洞，再低头把你撞下去。打牠一下就把云吐回来、洞也补好；不管它，过一阵子也会长回来。']
   ];
+  G.bestiary = BESTIARY;
   const ICON_POSE = { mole: { under: false }, carp: { state: 'flop', under: false }, leech: { state: 'crawl', under: false }, marionette: { state: 'idle' }, tiangou: { state: 'idle' }, mirrorboy: { dir: 0 }, kitbot: { state: 'walk', under: false }, gongman: { state: 'watch', face: 0 }, puppet: { face: 0 }, xbow: { face: 0 }, stormlet: { state: 'drift' }, sandworm: { state: 'bite', st: 0.1, under: false }, turret: { up: true, st: 0.5 }, ghosthand: { state: 'grab', st: 0.2, under: false }, mud: { state: 'walk', up: 1 }, mistghost: { state: 'tired', mist: false, vis: 1 }, sandfox: { state: 'gloat', got: 10 }, webspider: { state: 'crawl' } };
   const iconCache = {}; Object.assign(G.dev, { BESTIARY, ICON_POSE });
   function enemyIcon(type) {
@@ -4896,7 +4897,7 @@
     const m = st.mini, cy = Math.round(st.cam.y);
     for (const t of m.targets) pxImg(t.hit > 0 || t.lit ? spr.lanternHit : spr.lantern, Math.round(t.x) - 6, 32 - cy);
     bx.fillStyle = '#d0d4dc'; for (const s of m.stones) bx.fillRect(Math.round(s.x) - 1, Math.round(s.y) - cy, 3, 3);
-    text(`【${m.L.name}】弹丸 ×` + m.shots + '　看准时机按 {act} 发射', 160, 122, { size: 10, align: 'center', color: '#ffe066' });
+    text(`【${m.L.name}】弹丸 ×` + m.shots + '　看准时机按 {act} 发射', 160, 184, { size: 10, align: 'center', color: '#ffe066' });
   }
 
 
