@@ -7,16 +7,18 @@
     constructor(c, side) { this.c = c; this.side = side; this.m = KAO.metrics(c.body); this.wins = 0; this.energy = 30; this.reset(); }
     reset() {
       this.x = KAO.STAGE / 2 + (this.side ? 170 : -170); this.y = 0; this.vx = this.vy = 0; this.dir = this.side ? -1 : 1;
-      this.hp = this.show = this.c.stats.hp; this.inv = 0; this.combo = 0; this.back = this.low = false; this.move = null; this.aim = 0; this.walk = 0; this.airUsed = false; this.lag = 0;
+      this.hp = this.show = this.c.stats.hp; this.inv = 0; this.combo = 0; this.back = this.low = false; this.move = null; this.aim = 0; this.walk = 0; this.airUsed = false; this.lag = 0; this.pause = 0;
       this.hist = []; this.spring = {}; this.sq = 1; this.sv = this.hl = this.hv = 0; this.lx = this.x; this.wasAir = false; this.go('idle'); this.pose = { ...this.c.poses.idle1 }; this.bones();
     }
     go(s) { this.state = s; this.t = 0; }
     get air() { return this.y < 0; }
     get free() { return !!FREE[this.state]; }
-    bones() { this.k = KAO.skeleton(this.m, this.pose, this.x, this.y, this.dir, this.aim); Object.assign(this.k, { sq: this.sq, x: this.x, y: this.y, lag: this.hl * this.dir }); }
+    // lift：騎在東西上的招式，人離地多高（只有出招時）
+    bones() { const v = this.state === 'attack' && this.move, lift = v && v.lift ? v.lift * ease(clamp(this.t / v.s, 0, 1)) * ease(clamp((v.s + v.a + v.r - this.t) / 9, 0, 1)) : 0; this.k = KAO.skeleton(this.m, this.pose, this.x, this.y - lift, this.dir, this.aim); Object.assign(this.k, { sq: this.sq, x: this.x, y: this.y, lag: this.hl * this.dir }); }
 
     // 每格一次
     step(pad, opp, M) {
+      if (this.pause > 0) { this.pause--; this.bones(); return; }   // 被「暫停」定住：整個人停在這一格，跳到一半也停在空中
       this.hist.push({ x: this.x, hp: this.hp }); if (this.hist.length > 150) this.hist.shift();   // 最近 2.5 秒，給「復原」這類招式用
       this.t++; if (this.inv > 0) this.inv--;
       const toward = this.dir > 0 ? 'right' : 'left', away = this.dir > 0 ? 'left' : 'right';
@@ -94,7 +96,7 @@
       const s = this.state; if (s === 'attack') return this.move.face || 'attack';
       return s === 'hurt' || s === 'knock' || s === 'down' ? 'hurt' : s === 'win' ? 'win' : 'normal';
     }
-    canGuard(mv) { return this.back && !this.air && (this.free || this.state === 'guard') && !(mv.level === 'low' && !this.low) && !(mv.level === 'high' && this.low); }
+    canGuard(mv) { return !this.pause && this.back && !this.air && (this.free || this.state === 'guard') && !(mv.level === 'low' && !this.low) && !(mv.level === 'high' && this.low); }
 
     physics(M) {
       this.x += this.vx;

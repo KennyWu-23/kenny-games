@@ -11,8 +11,10 @@ KAO.Ai = class {
     const d = Math.abs(op.x - me.x) - me.m.push - op.m.push, V = me.c.moves, slow = [16, 7, 2][this.lv], good = [0.25, 0.55, 0.82][this.lv], r = R();
     // 手上有哪些絕招、現在放得起哪一個：發射的遠遠放、衝撞的中距離放、往上打的對付跳過來的人。指令也是一個方向一個方向按出來的
     const mine = M.shots.some(s => s.side === me.side), any = ok => { const L = KAO.SLOTS.map(s => s[0]).filter(id => V[id] && V[id].rank < 4 && me.energy >= KAO.cost(V[id]) && ok(V[id])); return L[R() * L.length | 0]; }, cast = id => queue(KAO.typed(id, me.dir, [5, 3, 2][this.lv]));
-    const shot = mine ? null : any(v => v.shot), rush = any(v => v.vx > 8 && !v.vy), rise = any(v => v.vy), undo = any(v => v.use === 'undo');
+    const shot = mine ? null : any(v => v.shot), rush = any(v => v.vx > 8 && !v.vy), rise = any(v => v.vy), undo = any(v => v.use === 'undo'), freeze = any(v => v.use === 'freeze');
     if (undo && d > 130 && me.hist.length > 100 && me.hist[0].hp - me.hp > 14 && r < good) return cast(undo);
+    if (op.pause > 10 && me.free) return d > this.near ? act(4, near) : act(3, 'kick');
+    if (freeze && !op.pause && d > 90 && d < 270 && r < good * 0.12) return cast(freeze);
     if (M.threat(me, op) && r < good) return op.move && op.move.level === 'low' ? act(12, far, 'down') : act(12, far);
     if (me.state === 'attack' && me.touched && r < good) return me.move.rank < 2 ? act(2, 'kick') : rush || shot ? cast(rush || shot) : act(4);
     if (op.state === 'down' || op.inv > 8) return r < 0.5 ? act(10, far) : act(8 + slow);

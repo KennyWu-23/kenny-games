@@ -73,6 +73,8 @@ kao-fighting/
 | 手上拿道具、喊話、自己畫子彈 | 招式加 `prop`、`say`、`shot.draw`，道具有長度就加 `reach`，判定會一起變長。`roster/juju.js` 全部都有用到 |
 | 某個人自己的姿勢 | 人物檔的 `poses`；寫 `intro`（開場）、`win`（勝利）就會自動用 |
 | 新的絕招類型 | `moves.js` 的 `SPECIALS`；只用數字寫不出來的，加 `onFrame(自己, 對手, 對戰)`，出招時每格會呼叫 |
+| 飛出去再飛回來、從背後衝出來 | 招式的 `shot` 加 `turn`、`back`，看安妮的迴力拖鞋、活動開跑 |
+| 定住對手、往身體兩邊打、騎在東西上 | 招式加 `freeze`、`around`、`lift`，看安妮的暫停、追劇淚崩、趕飛機 |
 | 拋到對手頭上再砸下來 | 招式的 `shot` 加 `lob`、`over`、`peak`、`r0`、`at`，看 juju 的壓哨三分 |
 | 新姿勢 | `poses.js`；手肘、膝蓋反折 `check.mjs` 會擋下來 |
 | 新場景 | `stages.js` 的 `KAO.addStage` |

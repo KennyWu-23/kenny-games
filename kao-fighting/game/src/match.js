@@ -10,14 +10,15 @@
     // 對手的攻擊是不是快到了（用來決定按著後要走路還是擋）
     threat(me, opp) {
       const d = Math.abs(opp.x - me.x), v = opp.move;
-      return opp.state === 'attack' && opp.t <= v.s + v.a && d < (v.vx ? 420 : 210) || this.shots.some(s => s.side !== me.side && s.left > 0 && (s.mv.shot.lob ? s.t > s.mv.shot.lob - 14 && Math.abs(me.x - s.aim) < 130 : (me.x - s.x) * s.vx > 0 && Math.abs(me.x - s.x) < 260));
+      return opp.state === 'attack' && opp.t <= v.s + v.a && d < (v.vx ? 420 : v.range || 210) || this.shots.some(s => s.side !== me.side && s.left > 0 && (s.mv.shot.lob ? s.t > s.mv.shot.lob - 14 && Math.abs(me.x - s.aim) < 130 : (me.x - s.x) * s.vx > 0 && Math.abs(me.x - s.x) < 260));
     }
     // 第一格從身體中間掃到手前面，貼身時才不會從對手背後冒出來
     shoot(f, mv, o) {
       const h = f.k.af[2], w = mv.shot;
       // 拋到對手頭上的籃框、再掉下來砸人。aim 是籃框在哪裡，會跟著對手，快進框時才停住
       if (w.lob) { const x = h.x, y = h.y - w.r0; this.shots.push({ side: f.side, mv, x, y, px: x, py: y, x0: x, y0: y, aim: o.x, rim: -o.m.H - w.over, vx: f.dir, vy: 0, r: w.r0, left: 1, wait: 0, t: 0 }); return; }
-      this.shots.push({ side: f.side, mv, x: h.x + f.dir * mv.shot.r, y: mv.shot.y ?? h.y, px: f.x, py: mv.shot.y ?? h.y, vx: mv.shot.speed * f.dir, vy: -(mv.shot.up || 0), hops: 0, r: mv.shot.r, left: mv.shot.hits, wait: 0, t: 0 });
+      const x = w.back ? clamp(f.x - f.dir * w.back, -100, KAO.STAGE + 100) : h.x + f.dir * w.r, y = w.y ?? h.y;   // back：從背後衝出來的
+      this.shots.push({ side: f.side, dir: f.dir, mv, x, y, px: w.back ? x : f.x, py: y, vx: mv.shot.speed * f.dir, vy: -(mv.shot.up || 0), hops: 0, r: mv.shot.r, left: mv.shot.hits, wait: 0, t: 0 });
     }
     // 拋出去的：飛向籃框 → 進框 → 直直掉下來 → 打完彈開
     lob(s) {
@@ -49,18 +50,18 @@
       else if (this.phase === 'over') this.ending();
     }
     contact(f, o) {
-      if (!f.active || o.inv > 0 || o.state === 'down' || o.state === 'knock' && o.combo >= 8) return null;
+      if (!f.active || o.inv > 0 || o.state === 'down' || o.state === 'knock' && o.combo >= 8 || f.move.freeze && o.pause) return null;
       const s = f.hitShape(); for (const h of KAO.hurtShapes(o.m, o.k)) { const at = KAO.touch(s, h); if (at) return { ...at, mv: f.move }; } return null;
     }
     hit(f, o, mv, at, shot) {
       if (!shot) f.touched = true;
       const air = o.air;
-      const dir = shot ? Math.sign(shot.vx) : f.dir, big = mv.rank > 2;
+      const dir = shot ? Math.sign(shot.vx) || f.dir : mv.around ? Math.sign(o.x - f.x) || f.dir : f.dir, big = mv.rank > 2;
       if (o.canGuard(mv)) {
         const chip = big ? mv.dmg * 0.1 : 0; o.hp = Math.max(1, o.hp - chip); o.stun = Math.max(8, mv.stun - 6); o.go('guard'); o.vx = dir * mv.push * 0.9; o.energy = Math.min(100, o.energy + 3);
         this.stop = 5; this.emit('guard', o, { x: at.x, y: at.y });
-      } else {
-        o.combo++; const dmg = mv.dmg * f.c.stats.power * Math.max(0.4, 1 - (o.combo - 1) * 0.12);   // 連段越長，每下越不痛
+      } else if (mv.freeze) { o.pause = mv.freeze; o.vx = 0; this.emit('pause', o); return; } else {
+        o.pause = 0; o.combo++; const dmg = mv.dmg * f.c.stats.power * Math.max(0.4, 1 - (o.combo - 1) * 0.12);   // 連段越長，每下越不痛
         o.hp = Math.max(0, o.hp - dmg); f.energy = Math.min(100, f.energy + dmg * [1.3, 1.3, 0.7, 0][mv.rank - 1]); o.energy = Math.min(100, o.energy + dmg * 0.7);
         o.move = null; o.aim = 0; o.gut = mv.low || at.y > o.k.sh.y + 6; o.dir = -dir; const fall = air || mv.down || o.hp <= 0 || o.combo >= 8;
         if (fall) { o.go('knock'); o.vy = -(o.hp <= 0 ? 11 : 8); o.vx = dir * (3 + mv.push * 0.35); o.y = Math.min(o.y, -0.01); o.lag = 0; } else { o.go('hurt'); o.stun = mv.stun; o.vx = dir * mv.push; }
@@ -82,13 +83,14 @@
     flying(live) {
       for (const s of this.shots) {
         const w = s.mv.shot; if (w.lob) this.lob(s); else { if (s.t++) { s.px = s.x; s.py = s.y; } s.x += s.vx; }
+        if (w.turn) { s.vx -= s.dir * w.turn; if (s.vx * s.dir < 0 && (s.x - this.f[s.side].x) * s.dir < 10) s.left = 0; }   // 會飛回來的，回到手上就收起來
         if (w.g) { s.y += s.vy; s.vy += w.g; if (s.y > -s.r && s.vy > 0) { s.y = -s.r; s.vy = -w.hop; if (++s.hops > w.hops) s.left = 0; else this.emit('hop', this.f[s.side], { x: s.x }); } }   // 會彈的
         if (s.wait > 0) s.wait--; const o = this.f[1 - s.side], f = this.f[s.side];
         if (!w.lob) for (const q of this.shots) if (q !== s && !q.mv.shot.lob && q.side !== s.side && s.left > 0 && q.left > 0 && Math.hypot(q.x - s.x, q.y - s.y) < q.r + s.r) { const n = Math.min(s.left, q.left); s.left -= n; q.left -= n; this.emit('guard', f, { x: (s.x + q.x) / 2, y: s.y }); }
         if (live && this.phase === 'fight' && s.left > 0 && !s.wait && !(s.t < w.lob) && o.inv <= 0 && o.state !== 'down') {
           // 連續打好幾下的飛行道具，最後一下才把人打倒
           const last = s.left === 1, mv = { ...s.mv, down: s.mv.down && last }, q = s.mv.shot.h || 0, seg = q ? { a: { x: s.x, y: s.y - q }, b: { x: s.x, y: s.y + q }, r: s.r } : { a: { x: s.px, y: s.py }, b: s, r: s.r };
-          for (const h of KAO.hurtShapes(o.m, o.k)) { const at = KAO.touch(seg, h); if (at) { this.hit(f, o, mv, at, s); s.left--; s.wait = 5; if (w.lob) this.bounce(s); break; } }
+          for (const h of KAO.hurtShapes(o.m, o.k)) { const at = KAO.touch(seg, h); if (at) { this.hit(f, o, mv, at, s); s.left--; s.wait = w.turn ? 16 : 5; if (w.lob) this.bounce(s); break; } }
         }
       }
       this.shots = this.shots.filter(s => (s.left > 0 || s.out > 0) && s.x > -120 && s.x < KAO.STAGE + 120 && s.t < 240);

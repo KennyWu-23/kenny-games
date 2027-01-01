@@ -43,6 +43,7 @@ const MOVES = { 拳: tap({ punch: true }), 腳: tap({ kick: true }), 蹲拳: low
     ['前下前＋拳，標準按法', 'D4 S4 SD3 SDF3', '623P'], ['前下前＋拳，沒按斜的', 'D4 -2 S4 -2 D3 DF3', '623P'], ['邊走邊前下前＋拳', 'D40 S4 SD3 SDF3', '623P'],
     ['下前下前＋拳', 'S4 SD2 D3 S3 SD2 D3 DF3', '236236P'], ['下前下前＋拳，沒按斜的', 'S4 D4 S4 D4 DF3', '236236P'], ['下前下前＋拳，第二個下沒放開前', 'S4 SD2 D3 SD4 D3 DF3', '236236P'], ['氣不夠時的大絕招', 'S4 SD2 D3 S3 SD2 D3 DF3', '236P', 50], ['氣不夠時的復原', 'S4 A3 AG3', 'kick', 0],
     ['下前下前＋腳', 'S4 SD2 D3 S3 SD2 D3 DG3', '236236K'], ['下前下前＋腳，沒按斜的', 'S4 D4 S4 D4 DG3', '236236K'], ['氣不夠時的下前下前＋腳', 'S4 SD2 D3 S3 SD2 D3 DG3', '236K', 50],
+    ['下前下前＋腳，按腳前方向放開了一格', 'S3 D4 S4 D3 -1 D3 DG3', '236236K'], ['下前＋拳，按拳前方向放開了一下', 'S4 D4 -3 DF3', '236P'], ['往前點兩下再出拳', 'D4 -2 D4 -2 DF3', 'punch'], ['很久以前的下前，又往前走', 'S4 D4 -12 D4 -2 DF3', 'punch'],
     ['站著出拳', '-9 F3', 'punch'], ['走路出拳', 'D30 DF3', 'punch'], ['後退出拳', 'A20 AF3', 'punch'], ['蹲著出拳', 'S20 SF3', 'cpunch'], ['蹲著擋完出掃腿', 'SA20 SAG3', 'sweep'], ['站著擋完、蹲下掃腿', 'A20 SA6 SG3', 'sweep'], ['下前按太久以前', 'S4 D4 -25 F3', 'punch'], ['跳起來不會出絕招', 'S4 SD3 D3 W3 -6 F3', 'apunch'],
   ];
   const go = (keys, dir, energy = 100) => { const M = arena(c, c, 500), f = M.f[0], o = M.f[1]; if (dir < 0) { [f.x, o.x] = [o.x, f.x]; f.dir = -1; o.dir = 1; } f.energy = energy; const L = []; for (const p of keys.split(' ')) { const k = p.replace(/[\d-]/g, ''), r = {}; for (const q of k) r[dir < 0 && 'AD'.includes(q) ? KEY[q === 'A' ? 'D' : 'A'] : KEY[q]] = true; for (let i = +p.match(/\d+/)[0]; i--;) L.push(r); } const got = []; for (let i = 0; i < L.length + 12; i++) { M.step(L[i] || {}, {}); if (f.state === 'attack' && (f.t <= 1 || got.at(-1) !== f.moveId)) got.push(f.moveId); } return got.at(-1) || '沒出招'; };
@@ -76,6 +77,22 @@ for (const a of R) for (const b of R) for (const [id] of skills(a).filter(([id])
   { const M = arena(b, a, 200), r = run(M, N, null, KAO.typing(id, 18, -1)); if (of(r, 'hit').length !== 1) fail(`${a.name} 在右邊用 ${mv.name} 打不到 ${b.name}`); }
   { let ok = 0; for (let w = end - 34; w < end; w += 2) ok += !of(run(arena(a, b, 420), N, at, i => i >= w && i < w + 3 ? { up: true, left: true } : {}), 'hit').length; if (!ok) fail(`${b.name} 怎麼跳都躲不掉 ${a.name} 的 ${mv.name}`); }
   { const M = arena(a, b, 60); M.f[1].hp = 12; const e = run(M, N, at); if (of(e, 'ko').length !== 1 || M.f[0].wins !== 1 || M.f[1].wins) fail(`${a.name} ${mv.name} 打倒 ${b.name} 的結果不對`); }
+}
+// 定住：照到就停在原地、不扣血、按什麼都沒反應、時間到會動；跳到一半停在空中；被打到馬上解開；擋得住；定住時不能再定一次
+for (const a of R) for (const b of R) for (const [id] of skills(a).filter(([id]) => a.moves[id].freeze)) {
+  const mv = a.moves[id], at = typed(id), say = (ok, t) => ok || fail(`${a.name} ${mv.name} 對 ${b.name}：${t}`), go = (M, n, f2) => run(M, n, at, f2);
+  for (const g of [4, 120, 240]) { const M = arena(a, b, g), o = M.f[1], e = go(M, 18 + mv.s + 6), x = o.x; say(e.filter(v => v.k === 'pause').length === 1 && o.pause > 0, `距離 ${g} 沒定住`); run(M, mv.freeze - 20, null, i => ({ left: true, punch: i % 6 < 3 })); say(o.x === x && o.state !== 'attack' && o.hp === b.stats.hp, `距離 ${g} 定住時還會動或扣血`); run(M, 40, null, () => ({ left: true })); say(!o.pause && o.x !== x, '時間到沒有解開'); }
+  { const e = go(arena(a, b, 120), 70, i => i < 16 ? {} : { right: true }); say(e.some(v => v.k === 'guard') && !e.some(v => v.k === 'pause'), '應該擋得住'); }
+  { let ok = false; for (let w = 18; w < 34 && !ok; w++) { const M = arena(a, b, 120), o = M.f[1]; go(M, 90, i => i >= w && i < w + 3 ? { up: true } : {}); const N = arena(a, b, 120); let y = 0; for (let i = 0; i < 90; i++) { N.step(at(i), i >= w && i < w + 3 ? { up: true } : {}); const p = N.f[1]; if (p.pause > 20 && p.y < 0) { if (y && y !== p.y) fail(`${b.name} 在空中被定住還會掉下來`); y = p.y; ok = true; } } } say(ok, '跳起來時照不到'); }
+  { const M = arena(a, b, 30); go(M, 18 + mv.s + 22); const e = run(M, 14, tap({ punch: true })); say(e.some(v => v.k === 'hit') && !M.f[1].pause, '定住時打不到，或打到沒解開'); }
+  { const M = arena(a, b, 120); go(M, 18 + mv.s + 6); const left = M.f[1].pause; M.f[1].pause = 200; M.f[0].energy = 100; M.f[0].go('idle'); const e = run(M, 60, at); say(left > 0 && !e.some(v => v.k === 'pause'), '定住時又被定了一次'); }
+}
+// 會飛回來的：站著不動去和回各打一下、飛回手上就收掉。往兩邊打的：對手在背後也打得到、往外推。從背後衝出來的：自己貼著牆也打得到
+for (const a of R) for (const b of R) for (const [id] of skills(a)) {
+  const mv = a.moves[id], at = typed(id), side = g => { const M = arena(a, b, g), d = M.f[1].x - M.f[0].x; M.f[0].x = 62; M.f[1].x = 62 + d; M.f.forEach(f => f.bones()); return M; };
+  if (mv.shot?.turn) { const M = arena(a, b, 120), e = run(M, 170, at).filter(v => v.k === 'hit'); if (e.length !== 2) fail(`${a.name} ${mv.name} 對 ${b.name} 應該來回各打一下，結果 ${e.length} 下`); const N = arena(a, b, 800); let far = 0; for (let i = 0; i < 170; i++) { N.step(at(i), {}); for (const s of N.shots) far = Math.max(far, s.x - N.f[0].x); } if (N.shots.length || far < 220 || far > 420) fail(`${a.name} ${mv.name} 沒有飛回來，最遠 ${far.toFixed(0)}`); }
+  if (mv.around) for (const back of [false, true]) { const M = arena(a, b, 60), [f, o] = M.f; let hit = 0, vx = 0; for (let i = 0; i < 120; i++) { M.step(at(i), {}); if (back && i === 22) o.x = f.x - (o.x - f.x); if (M.events.some(e => e.k === 'hit')) { hit++; vx = o.vx; } } if (hit !== 1 || Math.sign(vx) !== (back ? -1 : 1)) fail(`${a.name} ${mv.name} 打${back ? '背後' : '前面'}的 ${b.name} 不對：${hit} 下、往 ${vx}`); }
+  if (mv.shot?.back) for (const g of [4, 200]) { const e = run(side(g), 190, at).filter(v => v.k === 'hit'); if (e.length < mv.shot.hits) fail(`${a.name} 貼牆用 ${mv.name}（距離 ${g}）只打到 ${b.name} ${e.length} 下`); }
 }
 // 跳起來往前踢，從幾個距離試，至少要有一個打得到
 for (const a of R) for (const b of R) { let ok = false; for (let g = 40; g <= 240 && !ok; g += 20) for (let w = 16; w <= 30 && !ok; w += 2) ok = run(arena(a, b, g), 60, i => i < 3 ? { up: true, right: true } : i === w ? { kick: true } : {}).some(e => e.k === 'hit'); if (!ok) fail(`${a.name} 跳踢打不到 ${b.name}`); }

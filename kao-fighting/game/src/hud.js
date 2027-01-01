@@ -23,6 +23,12 @@
   };
   // 出招時喊的話，畫在頭上（場地座標）
   KAO.drawSay = (g, s, x, y, a) => { g.save(); g.globalAlpha = a; g.font = `900 20px ${FONT}`; const w = g.measureText(s).width + 28; g.fillStyle = '#fff'; g.strokeStyle = '#2a1d24'; g.lineWidth = 3.5; g.lineJoin = 'round'; g.beginPath(); g.roundRect(x - w / 2, y - 40, w, 34, 12); g.stroke(); g.fill(); g.beginPath(); g.moveTo(x - 8, y - 8); g.lineTo(x, y + 5); g.lineTo(x + 8, y - 8); g.stroke(); g.fill(); T(g, s, x, y - 22, 20, { col: '#2a1d24', w: 0 }); g.restore(); };
+  // 被暫停的人：像電視畫面停格，外面一個框、上面兩條直線
+  KAO.drawPause = (g, f) => {
+    const w = f.m.H * 0.72, h = f.m.H * 1.2, x = f.x - w / 2, y = f.y - h + 12, a = Math.min(1, f.pause / 6); g.save(); g.globalAlpha = a * 0.3; g.fillStyle = '#7fb4ff'; g.beginPath(); g.roundRect(x, y, w, h, 16); g.fill(); g.globalAlpha = a * 0.22; g.fillStyle = '#fff'; for (let i = 8; i < h - 6; i += 9) g.fillRect(x + 3, y + i, w - 6, 2);
+    g.globalAlpha = a; for (const [lw, c] of [[9, '#2a1d24'], [4, '#fff']]) { g.lineWidth = lw; g.strokeStyle = c; g.beginPath(); g.roundRect(x, y, w, h, 16); g.stroke(); }
+    g.fillStyle = '#2a1d24'; g.beginPath(); g.arc(f.x, y, 27, 0, 7); g.fill(); g.fillStyle = '#ffe15a'; for (const s of [-1, 1]) g.fillRect(f.x + s * 7 - 4, y - 12, 8, 24); g.restore();
+  };
   // 火花：規則丟出來的事件變成畫面效果
   KAO.Fx = class {
     constructor() { this.list = []; this.shake = 0; }

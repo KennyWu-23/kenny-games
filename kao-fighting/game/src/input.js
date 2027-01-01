@@ -21,13 +21,13 @@ KAO.SLOTS = ['236P', '214P', '236K', '623P', '214K', '623K', '236236P', '236236K
   // 從最後按的方向往回找，一個方向不是拿來當這一步、就要能當「中間經過的」（斜的方向、放開一下下），不然就不算。
   // 鍵盤上斜的方向常常沒按到，所以「下、前」分開按也算；每一段最多 MID 格，中間放開最多 GAP 格
   const match = (H, { id, steps }, dir) => {
-    const via = id === '214' ? 1 : 3, find = (s, i, end) => {
+    const via = id === '214' ? 1 : 3, find = (s, i, end, next) => {
       if (s < 0) return true;
       for (; i >= 0 && !H[i].used; i--) {
         const d = dir > 0 ? H[i].d : flip(H[i].d), n = H[i].n;
         // 第一步可以按很久（蹲著等）。例外：往前走一段再下前，那是「下前」，不是「前下前」
-        if (steps[s].includes(d) && (s ? n <= MID : !(id === '623' && end === 6 && n > TAP)) && find(s - 1, i - 1, end || d)) return true;
-        if (!(d === 5 && n <= GAP || d === via && n <= MID)) return false;
+        if (steps[s].includes(d) && (s ? n <= MID : !(id === '623' && end === 6 && n > TAP)) && find(s - 1, i - 1, end || d, d)) return true;
+        if (!(d === 5 && n <= GAP || d === via && n <= MID || d === next && n <= MID && H[i + 1].d !== d)) return false;   // next：同一個方向放開一下又按住，也算同一步
       }
       return false;
     };
