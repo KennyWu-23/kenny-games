@@ -3025,5 +3025,5 @@
     try { fn(); } finally { ctx = old; } return c;
   }
   const figEnt = (st, e, w, h, px, py) => figure(w, h, () => drawEnt(st, e, px, py)), figHero = (st, w, h, px, py) => figure(w, h, () => drawPlayer0(st, px, py, 0, 0));
-  G.world = { prep, pending, mapOf, draw, buf, drawPearl, icon, figEnt, figHero };
+  G.world = { prep, pending, mapOf, draw, propOf, buf, drawPearl, icon, figEnt, figHero };
 })();

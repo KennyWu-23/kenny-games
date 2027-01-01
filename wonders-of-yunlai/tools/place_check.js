@@ -8,7 +8,7 @@
   const DESIGN = (m, e) => e.type === 'kappa' || m === 'palace' && e.type === 'jelly' || e.type === 'chest' && e.mech != null || e.type === 'boss', EXIT_OK = { 'gearcity>desert': 1 };
   const SWIM = { kappa: 1, jelly: 1, carp: 1, leech: 1, turret: 1, boat: 1 };                    // 本來就在水裡的
   const FLY = { firebat: 1, icebat: 1, wisp: 1, bee: 1, vulture: 1, tbird: 1, ghost: 1, stormlet: 1, twister: 1, mistghost: 1, cloudbeast: 1, ballspark: 1, lanternghost: 1, tiangou: 1 }; // 飛在空中的
-  const INSOLID = { ghosthand: 1, sandworm: 1, mirage: 1, boss: 1 };
+  const INSOLID = { prop: 1, runlamp: 1, stub: 1, ghosthand: 1, sandworm: 1, mirage: 1, boss: 1 };
   const PEOPLE = { npc: 1, sign: 1, chest: 1, pot: 1, spring: 1, board: 1, altar: 1, sentry: 1, cloudpad: 1, block: 1 };
   const TALL = { T: 2, E: 2, B: 3, K: 1 };                                                        // 物件往上蓋住幾格
   const add = (m, e, why) => rows.push(m + ' ' + (e.type || '') + (e.id ? '#' + e.id : e.spr ? '#' + e.spr : '') + ' (' + e.x + ',' + e.y + ') ' + why);

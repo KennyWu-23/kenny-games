@@ -446,7 +446,7 @@
         { type: 'npc', id: 'bigwave', spr: 'bigwave', x: 11, y: 19 }, { type: 'npc', id: 'smallwave', spr: 'smallwave', x: 11, y: 18 },
         { type: 'pet', k: 'cat', i: 0, x: 32, y: 8, r: 1.6 }, { type: 'pet', k: 'cat', i: 1, x: 13, y: 14, r: 1.2 }, ...[0, 1, 2].map(i => ({ type: 'pet', k: 'duck', i, x: 18 + i * 1.3, y: 15 + i % 2, r: 2 })),
         { type: 'prop', k: 'slipway', x: 7, y: 21, when: not(done('lampReed')) }, { type: 'prop', k: 'lumber', x: 7, y: 21, when: done('lampReed') }, { type: 'prop', k: 'lumber', x: 9, y: 21, when: done('lampReed') },
-        { type: 'prop', k: 'newBoat', x: 20, y: 23, when: done('lampReed') },                                                  // 新船下了水，停在碼頭邊
+        { type: 'prop', k: 'newBoat', x: 20, y: 23, when: done('lampReed') }, { type: 'stub', x: 23, y: 23, solid: true }, { type: 'stub', x: 28, y: 23, solid: true }, /* 碼頭的繫船柱會擋路 */                                                  // 新船下了水，停在碼頭邊
         { type: 'npc', id: 'courier', spr: 'courier', x: 10, y: 4, still: true, when: f => G.folk.courierAt(f) === 'reedbay' },              // 阿快：花燈亮了就來送信（folk3.js）
         { type: 'station', x: 13, y: 7 },
         { type: 'sign', x: 12, y: 3, text: ['【蘆灣村】', '往北：赤沙河、雲來鎮'] }
@@ -475,7 +475,7 @@
     },
     rb_home: {
       name: '漁家', theme: 'shop', indoor: true,
-      build() { return M(20, 12, 'F').frame('W').rect(1, 1, 18, 2, 'W').rect(1, 4, 3, 1, '+').rect(5, 4, 3, 1, '+').rect(15, 4, 4, 1, '+').rect(8, 7, 3, 1, '+').put(18, 9, '+').put(10, 10, '^'); },
+      build() { return M(20, 12, 'F').frame('W').rect(1, 1, 18, 2, 'W').rect(1, 4, 3, 1, '+').rect(5, 4, 3, 1, '+').rect(15, 4, 4, 1, '+').rect(8, 7, 3, 1, '+').rect(4, 7, 2, 1, '+').put(18, 9, '+').put(10, 10, '^'); },
       decor: [['homeWall', 1, 1], ['bed', 1, 4], ['bed', 5, 4], ['jarShelf', 15, 4], ['sacks', 17, 4], ['diningTable', 8, 7], ['plant', 18, 9]],
       ents: [{ type: 'pot', x: 17, y: 9 }, { type: 'pot', x: 1, y: 9 }, { type: 'sign', x: 12, y: 3, text: f => f.s_wager === 2 ? ['（牆邊的木牌上寫著幾行字）', '「阿爺去找老朋友釣魚，天黑前回來。這次是真的。」'] : f.boss_palace ? ['（牆邊的木牌擦得乾乾淨淨，只寫了一行字）', '「阿爺回來了。」'] : ['（牆邊的木牌上寫著幾行字）', '「阿爺出船了，天黑前回來。灶上有飯，記得吃。別一個人跑到碼頭邊！」'] }, { type: 'npc', id: 'fishgran', spr: 'fishgran', x: 12, y: 6 },
         { type: 'prop', k: 'basin0', x: 4, y: 7, when: not(flag('kidFish')) }, { type: 'prop', k: 'basin1', x: 4, y: 7, when: flag('kidFish') }], // 小漁童養大鯰魚的水盆
@@ -519,8 +519,8 @@
         { x: 23, y: 8, w: 1, h: 1, to: 'dv_herb', tx: 10, ty: 9, dir: 1 }, { x: 9, y: 32, w: 1, h: 1, to: 'dv_mason', tx: 10, ty: 9, dir: 1 }, { x: 27, y: 20, w: 1, h: 1, to: 'dv_home', tx: 10, ty: 9, dir: 1 }
       ]
     },
-    dv_herb: room('藥鋪', 'drumvil', 23, 9, m => m.rect(7, 4, 6, 1, ')').rect(1, 4, 4, 1, '+').rect(15, 4, 4, 1, '+').rect(15, 7, 3, 1, '+').put(1, 9, '+').put(18, 9, '+'),
-      [['herbWall', 1, 1], ['herbCounter', 7, 4], ['herbCabinet', 1, 4], ['herbCabinet', 3, 4], ['jarShelf', 15, 4], ['sacks', 17, 4], ['diningTable', 15, 7], ['plant', 1, 9], ['plant', 18, 9]],
+    dv_herb: room('藥鋪', 'drumvil', 23, 9, m => m.rect(7, 4, 6, 1, ')').rect(1, 4, 6, 1, '+').rect(15, 4, 4, 1, '+').rect(15, 7, 3, 1, '+').put(1, 9, '+').put(18, 9, '+'),
+      [['herbWall', 1, 1], ['herbCounter', 7, 4], ['herbCabinet', 1, 4], ['herbCabinet', 4, 4], ['jarShelf', 15, 4], ['sacks', 17, 4], ['diningTable', 15, 7], ['plant', 1, 9], ['plant', 18, 9]],
       [{ type: 'npc', id: 'herbgran', spr: 'herbgran', x: 9, y: 3 }]),
     dv_mason: room('石匠家', 'drumvil', 9, 33, m => m.rect(1, 4, 6, 1, '+').rect(15, 4, 4, 1, '+').rect(13, 7, 3, 1, '+').put(1, 9, '+'),
       [['stoneWall', 1, 1], ['bed', 1, 4], ['bed', 4, 4], ['stonePile', 15, 4], ['stonePile', 17, 4], ['diningTable', 13, 7], ['plant', 1, 9]],

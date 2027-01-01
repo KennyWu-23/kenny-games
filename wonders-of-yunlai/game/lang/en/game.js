@@ -271,7 +271,7 @@
   for (const k in G.maps) {
     const d = G.maps[k], m = d.build(); d.base = m.g; d.w = m.w; d.h = m.h;
     const clear = (x, y) => { x = Math.floor(x); y = Math.floor(y); const c = m.g[y][x]; if ((tiles[c].solid || tiles[c].grass) && !tiles[c].water) m.g[y][x] = d.indoor ? m.g[y][x] : '.'; };
-    for (const e of d.ents) if (e.type !== 'turret') clear(e.x, e.y);
+    for (const e of d.ents) if (e.type !== 'turret' && e.type !== 'prop' && e.type !== 'runlamp') clear(e.x, e.y);
   }
   for (const k in G.maps) for (const ex of G.maps[k].exits) { const d = G.maps[ex.to], c = d.base[ex.ty][ex.tx]; if (tiles[c].solid || tiles[c].grass) d.base[ex.ty][ex.tx] = '.'; }
 
@@ -385,7 +385,7 @@
   function loadMap(name, tx, ty, dir) {
     leftBoss(); if (st.ward !== name) st.ward = null;
     const d = G.maps[name]; if (d.ver && (st.flags['ver_' + name] || 1) < d.ver) migrateDun(name, d); if (d.fix) d.fix(st.flags);
-    st.map = name; G.beasts.plan(name); st.regrow = []; st.cool = {}; st.grid = d.base.map(r => r.slice()); st.mw = d.w; st.mh = d.h; st.mini = null; st.fishing = null; st.slide = null; st.room = null; st.banner = null; st.flare = 0; st.eclipse = 0;
+    st.map = name; st.bossGate = null; G.beasts.plan(name); st.regrow = []; st.cool = {}; st.grid = d.base.map(r => r.slice()); st.mw = d.w; st.mh = d.h; st.mini = null; st.fishing = null; st.slide = null; st.room = null; st.banner = null; st.flare = 0; st.eclipse = 0;
     if (name === 'hub' && st.flags.gateOpen) for (let y = 0; y < d.h; y++) for (let x = 0; x < d.w; x++) if (st.grid[y][x] === 'X') st.grid[y][x] = '_';
     (d.hidden || []).forEach((h, i) => { if (st.flags['hid_' + name + i]) st.grid[h.y][h.x] = h.to; });
     for (let y = 0; y < d.h; y++) for (let x = 0; x < d.w; x++) if ('nN'.includes(st.grid[y][x]) && st.flags['dr_' + name + '_' + x + '_' + y]) st.grid[y][x] = 'k';
@@ -464,11 +464,12 @@
   }
 
   function enterRoom() {
-    leftBoss();
+    leftBoss(); openBoss(true);
     const r = st.room, k = rkey(r); st.flags['rm_' + st.map + '_' + k] = true; regrowShoots(0, true);
     st.ents = st.ents.filter(e => !e.enemy && e.type !== 'shot' && !(e.type === 'pick' && e.life < 9000)); st.waveQ = [];
     for (const d of G.maps[st.map].ents) if (ENEMY[d.type] && rkey(roomOfDef(d)) === k) { if (d.wave > 1) { if (!st.flags[clrFlag(r)]) { st.waveQ.push(d); continue; } if (G.maps[st.map].waveMsg) continue; } const e = spawn(d); if (e.dead) continue; st.ents.push(e); if (e.boss) { bossIntro(e); bossCheckpoint(); } }
     if (roomHasEnemies(r) && !st.flags[clrFlag(r)] && setShutters(r, true)) snd('gate');
+    shutBoss(r);
     for (const b of st.ents) if (b.type === 'block' && !st.flags[b.bid] && rkey(roomAt(b.ox, b.oy)) === k) { b.x = b.ox; b.y = b.oy; b.mv = null; }
     keepAway();
   }
@@ -510,6 +511,16 @@
       if (!close && c === 'q' && !(st.copies && st.copies[x + ',' + y])) { st.grid[y][x] = 'h'; fx_(x * T + 8, y * T + 8, 'puff'); any = true; }
     }
     return any;
+  }
+
+  function shutBoss(r) {
+    if (!st.ents.some(e => e.boss && !e.dead)) return; const L = [];
+    for (const S of G.maps[st.map].passes || []) for (const [x, y] of S) if (rkey({ rx: Math.floor(x / RW), ry: Math.floor(y / RH) }) === rkey(r)) { const c = tileAt(x, y), own = c === 'q' && G.maps[st.map].base[y][x] === 'h'; if (!own && tiles[c].solid) continue; L.push([x, y, own ? 'h' : c]); st.grid[y][x] = 'q'; }
+    if (L.length) { st.bossGate = L; snd('gate'); }
+  }
+  function openBoss(left) {
+    const L = st.bossGate; if (!L || (!left && st.ents.some(e => e.boss && !e.dead))) return; st.bossGate = null;
+    for (const [x, y, c] of L) if (tileAt(x, y) === 'q') { st.grid[y][x] = c; if (!left) fx_(x * T + 8, y * T + 8, 'puff'); } if (!left) snd('gateUp');
   }
 
   function checkClear() {
@@ -3673,7 +3684,7 @@
       if (ex.slope) { goSlope(ex); return; }
       snd('steps'); startFade(() => { loadMap(ex.to, ex.tx, ex.ty, ex.dir); autoSave(); }); return;
     }
-    updateEnts(dt); if (G.ult.step(st, dt)) { snd('ult'); st.quake = Math.max(st.quake || 0, 0.12); } if (dun()) checkClear(); if (G.maps[st.map].plates) updatePlates(); if (G.maps[st.map].mechs) updateMechs(false); regrowShoots(dt); updateCool(dt); camTarget(false);
+    updateEnts(dt); if (G.ult.step(st, dt)) { snd('ult'); st.quake = Math.max(st.quake || 0, 0.12); } if (dun()) { openBoss(); checkClear(); } if (G.maps[st.map].plates) updatePlates(); if (G.maps[st.map].mechs) updateMechs(false); regrowShoots(dt); updateCool(dt); camTarget(false);
   }
 
 
@@ -4958,7 +4969,7 @@
     else if (st.mode === 'intro') drawIntro();
     else {
       { const c = st.cam, ox = c.x, oy = c.y; if (st.quake > 0 && CFG.shake) { const a = Math.min(3, 1 + st.quake * 8); c.x += Math.round((Math.random() - 0.5) * 2 * a); c.y += Math.round((Math.random() - 0.5) * 2 * a); } present(G.world.draw(st)); c.x = ox; c.y = oy; }
-      if (st.mini) drawMini(); G.quests.overlay(bx, QU); G.games.overlay(bx, QU); G.folk.overlay(bx, QU); if (!st.fest) drawHud(); if (G.quests.busy()) G.quests.gameDraw(bx, QU); if (st.fishing) drawFishUI(); if (st.dialog) drawDialog(); else if (st.list) drawList(); if (st.pause) drawPause(); if (st.book) { texts.length = 0; drawBook(); } if (st.ebook) { texts.length = 0; drawEBook(); }
+      if (st.mini) drawMini(); G.quests.overlay(bx, QU); G.games.overlay(bx, QU); G.folk.overlay(bx, QU); if (!st.fest && !G.noHud) drawHud(); if (G.quests.busy()) G.quests.gameDraw(bx, QU); if (st.fishing) drawFishUI(); if (st.dialog) drawDialog(); else if (st.list) drawList(); if (st.pause) drawPause(); if (st.book) { texts.length = 0; drawBook(); } if (st.ebook) { texts.length = 0; drawEBook(); }
     }
     if (st.slots) { texts.length = 0; drawSlots(); }
     if (st.cfgUI) { texts.length = 0; drawCfg(); }

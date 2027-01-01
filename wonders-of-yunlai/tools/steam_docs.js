@@ -48,7 +48,7 @@ const html = `<!--STEAM--><section id="steam"><h2>Steam 上架準備<small>先�
   ${ach}
   <p class="legend">Steam 的規定：圖示建議 256×256 的 PNG，沒拿到時的灰階版後台可以自動產生；新遊戲通過審核前最多 100 個成就；名稱、條件和圖示要適合所有年齡。</p>
 
-  <h3 class="group" id="steam-pics">商店圖片、截圖和影片<small>圖片和截圖三種語言都做好了（2027-01-01），預告片還沒做</small></h3>
+  <h3 class="group" id="steam-pics">商店圖片、截圖和影片<small>圖片和截圖三種語言都做好了；預告片繁中版做好、先看過再做簡中和英文（2027-01-01）</small></h3>
   <div class="grid wide">${[['tw/header.png','主要橫幅、收藏庫橫幅：月下騎雲'],['tw/main.png','大橫幅：迎戰魔君'],['tw/library.png','收藏庫封面'],['tw/vertical.png','直式橫幅'],['common/library_hero.png','收藏庫大圖（不能有字）'],['tw/small.png','小橫幅']].map(([p,t])=>`<figure style="margin:0"><a href="../steam/art/${p}"><img loading="lazy" src="../steam/art/${p}" alt="${t}" style="width:100%;max-height:420px;object-fit:contain"></a><figcaption class="legend">${t}</figcaption></figure>`).join('')}</div>
   <p class="legend">圖都在 steam/art/（tw、cn、en 各一套，common 是三種語言共用的），截圖在 steam/shots/。點圖看原尺寸。</p>
   ${tb(['項目', '大小', '要放什麼', '必要'], [
@@ -59,7 +59,7 @@ const html = `<!--STEAM--><section id="steam"><h2>Steam 上架準備<small>先�
   ], 'wd')}
   <div class="grid wide" style="margin-top:12px">
     <article class="card"><h3>拍好的 10 張截圖</h3><ol><li>雲來鎮廣場，白天，人來人往</li><li>集氣放出四方月牙，打一群妖怪</li><li>冰晶宮用寒冰珠凍出一條路</li><li>雷鼓獸戰，牠一頭撞上發光的雷樁</li><li>幻天魔君放大招</li><li>六鄉燈會的晚上，滿天天燈</li><li>在月牙湖釣到稀有魚</li><li>跟小雪球比滑冰</li><li>跟土地公說話，看得到對話頭像</li><li>大地圖，十個地區都亮了</li></ol></article>
-    <article class="card"><h3>預告片大綱（約 60 秒）</h3><ol><li>0～8 秒：直接從戰鬥開始，揮棍、月牙、妖怪被打飛</li><li>8～16 秒：黑雲裡伸出一隻手，奪走鎮雲珠</li><li>16～30 秒：十個地區各閃過一個畫面，配合音樂的拍子切</li><li>30～42 秒：四隻魔王，各一個最好認的招式</li><li>42～52 秒：音樂放慢，釣魚、摸狗、滑冰、跟居民聊天</li><li>52～60 秒：六盞花燈亮起來，接遊戲名稱</li></ol></article>
+    <article class="card"><h3>預告片內容（61 秒）</h3><ol><li>0～6 秒：直接從戰鬥開始，四方月牙、四方光點、風火輪、雷令旗，每招一小節</li><li>6～12 秒：黑雲裡伸出一隻手，奪走鎮雲珠</li><li>12～25 秒：十個地區各 1.25 秒，照音樂的拍子切，左下角是地區名</li><li>25～38 秒：四隻魔王，火鴉王、霜狼、雷鼓獸、幻天魔君，每隻 3.3 秒，字幕寫怎麼打</li><li>38～48 秒：釣魚、摸小狗、滑冰、逛小鎮</li><li>48～61 秒：六鄉燈會的花燈一盞盞亮，標題淡入</li></ol></article>
   </div>
 
   <h3 class="group" id="steam-survey">內容問卷草稿<small>送審前一定要填，填的內容要照實</small></h3>
@@ -78,7 +78,7 @@ const html = `<!--STEAM--><section id="steam"><h2>Steam 上架準備<small>先�
     <li><b>PC 版外殼：做好了</b>（2026-12-31，在 pc/ 資料夾）：視窗、全螢幕、存檔寫成檔案、附上可商用的字型、接手把時按鍵提示換成手把按鈕；寬螢幕左右加了深藍祥雲邊框，用一個檔案就能換掉。</li>
     <li><b>測成就和雲端存檔</b>：程式已經接好，但要先註冊、拿到這款遊戲的編號（AppID）才能真的測；三種語言各測一次。</li>
     <li><b>註冊 Steam 開發者</b>：填身分、銀行和稅務資料，稅務審核最久可能要 30 天。每款遊戲要付 100 美元，不能退；賣到 1,000 美元後可以拿回來。</li>
-    <li><b>商店圖和截圖：做好了</b>（2027-01-01，三種語言）。<b>預告片還沒做</b>。</li>
+    <li><b>商店圖和截圖：做好了</b>（2027-01-01，三種語言）。<b>預告片</b>：繁中版做好了（<code>steam/trailer/trailer_tw.mp4</code>，影片檔太大，不放進 repo），簡中和英文等看過再做。</li>
     <li><b>商店頁送審</b>：大約 3～5 個工作天，最好提早 7 個工作天送。通過後，「即將推出」的頁面至少要公開兩個星期。</li>
     <li><b>遊戲送審</b>：商店頁要先送，遊戲才能送。從付款到上市，至少要隔 21 天。</li>
     <li><b>按下發行</b>：通過之後不會自己上架，要自己按。</li>
