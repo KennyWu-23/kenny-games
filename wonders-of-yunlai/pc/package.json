@@ -1,7 +1,7 @@
 {
   "name": "wonders-of-yunlai-pc",
   "private": true,
-  "description": "雲來奇談 PC 版外殼（Electron）。用法看 README.md",
+  "description": "雲來奇談 PC 版外殼（Electron）。用法看 docs/game_guide.html 的「PC 版」",
   "scripts": { "start": "node build.js && electron build/app", "pack": "node build.js --pack" },
   "dependencies": { "steamworks.js": "0.4.0" },
   "devDependencies": { "@electron/fuses": "1.8.0", "@electron/packager": "18.4.4", "electron": "45.8.3" }
