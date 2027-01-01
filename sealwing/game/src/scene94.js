@@ -1,0 +1,11 @@
+// 第一章第八十五段：三個人當中。情節照原作（影片 28）：傍晚的城門上面，戴上皇冠的克蕾亞說那個預言也錯了；「我知道需要時間……不過，我會等你。」
+import { say, wait, walk, turn, look, fade, close } from './director.js';
+import { playMusic, sfx, hush } from './audio.js';
+import { crew, scene } from './scene53.js';
+import { DONE93 } from './scene93.js';
+import { gown } from './faces.js';
+export const DONE94 = { ...DONE93, after93: 1 };
+export async function scene94(g) {
+  const c = await crew(g, 'gtop'), { al, lS } = c, { gtop: m } = g; Object.assign(g.done, DONE94); const q = g.npc('gtop', 'quen', .9, -1.5, 'up', null, { fixed: true, thin: true }), cS = (t, f = 'calm') => say(q, '克蕾亞', t, { face: f }); gown('crown');
+  await scene(g, m, [[al, -1.5, .6, 'up']], [0, -1.2], { music: 'ending', dark: true }); close(1.3); g.snap(); await fade(0, 1.6); await wait(1.6); await walk(al, [-.8, -1.3], 1.3); turn(al, 'up'); await wait(.9); await cS('阿路思。\n你還記得\n那首\n預言嗎？'); await cS('「他們之中，\n只有一個\n會幸福。」'); await lS('……是。', 'calm'); await wait(.5); turn(q, 'left'); await cS('那一首\n也說錯了。'); await cS('失去了\n兩個人，\n剩下的\n那一個，\n怎麼可能\n幸福呢。', 'worry'); await wait(.9); turn(al, 'right'); await lS('我不知道\n這樣說，\n您\n會怎麼想……', 'worry'); await cS('什麼？'); await lS('修米絲殿下，\n應該\n會很\n幸福的。', 'smile'); await wait(.6); await cS('……那，\n不幸的人\n是我囉？'); g.emote(al, '!'); await lS('不！\n不是\n這個意思……！', 'shock'); await wait(.3); await cS('呵呵。\n沒關係。\n人的心，\n連愛利思娜\n也猜不到的。', 'smile'); await wait(1.0); turn(q, 'up'); await wait(1.2); await cS('……阿路思。\n以前我\n跟你說過的話，\n你還記得嗎？'); await wait(.5); await lS('……是。', 'calm'); await wait(.6); await lS('公主\n是個\n很熱情的人。', 'calm'); await lS('因為您\n對我\n說了那句話，\n我到最後\n都沒有\n失去自己。', 'calm'); await lS('謝謝您。', 'smile'); await wait(.8); await cS('…………'); await lS('所以，\n請您\n不用\n放在心上。', 'calm'); await wait(.5); turn(q, 'left'); await cS('你又自己\n決定了呢。'); g.emote(al, '?'); await lS('什麼？', 'shock'); await cS('不要\n自己\n替我解釋。'); await wait(1.0); await cS('我知道\n你\n需要時間。', 'worry'); await cS('不過，\n我會\n等你的。', 'smile'); await wait(.9); await cS('阿路思。\n你要是\n也走了，\n我身邊\n就真的\n沒有人了。', 'worry'); await wait(.7); await lS('公主……', 'worry'); await wait(1.2); turn(q, 'up'); await walk(al, [-.25, -1.45], .9); turn(al, 'up'); await wait(3.0); g.done.top94 = 1; await fade(1, 2.0); gown(false); close(1); g.leaveNpc(q);
+}

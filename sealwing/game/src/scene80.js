@@ -6,6 +6,7 @@ import { put } from './scene34.js';
 import { crew, gather, scene } from './scene53.js';
 import { DONE77 } from './scene77.js';
 import { RIFT } from './rift.js';
+import { ISLE } from './mine.js';
 export async function scene80(g) {
   const c = await crew(g, 'khall', 'trimtop'), { du, pa, al, cl, be, all, rest, dS, pS, lS, cS, fS } = c, { khall, trimtop } = g; Object.assign(g.done, DONE77, { kal77: 1, seal78: 1, wing79: 1 });
   if (g.part < 2) {
@@ -15,5 +16,5 @@ export async function scene80(g) {
   await roam5(g, { hero: al, mate: rest, at: 'khall', wild: false, tip: '時間停住了　　沿著原路走回山頂的裂縫', guard: { khall: { km0: async () => { await cS('不能再\n浪費時間了。', 'stern'); } }, trimtop2: { rift: async () => { g.sig = 'rift'; return false; } } }, stop: (h, k) => k === 'trimtop2' && h.z < RIFT[1] + 1.9 && Math.abs(h.x) < 1.6 && 'rift' });
   // ── 顏色回來了
   g.mode = 'cut'; g.halt?.(); g.done.back80 = 1; sfx('warp'); await fade(1, .8, '#ffffff'); trimtop.more.hot?.(.25); await scene(g, trimtop, [[al, 0, -3.3, 'down'], [cl, 1.3, -3.6, 'down'], [du, -1.3, -3.5, 'down'], [pa, .7, -2.0, 'down'], [be, -2.5, -2.9, 'down']], [0, -1.6], { clear: 'trimtop', music: 'forest', fresh: true, dark: true }); view.gray = 1; await fade(0, 1.2, '#ffffff'); await wait(.6); await tween(2.2, k => { view.gray = 1 - k; }); await wait(.7); g.emote(pa, '!'); await pS('有顏色了……！', 'smile'); await lS('風也\n在吹。', 'smile'); await fS('這邊的時間\n還在走。\n她那邊，\n還停著。'); await wait(.5); turn(pa, 'up'); await pS('……艾斯波。\n謝謝你們。', 'worry'); await wait(1.2); await cS('不知道\n能撐\n多久。\n我們\n要快。', 'stern'); await dS('先去哪裡？', 'calm'); await cS('最近的\n那一個。\n東邊的……\n十字湖。', 'stern'); await g.exp(8000); g.rest_();
-  await roam5(g, { hero: al, mate: rest, at: 'trimtop', tip: '下山，往南走到大路，再往東邊的十字湖　　（接下來的故事還沒做好，可以在各地走走）', stop: () => false });
+  await roam5(g, { hero: al, mate: rest, at: 'trimtop', tip: '下山，往南走到大路，再往東邊的十字湖　　（可以從首都坐馬車）', stop: (h, k) => k === 'lake' && Math.hypot(h.x - ISLE[0], h.z - ISLE[1]) < 5.4 && 'isle' }); await fade(1, .9);
 }

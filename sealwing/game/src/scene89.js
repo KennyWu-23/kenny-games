@@ -1,0 +1,27 @@
+// 第一章第八十段：兩把劍。情節照原作（影片 28 開頭）：卡莉蓮恩縮在礦坑的最深處；阿路思擋在她前面；多倫說「不是壞的結果」。打到一半，多倫停手了
+import { say, wait, walk, turn, look, fade, shake, tween, close, view } from './director.js';
+import { playMusic, sfx, hush } from './audio.js';
+import { burst, dust } from './fx.js';
+import { put } from './scene34.js';
+import { crew, scene } from './scene53.js';
+import { lay } from './scene65.js';
+import { DONE88 } from './scene88.js';
+import { CURL } from './mine.js';
+export const DONE89 = { ...DONE88, last88: 1 };
+export const curl = (g, m) => lay(g, m, 'kalL', CURL[0], CURL[1], { tall: .9, sw: 2.2 });
+// 劍跟劍碰到：火花
+export const clash = (m, x, z) => { sfx('clang'); shake(.5); burst(m.air, x, m.height(x, z) + .9, z + .6, { n: 20, v: 2.8, up: 1.7, size: .07, life: .45, color: [0xfff0b0, 0xffffff], glow: 4 }); };
+export async function scene89(g) {
+  const c = await crew(g, 'minez', 'fi', 'crest'), { du, pa, al, dS, pS, lS } = c, { minez: m, fi, crest } = g, [x, z] = CURL; Object.assign(g.done, DONE89); g.team('doulun', 'alus');
+  await scene(g, m, [[du, -5.6, 1.4, 'right'], [al, -6.9, 1.9, 'right']], [-4.4, .6], { clear: 'minez', music: null, dark: true, zoom: 1.22 }); const K = curl(g, m); g.tremor = .15; await fade(0, 1.4); await wait(.4); await Promise.all([walk(du, [[-2.4, .4], [-.6, -.5]], 2.2), walk(al, [[-3.4, 1.2], [-1.9, .7]], 2.2)]); turn(du, 'right'); turn(al, 'right'); look(1.5, -.8); await wait(1.4); await lS('…………', 'worry'); await wait(1.2); await dS('……沒什麼\n感覺。', 'calm'); await wait(.5); await dS('我本來\n以為，\n走到這一步\n我會\n更高興的。', 'calm'); sfx('quake'); shake(1.2); dust(m.air, -4, -2); dust(m.air, 5, 2); await lS('多倫，\n沒有時間了！\n洞快要\n塌了！', 'tense'); await dS('等我一下。\n很快\n就好。', 'calm'); await wait(.3); sfx('unsheathe'); await walk(du, [.5, -.8], 1.3); await lS('多倫！\n快點\n離開這裡！', 'shout'); await dS('我說\n等一下！', 'shout'); await wait(.4);
+  await walk(al, [[-1.0, .9], [1.3, .7], [1.95, -.7]], 5.2); turn(al, 'left'); await wait(.3); g.emote(du, '!'); sfx('unsheathe'); await wait(.9); playMusic('feather', .8, true); await lS('……多倫。', 'worry'); await wait(.5); await dS('你\n在幹嘛？', 'calm'); await lS('……對不起，\n多倫。', 'worry'); await dS('你不是說過，\n預言\n操縱不了人嗎？', 'calm'); await wait(.5); await lS('…………\n對不起。', 'worry'); await dS('算了。\n讓開。', 'annoyed'); await wait(1.1); await dS('……\n結果\n還是\n變成這樣嗎。', 'calm'); await wait(.6); await lS('多倫。\n我……', 'worry'); await lS('我再也\n沒辦法\n不愛她了。', 'worry'); await lS('所以，\n我不能\n讓她死。', 'calm'); await wait(1.3); await dS('……傻瓜。', 'calm'); await wait(.9); await dS('也不是\n什麼\n壞結果。\n我一直\n都想跟你\n真的\n打一場。', 'calm'); await wait(.5); await lS('多倫。\n我有話\n要跟你說。', 'calm'); await dS('快說。', 'calm'); await lS('其實，\n我並不\n討厭你。', 'calm'); await wait(.7); await dS('我討厭你。', 'calm'); await wait(.8); await lS('哈哈……\n我就知道。', 'smile'); await wait(.9); sfx('quake'); shake(1.0); dust(m.air, 1, 3); await dS('沒有時間了。\n快點\n結束吧，\n阿路思。', 'stern'); await lS('……好。', 'tense'); await wait(.3); playMusic(null, 1.2); await lS('來吧……！', 'shout'); await fade(1, .9);
+  // ── 黑白的回憶：對哈西德發過的誓、對派蒂亞說過的話
+  g.tremor = 0; const ha = g.npc('fi', 'hasi', 2.7, .9, 'right', null, { fixed: true, thin: true }); await scene(g, fi, [[du, 5.0, 1.1, 'left']], [3.8, .6], { music: 'night', fresh: true, dark: true }); view.gray = 1; await fade(0, .9); await say(ha, '哈西德', '你不會\n對卡莉蓮恩\n心軟吧？'); await dS('不會。', 'calm'); await say(ha, '哈西德', '可以\n發誓嗎？\n用你的生命，\n用你的一切？'); await wait(.9); await fade(1, .7); g.leaveNpc(ha);
+  await scene(g, crest, [[pa, 2.6, 2.4, 'left'], [du, 1.3, 2.3, 'right']], [1.9, 1.7], { clear: 'crest', dark: true }); view.gray = 1; await fade(0, .8); await pS('……會有人\n死掉嗎？', 'worry'); await wait(.5); await dS('一定要死\n一個的話，\n我來就好。', 'calm'); await wait(1.0); await fade(1, .9); view.gray = 0;
+  // ── 兩把劍
+  await scene(g, m, [], [.9, -.9], { clear: 'minez', music: null, dark: true }); curl(g, m); const B = g.duel(m, 'doulun', -.5, -.7, { flip: true }), A = g.duel(m, 'alus', 1.7, -.7), cx = .6, hit = () => clash(m, cx, -.7), at = (s, v) => { s.x = v; s.place(); }; close(1.34); g.snap(); g.tremor = .12; await fade(0, .8); hush(true, .1); await wait(1.5); playMusic('twain', .5, true); hush(false); sfx('dash'); await tween(.16, k => at(B, -.5 + .25 * k)); await B.cut(0, hit); await wait(.1); await A.cut(0, hit); await wait(.9);
+  const T = { x: -.3, z: -.7, tall: 1.55, mesh: B.mesh }; await say(T, '多倫', '（好啊……\n　隨便\n　怎樣都行。）', { face: 'stern', mode: 'think' }); await say(T, '多倫', '（是聖麗慈\n　的命運，\n　還是\n　你的命運……）', { face: 'stern', mode: 'think' }); await wait(.3); sfx('dash'); await B.cut(1, hit); await A.cut(1, hit); await wait(.15); sfx('dash'); await A.cut(0, hit); await B.cut(0, hit); await wait(.1); quake0(m); await B.cut(1, hit); await wait(.7);
+  // 多倫停手了
+  playMusic(null, .3); hush(true, .05); await wait(1.3); sfx('dash'); await tween(.14, k => at(A, 1.7 - .3 * k)); await A.cut(0, () => { }, { color: 0xffffff }); sfx('slash'); await fade(1, .05, '#ffffff'); await wait(.9); for (const s of g.stances) s.dispose(); g.stances.splice(0); put(al, 1.5, -.5, 'left'); const L = g.still(m, 'doulunL', -.6, -.3, {}); sfx('land'); await fade(0, 1.6, '#ffffff'); await wait(1.4); await lS('……？', 'shock'); await wait(.7); await lS('多倫……？', 'shock'); await wait(.5); await lS('怎麼……\n為什麼\n不擋……？', 'shock'); await walk(al, [.35, -.1], 1.6); await wait(.5); await lS('多倫……！\n多倫！！', 'shout'); g.done.duel89 = 1; await wait(1.0); hush(false); await fade(1, 1.4); close(1); g.tremor = 0;
+}
+const quake0 = m => { sfx('quake'); shake(1.4); dust(m.air, -3, 2); dust(m.air, 4, -2); };
