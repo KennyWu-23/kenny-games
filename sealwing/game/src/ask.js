@@ -15,7 +15,7 @@ export function ask(list, { title = '', cancel = true, at = 0 } = {}) {
 const thing = k => EQUIP[k] || ITEMS[k], AB = [['atk', '攻擊'], ['def', '防禦'], ['dex', '敏捷']], num = v => (v > 0 ? '+' : '') + v;
 export const words = k => { const e = EQUIP[k]; return e ? AB.filter(([a]) => e[a]).map(([a, n]) => `${n} ${num(e[a])}`).join('　') : ''; };
 // 誰能裝備、裝上去數值差多少
-export const fits = (d, k) => { const e = EQUIP[k]; return e && (!e.who || e.who === d.id); };
+export const fits = (d, k) => { const e = EQUIP[k]; return e && (!e.who || e.who.split(' ').includes(d.id)); };
 export const change = (d, k) => { const e = EQUIP[k], o = EQUIP[d.eq[e.slot]] || {}; return AB.map(([a, n]) => [n, (e[a] || 0) - (o[a] || 0)]).filter(q => q[1]); };
 export function wear(p, d, k) { const s = EQUIP[k].slot, o = d.eq[s], i = p.gear.indexOf(k); if (i < 0) return; p.gear.splice(i, 1); if (o) p.gear.push(o); d.eq[s] = k; }
 export function strip(p, d, slot) { if (d.eq[slot]) { p.gear.push(d.eq[slot]); delete d.eq[slot]; } }
@@ -34,7 +34,7 @@ export function shop(party, goods, name = '商店') {
     const key = c => {
       const L = rows(), k = L[i]; if (UP[c] && L.length) { i = (i + UP[c] + L.length) % L.length; msg = ''; sfx('move'); return draw(); } if (SIDE[c]) { sell = !sell; i = 0; msg = ''; sfx('move'); return draw(); } if (['KeyX', 'Escape', 'Backspace'].includes(c)) return end(); if (!['KeyZ', 'Enter', 'Space'].includes(c) || !k) return;
       if (sell) { party.money += Math.floor(price(k) / 2); if (EQUIP[k]) party.gear.splice(party.gear.indexOf(k), 1); else party.bag[k]--; msg = `賣掉了【${thing(k).name}】。`; sfx('item'); return draw(); }
-      if (party.money < price(k)) { sfx('no'); msg = '錢不夠。'; return draw(); } party.money -= price(k); if (EQUIP[k]) { party.gear.push(k); const s = EQUIP[k].slot, d = party.list.slice().reverse().find(d => fits(d, k) && !d.eq[s]); if (d) { wear(party, d, k); msg = `買了【${thing(k).name}】，${d.name}馬上裝備起來。`; } else msg = `買了【${thing(k).name}】。按 <b>C</b> 可以換裝備。`; } else { party.bag[k]++; msg = `買了【${thing(k).name}】。`; } sfx('item'); draw();
+      if (party.money < price(k)) { sfx('no'); msg = '錢不夠。'; return draw(); } party.money -= price(k); if (EQUIP[k]) { party.gear.push(k); const s = EQUIP[k].slot, d = party.list.slice().reverse().find(d => fits(d, k) && !d.eq[s]); if (d) { wear(party, d, k); msg = `買了【${thing(k).name}】，${d.name}馬上裝備起來。`; } else msg = `買了【${thing(k).name}】。按 <b>C</b> 可以換裝備。`; } else { party.bag[k] = (party.bag[k] || 0) + 1; msg = `買了【${thing(k).name}】。`; } sfx('item'); draw();
     };
     draw(); box.classList.add('on'); cur = { key };
   });

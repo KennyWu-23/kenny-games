@@ -21,14 +21,15 @@ const east = tx => buildWild(tx, { box: [-34, 40, -20, 22], seed: 331, music: 'f
     return {};
   } });
 
-async function stopped(g) {                                             // 沒有通行證就過不去
+async function stopped(g) {                                             // 沒有通行證就過不去；政變以後守衛認得克蕾亞的臉，根本不能靠近
+  if (g.done.king) return true; if (g.era > 22) { if (g.cl.mesh.visible) await say(g.cl, '克蕾亞', '不能再靠近了。\n守城門的人，\n每一個都認得我。', { face: 'worry' }); else toast('吊橋前面站滿了騎士，不能靠近。'); return; }
   const a = g.east.folk?.find(q => q.npc === 'guard'), s = t => say(a, '守衛', t), two = !!g.mateNow(); await s('請出示通行證。'); if (g.done.gate) return s('沒有通行證，\n就不能進去。\n這是規定。'); g.done.gate = 1; if (!two) return; await say(g.pa, P, '什麼通行證啊？', { face: 'calm' }); await s('沒有通行證，\n就不能進去。'); await say(g.pa, P, '首都不也是\n這個國家的土地嗎？\n為什麼不能進去？', { face: 'shout' }); await wait(.3);
   const d = (t, f = 'calm') => say(g.du, D, t, { face: f }); await d('三百年前，\n跟法莉亞的戰爭結束後，\n才蓋了這座城牆。'); await d('完工那一天，聖麗慈的\n魔法師全部聚在一起，\n布下了保護的魔法陣。\n什麼巴宜都進不去。'); await say(g.pa, P, '嗯……', { face: 'calm' }); await d('要是隨便放人進去，\n這道牆就沒意義了。'); await d('萬一有隻菇怪\n變成女孩子的樣子\n混進去，怎麼辦？', 'annoyed'); await say(g.pa, P, '你在說誰啊——！', { face: 'shout' });
 }
 export const MAPS17 = {
   east: { build: east, title: '首都西郊', music: 'forest', chests: [[-28.4, -12.4, { heal2: 2, magic: 1 }], [11.6, -13.6, { gear: 'hide' }], [-29.6, 13.2, { money: 260 }]], signs: [[11.6, -.9, '東：首都耶林　　南：賽比斯、首都南門　　西：馬達里', 1.6]],
     herd: [[-20, 4.0, ['cap', 'cap'], 4.5], [-4, 4.8, ['bird', 'cap', 'bird'], 5], [-23.4, 10.8, ['worm', 'worm', 'cap'], 5], [-3.0, 13.6, ['cap', 'worm', 'bird'], 4.6], [13.6, 12.2, ['beetle'], 4.8], [-20.4, -11.8, ['beetle', 'bird'], 5], [-4.4, -11.6, ['beetle', 'worm'], 5], [7.4, -12.4, ['beetle', 'beetle'], 4.6]],
-    exits: [{ to: 'town', on: h => h.x < -31.2, at: [31.6, 4.3], dir: 'left', back: [-29.4, .5] }, { id: 'south', on: h => h.z > 16.0 && h.x > 4 && h.x < 13, back: [8.6, 13.4], shut: '往賽比斯和首都南門的路還沒做好，之後的版本會開放。' }, { id: 'gate', on: h => h.x > (g_?.party.bag.pass > 0 ? 28.4 : 19.6), back: [16.8, .4], shut: stopped }],
-    people: g => { g_ = g; const t = async a => { if (g.party.bag.pass > 0) return say(a, '守衛', '有通行證啊。\n可以過去了。'); await say(a, '守衛', '這裡是首都耶林的西門。\n沒有通行證的人，\n請回吧。'); }; g.npc('east', 'guard', 18.6, -1.9, 'left', t, { fixed: true }); g.npc('east', 'guard', 18.6, 2.7, 'left', t, { fixed: true }); },
+    exits: [{ to: 'town', on: h => h.x < -31.2, at: [31.6, 4.3], dir: 'left', back: [-29.4, .5] }, { to: 'outfall', on: h => h.z > 16.0 && h.x > 4 && h.x < 13, at: [-17.4, -14.8], dir: 'down', back: [8.6, 13.4] }, { id: 'gate', to: 'cap', at: [-35.4, 2.4], dir: 'right', on: h => h.x > (g_?.done.king ? 28.2 : g_?.era > 22 ? 13.4 : g_?.party.bag.pass > 0 ? 28.4 : 19.6), back: [11.4, .4], shut: stopped }],
+    people: g => { g_ = g; const t = async a => { if (g.done.king) return say(a, '守衛', '修米絲陛下有令，\n各位可以自由進出。'); if (g.party.bag.pass > 0) return say(a, '守衛', '有通行證啊。\n可以過去了。'); await say(a, '守衛', '這裡是首都耶林的西門。\n沒有通行證的人，\n請回吧。'); }; g.npc('east', 'guard', 18.6, -1.9, 'left', t, { fixed: true }); g.npc('east', 'guard', 18.6, 2.7, 'left', t, { fixed: true }); },
     spots: g => [{ x: NECK[0], z: NECK[1], r: 1.3, y: .9, mark: true, glint: true, get off() { return !!(g.done.pass || g.done.foundneck || g.party.bag.neck > 0 || g.party.bag.pass0 > 0); }, use: async () => { if (g.party.bag.neck > 0 || g.done.pass || g.party.bag.pass0 > 0 || g.done.foundneck) return; if (!g.done.askneck) return toast('草叢裡有什麼東西閃了一下……看不太清楚。'); g.done.foundneck = 1; g.mode = 'cut'; g.gift({ neck: 1 }); await wait(.6); await say(g.du, D, '這就是那位小姐\n弄丟的項鍊嗎？', { face: 'calm' }); g.resume(); } }] },
 }; let g_;

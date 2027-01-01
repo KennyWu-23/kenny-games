@@ -26,7 +26,7 @@ export function walkable(x, z) {
   if (Math.abs(lineDist(E1, x, z)) < (a > 0 ? .75 : .45) || lineDist(E2, x, z) < (b > 0 ? .75 : .45)) return false;
   return b < 0 ? polyDist(NE, x, z) > 0 || polyDist(NW, x, z) > 0 || polyDist(NC, x, z) > 0 || lineDist(LANE, x, z) < .72 : a < 0 ? x > -33 && x < 30.6 : polyDist(SW, x, z) > 0;
 }
-const b2 = (s, x, z) => Math.abs(x - s.x) < s.w / 2 - .24 && z > s.z0 - .7 && z < s.z1 + .5;
+const b2 = (s, x, z) => Math.abs(x - s.x) < s.w / 2 - .24 && z > s.z0 - .85 && z < s.z1 + .5;
 
 const ROAD = [[[9, -34], [8.8, -20], [9.2, -14], [9, -9], [8.4, -2.4]], [[8.4, -2.4], [2.6, -2.2], [-4, -1.6], [-9.6, -2.6], [-15, -2.4], [-19, .2], [-19.6, 5]], [[8.4, -2.4], [14, -4.2], [19, -3], [23, -3], [27, -2.2], [38, -2.6]], [[-19.6, 7.6], [-20.2, 10], [-19.4, 18]]], TRACK = [[[26, -2.4], [26.6, -8.6]], [[-19, .2], [-22.2, -5], [-22, -8.8]], [[-20, 9], [-26, 8.4], [-30, 9]]];
 const road = (x, z) => Math.min(...ROAD.map(l => lineDist(l, x, z))), track = (x, z) => Math.min(...TRACK.map(l => lineDist(l, x, z))) + .35;

@@ -77,7 +77,7 @@ def draw(names,sts,sds):
                 print(n,st,sd,'ok' if r.returncode==0 else r.stderr[-400:],round(time.time()-t),'s',cool.temp(),'C',flush=True)
 # 哪一格用哪張圖的哪一塊：(檔名, 左, 右, 身體中心離左緣多遠, 吸氣時從哪一列以上往下沉 1 像素)
 CELLS=[('../rd/claire_7801_.5',0,608,None,100),('../rd/claire_7801_.5',608,1216,None,100),('../rd/rio_7701_.8',820,1216,None,108),('../rd/rio_7701_.8',420,820,None,108),('../rd/oden_7201_.72',820,1216,190,106),('../rd/oden_7201_.72',420,820,210,106)]      # 圖是 redo.py 重畫的（照頭像）
-HEAD={'../rd/rio_7701_.8':{820:(1112-820+0,250,.82),420:(612-420,250,.82)}}      # 縮頭：（下巴 x、y，幾倍）
+HEAD={'../rd/rio_7701_.8':{820:(188,250,.82),420:(612-420,250,.82)}}      # 縮頭：（下巴 x、y，幾倍）。x 一定要是脖子的正中間，不然頭會歪一邊
 def pale(a):                                              # 克蕾亞的金髮調淡、不要偏橘，跟頭像一樣；膚色和椅子的紅木不動
     import numpy as np
     h=np.asarray(Image.fromarray(np.asarray(a).astype('uint8')).convert('HSV')).astype(float); k=((h[...,0]>18)&(h[...,0]<44)&(h[...,1]>95)&(h[...,2]>120))*1.
@@ -88,6 +88,7 @@ def build():
     for i,(f,x0,x1,mid,cut) in enumerate(CELLS):
         a,m=M[f]=M.get(f) or (key(Image.open(ST+f+'.png').convert('RGB'),84) if 'claire' in f else matte(Image.open(ST+f+'.png'))); m=m&~((a[...,0]-a[...,1]>44)&(a[...,2]-a[...,1]>24)) if i<2 else m; a,m=a[:,x0:x1],m[:,x0:x1]; h=HEAD.get(f,{}).get(x0)
         if h: a,m=A.smallhead(a,m,*h)
+        if i==4: r,g,b_=[a[...,k].astype(int) for k in range(3)]; q=np.zeros_like(m); q[120:262,292:314]=((r>b_+30)&(g>b_+8))[120:262,292:314]; m=m|q      # 奧登巴克背面的手杖太細，去背時會斷一截，補回來
         if i<2: a=pale(a)
         c=cell2(a,m,FW,FH,90,mid); b=c.copy(); top=c.crop((0,0,FW,cut)); b.paste((0,0,0,0),(0,0,FW,cut)); b.paste(top,(0,1),top); o.paste(c,(i*2*FW,0)); o.paste(b,((i*2+1)*FW,0))
     a=np.asarray(o).copy(); a[a[...,3]==0]=0; o=Image.fromarray(a)

@@ -18,6 +18,7 @@ def say(t, n=None, wait=500, ms=60000): return [J(f'window.held=0,window.want={j
 def warp(x, z, d='down', ms=0): return [{'warp': [x, z, d]}, {'wait': 120}] + ([{'hold': {'right': 'ArrowRight', 'left': 'ArrowLeft', 'up': 'ArrowUp', 'down': 'ArrowDown'}[d], 'ms': ms}] if ms else [])
 def visit(k, x, z, n, d='down', wait=3600): return [J(f"visit('{k}',{x},{z},'{d}')"), U(f'__sw.map===__sw.g.{k}'), *shot(n, wait)]
 play = [ON, U(PLAY), OFF]
+def goto(k, x, z, d='right'): return [*play, J(f"__sw.g.ride={{to:'{k}',at:[{x},{z}],dir:'{d}',id:'ride'}}"), {'wait': 3000}]      # 劇情中直接走到別的地方（跟坐馬車一樣），會觸發那裡的事件
 def at(m): return [ON, U(f'__sw.map===__sw.g.{m}&&{PLAY}'), OFF]
 L = {
  '1': [AUTO, *play, *shot('chest', 3400), J('__sw.g.opened=true'), J("window.auto=1,window.stopAt='多倫'"), ON, U("__sw.BT.state()?.menu?.u==='多倫'", 60000), OFF, *shot('battle', 300), J('window.stopAt=0'), ON, U("__sw.g.mode!=='battle'", 60000), *say('使得挺順手', 'talk'), ON, U(PLAY + '&&__sw.hero===__sw.g.du'), OFF, *shot('cave', 900)],
@@ -40,11 +41,33 @@ L = {
  '18b': [*at('refect'), J("__sw.g.calm=9999,__sw.g.sig='out'"), ON, U("__sw.g.mode==='battle'", 60000), OFF, *shot('fate', 4600)],
  '19': [WIN, *play, J('__sw.g.party.bag.pass=1,__sw.g.done.foundneck=1,__sw.g.done.rumor=1'), *warp(2.1, 22.6, 'down'), *at('town'), *warp(34, 4.3, 'right'), *at('east'), *warp(17.6, .4, 'right'), *say('可以過去', 'gate', 700)],
  '20': [WIN, *play, *warp(6.4, 1.2, 'up'), *shot('city', 900), *warp(6.4, -1.7, 'up', 400), *at('tavern'), *warp(-3.4, -2, 'up'), {'go': '__sw.g.done.room', 'ms': 15000}, *play, *warp(4, -.8, 'right'), {'go': '__sw.g.done.rosa', 'ms': 15000}, *play, *warp(7.2, -4.4, 'up'), U('__sw.map===__sw.g.suite'), *say('不要吵我', 'suite', 600), ON, U('__sw.map===__sw.g.inner&&__sw.g.al.mesh.visible', 60000), OFF, *shot('inner', 3600)],
+ '21': [WIN, *say('為什麼全副武裝', 'coup'), *say('你站在哪一邊', 'choose')],
+ '22.2': [WIN, *play, *visit('plib', 0, 1.2, 'plib')],
+ '22.3': [WIN, *say('辛苦您了', 'ambush', 700)],
+ '22.3b': [ON, U("__sw.g.mode==='battle'", 60000), OFF, U('__sw.BT.state()?.menu'), *shot('four', 1500)],
+ '23.1': [WIN, *say('有什麼了不起的', 'store', 700)],
+ '23.3': [WIN, *play, *visit('drain', -4.6, 2.2, 'drain', 'right'), *visit('burrow', .6, 3.0, 'burrow')],
+ '24.3': [WIN, *say('你這個來歷不明的', 'draw', 300)],
+ '25': [U("document.querySelector('#book').classList.contains('on')", 20000), *shot('book', 9000)],
+ '25.4': [WIN, *play, J('__sw.g.sig={al:1}'), {'wait': 1500}, *goto('yard', 9.4, 3), *say('要走了嗎', 'bough', 700)],
+ '26': [WIN, *say('白天的首都', None), *play, *visit('cap', 0, 3.4, 'cap'), *visit('chap', 0, 1.6, 'chap')],
+ '27.2': [WIN, *say('不生我的氣嗎', 'throne', 700)],
+ '28.2': [WIN, *play, *visit('sebis', -3, 2, 'sebis'), *visit('swest', 8, 2, 'swest')],
+ '28.4': [WIN, *say('我是莉莉卡', 'uritt', 900)],
+ '29.2': [WIN, *say('好高喔', 'crag', 900), *say('大家都沒事吧', 'five', 700)],
+ '29.3': [WIN, *say('這樣就飽了', 'begg', 700)],
+ '30.2': [WIN, *say('那麼這裡是', 'hollow', 900)],
+ '30.3': [WIN, *goto('gypsy', 1.6, 4.2, 'up'), *shot('gypsy', 4000), *goto('gypsy', 16.4, 2), *say('不要靠近那個魔女', 'camp9', 700), *say('還以為妳不會說話', 'witch', 700)],
+ '31.2': [WIN, *say('卡莉蓮恩……！', 'kal', 1500), *say('把你的靈魂給我', 'soul', 700), *say('已經不痛了', 'fire9', 900)],
+ '32': [WIN, *goto('uritt', 0, 8.6, 'up'), *say('一直守在這座泉邊', 'venn', 900)],
+ '33.2': [WIN, *say('愛利思娜和克萊曼慈一世', 'stone', 900), ],
+ '33.3': [WIN, *say('出大事了', 'news', 700)],
+ 'x': [WIN, U(PLAY), *visit('blue', -3, 2, 'blue'), *visit('mhall', 0, 3.4, 'mhall')],
 }
 if __name__ == '__main__':
     a = sys.argv[1:]; look = 'look' in a; bad = []
     for k in [x for x in a if x != 'look'] or L:
-        S = [J(f"location.hash='#{k.rstrip('b')}'"), {'press': 'KeyZ'}, {'press': 'KeyH'}, {'eval': HELP}] + L[k]
+        S = [J(f"location.hash='#{'33' if k == 'x' else k.rstrip('b')}'"), {'press': 'KeyZ'}, {'press': 'KeyH'}, {'eval': HELP}] + L[k]
         r = subprocess.run([BASH, 'tools/shot.sh', json.dumps(S, ensure_ascii=False), '1600x900'], capture_output=True, text=True, encoding='utf8', errors='ignore')
         out = [t for t in r.stdout.splitlines() if t.startswith(('ERR', '等不到', 'error', 'warn'))] + ([] if '每秒' in r.stdout else ['沒有跑完：' + (r.stderr or r.stdout)[-200:]]); print(k, 'OK' if not out else out, flush=True); bad += out
         for n in [s['shot'][3:] for s in L[k] if s.get('shot')]:

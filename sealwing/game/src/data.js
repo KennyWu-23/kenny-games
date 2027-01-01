@@ -10,21 +10,40 @@ export const SKILLS = {
   four: { name: '四連擊', ap: 10, xp: 30, tip: '蓄滿力氣，雙刀連斬四下' },
   focus: { name: '聚氣術', ap: 10, xp: 0, self: true, tip: '靜下心聚氣，XP 增加 50' },
   cure: { name: '恢復術', ap: 6, xp: 0, hp: 55, tip: '向治療之神阿德祈禱，恢復一個人 55 點 HP' },
+  triple: { name: '三連擊', ap: 10, xp: 30, tip: '一口氣連砍三劍' },
+  roar: { name: '大吼', ap: 15, xp: 10, all: true, tip: '大喝一聲，所有敵人的集氣條都被嚇掉一大截' },
+  cheer: { name: '鼓舞', ap: 8, xp: 0, ally: true, tip: '替同伴打氣，那個人的 XP 增加 60' },
+  rock: { name: '落石', ap: 9, xp: 5, all: true, tip: '讓大地裂開，石塊砸向所有敵人' },
+  flames: { name: '火焰攻擊', ap: 20, xp: 8, all: true, tip: '一個敵人一顆火球，同時砸過去' },
+  isle: { name: '火焰島', ap: 24, xp: 5, all: true, tip: '把整個戰場變成火海；之後，火的特技威力變成一倍半' },
+  slide: { name: '山崩', ap: 20, xp: 8, all: true, tip: '讓半座山垮下來，比落石重得多' },
+  storm: { name: '暴風火', ap: 36, xp: 12, all: true, tip: '捲起一陣火焰的風暴，把所有敵人都吞進去' },
+  hell: { name: '地獄火球', ap: 26, xp: 10, all: true, tip: '頭上升起一圈火球，一顆接一顆砸下去' },
+  aid: { name: '援隊術', ap: 25, xp: 0, all: true, heal: 130, tip: '讓所有人恢復 130 點 HP' },
+  raise: { name: '回生術', ap: 22, xp: 0, ally: true, up: .4, tip: '把倒下的人叫回來，恢復四成 HP' },
   fire: { name: '火球', ap: 7, xp: 5, tip: '凝聚一團火焰砸過去，不用跑到敵人面前' },
 };
-export const ITEMS = { heal: { name: '恢復劑', hp: 30, cost: 30, tip: '恢復 30 點 HP' }, revive: { name: '甦生藥', up: .5, cost: 500, tip: '讓倒下的人站起來，恢復一半 HP' }, heal2: { name: '高恢復劑', hp: 100, cost: 100, tip: '恢復 100 點 HP' }, magic: { name: '魔法劑', apUp: 50, cost: 70, tip: '恢復 50 點 AP' },
+export const ITEMS = { heal: { name: '恢復劑', hp: 30, cost: 30, tip: '恢復 30 點 HP' }, revive: { name: '甦生藥', up: .5, cost: 500, tip: '讓倒下的人站起來，恢復一半 HP' }, heal2: { name: '高恢復劑', hp: 100, cost: 100, tip: '恢復 100 點 HP' }, magic: { name: '魔法劑', apUp: 50, cost: 70, tip: '恢復 50 點 AP' }, heal3: { name: '超恢復劑', hp: 999, cost: 500, tip: 'HP 全部恢復' }, magic2: { name: '高魔法劑', apUp: 100, cost: 150, tip: '恢復 100 點 AP' }, magic3: { name: '超魔法劑', apUp: 999, cost: 500, tip: 'AP 全部恢復' },
   // 重要的東西：不能用、不能賣
-  letter: { name: '院長的信', key: true, tip: '克蕾米歐院長寫給愛利歐思教團的信，要交給馬達里教會的修絲' }, candy: { name: '糖果', key: true, tip: '從小男孩那裡……拿來的糖果。看起來很甜' }, flower: { name: '一朵白花', key: true, tip: '跟利達買的花。派蒂亞說很好看' }, neck: { name: '銀項鍊', key: true, tip: '貴族小姐在路上掉的項鍊，墜子上刻著家徽' }, pass0: { name: '通行證', key: true, tip: '愛利西阿給的通行證。只能讓一個人進去' }, pass: { name: '通行證（兩張）', key: true, tip: '一張是真的，一張是阿菲德畫的。看不出哪張是哪張' } };
+  garlic: { name: '趕走巴宜的項鍊', key: true, tip: '大蒜、十字架……貝加路思用巴宜討厭的東西串成的。味道很重' },
+  ore: { name: '鐵之原石', key: true, tip: '樹根洞穴的牆裡挖出來的石頭，沉甸甸的。鐵匠應該會喜歡' },
+  letter: { name: '院長的信', key: true, tip: '克蕾米歐院長寫給愛利歐思教團的信，要交給馬達里教會的修絲' }, candy: { name: '糖果', key: true, tip: '從小男孩那裡……拿來的糖果。看起來很甜' }, flower: { name: '一朵白花', key: true, tip: '跟利達買的花。派蒂亞說很好看' }, neck: { name: '銀項鍊', key: true, tip: '貴族小姐在路上掉的項鍊，墜子上刻著家徽' }, pass0: { name: '通行證', key: true, tip: '愛利西阿給的通行證。只能讓一個人進去' }, pass: { name: '通行證（兩張）', key: true, tip: '一張是真的，一張是阿菲德畫的。看不出哪張是哪張' }, toy: { name: '裝飾用劍', key: true, tip: '武器店門口的擺飾。金光閃閃，可是砍不了東西' }, specs: { name: '奶奶的眼鏡', key: true, tip: '賽比斯村西斯塔娜奶奶的老花眼鏡' }, shaman: { name: '沙蔓的項鍊', key: true, tip: '賽比斯墓地的沙蔓送的項鍊，串著很舊的骨珠' }, gem: { name: '倫的寶石', key: true, tip: '藍眼要塞的守謎人給的獎品。看起來很普通' } };
 // 裝備。slot：武器、頭、身體、披風、腳、飾品；who：誰能用（沒寫就是兩個人都行）。名稱、價錢、數值照原作商店畫面，影片裡沒拍到的不放
 export const SLOT = { weapon: '武器', head: '頭', body: '身體', cape: '披風', foot: '腳', neck: '飾品' };
 export const EQUIP = {
   desword: { name: '迪斯伯特之劍', slot: 'weapon', who: 'doulun', atk: 12, tip: '市民團隊長的佩劍。劍柄上的家徽被人磨掉了' },
-  long: { name: '長劍', slot: 'weapon', who: 'doulun', atk: 10, cost: 150, tip: '哪裡都買得到的好劍' }, scimitar: { name: '彎刀', slot: 'weapon', who: 'doulun', atk: 15, cost: 300, tip: '刀身彎彎的，揮起來很順手' }, broad: { name: '大刀', slot: 'weapon', who: 'doulun', atk: 25, cost: 2000, tip: '又寬又沉，砍下去沒什麼擋得住' },
-  staff: { name: '橡木拐杖', slot: 'weapon', who: 'patia', atk: 8, cost: 120, tip: '敲起來意外地痛' }, rod: { name: '水晶拐杖', slot: 'weapon', who: 'patia', atk: 16, cost: 650, tip: '頂端的水晶會微微發光' },
+  long: { name: '長劍', slot: 'weapon', who: 'doulun alus claire', atk: 10, cost: 150, tip: '哪裡都買得到的好劍' }, scimitar: { name: '彎刀', slot: 'weapon', who: 'doulun alus claire', atk: 15, cost: 300, tip: '刀身彎彎的，揮起來很順手' }, broad: { name: '大刀', slot: 'weapon', who: 'doulun alus claire', atk: 25, cost: 2000, tip: '又寬又沉，砍下去沒什麼擋得住' },
+  flamesw: { name: '火焰劍', slot: 'weapon', who: 'doulun alus claire', atk: 60, def: 10, tip: '劍身摸起來是溫的。揮快一點，就會拖出一道火光' }, bloodr: { name: '鮮血之戒', slot: 'neck', def: 12, dex: 3, tip: '鑲著深紅色的石頭。戴上以後，心跳聽得特別清楚' },
+  nip: { name: '尼普刀', slot: 'weapon', who: 'doulun alus claire', atk: 50, def: 10, dex: -10, tip: '山頂木屋裡找到的重刀。砍得很深，揮起來很慢' }, hammer: { name: '地獄鎚', slot: 'weapon', who: 'doulun alus', atk: 20, dex: -2, cost: 120, tip: '名字很嚇人，價錢很親切' }, whammer: { name: '戰鎚', slot: 'weapon', who: 'doulun alus', atk: 30, dex: -4, cost: 300, tip: '不會用劍的人也能用' },
+  rapier: { name: '王家的細劍', slot: 'weapon', who: 'claire', atk: 14, tip: '密道裡藏著的細劍，劍柄上刻著聖麗慈的紋章' }, pine: { name: '松木戒指', slot: 'neck', atk: 5, def: 5, dex: 5, tip: '用一整塊松木磨出來的戒指，聞起來很香' }, band: { name: '守護戒指', slot: 'neck', def: 4, dex: 4, tip: '內側刻著一行小字：願你平安' }, holy: { name: '聖騎士鎧甲', slot: 'body', who: 'doulun alus', def: 30, dex: -5, cost: 1000, tip: '很久以前的騎士穿的鎧甲。很重，但是很可靠' },
+  flowerb: { name: '花郎刀', slot: 'weapon', who: 'doulun alus claire', atk: 55, cost: 5500, tip: '異國的刀，刀身上刻著一朵花' }, axe: { name: '雙刃斧', slot: 'weapon', who: 'doulun alus', atk: 45, dex: -8, cost: 1200, tip: '便宜又夠力，就是重了點' },
+  gmail: { name: '鍍金鎧甲', slot: 'body', who: 'doulun alus', def: 45, dex: -10, cost: 4000, tip: '走在太陽底下會刺眼' }, pmail: { name: '白金鎧甲', slot: 'body', who: 'doulun alus', def: 55, dex: -10, cost: 10000, tip: '這才能叫做鎧甲' }, mcape: { name: '魔法披風', slot: 'cape', def: 25, dex: 5, cost: 600, tip: '摸起來暖暖的，好像活著一樣' }, wcape: { name: '大智的披風', slot: 'cape', def: 25, dex: 15, cost: 2000, tip: '賢者們用的披風' }, dcape: { name: '升龍披風', slot: 'cape', def: 35, dex: 15, cost: 3500, tip: '背後繡著一條往上飛的龍' }, hhelm: { name: '聖騎士盔', slot: 'head', def: 25, dex: -5, cost: 2000, tip: '跟聖騎士鎧甲是一套的' }, wboots: { name: '戰靴', slot: 'foot', def: 10, dex: 10, cost: 2000, tip: '鞋底釘了鐵片，跑起來卻很輕' },
+  beggar: { name: '貝加路思之枴杖', slot: 'weapon', who: 'begg', atk: 34, tip: '頂端鑲著紫寶石的舊枴杖。跟他同名' }, staff: { name: '橡木拐杖', slot: 'weapon', who: 'patia begg', atk: 8, cost: 120, tip: '敲起來意外地痛' }, rod: { name: '水晶拐杖', slot: 'weapon', who: 'patia begg', atk: 16, cost: 650, tip: '頂端的水晶會微微發光' },
   helm: { name: '鐵盔', slot: 'head', def: 3, cost: 50, tip: '有點重，但總比沒有好' }, gilt: { name: '鍍金盔', slot: 'head', def: 10, cost: 200, tip: '看起來很貴，其實還好' },
-  mail: { name: '鐵鎧甲', slot: 'body', who: 'doulun', def: 8, cost: 100, tip: '結實耐用' }, mystic: { name: '神秘鎧甲', slot: 'body', who: 'doulun', def: 15, dex: -3, cost: 300, tip: '不知道是誰打的，總之很硬' },
+  mail: { name: '鐵鎧甲', slot: 'body', who: 'doulun alus', def: 8, cost: 100, tip: '結實耐用' }, mystic: { name: '神秘鎧甲', slot: 'body', who: 'doulun alus', def: 15, dex: -3, cost: 300, tip: '不知道是誰打的，總之很硬' },
   cloak: { name: '布披風', slot: 'cape', def: 5, cost: 50, tip: '擋風擋雨，也擋一點傷' }, hide: { name: '皮披風', slot: 'cape', def: 12, dex: 2, cost: 150, tip: '又輕又韌' }, robe: { name: '神聖祭服', slot: 'body', who: 'patia', def: 20, dex: 5, cost: 300, tip: '修女們親手縫的，穿起來很暖' },
-  boots: { name: '牛皮鞋', slot: 'foot', def: 2, dex: 5, cost: 50, tip: '好走的鞋子' }, swift: { name: '神秘靴', slot: 'foot', def: 6, dex: 5, cost: 100, tip: '腳步會變輕' }, skull: { name: '骷髏項鍊', slot: 'neck', def: 5, cost: 1500, tip: '有點可怕，但據說可以避邪' },
+  platina: { name: '白金盔', slot: 'head', def: 15, cost: 400, tip: '擦得發亮，戴起來意外地輕' }, saber: { name: '戰刀', slot: 'weapon', who: 'doulun alus claire', atk: 45, cost: 4000, tip: '騎兵用的長刀，一刀就能分出勝負' }, scepter: { name: '精靈權杖', slot: 'weapon', who: 'patia begg', atk: 30, cost: 2200, tip: '木頭裡面流著微微的光。派蒂亞說它會唱歌' },
+  robe2: { name: '院長的祭服', slot: 'body', who: 'patia claire', def: 26, dex: 6, tip: '收在地窖箱子裡的舊祭服，領口繡著阿德的記號' }, boots2: { name: '地下人的軟靴', slot: 'foot', def: 5, dex: 12, tip: '踩在水裡也幾乎沒有聲音' }, boots: { name: '牛皮鞋', slot: 'foot', def: 2, dex: 5, cost: 50, tip: '好走的鞋子' }, swift: { name: '神秘靴', slot: 'foot', def: 6, dex: 5, cost: 100, tip: '腳步會變輕' }, skull: { name: '骷髏項鍊', slot: 'neck', def: 5, cost: 1500, tip: '有點可怕，但據說可以避邪' },
 };
 export const stat = (d, k) => (d[k] || 0) + Object.values(d.eq || {}).reduce((n, e) => n + (EQUIP[e]?.[k] || 0), 0);
 export const armor = d => 40 / (40 + stat(d, 'def'));               // 防禦越高、受的傷越小：40 點剛好一半
@@ -32,25 +51,44 @@ export const quick = d => d.spd * (1 + stat(d, 'dex') * .012);      // 敏捷：
 export const newParty = () => ({ money: 0, bag: { heal: 0, revive: 0, heal2: 0, magic: 0 }, gear: [], list: [
   { id: 'patia', name: '派蒂亞', lv: 4, exp: 0, hp: 35, hpMax: 35, ap: 20, apMax: 20, xp: 0, atk: 20, hits: 1, spd: .205, skills: ['steal'], eq: {} },
   { id: 'doulun', name: '多倫', lv: 4, exp: 0, hp: 63, hpMax: 63, ap: 18, apMax: 18, xp: 0, atk: 13, hits: 2, spd: .178, skills: ['four', 'focus'], eq: {} },
+], bench: [
+  { id: 'alus', name: '阿路思', lv: 4, exp: 0, hp: 56, hpMax: 56, ap: 16, apMax: 16, xp: 0, atk: 19, def: 6, hits: 1, spd: .185, skills: ['triple', 'roar'], eq: {} },
+  { id: 'claire', name: '克蕾亞', lv: 4, exp: 0, hp: 44, hpMax: 44, ap: 26, apMax: 26, xp: 0, atk: 16, hits: 1, spd: .195, skills: ['fire', 'cheer'], eq: {} },
+  { id: 'begg', name: '貝加路思', lv: 4, exp: 0, hp: 40, hpMax: 40, ap: 40, apMax: 40, xp: 0, atk: 12, hits: 1, spd: .15, skills: ['rock'], eq: {} },
 ] });
 export const need = lv => Math.floor(49 * 1.5 ** (lv - 4));          // 升下一級要的經驗值，跟原作一樣：49、73、110……
 // 升一級加多少（戰鬥中升級、從中間的段落開始都用這個）
 export const grow = d => { d.lv++; d.hpMax += 10; d.apMax += 5; d.ap += 5; d.atk += d.hits > 1 ? 2 : 3; };
+// 怪物（tools/art/beast.py 產的圖）：一格 176×128、一排 8 格，每一排一個動作，都面向右邊。[第幾排, 一秒幾格, 從第幾格, 到第幾格, 播完接什麼（沒寫＝停在最後一格）, 一直循環]
+export const BW = 176, BH = 128, ACTS = { idle: [0, 7, 0, 7, 'idle', true], walk: [1, 11, 0, 7, 'walk', true], wind: [2, 18, 0, 7], strike: [3, 22, 0, 3], back: [3, 13, 4, 7, 'idle'], hurt: [4, 17, 0, 7, 'idle'], fall: [5, 14, 0, 7], rise: [5, 8, 7, 0, 'idle'] };
 export const FOES = {
   big: { name: '大巴宜', size: 1, hp: 150, atk: [3, 5], spd: .125, exp: 30, money: 20, loot: 0 },
   blue: { name: '青巴宜', size: .60, tint: 0x9db4ff, hp: 30, atk: [4, 6], spd: .105, exp: 10, money: 10, loot: .25 },
   gold: { name: '黃巴宜', size: .60, tint: 0xffd66e, hp: 38, atk: [5, 8], spd: .125, exp: 12, money: 11, loot: .35 },
   red: { name: '紅巴宜', size: .64, tint: 0xff8f7a, hp: 46, atk: [7, 10], spd: .14, exp: 14, money: 12, loot: .4 },
-  // 西倫森林：pic 用哪張圖、cols 幾格、tall 多高、wide 多寬；crawl：貼著地面衝過來，不用跳的。名字和數值是暫定的（影片裡沒有顯示怪物的名字）
-  cap: { name: '斑傘菇', pic: 'mcap', cols: 3, size: 1, tall: 1.0, wide: .62, hp: 52, atk: [6, 9], spd: .125, exp: 15, money: 14, loot: .4 },
-  bird: { name: '長嘴鳥', pic: 'mbird', cols: 3, size: 1, tall: .85, wide: .55, hp: 36, atk: [5, 7], spd: .17, exp: 13, money: 13, loot: .25 },
-  worm: { name: '藍紋毛蟲', pic: 'mworm', cols: 3, size: 1, tall: .6, wide: .8, crawl: true, hp: 66, atk: [7, 10], spd: .10, exp: 16, money: 15, loot: .3 },
-  beetle: { name: '白天牛', pic: 'mbeet', cols: 3, size: 1, tall: .95, wide: .95, crawl: true, hp: 150, atk: [20, 28], spd: .14, exp: 60, money: 50, loot: .6 },
+  // 西倫森林：pic 用哪張圖、tall 多高、wide 多寬；crawl：貼著地面衝過來，不用跳的；walk：用兩隻腳走過來（其他的用跳的）。名字和數值是暫定的（影片裡沒有顯示怪物的名字）
+  cap: { name: '斑傘菇', pic: 'mcap', size: 1, tall: 1.0, wide: .62, hp: 52, atk: [6, 9], spd: .125, exp: 15, money: 14, loot: .4 },
+  bird: { name: '長嘴鳥', pic: 'mbird', size: 1, tall: .85, wide: .55, hp: 36, atk: [5, 7], spd: .17, exp: 13, money: 13, loot: .25 },
+  worm: { name: '藍紋毛蟲', pic: 'mworm', size: 1, tall: .6, wide: .8, crawl: true, hp: 66, atk: [7, 10], spd: .10, exp: 16, money: 15, loot: .3 },
+  beetle: { name: '白天牛', pic: 'mbeet', size: 1, tall: .95, wide: .95, crawl: true, hp: 150, atk: [20, 28], spd: .14, exp: 60, money: 50, loot: .6 },
   // 人：man 是用誰的圖（跟我方同一套動作），hits 一次砍幾下
   mil: { name: '市民團員', man: 'mil', hp: 52, atk: [7, 10], spd: .095, exp: 20, money: 18, loot: .4 }, mil2: { name: '市民團員', man: 'mil2', hp: 48, atk: [6, 9], spd: .11, exp: 20, money: 18, loot: .4 },
   mil3: { name: '市民團員', man: 'mil3', hp: 50, atk: [6, 10], spd: .10, exp: 20, money: 18, loot: .4 },
   des: { name: '迪斯伯特', man: 'des', hp: 130, atk: [7, 9], hits: 2, spd: .10, exp: 60, money: 60, loot: 0, glow: 0xffe9b0 },
   // 回到市民團那次：老朋友們
   zhen: { name: '阿真', man: 'mil2', hp: 250, atk: [14, 20], spd: .125, exp: 130, money: 0, loot: 0 }, fei: { name: '菲莉', man: 'mil', hp: 170, atk: [12, 17], spd: .13, exp: 90, money: 0, loot: 0 }, sun: { name: '孫', man: 'mil3', hp: 180, atk: [13, 18], spd: .115, exp: 90, money: 0, loot: 0 },
-  bk: { name: '黑騎士', man: 'bk', hp: 200, atk: [25, 32], spd: .10, exp: 60, money: 40, loot: .3, arc: 2.8, glow: 0xc0c8ff }, kris: { name: '克里斯', man: 'kris', hp: 9999, atk: [64, 80], hits: 2, spd: .22, exp: 0, money: 0, loot: 0, arc: 3.4, glow: 0xff5a5a },
+  // 皇宮和地下水道
+  knight: { name: '騎士', man: 'knight', hp: 120, atk: [11, 16], spd: .095, exp: 160, money: 70, loot: .35, glow: 0xffe0a0 }, jel: { name: '捷萊特', man: 'jel', hp: 460, atk: [15, 21], hits: 2, spd: .15, exp: 1200, money: 200, loot: 0, arc: 2.8, glow: 0xa8e060 },
+  und1: { name: '地下人', man: 'mil3', hp: 130, atk: [12, 17], spd: .11, exp: 140, money: 50, loot: .3 },
+  pincer: { name: '黃天牛', pic: 'mbeet', size: 1, tall: .95, wide: .95, tint: 0xffe07a, crawl: true, hp: 150, atk: [18, 25], spd: .13, exp: 170, money: 50, loot: .3 },
+  shrimp: { name: '水溝蝦', pic: 'mshrimp', size: 1, tall: .5, wide: .9, crawl: true, hp: 110, atk: [12, 17], spd: .12, exp: 130, money: 50, loot: .3 }, leaf: { name: '枯葉蟲', pic: 'mleaf', size: 1, tall: .55, wide: .8, crawl: true, hp: 90, atk: [14, 19], spd: .14, exp: 120, money: 50, loot: .3 },
+  // 賽比斯附近和波移富士山（影片 8、9）。名字和數值是暫定的
+  moth: { name: '灰白蛾', pic: 'mmoth', size: 1.1, tall: 1.0, wide: .7, hp: 150, atk: [19, 26], spd: .16, exp: 420, money: 60, loot: .3 }, mant: { name: '大螳螂', pic: 'mmant', walk: true, size: 1.55, tall: 1.35, wide: .8, hp: 270, atk: [27, 36], spd: .13, exp: 780, money: 160, loot: .5 },
+  gob: { name: '綠妖精兵', pic: 'mgob', walk: true, size: 1.45, tall: 1.45, wide: .6, hp: 210, atk: [24, 32], spd: .12, exp: 640, money: 120, loot: .45 }, rab: { name: '兔耳怪', pic: 'mrab', size: .95, tall: .95, wide: .5, hp: 130, atk: [18, 25], spd: .18, exp: 380, money: 60, loot: .35 },
+  brute: { name: '金色巨漢', pic: 'mbrute', walk: true, size: 1.9, tall: 1.8, wide: 1.0, hp: 420, atk: [34, 44], spd: .085, exp: 1200, money: 250, loot: .5 }, garg: { name: '石頭怪', pic: 'mgarg', walk: true, size: 1.7, tall: 1.65, wide: .9, hp: 380, atk: [30, 40], spd: .09, exp: 1100, money: 220, loot: .5 }, rat: { name: '鼠人', pic: 'mrat', walk: true, size: 1.35, tall: 1.3, wide: .7, hp: 230, atk: [25, 33], spd: .14, exp: 700, money: 130, loot: .4 },
+  // 影片 9：水晶洞的守衛（打倒會再站起來）、佩莉亞（magic：用魔法，不會跑過來）
+  guard9: { name: '水晶守衛', pic: 'mguard', size: 1.8, tall: 1.75, wide: .8, crawl: true, hp: 2600, atk: [34, 44], spd: .16, exp: 900, money: 0, loot: 0 }, guard10: { name: '水晶守衛', pic: 'mguard', size: 1.8, tall: 1.75, wide: .8, crawl: true, hp: 2300, atk: [36, 46], spd: .18, exp: 5200, money: 400, loot: .5 },
+  pelia: { name: '佩莉亞', pic: 'mwitch', size: 1.5, tall: 1.75, wide: .8, magic: true, hp: 3000, atk: [32, 42], spd: .17, exp: 9000, money: 300, loot: 1, glow: 0xc8b8ff },
+  sala: { name: '沙拉曼德', pic: 'msala', size: 1.0, tall: .95, wide: .7, crawl: true, hp: 300, atk: [30, 40], spd: .15, exp: 900, money: 0, loot: 0 },
+  bk: { name: '黑騎士', man: 'bk', hp: 200, atk: [25, 32], spd: .10, exp: 420, money: 40, loot: .3, arc: 2.8, glow: 0xc0c8ff }, kris: { name: '克里斯', man: 'kris', hp: 9999, atk: [64, 80], hits: 2, spd: .22, exp: 0, money: 0, loot: 0, arc: 3.4, glow: 0xff5a5a },
 };

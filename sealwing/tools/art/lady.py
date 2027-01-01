@@ -52,7 +52,7 @@ def sheet(f):
     x=558 if f==SRC else 556; d.polygon([(x,201),(x+9,201),(x+8,212),(x+4,217),(x+1,212)],fill=(98,74,166)); a,m=key(im); l,n=ndi.label(m); z=ndi.sum(m,l,range(1,n+1)); m=np.isin(l,1+np.where(z>400)[0]); from actors import smallhead
     for c,x0,x1,T in ((211,100,322,120),(604,500 if f==SRC else 440,790,120),(1010,830,1122,160)): a,m=smallhead(a,m,c,262,.84,T,x0,x1)      # 頭縮小，跟大家同一個比例；長髮慢慢變寬
     return a,m
-def bake(a,m,c,x0,x1,kind,t):                                    # 一格：t＝None 站著、'in' 吸氣、0～1 走到哪裡
+def bake(a,m,c,x0,x1,kind,t,raw=False):                                    # 一格：t＝None 站著、'in' 吸氣、0～1 走到哪裡
     from actors import FH,FW,K,GY,SC,shrink
     H,W=FH*K,FW*K; Y,X=np.mgrid[0:H,0:W].astype(float); sx=(X-W/2)/(SC*SX)+c; sy=(Y-GY)/(SC*SY)+686; w=0 if t in (None,'in') else 1; p=2*math.pi*(t if w else 0); out=np.zeros((H,W,3)); al=np.zeros((H,W))
     def draw(qx,qy,lo,hi,dim=1):                                 # 後畫的蓋在上面
@@ -70,7 +70,7 @@ def bake(a,m,c,x0,x1,kind,t):                                    # 一格：t＝
     if t=='in': d=k*far*np.sign(sx-c)*1.5
     draw(sx-d,by,0,HEM+(3 if kind=='front' else 8))
     if kind=='back': q=np.clip(np.abs(sx-1010)/96,0,1); f=1-.24*q**2.2-.10*np.clip((sy-300)/380,0,1); g=(sx>916)&(sx<1104); out[g]*=np.where(out.min(2)>120,f,1)[g][:,None]      # 背後的長髮：兩邊和下面暗一點，才有圓的感覺
-    return shrink(np.dstack([out,al*255]))
+    return np.dstack([out,al*255]) if raw else shrink(np.dstack([out,al*255]))
 def one(q): f,(kind,v,t,fl)=q; global A_; A_=A_ if A_ and A_[0]==f else (f,*sheet(f)); c,al=bake(A_[1],A_[2],*v,kind,t); return (c[:,::-1],al[:,::-1]) if fl else (c,al)
 A_=None
 def strip(src,cells,path,colors):                                # cells：一列一列的 (哪一面, 位置, 時間, 要不要左右翻)

@@ -51,9 +51,9 @@ export function buildBridge(tx) {
     line([new THREE.Vector3(.72, .42, -1.32), ...ends[0], new THREE.Vector3(-2.3, -2.3, -.5), new THREE.Vector3(-2.2, -3.4, -.3)]); line([new THREE.Vector3(.42, .42, 1.25), ...ends[1], new THREE.Vector3(-2.0, -4.0, .3), new THREE.Vector3(-1.8, -4.8, .2)]);
     line([new THREE.Vector3(.72, .40, -1.32), new THREE.Vector3(.1, .30, -1.5), new THREE.Vector3(-.5, .46, -1.3), new THREE.Vector3(-.9, .2, -1.6)]); }
   const cold = new THREE.SpotLight(0xc6d8ff, 0, 40, .22, .8, 1.7); cold.position.set(13.4, 12, 5); cold.target.position.set(16.4, -.6, -1.4); S.add(cold, cold.target);
-  let fall = -1; const lost = { y: 0, vy: 0, rx: 0, rz: 0 };
+  let fall = -1, bend = 0; const lost = { y: 0, vy: 0, rx: 0, rz: 0 };
   function lay() {
-    for (let i = 0; i < N; i++) { const s = (i + .5) / N, q = j[i]; o.position.set(lerp(A[0], B[0], s) - UZ * q.off, deck(s) + bob(s) + q.y - .05, lerp(A[1], B[1], s) + UX * q.off); o.rotation.set(q.tilt + Math.sin(live.t * 1.3 + s * 7) * .012 * (1 + live.wild * 3), YAW + q.yaw, Math.atan((RISE - SAG * 4 * (1 - 2 * s)) / L)); if (i === GAP && fall >= 0) { o.position.y += lost.y; o.rotation.x += lost.rx; o.rotation.z += lost.rz; } o.updateMatrix(); planks.setMatrixAt(i, o.matrix); } planks.instanceMatrix.needsUpdate = true;
+    for (let i = 0; i < N; i++) { const s = (i + .5) / N, q = j[i]; o.position.set(lerp(A[0], B[0], s) - UZ * q.off, deck(s) + bob(s) + q.y - .05, lerp(A[1], B[1], s) + UX * q.off); o.rotation.set(q.tilt + Math.sin(live.t * 1.3 + s * 7) * .012 * (1 + live.wild * 3), YAW + q.yaw, Math.atan((RISE - SAG * 4 * (1 - 2 * s)) / L)); if (i === GAP && (fall >= 0 || bend)) { o.position.y += lost.y; o.rotation.x += lost.rx; o.rotation.z += lost.rz; } o.updateMatrix(); planks.setMatrixAt(i, o.matrix); } planks.instanceMatrix.needsUpdate = true;
     ropes.forEach((m, k) => { const P = m.geometry.attributes.position, d = (k ? 1 : -1) * (WIDE - .16); for (let i = 0; i < N + 3; i++) { const s = (i - 1) / N, y = i === 0 || i === N + 2 ? .42 + ledge(lerp(A[0], B[0], s), lerp(A[1], B[1], s)) : deck(s) + bob(s) + .008; const x = lerp(A[0], B[0], s) - UZ * d, z = lerp(A[1], B[1], s) + UX * d; P.setXYZ(i * 2, x, y + .017, z - .012); P.setXYZ(i * 2 + 1, x, y - .017, z + .012); } P.needsUpdate = true; });
   }
 
@@ -78,7 +78,8 @@ export function buildBridge(tx) {
     scene: S, air, height, walkable, view: { x: [-7.4, 22.6], z: [-2.0, 1.2] }, wood,
     weigh(list) { live.walk = list.filter(a => a.mesh.visible).map(a => on(a.x, a.z)).filter(([s, d]) => s > 0 && s < 1 && Math.abs(d) < WIDE).map(([s]) => s); },
     snap(on) { live.cut = on; wreck.visible = on; cold.intensity = on ? 420 : 0; planks.visible = !on; ropes.forEach(m => { m.visible = !on; }); },
-    crack() { fall = 0; live.wild = 1; }, reset() { this.snap(false); fall = -1; live.wild = 0; Object.assign(lost, { y: 0, vy: 0, rx: 0, rz: 0 }); },
+    strain(k) { lost.y = -.10 * k; lost.rx = .10 * k; lost.rz = -.07 * k; if (fall < 0) bend = k; },                  // 木板先往下陷、歪一邊
+    crack() { fall = 0; live.wild = 1; }, reset() { this.snap(false); fall = -1; bend = 0; live.wild = 0; Object.assign(lost, { y: 0, vy: 0, rx: 0, rz: 0 }); },
     update(t, dt, px) {
       live.t = t; live.wild = Math.max(0, live.wild - dt * .35); if (fall >= 0 && fall < 3) { fall += dt; lost.vy -= 11 * dt; lost.y += lost.vy * dt; lost.rx += dt * 2.6; lost.rz += dt * 1.3; } if (live.cut) { wreck.rotation.z = Math.sin(t * .9) * .025; wreck.rotation.x = Math.sin(t * .7 + 1) * .02; } else lay();
       for (const m of [...beams, ...mists, dust]) m.material.uniforms.time.value = t; dust.material.uniforms.px.value = px; for (const f of fires) f(t);

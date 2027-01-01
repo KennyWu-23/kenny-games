@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { say } from './dialog.js';
 import { GAIT, STROLL } from './actor.js';
 const jobs = [], $ = s => document.querySelector(s);
-export const view = { x: 0, z: 0, vx: 0, vz: 0, tx: 0, tz: 0, ox: 0, oz: 0, shake: 0, zoom: 1, gray: 0, y: 0, k: 0, near: 1 };       // 鏡頭看的點；ox、oz：回到玩家手上時慢慢收掉的差距；y、k：鏡頭往上抬多高、仰起來多少（crane 用）；near：鏡頭靠近幾倍（close 用）；gray：褪成黑白多少（1＝時間完全停住，地圖上的火光、灰塵也跟著停）
+export const view = { x: 0, z: 0, vx: 0, vz: 0, tx: 0, tz: 0, ox: 0, oz: 0, shake: 0, zoom: 1, gray: 0, y: 0, k: 0, near: 1, wave: 0 };       // 鏡頭看的點；ox、oz：回到玩家手上時慢慢收掉的差距；y、k：鏡頭往上抬多高、仰起來多少（crane 用）；near：鏡頭靠近幾倍（close 用）；gray：褪成黑白多少（1＝時間完全停住，地圖上的火光、灰塵也跟著停）
 export const wait = s => new Promise(ok => jobs.push({ t: s, tick(o, dt) { return (o.t -= dt) <= 0; }, ok }));
 export const tween = (s, f) => new Promise(ok => jobs.push({ t: 0, tick(o, dt) { o.t += dt; const k = Math.min(1, o.t / s); f(k); return k >= 1; }, ok }));
 export const until = f => new Promise(ok => jobs.push({ tick: f, ok }));

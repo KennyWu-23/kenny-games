@@ -28,8 +28,8 @@ export async function scene1(g) {
   look(3.0, .7); const right = pa.x >= CX - .2; await walk(pa, right ? (pa.z > CZ ? [[4.35, 2.2], [4.3, .95]] : [4.3, .95]) : pa.z > CZ ? [[2.3, 2.3], [2.3, .8], [4.0, .75], [4.3, .95]] : [[pa.x, .7], [4.3, .95]], 3.8); turn(pa, 'left');
   cave.rattle(); sfx('rattle'); await wait(.9); await pS('……咦？裡面好像有東西在動？', 'shock');
   cave.rattle(); sfx('rattle'); await wait(.55); sfx('lid'); await tween(.22, k => cave.open(k)); shake(.25);
-  clam.x = CX; clam.z = CZ - .05; clam.hop = .7; clam.pose(1); clam.show(true); sfx('leap'); look(2.6, .8);
-  await all(tween(.55, k => { clam.x = CX - 1.95 * k; clam.z = CZ - .05 + .1 * k; clam.hop = .7 * (1 - k) + 5.2 * k * (1 - k); clam.sync(); }), leap(pa, 5.3, .9, .4, .45)); land(g);
+  clam.x = CX; clam.z = CZ - .05; clam.hop = .7; clam.pose(1); clam.size = .42; clam.show(true); sfx('leap'); look(2.6, .8);
+  await all(tween(.55, k => { clam.size = .42 + .58 * Math.min(1, k * 2.2); clam.x = CX - 1.95 * k; clam.z = CZ - .05 + .1 * k; clam.hop = .7 * (1 - k) + 5.2 * k * (1 - k); clam.sync(); }), leap(pa, 5.3, .9, .4, .45)); land(g);
   await wait(.35); await pS('好啊，原來是你這傢伙躲在裡面！', 'shout'); 
   // ── 第一場戰鬥：巴宜從上面掉下來 → 派蒂亞挨了一口 → 多倫跳下來 → 開打
   await g.fight({ foes: ['big'], who: ['patia'], canFlee: false, safe: true, tip: '<b>↑↓</b> 選　<b>Z</b> 決定　<b>X</b> 先等等　想的時候大家的條還在慢慢跑；接著打同一隻，HIT 會疊上去', async intro(b) {

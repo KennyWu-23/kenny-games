@@ -134,7 +134,7 @@ export function chest(cx, cz, height) {
   const inT = paint(40, 40, (g, w, h) => { g.fillStyle = '#4a2f1f'; g.fillRect(0, 0, w, h); g.fillStyle = '#5d3d28'; for (let x = 2; x < w; x += 7) g.fillRect(x, 0, 4, h); brass(g, 0, 0, w, 3); brass(g, 0, h - 3, w, 3); }), inM = M(inT); inM.side = THREE.BackSide; const inn = new THREE.Mesh(new THREE.CylinderGeometry(.385, .385, 1.2, 14, 1, true, 0, Math.PI), inM); inn.rotation.z = Math.PI / 2; inn.scale.x = .82; inn.position.z = .41; lid.add(inn);   // 箱蓋打開後看得到的內側
   lid.position.set(0, .66, -.41);
   o.add(box, lid); o.traverse(m => { if (m.isMesh) m.castShadow = m.receiveShadow = true; });
-  o.position.set(cx, height(cx, cz) - .02, cz); o.rotation.y = -.16; o.scale.setScalar(.78); o.userData.lid = lid; return o;
+  o.position.set(cx, height(cx, cz) - .02, cz); o.rotation.y = -.16; o.scale.setScalar(.48); o.userData.lid = lid; return o;
 }
 
 // 立著的紙片：植物、骨頭、香菇

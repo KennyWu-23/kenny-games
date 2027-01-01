@@ -5,7 +5,7 @@ sys.path.insert(0,'tools/art')
 import actors as A
 from actors import *
 W,H,COLS=192,176,11; A.FW,A.FH,A.CW,A.CH=W,H,W*K,H*K; A.GY=GY=H*K-26
-HAND=dict(doulun=(610,497),patia=(605,499),mil=(614,503),mil2=(614,503),mil3=(614,503),des=(614,524),bk=(614,524),kris=(614,524))           # 握刀的手心（底圖座標）
+HAND=dict(doulun=(610,497),patia=(605,499),mil=(614,503),mil2=(614,503),mil3=(614,503),des=(614,524),bk=(614,524),kris=(614,524),alus=(616,530),knight=(616,524),claire=(614,512),jel=(614,503))           # 握刀的手心（底圖座標）
 def blade(ln,w,curve,col=((236,240,250),(150,164,200),(40,36,58)),grip=(150,104,48)):   # 刀：從握把往下畫
     im=Image.new('RGBA',(A.CW,A.CH)); d=ImageDraw.Draw(im); n=14; L,R=[],[]
     for i in range(n+1):
@@ -13,6 +13,8 @@ def blade(ln,w,curve,col=((236,240,250),(150,164,200),(40,36,58)),grip=(150,104,
     d.polygon(L+R[::-1],fill=col[0]+(255,)); d.polygon([(a+(b-a)*.62,y) for (a,y),(b,_) in zip(L,R)]+R[::-1],fill=col[1]+(255,)); d.line(L+R[::-1]+[L[0]],fill=col[2]+(255,),width=7)
     d.rectangle((400-w*.35,262,400+w*.35,300),fill=(70,44,34,255)); d.rectangle((400-w*.95,292,400+w*.95,308),fill=grip+(255,),outline=col[2]+(255,),width=4); return im
 WEAPON=dict(doulun=blade(330,34,-46),patia=blade(165,30,-10),mil=blade(215,32,-34),des=blade(300,30,0,grip=(196,160,70)),bk=blade(300,50,0,((176,180,196),(104,108,128),(28,26,38)),(90,76,60)),kris=blade(368,54,0,((206,190,206),(120,70,96),(38,16,30)),(170,40,44)))
+WEAPON['alus']=blade(300,34,0,((232,238,248),(140,156,190),(36,38,58)),(206,166,72)); WEAPON['knight']=blade(290,34,0,((228,232,240),(140,150,176),(38,38,54)),(196,150,64))
+WEAPON['claire']=blade(270,17,0,((250,244,232),(214,180,150),(70,46,60)),(236,184,70)); WEAPON['jel']=blade(255,30,0,((226,230,236),(140,150,170),(34,34,48)),(140,90,50))      # 克蕾亞：細劍、金色護手
 WEAPON['mil2']=WEAPON['mil3']=WEAPON['mil']
 def rig(name,P):
     a,m=load(P); fl=P.get('sideflip'); L=parts(P,a[:,::-1] if fl else a,m[:,::-1] if fl else m); p=P['side']; ex,ey=p['elbow']; gx,gy=scale(HAND[name])
@@ -30,7 +32,7 @@ def rig(name,P):
             A.put(cv,up,m1,dim)
             if w_ is not None: A.put(cv,wp,M(400,284,w_,1,1,g[0],g[1]),dim if dim==1 else .8)
             A.put(cv,hd,m3,dim); A.put(cv,lo,m2,dim)
-        arm(far,.62,-12+yaw); leg(feet[1],.7,-6); leg(feet[0],1,4); A.put(cv,L['tor'],T); A.put(cv,L['over'],T) if name=='doulun' else None
+        arm(far,.62,-12+yaw); leg(feet[1],.7,-6); leg(feet[0],1,4); A.put(cv,L['tor'],T); A.put(cv,L['over'],T) if name in ('doulun','knight','claire') else None
         arm(near,1,-yaw)
         if name=='patia': A.put(cv,L['over'],T)
         X,Y=at(nx,ny); A.put(cv,L['head'],M(nx,ny,lean*.35+head,hs*P.get('hx',1),hs,X,Y+P.get('sink',0))); arm(near,1,-yaw) if top else None; return cv      # top：手舉到臉前面，要蓋在頭上
@@ -40,7 +42,7 @@ def rig(name,P):
 def mix(a,b,t):                                          # 兩個姿勢中間補一格
     f=lambda x,y:None if x is None or y is None else tuple(map(f,x,y)) if isinstance(x,tuple) else x+(y-x)*t; d=dict(lean=0,h=.93,head=0,yaw=0); q={k:f(a.get(k,d.get(k)),b.get(k,d.get(k))) for k in {*a,*b}-{'top'}}; q['top']=bool((a if t<.5 else b).get('top')); return q
 def frames(name):
-    two,pa=name=='doulun',name=='patia'; F=lambda n,f:dict(near=n,far=f if two else (f[0],f[1],None)); g=lambda u,e,k:(u,e,u+e+k)      # g：上臂、手肘、刀跟前臂夾幾度
+    two,pa=name=='doulun',name in ('patia','claire'); F=lambda n,f:dict(near=n,far=f if two else (f[0],f[1],None)); g=lambda u,e,k:(u,e,u+e+k)      # g：上臂、手肘、刀跟前臂夾幾度
     st=dict(feet=((-86,0),(78,0)),h=.86,lean=-5); o=[]; idle=lambda b:dict(st,h=.865+.012*b,**F(g(22+3*b,48,70),g(-34+2*b,52,68)) if two else F(g(26+3*b,54,42 if pa else 70),(8,70,0)))
     for i in range(12): o.append(idle(math.sin(i*math.pi/6)))
     for i in range(12):                                  # 跑：身體前傾，手肘彎著，刀舉在身前；肩膀跟著手轉
@@ -62,9 +64,9 @@ def frames(name):
         for q in (f['near'],f['far']): d=abs(q[0]+q[1]-q[2]) if q[2] is not None else 60; assert pa or 60<=d<=80,(name,i,q)
     return o
 def main():
-    for name,P in dict(doulun=DU,patia=PA,mil=MI,mil2=M2,mil3=M3,des=DE,bk=BK,kris=KR).items():
+    for name,P in dict(doulun=DU,patia=PA,mil=MI,mil2=M2,mil3=M3,des=DE,bk=BK,kris=KR,alus=AL,knight=KN,claire=CL,jel=JE).items():
         if len(sys.argv)>1 and name not in sys.argv[1:]: continue
         ps=rig(name,P); fr=frames(name); R=-(-len(fr)//COLS); C=np.zeros((H*R,W*COLS,3)); Al=np.zeros((H*R,W*COLS))
         for i,f in enumerate(fr): r,c=divmod(i,COLS); C[r*H:(r+1)*H,c*W:(c+1)*W],Al[r*H:(r+1)*H,c*W:(c+1)*W]=shrink(ps(**f))
-        out=finish(C,Al>.5,P.get('colors',250)); save(out,OUT+name+'_b.png'); print(name,out.shape,len(fr))
+        out=finish(C,Al>.5,P.get('colors',250)); save(A.pale(out) if name=='claire' else A.black(out,176,104) if name=='jel' else out,OUT+name+'_b.png'); print(name,out.shape,len(fr))
 main()

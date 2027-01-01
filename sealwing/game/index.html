@@ -2,7 +2,6 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>封翼之詩</title>
 <style>
 html,body{margin:0;height:100%;background:#050308;overflow:hidden;color:#e9dfcf;font-family:"Noto Serif TC","Source Han Serif TC","PMingLiU",serif}
@@ -15,6 +14,22 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #hint.on{opacity:1}.fight #hint{padding:7px 26px;background:linear-gradient(90deg,transparent,rgba(8,5,12,.78) 9%,rgba(8,5,12,.78) 91%,transparent)}#hint b{color:#ffd99a}
 #area{position:fixed;left:50%;top:15%;transform:translateX(-50%);font-size:34px;letter-spacing:.42em;text-indent:.42em;padding:0 60px 14px;border-bottom:1px solid rgba(233,205,150,.6);text-shadow:0 2px 6px #000,0 0 22px #000;opacity:0;transition:opacity 1.1s;pointer-events:none}
 #area.on{opacity:1}
+#book{position:fixed;inset:0;display:none;place-items:center;perspective:2200px;background:radial-gradient(ellipse at 50% 46%,#5a3d24 0,#38241a 46%,#120b08 100%)}
+#book.on{display:grid}#book::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 calc(260px*var(--bk)) calc(60px*var(--bk)) rgba(255,244,220,.34)}
+#book .bk{position:relative;width:calc(1180px*var(--bk));height:calc(700px*var(--bk));transform:rotateX(9deg);transform-style:preserve-3d}
+#book .bk::before{content:"";position:absolute;inset:calc(-14px*var(--bk));border-radius:calc(10px*var(--bk));background:linear-gradient(90deg,#4a2418,#6a3522 48%,#3a1a10 50%,#6a3522 52%,#4a2418);box-shadow:inset 0 0 0 calc(3px*var(--bk)) #8a5a34,0 calc(26px*var(--bk)) calc(44px*var(--bk)) rgba(0,0,0,.6)}
+#book .pg{position:absolute;top:0;width:50%;height:100%;box-sizing:border-box;padding:calc(38px*var(--bk));background:#eadcb8;color:#3c2a1c;backface-visibility:hidden}
+#book .pg.l{left:0;background:linear-gradient(90deg,#d8c698,#efe3c4 30%,#ecdfbe 80%,#a8926a);border-radius:calc(6px*var(--bk)) 0 0 calc(6px*var(--bk))}
+#book .pg.r{left:50%;background:linear-gradient(270deg,#d8c698,#efe3c4 30%,#ecdfbe 80%,#a8926a);display:flex;flex-direction:column;justify-content:center;gap:calc(26px*var(--bk));border-radius:0 calc(6px*var(--bk)) calc(6px*var(--bk)) 0}
+#book .pg img{width:100%;height:100%;object-fit:cover;border:calc(3px*var(--bk)) solid #6a4a2a;box-shadow:inset 0 0 0 4px #c8a868;filter:sepia(.18)}
+#book .pg p{margin:0;font-size:calc(31px*var(--bk));line-height:1.72;letter-spacing:.06em;opacity:0;transition:opacity 1.1s}#book .pg p.on{opacity:1}#book .pg p.now{transition:none}
+#book .leaf{position:absolute;inset:0;transform-style:preserve-3d;transform-origin:50% 50%;transition:transform 1.1s cubic-bezier(.45,.05,.4,1)}#book .leaf.go{transform:rotateY(-180deg)}#book .leaf .back{left:50%;transform:rotateY(180deg)}
+#verse{position:fixed;inset:0;z-index:6;display:none;place-content:center;background:#000;color:#f6f0e2;font-size:46px;letter-spacing:.3em;text-indent:.3em;text-align:center}
+#verse.on{display:grid}
+#call{position:fixed;inset:0;z-index:6;display:none;place-content:center;background:#000;color:#f4f2ff;font-size:84px;letter-spacing:.42em;text-indent:.42em}#call.on{display:block;display:grid;grid-auto-flow:column}#call span{display:block;text-shadow:0 0 22px #cfd6ffcc,0 0 60px #9aa8ff88;animation:call 4.6s ease-in both}
+@keyframes call{0%{opacity:0;filter:blur(14px)}16%{opacity:1;filter:blur(0)}52%{opacity:1;filter:blur(0);transform:none}100%{opacity:0;filter:blur(18px);transform:translate(-60px,-46px) scale(1.5) rotate(-9deg)}}
+#verse span{animation:verse 3.6s ease-out both;grid-area:1/1}
+@keyframes verse{0%{opacity:0;transform:scale(.72);text-shadow:0 0 0 #fff0}18%{opacity:1}60%{opacity:1;text-shadow:0 0 18px #ffe9b8aa}100%{opacity:0;transform:scale(1.28);text-shadow:0 0 60px #ffe9b8}}
 #fade{position:fixed;inset:0;background:#050308;opacity:1;pointer-events:none}
 /* 對話泡泡 */
 #dlg{--paper:rgba(238,227,199,.93);--ink:#33241a;--edge:#7b5c36;position:fixed;left:0;top:0;width:calc(500px*var(--k));min-height:calc(118px*var(--k));box-sizing:border-box;padding:calc(13px*var(--k)) calc(26px*var(--k)) calc(18px*var(--k));border-radius:calc(20px*var(--k));background:var(--paper);color:var(--ink);border:calc(1.6px*var(--k)) solid var(--edge);box-shadow:0 calc(8px*var(--k)) calc(26px*var(--k)) rgba(0,0,0,.5),inset 0 0 calc(26px*var(--k)) rgba(150,110,60,.28);opacity:0;visibility:hidden;transition:opacity .14s,visibility .14s;cursor:pointer}
@@ -94,6 +109,7 @@ html{--k:1}
 #menu .hp{background:#c8452e}#menu .ap{background:#3a78d0}#menu .xp{background:#d9a24f}#menu .ex{background:#6a9a4a}#menu .st p{margin:calc(8px*var(--k)) 0 0;font-size:calc(17px*var(--k));color:#6a4a2c}
 #menu .bag{padding:calc(14px*var(--k));min-height:calc(380px*var(--k))}#menu h4{display:flex;justify-content:space-between;margin:0 0 calc(8px*var(--k));padding:0 calc(10px*var(--k)) calc(8px*var(--k));border-bottom:1px solid #b89a68;font-size:calc(21px*var(--k));letter-spacing:.12em}#menu h4 b{color:#a83c16;letter-spacing:.03em}#menu .bag>div{display:flex;justify-content:space-between;align-items:baseline;padding:calc(5px*var(--k)) calc(12px*var(--k));border-radius:calc(5px*var(--k));cursor:pointer}#menu .bag>.on{background:#8a3f1f;color:#fff3d8}#menu .bag em{font-style:normal;font-size:.8em}#menu .bag .no{opacity:.45}#menu .bag p{margin:calc(4px*var(--k)) calc(12px*var(--k)) calc(8px*var(--k));font-size:calc(16px*var(--k));line-height:1.5;color:#6a4a2c}
 #menu .foot{grid-column:1/3;text-align:center;color:#e9dfcf;font-size:calc(18px*var(--k));letter-spacing:.06em;text-shadow:0 1px 3px #000}#menu .foot b{color:#ffd99a}
+#menu.many .who{gap:calc(9px*var(--k))}#menu.many .who>div{padding:calc(5px*var(--k)) calc(18px*var(--k)) calc(6px*var(--k)) calc(6px*var(--k))}#menu.many img{width:calc(112px*var(--k));height:calc(112px*var(--k));margin-bottom:calc(-6px*var(--k))}#menu.many h3{font-size:calc(21px*var(--k));margin-bottom:calc(3px*var(--k))}#menu.many .bars{grid-template-columns:auto 1fr auto auto 1fr auto;gap:calc(2px*var(--k)) calc(7px*var(--k));font-size:calc(14px*var(--k))}#menu.many .st p{margin-top:calc(4px*var(--k));font-size:calc(14.5px*var(--k))}
 #menu h4:not(:first-child){margin-top:calc(12px*var(--k))}#menu .bag{max-height:calc(560px*var(--k));overflow-y:auto;scrollbar-width:thin}#menu .up,#shop .up{color:#1f6a3a;margin-left:.2em}#menu .dn,#shop .dn{color:#b3261e;margin-left:.2em}
 /* 選項、商店 */
 #ask{position:fixed;right:9%;bottom:15%;min-width:calc(250px*var(--k));padding:calc(10px*var(--k));opacity:0;visibility:hidden;transition:opacity .14s,visibility .14s;color:#33241a;font-weight:600;font-size:calc(22px*var(--k));letter-spacing:.06em}#ask.on{opacity:1;visibility:visible}
@@ -115,12 +131,13 @@ html{--k:1}
 <div id="menu"><div class="who"></div><div class="bag"></div><div class="foot"></div></div>
 <div id="ask"></div>
 <div id="shop"></div>
-<div id="fade" style="opacity:0"></div>
+<div id="book"></div><div id="fade" style="opacity:0"></div>
 <div id="area"></div>
+<div id="verse"></div><div id="call"></div>
 <div id="hint"></div>
 <div id="say" role="status"></div>
 <div id="dlg" aria-live="polite"><img class="face" alt=""><div class="name"></div><div class="text"></div><span class="next"></span></div>
-<div id="end"><h1>第二十段　完</h1><p>故事先做到這裡，後面還會繼續<br>按 Z 從頭再看一次</p></div>
+<div id="end"><h1>第三十三段　完</h1><p>故事先做到這裡，後面還會繼續<br>按 Z 從頭再看一次</p></div>
 <div id="load"><h1>封翼之詩</h1><h2>SEALWING</h2><div id="go">載入中</div></div>
 <script src="app.js"></script>
 </body>

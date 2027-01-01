@@ -1,0 +1,75 @@
+// 影片 9 後段、影片 10 的人和路上的小事件：會講故事的妖精賽利特（之後可以請牠送我們一程）、守著寶箱出謎題的倫和他的弟弟林、可以挖開的牆、魔法師會議場、馬車、箱子裡的沙拉曼德、胖魔法師、馬達里旅館的半夜。照原作的內容重寫
+// g.done：venn 見過雲提娜、celit 聽完賽利特的故事、rid 倫的謎題到第幾題（1 出了第一題……4 全部答對）、lin 林說過第幾題的答案、stone10 看過石壁、five 五種屬性吵完了、sala 放走沙拉曼德、storm 付給胖魔法師多少錢
+import { say, toast, wait, fade, turn, look, walk, shake } from './director.js';
+import { playMusic, sfx } from './audio.js';
+import { dust, burst } from './fx.js';
+import { kit, once, pay } from './sebfolk.js';
+import { fairy } from './sebis.js';
+export const CEL = [-2.4, -1.3], SEAL = [10.2, -8.9], MOUTH10 = [4.4, -8.6], LUN = [12.2, -2.4], LIN = [7.8, -.2], ROUND = [2.4, .6];
+const L = (n, ...t) => async a => { for (const s of t) await say(a, n, s); };
+const crew5 = g => [g.al, g.du, g.cl, g.pa, g.be], put = (a, x, z, d) => { a.x = x; a.z = z; a.hop = 0; a.moving = false; a.show(true); turn(a, d); };
+// 飄著的妖精：可以按 Z 說話的東西（不是居民圖，所以放在 spots）
+const sprite = (g, k, [x, z], y, flip, use) => { const m = g[k]; for (const f of [...m.more.fly]) f.out(); const f = fairy(m, g.pics.mfairy, x, z, m.height(x, z) + y, flip, .95); m.elf = f; if (!m.elfspot) g.spots.push(m.elfspot = { map: m, x, z: z + .5, r: 1.5, mark: true, y: y + 1.35, async use(h) { if (g.mode !== 'play') return; g.mode = 'cut'; g.halt(); h.face(f.x - h.x, f.z - h.z); h.sync(0); await use(m.elf); if (g.mode === 'cut') g.resume(); } }); return f; };
+
+// ── 挖牆
+export const digs = (k, T) => g => { const m = g[k], z = -3.5; T.forEach(([x], i) => { if (g.done[`${k}d${i}`]) m.more.dig(i); }); return T.map(([x, get], i) => ({ x, z, r: 1.3, mark: true, y: 1.7, get off() { return !!g.done[`${k}d${i}`]; }, async use() { if (g.mode !== 'play') return; g.mode = 'cut'; g.halt(); if (!await g.ask(['挖開牆壁', '算了'], { title: '牆上有裂縫。敲一敲，後面好像是空的' })) { for (let n = 0; n < 3; n++) { sfx('smash'); shake(.35); for (let j = 0; j < 4; j++) dust(m.air, x + (j - 1.5) * .35, z - .2); burst(m.air, x, .9, z - .2, { n: 10, v: 1.6, up: 2, size: .09, life: .6, color: [0xa06a3c, 0x5a3a24], glow: .8 }); await wait(.28); } g.done[`${k}d${i}`] = 1; m.more.dig(i); await wait(.3); g.gift(get); } if (g.mode === 'cut') g.resume(); } })); };
+
+// ── 藍眼要塞
+const seal = g => ({ x: SEAL[0], z: SEAL[1] + 1.6, r: 1.6, mark: true, y: 1.9, async use() { if (g.mode !== 'play') return; if (!g.be.mesh.visible) return toast('白色的光罩住了整個洞口。推不動。', 3); g.mode = 'cut'; g.halt(); const { D_, B_, P_ } = kit(g); await D_('好像是\n有人封起來的。\n要有解開封印的\n咒文才行……'); if (once(g, 'sealb')) { await P_('爺爺，\n怎麼了？', 'worry'); await B_('嗯……\n沒事沒事。\n只是覺得，\n這個圓圈\n畫得還真漂亮。', 'smile'); } if (g.mode === 'cut') g.resume(); } });
+export function blue10(g) {
+  if (!g.blue.sealspot) g.spots.push(g.blue.sealspot = Object.assign(seal(g), { map: g.blue }));
+  sprite(g, 'blue', CEL, .75, false, async f => { const s = t => say(f, '賽利特', t); if (!g.done.celit) { g.sig = 'celit'; return; } await s('啊？\n你們要回去啦？'); if (await g.ask(['送我們一程', '以後再說'])) return; const T = [['馬達里', { to: 'town', at: [1.0, 9.6], dir: 'down' }], ['賽比斯', { to: 'sebis', at: [-26.4, 2.6], dir: 'right' }], ['首都耶林', { to: 'cap', at: [-33.6, 2.4], dir: 'right' }]], n = await g.ask([...T.map(q => q[0]), '還是算了'], { title: '要去哪裡？' }); if (n < 0 || n > 2) return; await s('好，再見！\n要再來聽故事喔！'); sfx('heal'); g.ride = { id: 'ride', white: true, ...T[n][1] }; });
+}
+export async function tale(g) {
+  const { du, pa, al, cl, be } = g, { D_, P_ } = kit(g), m = g.blue, f = m.elf, [x, z] = CEL, s = t => say(f, '賽利特', t); look(x, z + .8); await Promise.all([walk(al, [x - .4, z + 2.3], 3), walk(pa, [x - 1.6, z + 1.5], 3), walk(cl, [x - 2.6, z + 1.0], 3), walk(be, [x + .9, z + 2.7], 2.8), walk(du, [x + 1.8, z + 1.9], 3)]); for (const a of [al, be]) turn(a, 'up'); turn(du, 'left'); turn(pa, 'right'); turn(cl, 'right');
+  await s('哇，好多人喔！\n怎麼會跑到\n這麼偏僻的地方？'); await s('迷路了嗎？\n還是什麼冒險家？\n……唉，\n哪一種都好！'); await s('太好了，\n好久沒看到人了。\n我快要無聊死了。\n來來來，\n坐下來聊聊天！'); await D_('我們\n沒空陪妳玩。', 'annoyed'); await s('急什麼嘛！\n先坐下，\n先坐下！'); g.emote(du, '…'); await wait(.9);
+  if (await g.ask(['坐下來聊聊', '走了'])) { await s('……是喔。\n好吧。\n想聽故事的時候，\n再來找我喔。'); g.wait10 = 1; return; }
+  await s('太好了！\n嗯……\n要從哪裡\n開始講呢……'); await s('我剛搬來的時候啊，\n偶爾還會\n有人經過這裡。\n我最喜歡\n看人了。'); const off = a => a.show(false), cut = async fn => { await fade(1, .5); await wait(.4); fn(); await fade(0, .6); }, st = (n, a, b, o) => { const q = g.still(m, n, a, b, o); return q; };
+  await cut(() => { off(du); st('doulunL', x + 2.5, z + 1.7); }); await s('後來，\n有一個\n小小的老頭子，\n把隔壁藍眼要塞的\n門口封起來了。\n他是最後一個。'); await s('從那以後，\n只剩下\n到處找東西吃的巴宜。\n不知道\n過了多久……\n對了，有一隻蝴蝶！'); await cut(() => { off(be); st('beggL', x + 1.1, z + 3.0); }); await s('然後啊，\n有一朵雲飄過來。\n長得就像\n一顆熟透的桃子！\n後來呢……'); await cut(() => { off(cl); st('claireZ', x - 2.7, z + 1.0, { flip: true }); }); await s('那棵樹上啊，\n有兩隻小鳥。\n其中一隻\n比較胖……\n還有啊……'); await cut(() => { off(al); st('alusZ', x - .5, z + 2.4); }); turn(pa, 'right'); await s('三個月以前，\n我看到\n鹿媽媽\n生小鹿喔。'); await P_('哇，真的嗎！', 'grin'); await wait(.3); const L1 = g.stills[g.stills.length - 4]; L1.show(false); put(du, x + 2.3, z + 1.6, 'left'); g.emote(du, '!'); await D_('……\n還沒講完啊！？', 'shout'); await wait(.4); await cut(() => { off(du); L1.show(true); });
+  await s('再來呢，\n就是今天！\n我一直看著\n你們走過來，\n想說這些人\n要做什麼呢？'); await P_('嗯、嗯！', 'grin'); await s('…………'); await s('……那個……\n好聽嗎？'); await P_('好聽！\n還有沒有\n別的故事？', 'grin'); await wait(.4); await s('…………'); await s('……從來沒有人，\n把我的故事\n聽完過。'); await P_('咦，真的嗎？\n好可惜喔！', 'smile'); await s('……你們\n一定是好人。'); await s('以後\n你們想回去的時候，\n跟我說一聲。\n我送你們一程！'); await fade(1, .7); for (const q of g.stills.splice(0)) { q.mesh.removeFromParent(); q.shadow.removeFromParent(); } put(al, x + .2, z + 1.9, 'up'); put(du, x + 1.3, z + 2.4, 'up'); put(cl, x - .9, z + 2.4, 'up'); put(pa, x - .4, z + 3.2, 'up'); put(be, x + .8, z + 3.4, 'up'); g.done.celit = 1; await fade(0, .7); await D_('……啊？\n我什麼都沒聽到。\n什麼也沒睡著。', 'annoyed'); await g.exp(5000); await wait(1);
+}
+
+// ── 倫和林
+const Q = ['', '在什麼都沒有的地方，\n人們會抬起頭，\n對著它祈禱。\n那是什麼？', '沒有人住在那裡。\n可是人們去了，\n就會說起以前的事，\n然後流眼淚。\n那是哪裡？', '跟我在一起，\n卻不是我。\n那是什麼？'], ANS = ['', '天空', '墳墓', '嬰兒'];
+export const root10 = k => g => {
+  if (k === 'rootB') sprite(g, k, LUN, .7, true, async f => {
+    const s = t => say(f, '倫', t), { D_, P_ } = kit(g), n = g.done.rid || 0, ok = (g.done.lin || 0) >= n; if (n > 3) return s('寶物要\n好好用喔！\n……別告訴別人\n是我給的。');
+    if (!n) { await P_('是妖精！', 'grin'); await s('哼，\n又是一群\n想搶我寶物的人。'); await D_('你有寶物？', 'calm'); await s('少裝傻了！\n你以為我會\n交給人類嗎！\n絕對！絕對！\n絕對不給！'); await D_('我又沒說\n我要……', 'annoyed'); await s('嘖，\n你很會談判嘛。\n好！\n猜對我的謎題，\n我就給你們。'); await s('不過像你們\n這種笨蛋，\n絕對\n猜不到的啦！'); await D_('我什麼\n都還沒說……', 'annoyed'); if (await g.ask(['猜就猜', '不猜'], { title: '要猜謎題嗎？' })) return s('哼，膽小鬼！'); g.done.rid = 1; await s('那麼，第一題！'); await s(Q[1]); await D_('什麼東東啊？', 'annoyed'); return s('猜不到的話，\n寶物\n就不給你們！'); }
+    if (!ok) { await s(Q[n]); await s('嘻嘻，\n猜不到吧？\n猜不到吧？'); if (once(g, 'rid' + n)) await D_('……看來\n非猜對不可了。', 'annoyed', { mode: 'think' }); return; }
+    if (n < 3) { await D_(`……${ANS[n]}。`, 'calm'); g.emote(f, '…'); await wait(.9); await s(n === 1 ? '咦……？\n怎麼會猜對呢？' : '……！！！\n這是\n怎麼搞的？'); g.done.rid = n + 1; await s(n === 1 ? '不可能！\n再來一次！\n下一題你們\n絕對猜不到！' : '可惡！\n最後一題！\n真的是最後一題！\n這次絕對、絕對\n猜不到！'); await s(Q[n + 1]); return D_(n === 1 ? '……想想再來。' : '我去找\n答案回來。', 'calm'); }
+    await P_('肚子裡的\n嬰兒！', 'grin'); g.done.rid = 4; await say(g.pa, '派蒂亞', '……雖然我\n沒有生過啦。', { face: 'worry', mode: 'think' }); await s('…………'); await s('嘖……\n原來如此。\n是我那個\n傻瓜弟弟\n告訴你們的吧。'); await s('沒辦法，\n約定就是約定。\n寶物是你們的了。'); await s('弟弟說得對。\n妖精抱著寶物不放，\n想想還真好笑。\n……不過，\n滿好玩的吧？'); g.gift({ gem: 20 });
+  });
+  if (k === 'rootC') sprite(g, k, LIN, .6, false, async f => { const s = t => say(f, '林', t), { D_ } = kit(g), n = g.done.rid || 0; if (n > 3) return s('嚕啦啦……♪\n嚕啦啦……♪'); if (!n) { await s('…………'); return D_('……這傢伙\n在發呆。', 'calm'); } await s(`${ANS[n]}，${ANS[n]}……`); g.done.lin = n; g.emote(g.du, '?'); await wait(.7); await s(`${ANS[n]}，${ANS[n]}……`); });
+};
+
+// ── 魔法師的會議場
+const FIVE = [['witch', '火魔法師', -2.3, .1, 'right'], ['evan', '土魔法師', 0, -1.7, 'down'], ['priest', '聖職者', 2.4, .1, 'left'], ['knight', '騎士', -1.1, 1.75, 'up'], ['mil', '劍士', 1.4, 1.75, 'up']];
+export function hall10(g) {
+  const T = { witch: ['圓石是\n帶著元素力量的\n神秘石頭。', '礦山和山上\n都找得到。\n鐵匠跟煉金術師，\n應該都會想要。'], evan: ['對魔法師來說，\n泥土是\n最根本的屬性。'], priest: ['說到治療的魔法，\n阿德修道院\n最有名了。', '前幾天，\n那裡被法莉亞教團\n徹底毀掉了……\n真叫人難過。'], knight: ['你不覺得\n樹的屬性很奇怪嗎？\n別的屬性，\n人數都差不多。\n只有樹，特別少。', '有人說，\n樹是巴宜的屬性。\n所以人類\n才這麼少吧。', '以前\n獅子騎士團的\n貝魯傑騎士，\n聽說就是樹屬性。'], mil: ['好的劍士，\n大多是\n鐵屬性的人。'] };
+  for (const [w, n, x, z, d] of FIVE) g.npc('mhall', w, ROUND[0] + x, ROUND[1] + z, d, L(n, ...T[w]), { fixed: true });
+}
+export async function five10(g) {
+  const { al, be } = g, { A_, B_, P_, D_ } = kit(g), M = g.mhall.folk, by = w => M.find(a => a.npc === w), S = (w, t) => say(by(w), FIVE.find(q => q[0] === w)[1], t), [x, z] = ROUND; g.done.five = 1; look(x - 1.2, z); await Promise.all([al, g.cl, g.du, g.pa, be].map((a, i) => walk(a, [x - [3.7, 4.5, 4.7, 3.9, 5.4][i], z + [.4, -.5, 1.3, 1.6, .5][i]], 2.8))); for (const a of [al, g.cl, g.du, g.pa, be]) turn(a, 'right');
+  await S('witch', '不管怎麼說，\n火的魔法\n就是最厲害的！\n王室代代傳下來的，\n不也是火嗎？'); await S('witch', '把一切燒掉，\n就是元素魔法的\n起點。\n傳說裡的不死鳥，\n也只有火魔法師\n叫得出來！'); await S('evan', '廢話！\n最強的是泥土！\n人又沒有翅膀，\n地被困住了，\n你要往哪裡跑？'); await S('witch', '哼。\n你的魔法，\n只能用在\n人身上嘛。'); await S('evan', '你說什麼！'); await S('priest', '好了好了，\n吵這個有什麼用？\n受了傷，\n還不是\n都要來找我。'); await S('knight', '你們都不懂。\n擋得住泥土的，\n只有樹。\n愛利思娜\n就是泥土屬性。'); await S('mil', '真不像話！\n魔法哪裡\n贏得了劍？\n鐵的屬性，\n才是最偉大的！'); turn(by('witch'), 'left'); await S('witch', '喔，\n有客人來了。\n正好！\n你們說說看，\n哪一種屬性最強？');
+  const n = await g.ask(['火的魔法', '水的魔法', '泥土的魔法', '樹的技術', '鐵的技術', '沒辦法比'], { cancel: false, title: '哪一種屬性最強？' });
+  if (n === 2) { await B_('當然是\n泥土囉。', 'smile'); await B_('老頭子\n什麼都忘記了，\n不過我好像\n就是泥土屬性。\n那一定\n最了不起吧！', 'smile'); await A_('……是這樣嗎？', 'calm'); for (const w of ['witch', 'priest', 'knight', 'mil']) g.emote(by(w), 'sweat', 1.8); await wait(1.4); turn(by('evan'), 'left'); await S('evan', '哈哈哈！\n果然是\n有智慧的老人家！\n來，\n這個送給您。'); g.gift({ gear: 'beggar' }); await wait(.8); } else if (n === 5) { await A_('我覺得……\n都很厲害，\n沒辦法比。', 'smile'); for (const w of ['witch', 'evan', 'priest', 'knight', 'mil']) g.emote(by(w), '…', 1.8); await wait(1.5); await S('witch', '……真是個\n無聊的答案。'); await S('evan', '難得跟你\n意見一樣。'); } else { const w = ['witch', 'priest', '', 'knight', 'mil'][n]; await A_(['火……吧？', '水……吧？', '', '樹……吧？', '鐵……吧？'][n], 'calm'); await S(w, n === 1 ? '哎呀，\n你選了\n沒有人說的那個。\n……治療的魔法，\n就是水喔。' : '聽到了沒有！\n這位客人\n很有眼光！'); g.emote(by('evan'), '!'); await S('evan', '哼！\n年輕人\n懂什麼！'); }
+}
+
+// ── 馬車：賽比斯、馬達里、首都之間，一趟 500
+const STOP = { sebis: ['賽比斯', [-24.4, 1.4], 'right', [-25.4, 4.6]], town: ['馬達里', [27.6, 4.3], 'left', [28.6, 2.0]], cap: ['首都耶林', [-32.4, 2.4], 'right', [-33.4, .4]] };
+export function driver(g, k) {
+  if (g.era < 31) return; const [here, , , [x, z]] = STOP[k]; g.npc(k, 'frans', x, z, 'down', async a => { const s = t => say(a, '馬車夫', t), T = Object.entries(STOP).filter(q => q[0] !== k); await s(`歡迎光臨！\n這裡是${here}。\n一趟 500 賽格，\n要送您到哪裡？`); const n = await g.ask([...T.map(q => q[1][0]), '不坐了'], { title: `身上有 ${g.party.money} 賽格` }); if (n < 0 || n > 1 || !pay(g, 500)) return; const [to, [nm, at, dir]] = T[n]; await s(`好，請上車吧！\n往${nm}，\n出發囉！`); g.ride = { id: 'ride', to, at, dir, sound: 'grind', coach: nm }; }, { fixed: true });
+}
+// ── 首都的倉庫：會說話的箱子。胖魔法師：分四次付錢，教克蕾亞【暴風火】
+export const trunk10 = g => [{ x: -2.2, z: -1.6, r: 1.4, mark: true, y: 1.3, get off() { return g.era < 32 || !!g.done.sala && !g.done.storm9; }, async use() {
+  if (g.mode !== 'play') return; if (g.done.sala) return toast('空空的箱子。底板還是燙的。', 3); if (!g.be.mesh.visible) return toast('箱子裡好像有什麼東西在動。', 3); g.mode = 'cut'; g.halt(); const { D_, P_, C_ } = kit(g), m = g.depot, v = { x: -2.2, z: -2.4, tall: .9, mesh: { position: { y: 0 }, visible: true } }; await D_('……什麼聲音？', 'calm'); await say(v, '箱子', '快打開！\n我要悶死了！\n你們在發什麼呆，\n快打開啊！'); if (!await g.ask(['打開箱子', '當作沒聽到'])) {
+    g.done.sala = 1; sfx('lid'); await wait(.3); sfx('blast'); await fade(1, .12, '#fff'); const b = g.beast(m, 'sala', -2.2, -1.7); b.sink = -.35; b.sync(); await wait(.3); await fade(0, .8); const s = t => say(b, '沙拉曼德', t); await s('呼——\n差點就\n沒氣了！'); await P_('這是什麼？\n好可愛！', 'shock'); await D_('……是火精靈。', 'calm'); await s('還好有\n會魔法的人經過。\n不然不知道\n要關到什麼時候！'); await C_('你怎麼會\n被關在這裡？', 'worry'); await s('就是\n住在十字路口南邊的，\n那個胖胖的魔法師！\n把我抓來\n關在這裡的！'); await C_('他……？', 'shock'); await s('妳別小看他。\n整個聖麗慈，\n沒有人\n比他更會用火。'); await s('喂，\n妳救了我，\n我教妳一件好事。\n存一萬賽格，\n請他教妳\n【暴風火】！'); await s('不要\n一次全給喔。\n分幾次給，\n讓他高興\n久一點！'); sfx('blast'); await fade(1, .12, '#fff'); b.dispose(); await wait(.3); await fade(0, .8); await P_('不見了……', 'worry'); }
+  if (g.mode === 'cut') g.resume(); } }];
+export function home10(g) {
+  const a = g.npc('home1', 'clerk', -1.0, .6, 'down', async a => { const s = t => say(a, '胖魔法師', t), { P_, C_ } = kit(g); await s('……嗯？\n誰啊。\n幹嘛？'); if (!g.done.sala) return s('……很煩耶。\n我要睡覺。'); const has = g.who('claire').skills.includes('storm'); const n = await g.ask([has ? '沒事' : '學【暴風火】', '聊聊天', '走了']); if (n === 1) return s('聊什麼天。\n很煩。\n……不過\n點心的話題，\n可以聊。'); if (n || has) return; const p = g.done.storm || 0; if (!p) await s('誰跟你說的？\n……算了。\n一萬賽格。\n拿得出來\n我就教。'); if (await g.ask(['先給他 2500 賽格', '下次再說'], { title: `已經給了 ${p} 賽格　　身上有 ${g.party.money} 賽格` }) || !pay(g, 2500)) return; g.done.storm = p + 2500; if (p < 7500) return s(['喔！\n……謝謝。\n你們這些人，\n還不錯嘛。', '又來啦？\n哎呀，\n這怎麼好意思。\n……放這裡。', '我說啊，\n我其實\n一直很喜歡\n你們這些人。'][p / 2500]); await s('好！\n那位小姐，\n站過來一點。\n眼睛看好了喔。'); sfx('charge'); await wait(.9); sfx('blast'); shake(.6); g.who('claire').skills.push('storm'); toast('克蕾亞學會了特技【暴風火】', 3); await wait(1); await C_('好厲害……\n這真的是火嗎？', 'shock'); await s('當然。\n……那麼，\n我要去買點心了。'); }, { fixed: true }); a.mesh.material.color.set(0xd8e0ff); a.mesh.scale.x = 1.32;
+}
+
+// ── 馬達里旅館：半夜的走廊
+export async function night9(g) {
+  if (g.era < 32 || !g.be.mesh.visible || !once(g, 'night9')) return; const { al, cl } = g, { A_, C_ } = kit(g), all = crew5(g), old = g.mapNow(), P = all.map(a => [a, a.x, a.z, a.dir]); await g.need('innup'); const m = g.innup; g.clearFolk('innup'); m.filled = null; for (const a of all) a.show(false); g.enter(m); playMusic('night', 1); put(al, -.3, .6, 'down'); look(.4, .2); g.snap(); m.night(1); await fade(0, 1.2); await wait(.5); await A_('……呼……', 'worry'); put(cl, 3.4, .2, 'left'); await walk(cl, [1.2, .1], 1.5); turn(al, 'right'); await A_('啊，公主殿下。', 'calm'); await C_('怎麼還不睡，\n阿路思？'); await A_('沒、\n沒什麼……', 'worry'); await C_('你在想\n女孩子嗎？', 'smile'); g.emote(al, '!'); await A_('咦！\n沒、沒有！\n……沒有……', 'tense'); await C_('看你的臉\n就知道了。\n是喜歡的人？', 'smile'); await A_('……沒有。\n只是\n見過一面而已。\n連名字\n都不知道。', 'calm'); await C_('她一定\n很漂亮吧？', 'smile'); await A_('那、那個，\n我先\n回去睡了！', 'tense'); await walk(al, [[-.2, -.1], [.6, .9], [2.4, .8], [4.6, .4]], 3); al.show(false); await C_('……呵呵。', 'smile'); await wait(.8); await fade(1, 1.2); m.night(0); g.enter(old); for (const [a, x, z, d] of P) put(a, x, z, d); look(P[0][1], P[0][2]); g.snap(); playMusic('madali', 1);
+}

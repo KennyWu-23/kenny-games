@@ -1,0 +1,95 @@
+# 貝加路思：長袍拖到地上，看不到腿，不能用 actors.py 拆關節的做法。身體整塊擺（前傾、上下、裙襬飄），鞋子和袖子另外擺
+# 用法（都在 sealwing/ 底下跑，前面加 uv run --no-project --with pillow --with numpy --with scipy）：python tools/art/robe.py [walk|battle] → game/assets/begg.png（欄位跟 actors.py 一樣：站、走 24、跑 24、吸氣）、begg_b.png（格子跟 battle.py 一樣）
+import math, sys; sys.path.insert(0,'tools/art')
+import numpy as np
+from multiprocessing import Pool
+from PIL import Image, ImageDraw
+from scipy import ndimage as ndi
+SRC='C:/Users/user/ai-draw/sw/pp/begg2_9511_.72.png'; GR=686; SH=(618,292); HA=(600,482); VIEW=dict(front=(218,64,392),side=(630,500,800),back=(1010,858,1160)); SLV=[(604,268),(634,266),(648,300),(655,400),(657,470),(641,530),(612,508),(582,500),(566,446),(584,370),(596,310)]
+def base():                                              # 照原作：瘦、圓兜帽、短白髮、沒有鬍子、帶笑。底圖的臉年輕了一點，補法令紋、凹頰、額頭皺紋；胸口的交叉領蓋掉（縮成小人一格大約是這裡 5 像素，所以畫得粗）
+    im=Image.open(SRC).convert('RGB'); k=4; c=im.crop((100,60,720,320)).resize((620*k,260*k),Image.BICUBIC); d=ImageDraw.Draw(c); P=lambda L:[((x-100)*k,(y-60)*k) for x,y in L]; line=lambda L,f,w:d.line(P(L),fill=f,width=int(w*k),joint='curve'); poly=lambda L,f:d.polygon(P(L),fill=f)
+    LN,WH,IN,PU,SK=(128,54,44),(240,240,240),(56,38,76),(96,70,132),(232,164,112)
+    for s in (-1,1):                                     # 正面：垂在兩邊的長髮改成兜帽裡的陰影、白眉毛、往上翹的嘴角、凹頰
+        X=lambda x:217+s*x; poly([(X(42),180),(X(32),183),(X(27),196),(X(18),206),(X(17),214),(X(26),238),(X(48),236),(X(46),205)],IN); line([(X(9),150),(X(19),146),(X(29),151)],WH,5); line([(X(25),176),(X(22),188)],(198,122,78),3)
+    poly([(196,203),(205,205),(217,220),(229,205),(238,203),(232,218),(217,231),(202,218)],PU); poly([(192,176),(242,176),(238,192),(217,196),(196,192)],SK); line([(207,182),(212,185),(217,186),(222,185),(227,182)],LN,3.6)      # 嘴：小小的、嘴角往上，縮小後大約 4 像素寬；畫大了會變成一張大嘴
+    line([(553,150),(561,146),(570,149)],WH,5); poly([(556,180),(570,176),(570,190),(556,190)],SK); line([(552,186),(558,185),(562,182)],LN,3.4); line([(573,172),(571,184)],(198,122,78),3); poly([(570,216),(585,212),(584,228),(572,232)],PU)
+    im.paste(c.resize((620,260),Image.LANCZOS),(100,60)); a=np.asarray(im).astype(float); r,g,b=[a[...,i] for i in range(3)]; l=a.mean(2); pink=(r>g+80)&(b>g+60)&(r>150); yy,xx=np.mgrid[:704,:a.shape[1]]; q=pink&(yy>300)&(((xx>640)&(xx<662)&(yy>338)&(yy<388))|((xx>935)&(xx<1085)&(yy<470))); a[ndi.binary_dilation(q,iterations=3)&(yy>300)]=(58,42,82); r,g,b=[a[...,i] for i in range(3)]; pur=(b>g+10)&(r<175)&(g<150)&(b<190)&(r-b<6)       # 袍子壓深一點、紫一點，跟頭像同色
+    a=np.where(pur[...,None],a*np.array([.90,.85,.91]),a); return Image.fromarray(a.clip(0,255).astype('uint8'))
+def sheet():
+    from people import matte; from actors import smallhead
+    a,m=matte(base()); a=a.astype(float)
+    for (c,x0,x1),cx in zip(VIEW.values(),(218,600,1010)): a,m=smallhead(a,m,cx,240,.88,60,x0,x1)
+    l=a.mean(2); sat=a.max(2)-a.min(2); Y=np.arange(m.shape[0])[:,None]; shoe=m&(Y>646)&(sat<26); shoe=ndi.binary_dilation(shoe,iterations=2)&m&(Y>646)
+    im=Image.new('1',(m.shape[1],m.shape[0])); ImageDraw.Draw(im).polygon(SLV,fill=1); sl=np.asarray(im)&m; hole=ndi.binary_dilation(sl,iterations=3)&m; b=a.copy()
+    ys=np.where(hole.any(1))[0]; good=lambda q:q[(q[:,2]>q[:,1]+14)&(q[:,0]<q[:,2]-6)&(q.sum(1)>200)]; E=np.full((2,len(ys),3),np.nan)      # 袖子拿掉以後，後面的袍子補起來：每一排左右兩邊的布料顏色，上下再抹平，才不會有一道一道的橫紋；不要沾到描邊、腰帶和粉紅底
+    for n,y in enumerate(ys):
+        x=np.where(hole[y])[0]
+        for s,p in enumerate((a[y,x[0]-12:x[0]-3],a[y,x[-1]+4:x[-1]+13])): p=good(p); E[s,n]=np.median(p,0) if len(p) else np.nan
+    for s in (0,1):
+        for c in range(3): v=E[s,:,c]; k=~np.isnan(v); v=np.interp(np.arange(len(ys)),np.where(k)[0],v[k]); E[s,:,c]=ndi.gaussian_filter1d(ndi.median_filter(v,61,mode='nearest'),10)
+    for n,y in enumerate(ys):
+        x=np.where(hole[y])[0]; q=np.linspace(0,1,len(x))[:,None]; b[y,x]=(E[0,n]*(1-q)+E[1,n]*q)*(1-.08*np.sin(q*math.pi)) if not 354<=y<=370 else (62,44,88)
+    rgba=lambda c,k:np.dstack([c.clip(0,255),k*255.]).astype('uint8')
+    return rgba(a,m&~shoe),rgba(b,m&~shoe),rgba(a,shoe),rgba(a,sl)
+S_=None
+def src():
+    global S_; S_=S_ or sheet(); return S_
+def bake(kind,t,lean=0,hs=1,W=96,H=152,gy=None,shift=0,sleeve=True):    # t：None 站、'in' 吸氣、('walk'|'run',0～1)、('idle',0～1)
+    from actors import K,GY,SC
+    whole,body,shoe,sl=src(); c,x0,x1=VIEW[kind]; g=gy or GY; CW,CH=W*K,H*K; Y,X=np.mgrid[0:CH,0:CW].astype('float32'); sy=GR-(g-Y)/SC/hs; sx=(X-CW/2-shift)/SC+c; mode,p=t if isinstance(t,tuple) else (None,0); w=mode in('walk','run'); r=mode=='run'; p*=2*math.pi; out=np.zeros((CH,CW,4),'uint8')
+    def draw(L,qx,qy,dim=1):
+        ix,iy=np.rint(qx).astype(int),np.rint(qy).astype(int); ok=(ix>=x0)&(ix<x1)&(iy>=0)&(iy<704); q=np.zeros_like(out); q[ok]=L[iy[ok],ix[ok]]; v=q[...,3]>0; out[v]=q[v]*np.array([dim]*3+[1]) if dim!=1 else q[v]
+    A=1.5 if r else 1
+    for i,h in enumerate((math.pi,0)):                       # 鞋子：踩地往後滑、抬起往前跨
+        q=((p+h)/(2*math.pi))%1; st=q<.6; go=(1-2*q/.6) if st else -math.cos((q-.6)/.4*math.pi); up=0 if st else math.sin((q-.6)/.4*math.pi); go,up=go*w,up*w
+        if kind=='side': draw(shoe,sx+30*A*go-(14 if i==0 else -8)*(not w)-(18 if i else 6),sy+(8+8*r)*up,.8 if i==0 else 1)
+        else: half=(sx<c) if i==0 else (sx>=c); draw(shoe,np.where(half,sx,-9),sy-((7 if kind=='front' else -4)*go-9*up)*A)
+    bob=(2.4+2.4*r)*abs(math.sin(p)) if w else 1.6 if t=='in' else 1.3*math.sin(p) if mode=='idle' else 0
+    by=sy+bob*np.clip((GR-sy)/250,0,1); k=np.clip((by-240)/(GR-240),0,1.1); far=np.clip(np.abs(sx-c)/90,0,1.3); ln=lean+(.13+.012*math.sin(2*p) if r else .02 if w else 0)*(kind=='side'); bx=sx+ln*np.clip(GR-by,0,None)
+    if kind=='side': bk=np.clip((bx-(c+10))/80,0,1.3); d=A*w*k**1.7*(6*np.sin(p*2-k*1.4)*(1-bk)+bk*(10+8*r+6*np.sin(p*2-k*2.6-.7)))
+    else: d=A*w*k**1.6*(6*np.sin(p-k*1.5)+far*np.sign(sx-c)*(2+3*np.sin(p*2-k*1.8)))+(1.8*A*w*np.sin(p)*np.clip((420-by)/300,0,1))
+    if t=='in' or mode=='idle': d=d+k*far*np.sign(sx-c)*1.4*(1 if t=='in' else math.sin(p))
+    if kind=='side':
+        draw(whole if sleeve and not w else body,bx-d,by)
+        if w and sleeve: s=np.clip((by-SH[1])/200,0,1.1); draw(sl,bx+(11*A)*math.sin(p)*s,by+3*abs(math.sin(p))*s)
+    else: arm=np.clip((np.abs(sx-c)-62)/46,0,1)*np.clip((by-300)/90,0,1)*np.clip((640-by)/90,0,1); draw(whole,bx-d,by-8*A*w*math.sin(p)*np.sign(sx-c)*arm)
+    return Image.fromarray(out)
+def walk1(q): from actors import shrink; k,t=q; return shrink(bake(k,t))
+def walk():
+    from actors import finish,save,FW,FH; N=24; ts=[None]+[(m,i/N) for m in('walk','run') for i in range(N)]+['in']; n=len(ts); C=np.zeros((FH*4,FW*n,3)); A=np.zeros((FH*4,FW*n),bool)
+    with Pool(4) as po: R=po.map(walk1,[(k,t) for k in('front','side','back') for t in ts],6)
+    for r,(j,f) in enumerate(((0,0),(1,0),(2,0),(1,1))):
+        for i in range(n): c,al=R[j*n+i]; at=np.s_[r*FH:(r+1)*FH,i*FW:(i+1)*FW]; C[at]=c[:,::-1] if f else c; A[at]=(al[:,::-1] if f else al)>.5
+    save(finish(C,A,120),'game/assets/begg.png')
+# ── 戰鬥：一手拿著鑲寶石的枴杖
+def staff():
+    im=Image.new('RGBA',(300,620)); d=ImageDraw.Draw(im); d.line([(150,70),(150,600)],fill=(40,28,34,255),width=22); d.line([(150,70),(150,597)],fill=(126,84,52,255),width=13); d.line([(147,80),(147,590)],fill=(168,120,76,255),width=4)
+    for a,b in (((150,100),(112,44)),((150,100),(188,44))): d.line([a,b],fill=(40,28,34,255),width=20); d.line([a,b],fill=(150,108,60,255),width=11)
+    d.ellipse((118,14,182,78),fill=(40,24,56,255)); d.ellipse((124,20,176,72),fill=(150,96,214,255)); d.ellipse((132,27,152,46),fill=(236,214,255,255)); return im
+def fight(q):
+    import actors as A; from actors import K,SC,shrink
+    A.FW,A.FH=192,176; W,H=192,176; g=H*K-26; m=q.get('t',('idle',0)); lean,hs,sh=q.get('lean',0),q.get('hs',1),q.get('shift',0)
+    sl=src()[3]; cv=bake('side',m,lean,hs,W,H,g,sh,sleeve=False); r=m[0]=='run'; ln=lean+(.13 if r else 0)
+    def fw(x,y): return W*K/2+sh+(x-ln*(GR-y)-630)*SC,g-(GR-y)*SC*hs
+    def rot(im,px,py,ang,X,Y,s=SC):                          # 圖上的 (px,py) 轉 ang 度、放到畫布 (X,Y)；正的角度＝往左（敵人）抬
+        t=math.radians(ang); co,si=math.cos(t)/s,math.sin(t)/s; return im.transform((W*K,H*K),Image.AFFINE,(co,si,px-co*X-si*Y,-si,co,py+si*X-co*Y),Image.BICUBIC)
+    a=q.get('arm',18); X,Y=fw(*SH); t=math.radians(a); vx,vy=HA[0]-SH[0],HA[1]-SH[1]; hx=X+(vx*math.cos(t)-vy*math.sin(t))*SC*.96; hy=Y+(vx*math.sin(t)+vy*math.cos(t))*SC*.96
+    st=rot(staff(),150,q.get('hold',330),-q.get('st',0),hx,hy,1.0); sm=rot(Image.fromarray(sl),*SH,a,X,Y,SC*.98)
+    cv.alpha_composite(st); cv.alpha_composite(sm); return shrink(cv)
+def poses():
+    o=[]; mix=lambda a,b,t:{k:(a.get(k,D0[k])+(b.get(k,D0[k])-a.get(k,D0[k]))*t) for k in D0}; D0=dict(lean=.05,hs=.97,arm=46,st=10,shift=0)
+    for i in range(12): z=math.sin(i*math.pi/6); o.append(dict(D0,t=('idle',i/12),arm=46+2.5*z,hs=.97+.006*z))
+    for i in range(12): z=math.sin(i*math.pi/6); o.append(dict(t=('run',i/12),lean=.05,arm=34+14*z,st=26+6*z))
+    up=dict(lean=-.06,hs=1,arm=132,st=-30,shift=14); hit=dict(lean=.20,hs=.92,arm=70,st=66,shift=60); end=dict(lean=.24,hs=.9,arm=40,st=88,shift=56); u2=dict(lean=.02,hs=.93,arm=-20,st=-40,shift=0); h2=dict(lean=.20,hs=.93,arm=62,st=62,shift=60); e2=dict(lean=.12,hs=.96,arm=108,st=20,shift=50)
+    cut=lambda a,u,h,e,b:[mix(a,u,.55),dict(D0,**u),mix(u,h,.5),dict(D0,**h),mix(h,e,.55),dict(D0,**e),mix(e,b,.5)]
+    o+=cut(D0,up,hit,end,D0)+cut(D0,u2,h2,e2,D0)
+    o+=[dict(lean=-.16,hs=.95,arm=58,st=2,shift=20),dict(lean=.10,hs=.86,arm=72,st=6,shift=0),dict(lean=-.03,hs=1,arm=112,st=-4,shift=0),dict(lean=.14,hs=.96,arm=92,st=30,shift=30),dict(lean=-.02,hs=1,arm=128,st=-6,shift=0),dict(lean=.26,hs=.62,arm=66,st=34,shift=-6)]
+    return o
+def battle():
+    import actors as A; from actors import save; W,H,COLS=192,176,11; ps=poses(); A.FW,A.FH=W,H; from actors import finish
+    with Pool(4) as po: R=po.map(fight,ps,3)
+    n=-(-len(ps)//COLS); C=np.zeros((H*n,W*COLS,3)); Al=np.zeros((H*n,W*COLS))
+    for i,(c,al) in enumerate(R): r,k=divmod(i,COLS); C[r*H:(r+1)*H,k*W:(k+1)*W]=c; Al[r*H:(r+1)*H,k*W:(k+1)*W]=al
+    save(finish(C,Al>.5,200),'game/assets/begg_b.png')
+if __name__=='__main__':
+    for f in (sys.argv[1:] or ['walk','battle']): dict(walk=walk,battle=battle)[f]()

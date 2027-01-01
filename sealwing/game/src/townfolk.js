@@ -1,6 +1,6 @@
 // 馬達里的居民：每個人站在哪裡、說什麼。g.era＝演到第幾段（16 第一次來、17 回市民團前後、19 修道院出事之後）；g.done 記住做過的事
 import { say, walk, wait, look, fade, toast, turn } from './director.js';
-import { sfx } from './audio.js';
+import { sfx } from './audio.js'; import { driver, night9 } from './moorfolk.js';
 const D = '多倫', P = '派蒂亞';
 const kit = g => ({ D_: (t, f = 'calm') => say(g.du, D, t, { face: f }), P_: (t, f = 'smile') => say(g.pa, P, t, { face: f }), late: g.era >= 19 });
 const lines = (name, ...L) => async a => { for (const t of L) await say(a, name, t); };
@@ -9,6 +9,7 @@ const pay = (g, n) => { if (g.party.money < n) { toast(`錢不夠（要 ${n} 賽
 // ── 街上
 export function people(g) {
   const { D_, P_, late } = kit(g), T = 'town', N = (who, x, z, d, name, L, o = {}) => g.npc(T, who, x, z, d, typeof L === 'function' ? L : lines(name, ...L), o);
+  driver(g, 'town');
   N('man', -4.6, 8.4, 'right', '村民', ['像我們這種人啊，\n是進不了首都的。', '說是會發通行證……\n那麼貴的東西，\n誰買得起啊。']);
   N('wife', 12.6, 3.0, 'left', '村民', ['聽說以前在皇宮裡\n當秘書的人，\n就住在這個鎮上呢。'], { wander: 1.2 });
   N('elder', -13.2, 5.6, 'right', '村民', ['首都耶林的地底下，\n本來沒有那麼大的。', '為了抓從地下水道\n逃走的人，挖了又挖，\n才變成現在那樣。', '唉，錢都花到\n什麼地方去了。']);
@@ -21,7 +22,7 @@ export function people(g) {
     if (g.done.hint) return s('那位貴族小姐\n就住在旅館的二樓。\n嘴巴甜一點啊，嘿嘿。'); g.done.hint = 1; await s('嘿嘿，兩位。\n看你們走出來的臉色，\n就知道沒拿到，對吧？'); await D_('少管閒事。', 'annoyed'); await s('通行證哪有那麼好拿。\n與其找那個胖子，不如去找\n從首都來的人。'); await P_('從首都來的人……？', 'calm'); await s('對他們拍拍馬屁，\n機會還大一點。'); await s('旅館的二樓，\n正好住著一位貴族小姐。\n不去看看嗎？');
   });
   N('lida', 3.6, 1.0, 'down', '利達', async a => {
-    const s = t => say(a, '利達', t); if (g.done.flower) { await s('啊，你買過我的花了吧？\n我對每個人都只賣一朵。'); await s('一個人一朵就夠了。\n你說對不對？'); return D_('這個嘛……？', 'annoyed'); }
+    const s = t => say(a, '利達', t); if (g.done.flower) { if (g.be.mesh.visible && !g.done.flowerb) { g.done.flowerb = 1; await say(g.be, '貝加路思', '嗯……\n這朵花……\n好像……\n在哪裡看過……？', { face: 'calm' }); g.emote(g.be, '?'); await wait(.9); await say(g.be, '貝加路思', '……想不起來。\n算了。', { face: 'smile' }); } await s('啊，你買過我的花了吧？\n我對每個人都只賣一朵。'); await s('一個人一朵就夠了。\n你說對不對？'); return D_('這個嘛……？', 'annoyed'); }
     await s('兩位看起來好親密喔。\n要不要買一朵花？'); await s('只要 100 賽格！'); if (await g.ask(['買一朵', '不用了'], { title: `身上有 ${g.party.money} 賽格` })) return s('這樣啊……\n改變主意的話，再來找我喔。'); if (!pay(g, 100)) return; g.done.flower = 1; g.gift({ flower: 1 }); await s('謝謝你！'); if (g.mateNow()) { await D_('這種東西\n到底有什麼用啊。', 'annoyed'); await P_('怎麼樣？嗯？\n很好看吧！', 'grin'); await D_('……女人的想法，\n真搞不懂。', 'annoyed'); }
   });
   N('boy', -3.2, 1.2, 'down', '捷恩', async a => {
@@ -39,7 +40,7 @@ export function inside(g, k) {
   const { D_, P_, late } = kit(g), N = (who, x, z, d, name, L, o = {}) => g.npc(k, who, x, z, d, typeof L === 'function' ? L : lines(name, ...L), o), bag = g.party.bag, both = () => !!g.mateNow();
   const till = (who, x, z, name, hi, goods, title) => N(who, x, z, 'down', name, async a => { await say(a, name, hi); await g.shop(goods, title); });
   if (k === 'mart') return void [till('keeper', 0, -2.3, '店主', '需要點什麼嗎？', ['heal', 'heal2', 'magic', 'revive'], '道具店'), N('girl', 3.0, .8, 'left', '諾里思', ['歡迎光臨。', '出遠門的話，\n【甦生藥】至少\n要帶一個在身上喔。'])];
-  if (k === 'forge') return void [till('smith', -2.8, -2.2, '武器店主人', '挑挑看啊～\n每一把都是好貨。', ['long', 'scimitar', 'broad', 'staff', 'rod'], '武器店'), till('keeper', .8, -2.2, '防具店主人', '武器再好，\n命只有一條喔。', ['helm', 'gilt', 'mail', 'mystic', 'cloak', 'hide', 'robe', 'boots', 'swift', 'skull'], '防具店')];
+  if (k === 'forge') return void [N('smith', -2.8, -2.2, 'down', '武器店主人', async a => { const s = t => say(a, '武器店主人', t), n = bag.ore || 0; if (n) { await s('等、等一下！\n你那顆石頭，\n是鐵之原石吧！'); await s(`一顆 1500 賽格，\n賣給我好不好？\n拜託啦！`); if (!await g.ask([`賣給他（${n} 顆）`, '先留著'], { title: `身上有 ${g.party.money} 賽格` })) { bag.ore = 0; g.party.money += 1500 * n; sfx('coin'); toast(`賣掉鐵之原石，得到 ${1500 * n} 賽格`, 2.6); return s('太好了！\n這下可以\n打出好東西了！'); } } await s('挑挑看啊～\n每一把都是好貨。'); await g.shop(['long', 'scimitar', 'broad', 'staff', 'rod'], '武器店'); }), till('keeper', .8, -2.2, '防具店主人', '武器再好，\n命只有一條喔。', ['helm', 'gilt', 'mail', 'mystic', 'cloak', 'hide', 'robe', 'boots', 'swift', 'skull', ...(g.era > 27 ? ['platina'] : [])], '防具店')];
   if (k === 'office') return void N('clerk', 0, -2.2, 'down', '管理官', async a => {
     const s = t => say(a, '管理官', t); if (g.done.refuse) return s('像你們這種人，\n就算拿幾千賽格來，\n也別想拿到通行證。\n聽懂了沒？');
     if (!late) { await s('有什麼事？'); if (!both()) return D_('……沒事。'); await D_('我要申請通行證。'); await s('一張 1000 賽格。'); await P_('怎麼這麼貴！\n誰會帶那麼多錢啊！', 'shout'); await s('你們怎麼籌錢，\n不關我的事。\n嫌貴，就別去首都。'); await P_('你說什麼！', 'shout'); await s('嘖……最近怎麼\n老是這些窮鬼來煩我。'); await s('說什麼城裡的人躲著，\n不看看外面的世界……\n還有個黃頭髮的男人說，\n城牆塌了反而比較好。'); await P_('…………', 'worry'); await D_('黃頭髮的男人……？\n難道是迪斯伯特？', 'stern'); return s('兩個人，2000 賽格。\n籌到錢再來吧。'); }
@@ -69,7 +70,7 @@ export function inside(g, k) {
     N('priest', -5.0, 2.4, 'right', '聖職者', ['阿思達羅德，\n聽說是個邪惡的魔法師。\n可是沒有人見過\n他的真面目。', '還有人說，\n只要看到他的臉，\n就會變成石頭呢。']); N('elder', 2.6, 4.2, 'up', '村民', ['願愛利歐思\n保佑我們……']); return;
   }
   if (k === 'inn') {
-    N('keeper', 3.4, -3.0, 'down', '旅館老闆', async a => { const s = t => say(a, '旅館老闆', t); if (late && g.done.water === 1) { await D_('……給我一杯水。', 'annoyed'); await s('水？\n啊，是二樓那位小姐吧。\n辛苦你了。'); g.done.water = 2; toast('拿到了一杯水'); sfx('item'); return; } await s('歡迎光臨，客人。\n要住一晚嗎？\n兩個人 20 賽格。'); if (await g.ask(['住一晚', '不用了'], { title: `身上有 ${g.party.money} 賽格` })) return; if (!pay(g, 20)) return; await fade(1, .7); g.rest_(); await wait(1); sfx('heal'); await fade(0, .7); await s('睡得還好嗎？\n路上小心啊。'); toast('HP 和 AP 都恢復了！'); });
+    N('keeper', 3.4, -3.0, 'down', '旅館老闆', async a => { const s = t => say(a, '旅館老闆', t); if (late && g.done.water === 1) { await D_('……給我一杯水。', 'annoyed'); await s('水？\n啊，是二樓那位小姐吧。\n辛苦你了。'); g.done.water = 2; toast('拿到了一杯水'); sfx('item'); return; } const cost = g.era > 27 ? 50 : 20; await s(cost > 20 ? '歡迎光臨，客人。\n要住一晚嗎？\n這麼多人，\n算你們 50 賽格。' : '歡迎光臨，客人。\n要住一晚嗎？\n兩個人 20 賽格。'); if (await g.ask(['住一晚', '不用了'], { title: `身上有 ${g.party.money} 賽格` })) return; if (!pay(g, cost)) return; await fade(1, .7); g.rest_(); await wait(1); await night9(g); sfx('heal'); await fade(0, .7); await s('睡得還好嗎？\n路上小心啊。'); toast('HP 和 AP 都恢復了！'); });
     N('girl', 1.0, 1.0, 'right', '店員', ['二樓住了一位\n從首都來的貴族小姐，\n難伺候得不得了。', '雖然會給賞錢，\n可是我寧可\n不要那些錢……\n累死我了。'], { wander: 1 });
     N('maid', -3.4, .6, 'left', '愛瑞斯', ['你們好。\n你們也是旅行者嗎？', '我在找吳利特泉。\n聽說那裡長的藥草，\n連死去的人\n都能救活呢。']);
     N('man', -5.8, 1.0, 'right', '酒客', ['隔壁桌那個人，\n好像走過很多地方。\n聽說在找什麼藥……', '嗝……\n酒真好喝。']);

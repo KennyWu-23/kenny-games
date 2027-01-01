@@ -39,7 +39,7 @@ def prop(name,f,at,w=None,h=None,gain=(1,1,1),colors=26,thin=False,px=PX,f0=.08,
     else: h=round(h*px); w=round(h*(b[2]-b[0])/(b[3]-b[1]))
     im=down(np.clip(a*np.array(gain),0,255).astype(int),q,b,w,h,colors,cover); im.save(OUT+name+'.png'); print(name,w,h); return im
 # 路標：同一根木牌，每個路口寫不一樣的地名
-SIGNS={'sign':('東北 拉林','西 市民團'),'signv':('東 市民團','南 馬達里'),'signy':('東 平原','西 修道院'),'signe':('東 首都','西 馬達里')}
+SIGNS={'sign':('東北 拉林','西 市民團'),'signv':('東 市民團','南 馬達里'),'signy':('東 平原','西 修道院'),'signe':('東 首都','西 馬達里'),'signo':('東 首都南門','南 賽比斯'),'signw':('北 地下水道','閒人勿入')}
 def signpost(base,name,up,dn):
     im=base.copy(); W,H=im.size; d=ImageDraw.Draw(im); T=ImageFont.truetype('C:/Windows/Fonts/msjhbd.ttc',15); d.fontmode='1'
     for t,x,y in [(up,W*.44,H*.187),(dn,W*.48,H*.414)]:
@@ -50,7 +50,7 @@ def main():
         base=prop('sign','osign_7071.png',(.25,.5),h=2.0,px=72,gain=(.92,.9,.88),f0=.06)
         for name,(up,dn) in SIGNS.items(): signpost(base,name,up,dn)
         return
-    monster('mcap','mcap_7001.png',330,[0,1,2],(.97,.95,.92),chop=22); monster('mbird','mbird_7011.png',310,[0,1,2],(.96,.94,.92)); monster('mworm','mworm_7021.png',285,[2,1,2]); monster('mbeet','mbeet_7031.png',262,[0,1,2])
+    # 怪物改由 beast.py 產（六組動作）；monster() 只剩 castle.py 的小妖精在用
     prop('fir','ofir_7041.png',None,h=5.8,gain=(.80,.80,.74),colors=34); prop('bare','obare_7051.png',None,h=5.4,gain=(1,1,1),colors=18,thin=True,cover=.30)
     F='oflora_7061.png'; prop('posy',F,(.18,.28),w=1.0,gain=(.95,.92,.95),holes=True,flat=True,colors=30); prop('berry',F,(.52,.28),w=.72,gain=(.9,.9,.86)); prop('blade',F,(.82,.28),w=.9,gain=(.95,.9,.8)); prop('stump',F,(.18,.72),w=1.0); prop('log',F,(.52,.72),w=1.35,gain=(.9,.92,.9)); prop('toad',F,(.82,.72),w=.6)
     C='ocamp_7081.png'; P=lambda *a,**k: prop(*a,flat=True,holes=True,**k); prop('barrel',C,(.2,.3),h=1.0,gain=(1.2,1.1,1),f0=.05); prop('barrels',C,(.5,.3),h=1.35,gain=(1.2,1.1,1),f0=.05); P('crate',C,(.82,.3),w=1.15,gain=(1.05,1,.95),f0=.05); P('crates',C,(.18,.72),w=1.15,gain=(1.05,1,.95),f0=.05); prop('logs',C,(.5,.72),w=1.6,f0=.05); prop('rack',C,(.82,.72),w=1.5,f0=.04)

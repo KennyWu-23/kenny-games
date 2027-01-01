@@ -3,12 +3,13 @@
 import { say, wait, look, fade, tween, close } from './director.js';
 import { playMusic, sfx } from './audio.js';
 import { stage } from './dialog.js';
+import { gown } from './faces.js';
 const C = '克蕾亞', R = '里歐', O = '奧登巴克';
 
 export async function scene9(g) {
   const { claire, rio, oden, study } = g, cS = (t, face, mode) => say(claire, C, t, { face, mode }), rS = (t, mode) => say(rio, R, t, { mode }), oS = (t, face, mode) => say(oden, O, t, { face, mode });
   const pose = (s, c, flip) => { s.pose = c; s.mesh.scale.x = flip ? -1 : 1; }, EYES = 0, SHUT = 2, BACK = 4, SIDE = 6, OBACK = 8, OSIDE = 10;                      // court.png 的格子。克蕾亞：睜眼、閉眼；里歐、奧登巴克：背對、側面朝左（flip＝朝右）
-  g.mode = 'cut'; g.tremor = 0; g.wash(0); g.focus(2.6); for (const a of [...g.cast, g.hold, g.point, g.blade, g.ache, ...Object.values(g.lie)]) a.show(false); await fade(1, 0); g.enter(study); study.dim(0); stage.cast = [claire, rio, oden]; for (const s of stage.cast) s.show(true); pose(claire, EYES); pose(rio, BACK); pose(oden, OBACK);
+  gown(true); g.mode = 'cut'; g.tremor = 0; g.wash(0); g.focus(2.6); for (const a of [...g.cast, g.hold, g.point, g.blade, g.ache, ...Object.values(g.lie)]) a.show(false); await fade(1, 0); g.enter(study); study.dim(0); stage.cast = [claire, rio, oden]; for (const s of stage.cast) s.show(true); pose(claire, EYES); pose(rio, BACK); pose(oden, OBACK);
   // ── 主教的問題
   const pan = (x0, x1, z, s) => tween(s, k => { const e = k * k * (3 - 2 * k); look(x0 + (x1 - x0) * e, z); }); look(4.6, -1.7); g.snap(); close(1); playMusic('court', .3, true); fade(0, 1.6); g.title('皇宮　書房'); await wait(.9); close(1.1, 4.2); await pan(4.6, 1.0, -1.7, 4.2); await wait(1.2);
   await cS('你說……預言嗎，主教？', 'calm'); await oS('是的。', 'calm'); await oS('從聖麗慈流傳出來的那些預言，\n不知公主殿下怎麼看？', 'calm'); await wait(.4); await cS('…………', 'calm');
@@ -26,4 +27,5 @@ export async function scene9(g) {
   // ── 第一首
   close(1.14, 3); look(.8, -1.7); await cS('…………', 'calm'); await cS('可是……為什麼\n是從第二首開始的呢？', 'worry'); pose(oden, OBACK); await wait(.4); await cS('主教。第一首應驗了嗎？\n那首詩，又是什麼意思？', 'calm'); await wait(.5); await oS('…………', 'calm'); await oS('我也很想回答殿下。\n只可惜，我也不知道。', 'calm'); await wait(.3); await oS('不過，那首詩說的……\n恐怕是在某個地方，\n已經開始了的事。', 'sly'); await wait(1.1);
   await cS('……主教說的，\n也許是對的。', 'worry'); pose(claire, SHUT); await wait(.6); await oS('…………', 'sly'); tween(2.2, k => study.dim(k * .8)); await wait(.5); await fade(1, 1.8); for (const s of stage.cast) s.show(false); stage.cast = g.cast; close(1); study.dim(0); await wait(.4);
+  gown(false);
 }

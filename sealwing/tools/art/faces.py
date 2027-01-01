@@ -2,16 +2,19 @@
 # 用法：uv run --no-project --with pillow --with numpy --with scipy python tools/art/faces.py
 import os, sys
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
 from scipy import ndimage as ndi
 SRC='C:/Users/user/ai-draw/sw/'; OUT='game/assets/face/'; Z=420
 # 名字：底圖、縮放、頭的中心 x、上緣留白、臉的範圍（只有這塊會換成表情差分，其他都用底圖，頭髮和衣服才不會跳）、表情（圖名，可以另外指定範圍）
 WHO={'doulun':('fdu_1101_0',.52,505,4,(300,300,690,585),{'stern':('fdu2_stern',(385,285,700,392)),'annoyed':'fdu2_annoyed','shout':'fdu2_shout'}),
      'patia':('fpb_base',.53,440,2,(345,255,645,565),{e:'fpb_'+e for e in ('calm','grin','shock','shout','worry')}),
-     'alus':('fal_4412',.52,500,4,(415,270,725,560),{'tense':'fal_tense4'}),
+     'alus':('fal_4412',.52,500,4,(415,270,725,560),{'tense':'fal_tense4','shout':'falus_shout','smile':'falus_smile','worry':('falus_worry',(370,225,640,215,694,300,664,400,650,470,600,560,480,560,400,430,365,330))}),
      'lady':('flb_5601',.52,425,4,(255,260,520,560),{}),
-     'claire':('fcl_6023',.52,470,4,(400,195,625,440),{'worry':'fclaire_x.74'}),
+     'claire':('fcl_6023',.52,470,4,(400,195,625,440),{'worry':'fclaire_x.74','stern':'fcl_stern','smile':'fcl_smile','shock':'fcl_shock'}),
+     'claire2':('fcl_6023',.52,470,4,(400,195,625,440),{'worry':'fclaire_x.74','stern':'fcl_stern','smile':'fcl_smile','shock':'fcl_shock'}),      # 逃出皇宮以後的旅行服：衣服換成 fclb，臉和頭髮不變
      'oden':('fod_6101',.52,520,4,(375,235,670,500),{'sly':'foden_x.74'}),
+     'jel':('fjel2_8045',.52,500,4,(380,220,680,520),{}), 'buck':('fbuck_8051',.52,460,4,(330,220,610,500),{}), 'serin':('fserin_8061',.52,480,4,(380,240,660,540),{'smile':'fserin_smile'}), 'begg':('fbg5_calm_.45',.52,455,4,(372,226,650,546),{'smile':'fbg5_smile_.45'}),
+     'hyumi':('fhyumi_8081',.52,480,4,(350,280,690,600),{}), 'fion':('ffion_8091',.52,500,4,(400,180,650,480),{}), 'kal':('fkal2_8106',.52,500,4,(390,230,640,500),{}), 'ven':('fven_8111',.52,400,4,(240,230,540,520),{}),
      'des':('fdes_6303',.52,490,4,(385,215,660,450),{'stern':'fdes_x.74'}),
      'kris':('fkris_6312',.52,490,4,(385,215,660,470),{'sly':'fkris_x.74'}),
      'abbot':('fabbot_6321',.52,480,4,(380,180,680,460),{}), 'sis':('fsis_6331',.52,480,4,(380,180,680,460),{}), 'sina':('fsina_6342',.52,480,4,(380,180,680,460),{})}
@@ -29,16 +32,19 @@ def main():
     os.makedirs(OUT,exist_ok=True)
     for name,(base,s,cx,top,box,ex) in WHO.items():
         if sys.argv[1:] and name not in sys.argv[1:]: continue
-        B=Image.open(SRC+base+'.png').convert('RGB'); todo=[('smile' if name=='patia' else '',None)]+[(e,e) for e in ex]
+        B=Image.open(SRC+base+'.png').convert('RGB')
+        if name=='claire2': m=Image.new('L',B.size); ImageDraw.Draw(m).polygon([(0,0),(896,0),(896,300),(680,470),(600,452),(520,470),(440,452),(330,474),(200,452),(0,440)],fill=255); B=Image.composite(B,Image.open(SRC+'fclb_.72.png').convert('RGB'),m.filter(ImageFilter.GaussianBlur(9)))
+        deep=lambda i:ImageEnhance.Color(ImageEnhance.Contrast(i).enhance(1.16)).enhance(1.08) if name=='begg' else i; B=deep(B)      # 貝加路思這張畫得比別人淡
+        todo=[('smile' if name=='patia' else '',None)]+[(e,e) for e in ex]
         for lab,e in todo:
             lab=lab or 'calm'; im=B      # 沒有表情名的那張：派蒂亞是微笑，其他人是平常
             if e:
                 f,bx=(ex[e],box) if isinstance(ex[e],str) else ex[e]; f=SRC+f+'.png'
                 if not os.path.exists(f): print('還沒有',f); continue
-                m=Image.new('L',B.size); ImageDraw.Draw(m).ellipse(bx,fill=255); E=Image.open(f).convert('RGB')
+                m=Image.new('L',B.size); D=ImageDraw.Draw(m); (D.ellipse if len(bx)==4 else D.polygon)(bx,fill=255); E=deep(Image.open(f).convert('RGB'))
                 if e=='shout' and name=='doulun':                     # 嘴角多畫了一顆直的怪牙，塗成嘴巴裡的暗色
                     k=ImageDraw.Draw(E); k.polygon([(550,472),(565,474),(561,480),(558,494),(556,503),(551,503),(552,494),(549,482)],fill=(52,18,26))
-                if name in('claire','oden'):                           # 臉頰多一顆黑點，補成旁邊的膚色；主教這張的眼珠畫淺了，壓回跟平常那張一樣深
+                if name in('claire','claire2','oden'):                           # 臉頰多一顆黑點，補成旁邊的膚色；主教這張的眼珠畫淺了，壓回跟平常那張一樣深
                     q=np.asarray(E).astype(float).copy(); yy,xx=np.mgrid[:q.shape[0],:q.shape[1]]; d=np.hypot(xx-460,yy-346); q[d<9]=np.median(q[(d>10)&(d<15)],0)
                     if name=='oden':
                         for x,y in((479,291),(589,303)): t=np.clip(13-np.hypot(xx-x,(yy-y)*1.05),0,2)[...,None]/2; q=q*(1-t)+q*t*np.clip((q.mean(2,keepdims=True)-150)/90,.28,1)

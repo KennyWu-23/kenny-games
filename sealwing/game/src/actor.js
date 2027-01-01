@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { pixTex, canvas } from './util.js';
 import { height } from './cave.js';
-import { STEPS, REST, GAIT, RUN, STROLL } from './data.js';
+import { STEPS, REST, GAIT, RUN, STROLL, BW, BH, ACTS } from './data.js';
 export { GAIT, RUN, STROLL };
 
 export const APX = 102, MAN = 80 / APX;                            // 小人一個單位幾個像素：約 103 像素高，站起來約畫面高的 13%（跟原作一樣）、門的七成高。數字越大人越小；MAN：影子、對話框的高度、跪下多深都跟著縮（那些數字是照一單位 80 像素寫的）
@@ -55,9 +55,33 @@ export class Still extends Sprite {
   constructor(scene, img, fw, c, x, z, pitch, { tall = 1, sw = 1.6, flip = false, ground } = {}) { super(scene, img, fw, img.height, x, z, pitch, sw, ground); this.tall = tall; this.fwd = FOOT / APX / Math.sin(pitch); this.mesh.scale.x = flip ? -1 : 1; this.mesh.castShadow = sw < 1.5; this.cell(c, 0); this.place(); }      // 躺著的（影子寬 1.5 以上）不要投影，不然影子會像站著的紙片、跑到身體外面
   at(x, z) { this.x = x; this.z = z; this.place(); return this; }
 }
-export class Beast extends Sprite {                         // 怪物：圖都面向右邊。巴宜兩格（殼合著、張開），森林的怪物三格（站、蹲、撲）；cols：幾格、wide：身體多寬（戰鬥時站多近）
-  constructor(scene, img, x, z, pitch, { size = 1, tint = 0xffffff, ground = height, cols = 2, tall = size, wide = size } = {}) { super(scene, img, img.width / cols, img.height, x, z, pitch, 1.5 * wide, ground); this.size = size; this.tall = tall; this.wide = wide; this.squash = 0; this.mesh.material.color.set(tint); this.flip = false; this.pose(0); this.sync(); }
-  pose(c) { this.cell(c, 0); }
+// 劇情的連續動作（tools/art/moves.py 產的圖）：一排 16 格，frame(n) 放第幾格。play(從, 到, 一秒幾格)＝播一次、loop＝一直循環到下一次 play；從大到小就是倒著播。at 的位置是格子中間、地面
+export class Move extends Sprite {
+  constructor(map, img, [w, h, g], pitch, { tall = 1.6, sw = .95 } = {}) { super(map.scene, img, w, h, 0, 0, pitch, sw, map.height); this.tall = tall; this.sink = (g - FOOT) / APX / Math.cos(pitch); this.fwd = FOOT / APX / Math.sin(pitch); this.n = 0; this.run = null; this.frame(0); this.show(false); if (sw > 1.2) this.mesh.castShadow = false; }
+  at(x, z) { this.x = x; this.z = z; this.place(); return this; }
+  frame(n) { this.n = n; this.cell(n % 16, n >> 4); return this; }
+  play(a, b, fps = 12) { this.frame(a); return new Promise(ok => { this.run?.ok(); this.run = { a, b, fps, t: 0, ok }; }); }
+  loop(a, b, fps = 8) { this.run?.ok(); this.frame(a); this.run = { a, b, fps, t: 0, again: true, ok() {} }; return this; }
+  tick(dt) { const r = this.run; if (r) { r.t += dt; const L = Math.abs(r.b - r.a) + 1, k = Math.floor(r.t * r.fps), s = r.b < r.a ? -1 : 1; this.frame(r.a + s * (r.again ? k % L : Math.min(L - 1, k))); if (!r.again && k >= L) { this.run = null; r.ok(); } } if (this.mesh.visible) this.place(); }
+  who(dx, tall) { const o = this; return { get x() { return o.x + dx; }, get z() { return o.z; }, tall: tall * MAN, mesh: { get visible() { return o.mesh.visible; }, position: { get y() { return o.ground(o.x, o.z); } } } }; }       // 對話泡泡要指著圖裡的哪一個人
+}
+// 劇情裡拔劍的人：用戰鬥的圖（一格 192×176，一律面向左邊，flip＝面向右邊）。frame(n)＝擺第幾格、cut(哪一刀, 秒)＝揮一刀、待命時自己呼吸
+export class Stance extends Sprite {
+  constructor(map, img, pitch, x, z, { flip = false, f = 0 } = {}) { super(map.scene, img, 192, 176, x, z, pitch, 1.05, map.height); this.tall = 1.7; this.fwd = 5 / APX / Math.sin(pitch); this.mesh.scale.x = flip ? -1 : 1; this.t = Math.random(); this.frame(f); this.place(); }
+  frame(n) { this.f = n; this.hold = n > 0; this.cell(n % 11, n / 11 | 0); return this; }
+  idle() { this.hold = false; this.f = 0; return this; }
+  at(x, z) { this.x = x; this.z = z; this.place(); return this; }
+  tick(dt) { if (this.stop) return; if (!this.hold) { this.t += dt; const k = (this.t * 12.6 | 0) % 12; this.cell(k, 0); } this.place(); }
+  dispose() { this.mesh.removeFromParent(); this.shadow.removeFromParent(); this.mesh.geometry.dispose(); this.mesh.material.dispose(); this.tex.dispose(); }
+}
+// 怪物：動作表在 data.js 的 ACTS
+const POSES = ['idle', 'wind', 'strike', 'walk', 'hurt', 'fall'], busy = a => a === 'back' || a === 'hurt' || a === 'rise';
+export class Beast extends Sprite {                         // wide：身體多寬（戰鬥時站多近）
+  constructor(scene, img, x, z, pitch, { size = 1, tint = 0xffffff, ground = height, tall = size, wide = size } = {}) { super(scene, img, BW, BH, x, z, pitch, 1.5 * wide, ground); this.size = size; this.tall = tall; this.wide = wide; this.squash = 0; this.mesh.material.color.set(tint); this.flip = false; this.lag = Math.random() * 1.2; this.play('idle', true); this.mesh.onBeforeRender = () => this.step(); this.sync(); }
+  pose(c) { this.play(POSES[c]); }                          // 每一格都可以叫，動作一樣就不會重頭播。出手後回到待命會先把收招播完；正在被打、收招的時候，待命和蓄力排在後面
+  play(a, now = false) { if (now) { this.act = a; this.next = null; this.t0 = performance.now(); return this.step(); } if (a === this.act) { this.next = null; return; } if (this.act === 'strike' && a === 'idle') return this.play('back', true); if (busy(this.act) && (a === 'idle' || a === 'wind')) { this.next = a; return; } this.play(a, true); }
+  end(a) { this.act = a; this.next = null; this.t0 = -1e6; this.step(); }                        // 直接停在這個動作的最後一格（已經倒在地上）
+  step() { const [r, fps, a, b, then, again] = ACTS[this.act], n = Math.abs(b - a) + 1, k = Math.floor(((performance.now() - this.t0) / 1000 + (again ? this.lag : 0)) * fps); if (!again && then && k >= n) return this.play(this.next || then, true); this.cell(a + Math.sign(b - a) * (again ? k % n : Math.min(n - 1, k)), r); }
   sync() { this.place(); this.mesh.scale.set((1 + this.squash * .3) * this.size * (this.flip ? -1 : 1), (1 - this.squash * .35) * this.size, 1); }
   dispose() { this.mesh.removeFromParent(); this.shadow.removeFromParent(); this.mesh.geometry.dispose(); this.mesh.material.dispose(); this.tex.dispose(); }
 }
