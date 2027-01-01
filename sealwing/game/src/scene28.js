@@ -11,8 +11,8 @@ export async function scene28(g) {
   if (g.part < 2) {
   // ── 往南走
   await g.need('east'); const { east } = g; g.enter(east); g.fill('east', true); playMusic('forest', 1, true); set(al, 14.6, .5, 'left'); set(cl, 15.6, .1, 'left'); set(du, 13.4, .1, 'down'); set(pa, 14.0, 1.4, 'left'); look(13.6, .7); g.snap(); await fade(0, 1); await lS('賽比斯在\n首都的南邊。\n沿著石頭路\n一直往南走就到了。', 'calm'); await pS('那個預言家\n是個什麼樣的\n人啊？', 'smile'); await cS('我只聽說\n年紀很大。\n名字，\n沒有人知道。', 'calm'); await dS('連名字都沒有，\n還真是可靠的情報。', 'annoyed');
-  g.leave = null; await g.roamer({ hero: al, mate: crew, at: 'east', tip: '去賽比斯　　首都西郊往南 → 林子的岔路往南 → 石板路往東', stop: (h, m) => m === 'sebis' && h.x > -28 }); g.leave = null;
-  await all(walk(cl, [al.x + 1.2, al.z - .2], 3), walk(du, [al.x - .3, al.z + 1.1], 3), walk(pa, [al.x + .8, al.z + .9], 3)); for (const a of [al, cl, du, pa]) turn(a, 'right'); look(al.x + 1.4, al.z); await wait(.3); await pS('哇，\n好安靜的村子。', 'smile'); await cS('大家……\n是不是都在\n看我們？', 'worry'); await dS('一對上眼睛\n就轉開了。\n……真熱情。', 'annoyed'); await lS('先找人\n問問看吧。', 'calm');
+  g.leave = null; await g.roamer({ hero: al, mate: crew, at: 'east', tip: '去賽比斯　　首都西郊往南 → 林子的岔路往南', stop: (h, m) => m === 'sebis' && h.x > -28 }); g.leave = null;
+  const e = al.x > 0 ? -1 : 1; await all(walk(cl, [al.x + 1.2 * e, al.z - .2], 3), walk(du, [al.x - .3 * e, al.z + 1.1], 3), walk(pa, [al.x + .8 * e, al.z + .9], 3)); for (const a of [al, cl, du, pa]) turn(a, e > 0 ? 'right' : 'left'); look(al.x + 1.4 * e, al.z); await wait(.3); await pS('哇，\n好安靜的村子。', 'smile'); await cS('大家……\n是不是都在\n看我們？', 'worry'); await dS('一對上眼睛\n就轉開了。\n……真熱情。', 'annoyed'); await lS('先找人\n問問看吧。', 'calm');
   await g.roamer({ hero: al, mate: crew, at: 'sebis', tip: '跟村裡的人打聽消息', stop: () => false }); g.leave = null;
   }
   const { sebis } = await g.need('sebis', 'sding').then(() => g);

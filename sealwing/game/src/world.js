@@ -62,9 +62,9 @@ export function makeWorld(g, ch) {
   g.roamer = async ({ hero, mate = null, at, tip = '', stop, guard = {}, wild = {} }) => {
     const spawn = () => { for (const b of wild[at] || (wild === false ? [] : MAPS[at].herd) || []) g.prowl(...b); }; g.sig = null; g.fill(at); if (!g.roam.length) spawn(); for (; ;) {
       const M = MAPS[at];
-      let hit = null, out = null; g.play(hero, mate, g.tipNow ? g.tipNow() : tip, { leave: h => (hit = g.sig || stop?.(h, at)) || (out = g.ride || M.exits.find(e => e.on(h))) }); await g.gone(); g.ride = null; tip = ''; if (hit) { g.leave = null; return { hit, at }; }
+      let hit = null, out = null; g.play(hero, mate, g.tipNow ? g.tipNow() : tip, { leave: h => (hit = g.sig || stop?.(h, at)) || (out = g.ride || M.exits.find(e => e.on(h))) }); await g.gone(); g.ride = null; tip = ''; if (hit?.foe?.road) { await g.clash(hit.foe, hero); continue; } if (hit) { g.leave = null; return { hit, at }; }
       const no = guard[at]?.[out.id || out.to] || (out.shut ? async () => { if (typeof out.shut === 'function') return out.shut(g); toast(out.shut, 3); await wait(.2); } : null); if (no) { const r = await no(out); if (r !== true) { const [bx, bz] = out.back; await Promise.all([walk(hero, [bx, bz], 3), ...[mate].flat().filter(Boolean).map((a, i) => wait(.2 + i * .1).then(() => walk(a, [bx + (out.side || .8) * (i % 2 ? -1 : 1), bz + (i > 1 ? .5 : 0)], 3)))]); continue; } }
-      await g.go(out, hero, mate); at = out.to; spawn();
+      await g.go(out, hero, mate); at = out.to; spawn(); for (const a of g[at].folk || []) if (a.road) { g.back(a); g.rest = Math.max(g.rest, 1.2); }
     }
   };
   // 走出一個出口：黑一下，換地圖，從那一頭冒出來，往前走兩步

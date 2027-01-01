@@ -36,6 +36,7 @@ bash tools/shot.sh '[{"wait":1500},{"shot":"a"}]'   # 用真的 Chrome 截圖、
 - 戰鬥本體 `game/src/battle.js`、數值（人物、敵人、特技、道具）`data.js`、戰場 `arena.js`
 - 設定集 `docs/game_guide.html`：外殼在 html，內容由 `game/src/guide.js` 產生，圖、數值、台詞、音效都直接讀遊戲的檔案，`npm run build` 會一起更新。新角色加在 `guide.js` 的 `MEN`；改完跑 `bash tools/guide.sh` 檢查。遊戲畫面（`docs/img/`）用 `uv run --no-project --with pillow python tools/guide_shots.py [段…]` 重拍，人物、地圖改了就跑一次
 - 大地圖（世界骨架）：地點、道路、每段劇情在哪裡、跟原作不一樣的地方都在 `game/src/atlas.js`，設定集的畫法在 `atlasview.js`；做新地圖、加出口、寫路標、加新的一段都先改這裡，改完跑 `bash tools/atlas.sh [段號…]`（檢查名字和編號沒有疊到、每段的路走得通）
+- 改了戶外地圖、出口、寶箱、巡邏路線以後跑 `bash tools/links.sh [地圖代號…]`：從每個入口出發，確認出口和寶箱都走得到、落點不會卡住。野外路上會追人的騎士用 `g.guard(…, { road: () => 第一句話 })`，不管演到哪一段都能碰到；後面的人和機關要記得看 `g.era`，玩家可能提早走到
 - 不是站著走路的姿勢（倒地、坐起、跪、護住人、皇宮三人）：都用 `tools/art/redo.py` 畫，把三面圖拆成部位、照關節位置擺草稿，再用本機繪圖模型畫細（`rough 名字` 擺草稿、`draw 名字 強度 種子` 畫一張、`slash` 產 `alus_slash.png`、`tone` 產迪斯伯特的底圖）；挑好的圖寫在 `down.py`（倒地、坐起、護住人、教徒 → `down.png`、`cult.png`）、`poses.py`、`court.py` 的 `CELLS`，再各跑一次縮成遊戲用的圖。多倫扶著額頭：`tools/art/ache.py`。白髮女子長裙遮住腿，走路圖另外做：`tools/art/lady.py`（裙襬和長髮左右擺，沒有跑步；一輪走多遠寫在 `main.js` 的 `g.la.glide`）。劈牆的圖一格 144 寬、三格。遊戲裡用 `Still`（actor.js）放
 - 阿路思背對鏡頭劈牆：`python tools/art/redo.py slash`，24 格直接用部位擺（關節表 `SK`），不經過繪圖模型，中間的格子才接得順；劍用手和劍尖兩個點定位，劍尖走直線才像劈下去，用角度補會變成繞圈
 - 對話頭像和表情：`tools/art/faces.py`（底圖＋只換臉的表情差分）

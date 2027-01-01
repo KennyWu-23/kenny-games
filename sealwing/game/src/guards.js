@@ -21,6 +21,9 @@ export function makeGuards(g) {
       if (busy) return; if (near) { if (!clue) { clue = true; toast('呼……差點被發現了。', 1.8); } return; } busy = true; const keep = g.leave; g.mode = 'cut'; hero.moving = false; hero.sync(0); a.face(hero.x - a.x, hero.z - a.z); a.sync(0); hero.face(a.x - hero.x, a.z - hero.z); hero.sync(0); await say(a, name, line); const r = await g.fight({ foes: a.foes }); if (r === 'win') W.drop(a); else g.calm = 3.5; fade(0, .5); busy = false; g.leave = keep; play(''); } });
     play(tip); await g.gone(); g.onPlay = null; g.leave = null; while (W.G.length) W.drop(W.G[0]);
   };
+  // 野外路上的騎士（road：第一次追到人說什麼）：不管演到哪一段，被追到就打；打輸或逃走，騎士回到原來的地方
+  g.back = a => { a.st = 'walk'; a.i = 0; [a.x, a.z] = a.path[0]; a.moving = false; a.sync(0); };
+  g.clash = async (a, h) => { g.sig = null; for (const [p, r] of [[a, h], [h, a]]) { p.face(r.x - p.x, r.z - p.z); p.moving = false; p.sync(0); } if (!g.warned) { g.warned = true; await say(a, '騎士', a.road()); } if (await g.fight({ foes: a.foes }) === 'win') g.leaveNpc(a); else { g.back(a); g.calm = 3.6; } await fade(0, .5); };
   // 跟 g.roamer 一樣自由走動，被追到就打；打輸或逃走，敵人回到自己的崗位。first(a)：第一次被追到時說的話
   g.hunt = async o => {
     let at = o.at, said = false; for (; ;) {
