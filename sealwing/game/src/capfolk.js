@@ -1,6 +1,6 @@
 // 白天的首都：每個人站在哪裡、說什麼。照原作影片 7 的內容重寫；g.done 記住做過的事（riot 在騎士聚會所鬧過事、pw 知道黑市的暗號、toy 拿了裝飾用劍、king 跟修米絲道別了）
 import { say, toast, wait, fade, turn, look, walk } from './director.js';
-import { playMusic, sfx } from './audio.js'; import { driver } from './moorfolk.js';
+import { playMusic, sfx } from './audio.js'; import { driver } from './moorfolk.js'; import { rooms11 } from './siegefolk.js';
 const D = '多倫', P = '派蒂亞', A = '阿路思', C = '克蕾亞';
 const L = (n, ...t) => async a => { for (const s of t) await say(a, n, s); };
 const kit = g => ({ D_: (t, f = 'calm') => say(g.du, D, t, { face: f }), P_: (t, f = 'smile') => say(g.pa, P, t, { face: f }), A_: (t, f = 'calm') => say(g.al, A, t, { face: f }), C_: (t, f = 'calm') => say(g.cl, C, t, { face: f }), all: () => [g.du, g.pa, g.cl, g.al].every(a => a.mesh.visible) });
@@ -27,7 +27,7 @@ export function street(g) {
   N('boy', -9.2, 16.2, 'up', '小男孩', ['他說的都是騙人的！\n什麼寶物嘛，\n那個箱子根本打不開。', '……不過反正\n也沒別的事好做。']);
   N('lina', 0, 3.75, 'down', '莉娜', async a => {
     const s = t => say(a, '莉娜', t), k = (g.done.tale || 0) % 3; if (await g.ask(['坐下來聽故事', '下次吧'], { title: '她正在講故事給孩子們聽' })) return s('隨時都可以來喔。'); g.done.tale = (g.done.tale || 0) + 1;
-    const T = [['來，大家都坐好了嗎？\n今天要說的是，\n這個世界\n是怎麼開始的。', '一開始，\n什麼都沒有。\n只有愛利歐思，\n和在祂身邊唱歌的\n耶林們。', '下面是一座\n看不見底的懸崖。\n過了一萬個白天、\n一萬個夜晚……', '第一天，\n馬魯克德從火海裡\n抓起火花，\n撒向天空。\n那就是星星和太陽。', '太陽太熱了，\n於是耶蘇德\n讓世界裝滿了水。\n第三天，豪德\n用泥土做出了大地。', '第四天，\n迪恩用鐵做成柱子。\n最後，提佩蕾特\n在大地上種了樹——\n世界就完成了。'], ['耶林和法莉亞打仗，\n整整打了\n七千個日子。', '世界撐不住，\n一點一點地\n裂開、倒塌。', '這時候，\n愛利歐思大喊一聲，\n在聖麗慈的四個角落\n釘下四根柱子。', '搖晃停下來了。\n死去的大地，\n又活了過來。', '從此以後，\n耶林和法莉亞\n再也不能見面。', '耶林守護人，\n法莉亞守護巴宜。\n……人和巴宜，\n就是這樣\n開始打架的。'], ['今天說的是，\n這座首都的故事。', '很久很久以前，\n這裡一滴水也沒有。\n大家只能收集\n雨水和露水來喝。', '有一個\n小村子族長的孩子，\n叫做伊斯尼阿。\n他一個人出門\n去找水。', '找了好幾年，\n他向愛利歐思祈禱\n到天亮，\n天上卻什麼聲音\n都沒有。', '他倒下的地方，\n大地裂成了兩半，\n從裂縫裡\n流出了清澈的水。', '那條水，\n就是哥拉西思江。\n那個地方，\n就是我們的首都\n耶林。']][k];
+    const T = [['來，大家都坐好了嗎？\n今天要說的是，\n這個世界\n是怎麼開始的。', '一開始，\n什麼都沒有。\n只有愛利歐思，\n和在祂身邊唱歌的\n耶林們。', '下面是一座\n看不見底的懸崖。\n過了一萬個白天、\n一萬個夜晚……', '第一天，\n馬魯克德從火海裡\n抓起火花，\n撒向天空。\n那就是星星和太陽。', '太陽太熱了，\n於是移索德\n讓世界裝滿了水。\n第三天，豪德\n用泥土做出了大地。', '第四天，\n迪恩用鐵做成柱子。\n最後，提佩蕾特\n在大地上種了樹——\n世界就完成了。'], ['耶林和法莉亞打仗，\n整整打了\n七千個日子。', '世界撐不住，\n一點一點地\n裂開、倒塌。', '這時候，\n愛利歐思大喊一聲，\n在聖麗慈的四個角落\n釘下四根柱子。', '搖晃停下來了。\n死去的大地，\n又活了過來。', '從此以後，\n耶林和法莉亞\n再也不能見面。', '耶林守護人，\n法莉亞守護巴宜。\n……人和巴宜，\n就是這樣\n開始打架的。'], ['今天說的是，\n這座首都的故事。', '很久很久以前，\n這裡一滴水也沒有。\n大家只能收集\n雨水和露水來喝。', '有一個\n小村子族長的孩子，\n叫做伊斯尼阿。\n他一個人出門\n去找水。', '找了好幾年，\n他向愛利歐思祈禱\n到天亮，\n天上卻什麼聲音\n都沒有。', '他倒下的地方，\n大地裂成了兩半，\n從裂縫裡\n流出了清澈的水。', '那條水，\n就是哥拉西思江。\n那個地方，\n就是我們的首都\n耶林。']][k];
     for (const t of T) await s(t); if (all() && !k && once(g, 'tale0')) { await D_('……真無聊的\n神話故事。走了。', 'annoyed'); await P_('你還不是\n從頭聽到尾！', 'grin'); } if (all() && k === 1 && once(g, 'tale1')) await C_('小時候，\n我也常常\n聽這個故事。', 'smile'); }, { fixed: true });
   N('kid', -1.2, 4.6, 'up', '小女孩', ['莉娜姊姊的故事，\n聽幾次都好聽！']); N('simi', 1.2, 4.7, 'up', '小女孩', ['接下來呢？\n接下來怎麼了？']); N('boy', .1, 5.3, 'up', '小男孩', ['我最喜歡\n打仗的那一段！']);
   N('girl', 8.8, 4.2, 'down', '長椅上的女孩', ['看得到未來的人，\n心情會是什麼樣子呢？', '如果早就知道\n明天會發生什麼事，\n這個世界，\n就一點也不好玩了。', '……對不對？']);
@@ -51,6 +51,7 @@ export async function clubTalk(g) { const { D_, P_, A_, C_ } = kit(g); g.done.cl
 
 // ── 旅館（白天）
 export function pub(g) {
+  if (rooms11(g, 'tavern')) return;
   const N = (w, x, z, d, n, t, o) => g.npc('tavern', w, x, z, d, typeof t === 'function' ? t : L(n, ...t), o), { P_, C_, all } = kit(g);
   N('keeper', -3.4, -3.4, 'down', '旅館老闆', async a => { await say(a, '旅館老闆', '歡迎光臨！\n要休息一下嗎？'); if (await g.ask(['休息一下（40 賽格）', '不用了'], { title: `身上有 ${g.party.money} 賽格` })) return; if (!pay(g, 40)) return; await fade(1, .7); g.rest_(); sfx('heal'); await wait(1.0); await fade(0, .8); await say(a, '旅館老闆', '精神看起來\n好多了呢。\n慢走啊！'); });
   N('man', -6.6, 1.6, 'right', '市民', async a => { const s = t => say(a, '市民', t); await s('修米絲王子\n當上國王了……'); await s('我本來希望\n是公主的。'); if (all() && once(g, 'pubc')) { g.emote(g.cl, '…'); await wait(.6); } await s('為什麼奧本夏瑪的典禮，\n比國王的還熱鬧啊？\n……看來是\n沒什麼指望囉。'); });
@@ -62,6 +63,7 @@ export function pub(g) {
 
 // ── 屋子裡
 export function indoors(g, k) {
+  if (rooms11(g, k)) return;
   const { D_, P_, A_, C_, all } = kit(g), N = (w, x, z, d, n, t, o) => g.npc(k, w, x, z, d, typeof t === 'function' ? t : L(n, ...t), o), till = (w, x, z, n, hi, goods, title) => N(w, x, z, 'down', n, async a => { await say(a, n, hi); await g.shop(goods, title); });
   if (k === 'pday') { N('knight', -1.7, -5.4, 'down', '騎士', async a => say(a, '騎士', g.done.king ? '陛下正在休息。\n請改天再來。' : '站住。\n皇宮現在\n不對外開放。'), { fixed: true }); N('knight', 1.7, -5.4, 'down', '騎士', ['看什麼看。\n快走開。'], { fixed: true }); N('maid', 9.6, 6.4, 'left', '女僕', ['西邊的樹林裡啊，\n有一座石像\n自己動過了。', '草地上的痕跡\n還是新的呢……\n好可怕喔。'], { wander: .8 }); return; }
   if (k === 'arms') { const a = till('guard', 0, -2.4, '防具店主人', '喔！\n這位客人，\n眼光很高嘛。', ['platina', 'hhelm', 'holy', 'gmail', 'pmail', 'mcape', 'wcape', 'dcape', 'swift', 'wboots'], '防具店'), t = a.talk; a.talk = async q => { if (all() && once(g, 'arms7')) { await P_('這才叫做\n鎧甲嘛！\n……不過，\n太貴了啦，嗚嗚。', 'worry'); await P_('多倫～多倫～\n買那個給我嘛～', 'grin'); await D_('自己賺。', 'annoyed'); } await t(q); }; return; }
@@ -91,7 +93,7 @@ function church(g, N, { D_, P_, A_, C_, all }) {
     for (; ;) {
       const n = await g.ask(['愛利歐思', '耶林', '法莉亞', '巴宜', '愛利思娜', '封印', '四根柱子', '再見'], { title: '想問什麼？', at }); at = Math.max(0, n); if (n < 0 || n === 7) return s('想聽故事，\n隨時都可以\n來找我。');
       if (n === 0) { await s('不要問我\n祂是誰。\n祂就是這個世界，\n也就是你們。'); await s('祂到處都在，\n又到處都不在。\n給你們生命，\n也收回你們生命的，\n只有祂一位。'); }
-      if (n === 1) { await s('離愛利歐思\n最近的神聖之人。\n跟法莉亞打完仗以後，\n力量變弱了，\n但一直守在\n我們身邊。'); await s('願你們得到\n耶蘇德的祝福。'); if (all() && once(g, 'c1')) { await P_('為什麼是\n耶蘇德的祝福呢？', 'calm'); await s('因為耶蘇德\n是耶林的根基，\n跟混沌的卡莉蓮恩\n不相上下。\n這場戰爭，\n由祂站在最前面。'); } }
+      if (n === 1) { await s('離愛利歐思\n最近的神聖之人。\n跟法莉亞打完仗以後，\n力量變弱了，\n但一直守在\n我們身邊。'); await s('願你們得到\n移索德的祝福。'); if (all() && once(g, 'c1')) { await P_('為什麼是\n移索德的祝福呢？', 'calm'); await s('因為移索德\n是耶林的根基，\n跟混沌的卡莉蓮恩\n不相上下。\n這場戰爭，\n由祂站在最前面。'); } }
       if (n === 2) { await s('我們最後的敵人。\n從幼蟲開始長大，\n一代傳一代，\n永遠不會斷絕。'); await s('三百年前，\n卡莉蓮恩完全甦醒。\n那時候的紀錄，\n每一頁都是恐懼。'); await s('要不是大魔法師\n愛利思娜，\n我們早就\n不在這個世上了。'); }
       if (n === 3) { await s('耶林和法莉亞\n打仗的時候，\n動物和植物變了樣子，\n就成了巴宜。'); await s('跟牠們戰鬥，\n是耶林交給我們的\n神聖任務。'); }
       if (n === 4) { await s('封印了卡莉蓮恩的人。\n你們知道嗎？\n那個時候，\n她才十歲。'); await s('火、水、樹、鐵、土，\n所有的元素魔法，\n都是她創造的。\n大家都說，她是\n愛利歐思派來的使者。'); if (all() && once(g, 'c4')) { await C_('……您聽說過\n她有繼承者嗎？', 'calm'); await s('這個嘛……\n要是有，\n會讓巴宜這樣\n橫行霸道嗎？'); } }
@@ -101,7 +103,7 @@ function church(g, N, { D_, P_, A_, C_, all }) {
   }, { fixed: true });
   N('monk', -1.7, 1.0, 'right', '馬丁', async a => { const s = t => say(a, '馬丁', t); if (g.done.pw) return s('師姊原諒我了嗎？\n……太好了。\n下禮拜一定要\n存夠錢才行。'); if (!g.done.jes) return s('願愛利歐思\n祝福你們。\n……唉，\n這個禮拜也沒錢。'); if (g.done.jes === 1) { g.done.jes = 2; await s('見過潔西卡了嗎？\n……啊……\n真對不起。'); await s('請轉告她，\n這個禮拜\n沒辦法給她錢。\n下個禮拜，\n一定會給她的。'); return; } await s('她還在等吧……\n拜託，\n快點轉告她。'); });
   N('priest', 1.7, 2.6, 'left', '聖職者', async a => { const s = t => say(a, '聖職者', t); await s('愛利思娜\n雖然不在世上了，\n卻一直在某個地方\n守護著我們。'); if (await g.ask(['捐獻 20 賽格', '「祝福你。」'], { title: '要捐獻嗎？' })) return s('啊……不要嗎？\n捐給愛利歐思的錢，\n下輩子\n會還給你的喔。'); if (pay(g, 20)) await s('謝謝。\n願愛利歐思\n祝福你們。'); });
-  N('elicia', -3.0, -3.6, 'up', '祈禱的女子', ['耶蘇德也在祈禱。\n祂一直保護著\n跟卡莉蓮恩\n戰鬥的我們。']);
+  N('elicia', -3.0, -3.6, 'up', '祈禱的女子', ['移索德也在祈禱。\n祂一直保護著\n跟卡莉蓮恩\n戰鬥的我們。']);
   N('clerk', -6.6, .7, 'right', '斯特芬', async a => {
     const s = t => say(a, '斯特芬', t), info = async () => { await s('首先要找出來的，\n是他們的根據地。\n一定有。\n可是怎麼找\n都找不到。'); await s('肯定有人\n在替他們遮掩。'); }; if (!all() || g.done.stef) { if (await g.ask(['「有什麼情報？」', '「沒事。」'])) return; return info(); } g.done.stef = 1;
     await P_('你好！', 'smile'); await s('妳好啊，\n可愛的小姐。'); await P_('叔叔是\n做什麼的呀？', 'calm'); await s('我是\n教團的調查委員，\n正在追查\n法莉亞教團的下落。'); await D_('……是嗎。'); await s('跟他們對抗，\n是我們的使命。\n總不能全部\n推給騎士。'); await s('對了，\n你們聽說\n阿德修道院的事了嗎？'); await D_('……這個嘛。', 'calm'); await s('慘啊。\n一個晚上，\n所有的修道士\n都被殺了。'); await s('雖然是邪教，\n聽了心裡\n還是很難過。'); await P_('邪教……？', 'worry'); await D_('站在愛利歐思的\n立場來看，\n是這樣沒錯。'); await s('下手的是\n一群黑衣騎士。\n背後好像\n就是法莉亞教團。'); await s('有人說，\n他們是修曼特爵爺\n解散了的騎士。'); await s('就是很久以前，\n跟阿思達羅德一起\n解開卡莉蓮恩封印的\n那個家族。'); await s('帶頭的那個，\n聽說非常殘忍……'); await wait(.4); await D_('…………', 'stern'); turn(g.al, 'left'); await A_('……多倫？', 'tense'); await D_('他們為什麼\n要做這種事？', 'stern'); await s('誰知道呢。\n公主的下落\n也不明不白……'); await s('完全搞不懂\n他們要的\n到底是什麼。'); await D_('…………', 'worry'); });

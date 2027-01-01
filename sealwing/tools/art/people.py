@@ -114,7 +114,15 @@ gypw=(dict(kind='gown',top=(206,60,60),low=(196,54,56),hair=((70,50,46),'long'),
 shaman=(dict(kind='robe',top=(236,190,206),hair=((120,70,90),'long'),hat=('point',(224,140,170)),belt=GO,trim=(240,220,230)),'a mysterious adult female fortune teller in her forties, tall pointed pink hat with a wide brim, long dark reddish hair, modest long pink and white floor-length robe with long sleeves, bead necklace, knowing smile.'),
 frans=(dict(kind='pants',top=(232,226,204),low=(226,222,212),arm=(232,226,204),hair=((236,210,140),'short'),belt=(120,84,50),boot=(130,90,56)),'a panting frightened young adult man aged twenty-three, coachman and messenger, short pale golden hair, cream belted tunic, off-white trousers, brown leather boots.'),
 simi=(dict(kind='pants',k=.68,top=(236,200,90),low=(90,140,80),arm=(236,200,90),hair=((150,110,190),'short'),boot=(50,46,50)),'a tearful six-year-old village boy, small child body, short purple hair, yellow long-sleeved shirt, green knee-length trousers, black shoes.'),
-tail=(dict(kind='gown',k=.72,top=(214,90,96),low=(222,110,112),apron=W_,arm=W_,hair=((240,206,110),'long'),belt=(160,60,70)),'a seven-year-old village girl, small child body, golden blond hair in two long side ponytails with white ribbons, modest long red dress with white long sleeves and a white apron, holding nothing.'))
+tail=(dict(kind='gown',k=.72,top=(214,90,96),low=(222,110,112),apron=W_,arm=W_,hair=((240,206,110),'long'),belt=(160,60,70)),'a seven-year-old village girl, small child body, golden blond hair in two long side ponytails with white ribbons, modest long red dress with white long sleeves and a white apron, holding nothing.'),
+# 第三批：首都被攻破以後
+oben=(dict(kind='pants',top=(232,226,214),low=(214,208,200),arm=(226,220,210),cape=(242,240,244),capey=610,trim=GO,hair=((240,202,96),'long'),beard=92,boot=(210,168,70)),'a proud tall knight grand commander in his fifties, long wavy golden blond hair falling to the shoulders, full golden moustache and short golden beard, tanned mature face with wrinkles, ornate white plate armour with dark blue enamel panels and gold filigree, long plain white cape hanging from both shoulders down to the calves with a thin gold border, white trousers, golden greaves and boots, white gloves, empty hands.'),
+anni=(dict(kind='pants',top=(122,84,54),low=(104,76,54),arm=(240,238,232),hair=((116,76,48),'short'),boot=(70,48,36)),'a nervous loyal adult palace secretary aged thirty, short neat light brown hair, narrow eyes, clean-shaven slim face, white long-sleeved shirt with rolled cuffs under a fitted brown waistcoat, brown trousers, dark brown leather shoes, arms folded across the chest.'),
+isol=(dict(kind='gown',top=(244,244,250),low=(248,248,252),hair=((226,226,238),'long'),belt=(214,210,226),arm=(244,244,250)),'a tall serene saintly adult woman like a marble statue, extremely long straight silver white hair flowing down her back all the way to the ground, calm sorrowful mature face with half-closed pale blue eyes, modest pure white draped floor-length robe with a closed round neckline, long wide sleeves and many soft folds that hides the feet, both hands folded in front of the waist.'),
+hasi=(dict(kind='robe',top=(238,238,246),hair=((214,216,230),'long'),belt=(206,204,222),arm=(238,238,246)),'a tall serene saintly adult man like a marble statue, extremely long straight silver white hair flowing down his back all the way to the ground, calm worried mature masculine face with pale blue eyes and a defined jaw, clean-shaven, pure white draped floor-length robe with a closed high neckline, long wide sleeves and many soft folds that hides the feet, a white mantle over one shoulder, arms hanging at the sides.'),
+rio=(dict(kind='robe',top=(206,198,220),hair=((236,236,244),'short'),belt=GO),'（里歐：用 redo.py 畫好的那張三面圖，跟書房裡的同一個人）'))
+READY=('oden','rio')                                     # 已經有三面圖的人（redo.py 畫的）
+BIG=dict(isol=1.18,hasi=1.22)                            # 比一般人高
 # 會走路的四個人：拿現成的三面圖改顏色當草稿，部位的位置才會跟骨架一樣
 RIG=dict(
 mil=('ianN_2601_.72',"an adult man aged thirty, citizen militia volunteer, short messy chestnut brown hair, plain honest face, dark brown leather jerkin ending at the hips over a white long-sleeved shirt, plain wide brown leather belt, white cuffs, brown gloves, off-white trousers, brown leather boots. No strap across the chest, no buttons, no pockets, no insignia.",((104,68,48),(150,98,64),None),.62),
@@ -176,7 +184,7 @@ def vary():                                               # 另外兩個團員�
         for m,c in ((hair,hc),(coat,cc)): k=(l[m]/np.percentile(l[m],88)).clip(0,1.25)[:,None]; o[m]=np.array(c)*k
         Image.fromarray(o.clip(0,255).astype('uint8')).save(D+n+'.png')
 # 頭偏大的人縮頭：（下巴在三面圖的第幾列，縮成幾倍）。沒列的人本來就勻稱
-HEAD=dict(simi=(402,.80),priest=(272,.78),monk=(259,.80),smith=(255,.85),wife=(238,.82),maid=(234,.88),lida=(217,.90),rosa=(236,.88),girl=(234,.88),man=(276,.76),elder=(266,.78),keeper=(266,.78),painter=(268,.80),clerk=(255,.82),guard=(251,.82),boy=(366,.88),kid=(366,.88),und1=(272,.80),und2=(272,.80),old=(250,.84),buck=(262,.84),ding=(246,.80),granny=(248,.86),clown=(230,.90),oden=(266,.86),begg=(240,.92),hyumi=(332,.90),frans=(258,.80))
+HEAD=dict(simi=(402,.80),priest=(272,.78),monk=(259,.80),smith=(255,.85),wife=(238,.82),maid=(234,.88),lida=(217,.90),rosa=(236,.88),girl=(234,.88),man=(276,.76),elder=(266,.78),keeper=(266,.78),painter=(268,.80),clerk=(255,.82),guard=(251,.82),boy=(366,.88),kid=(366,.88),und1=(272,.80),und2=(272,.80),old=(250,.84),buck=(262,.84),ding=(246,.80),granny=(248,.86),clown=(230,.90),oden=(266,.86),begg=(240,.92),hyumi=(332,.90),frans=(258,.80),anni=(250,.76),rio=(250,.82))
 FLIP=('man',)                                                 # 側面畫成朝右的人，要翻過來
 def matte(im):                                            # 去背：底色有漸層，用四邊擬合出來；只從外圍灌進去，碰到深色輪廓就停，紫色紅色的衣服才不會被挖空
     from scipy import ndimage as ndi
@@ -196,15 +204,16 @@ def build():                                              # folk.png：一排放
     FW,FH=96,152; N=list(SPEC); o=Image.new('RGBA',(FW*12,FH*-(-len(N)//2)))
     for i,n in enumerate(N):
         f=[q for q in sorted(os.listdir(D)) if q.startswith(n+'_') and q.endswith('.png')]
-        if not f: print('缺',n); continue
-        a,fg=matte(crook(Image.open('C:/Users/user/ai-draw/sw/rd/oden_7201_.72.png').convert('RGB')) if n=='oden' else Image.open(D+f[0]))      # 奧登巴克用照頭像重畫的那張（紅兜帽、金頭冠），跟書房裡同一套
+        if not f and n not in READY: print('缺',n); continue
+        a,fg=matte(crook(Image.open('C:/Users/user/ai-draw/sw/rd/oden_7201_.72.png').convert('RGB')) if n=='oden' else Image.open('C:/Users/user/ai-draw/sw/rd/rio_7701_.8.png') if n=='rio' else Image.open(D+f[0]))      # 奧登巴克用照頭像重畫的那張（紅兜帽、金頭冠），跟書房裡同一套
+        if n=='hasi': fg=fg&~((a[...,0]-a[...,1]>24)&(a[...,2]-a[...,1]>14)&(np.arange(a.shape[0])[:,None]>a.shape[0]*.9)&(a.sum(2)<420))      # 腳邊的紫色影子線
         if n=='rosa': p=Image.new('L',(fg.shape[1],fg.shape[0])); ImageDraw.Draw(p).polygon([(538, 126), (584, 98), (631, 88), (657, 87), (693, 134), (698, 165), (693, 196), (678, 217), (636, 230), (632, 191), (628, 185), (610, 187), (590, 188), (563, 171), (542, 150)],fill=1); fg=fg|(np.asarray(p)>0)      # 側面後腦的暗粉紅頭髮跟底色太像，被去背吃掉，補回來
         if n in HEAD and n!='oden':                          # 主教那張頭已經夠小，再縮會把手杖切斷
             import actors as A
             for v,c in enumerate((211,608,1008)): ys,k=HEAD[n]; q=np.where(fg[ys-70:ys-10,c-110:c+110].any(0))[0]; c0=c-110+(q[0]+q[-1])/2 if v!=1 else c; a,fg=A.smallhead(a,fg,c0,ys,k,40,int(c-(196 if n=='simi' else 108)),int(c+(196 if n=='simi' else 108)))
         col=np.convolve(fg[60:690].sum(0),np.ones(5),'same'); cut=[0]+[int(q0+np.argmin(col[q0:q1])) for q0,q1 in ((320,500),(720,900))]+[1216]
         for v in range(3):
-            x0,x1=cut[v],cut[v+1]; c=cell2(a[:,x0:x1],fg[:,x0:x1],FW,FH)
+            x0,x1=cut[v],cut[v+1]; c=cell2(a[:,x0:x1],fg[:,x0:x1],FW,FH,K=456/437/6*BIG.get(n,1))
             if n in ('buck','clown'):                             # 腳下的紫色影子去掉
                 q=np.asarray(c).astype(int).copy(); y=np.arange(q.shape[0])[:,None]; q[(q[...,0]-q[...,1]>38)&(q[...,2]-q[...,1]>8)&(y>(134 if n=='buck' else 141))]=0; c=Image.fromarray(q.astype('uint8'))
             if v==1 and n in FLIP: c=c.transpose(Image.FLIP_LEFT_RIGHT)

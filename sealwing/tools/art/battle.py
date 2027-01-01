@@ -22,7 +22,7 @@ def rig(name,P):
     hx,hy=p['hip']; kx,ky=p['knee']; ft=p['foot']; Ls,hs,bx=P['leg'],P['head'],P.get('bx',1); nx,ny=p['neck']; sx,sy=p['shoulder']; la,lb=(ky-hy)*Ls,(ft-ky)*Ls; wp=WEAPON[name]
     def ik(dx,dy):                                       # 腳放在哪裡 → 大腿、小腿的角度（膝蓋往前彎）
         D=min(math.hypot(dx,dy),la+lb-1); th=math.degrees(math.atan2(-dx,dy)); k=math.degrees(math.acos((la*la+D*D-lb*lb)/(2*la*D))); q=math.degrees(math.acos((lb*lb+D*D-la*la)/(2*lb*D))); return th+k,th-q
-    def pose(lean=0,h=.93,feet=((-60,0),(70,0)),near=(20,50,110),far=(-20,40,40),head=0,shift=0,top=False,yaw=0):
+    def pose(lean=0,h=.93,feet=((-60,0),(70,0)),near=(20,50,110),far=(-20,40,40),head=0,shift=0,top=False,yaw=0,wind=0,ph=0):
         # yaw：近的那邊肩膀往前轉多少；lean：負＝往前傾；h：站多高；feet：（前腳、後腳）離身體多遠、離地多高；near/far：（上臂、手肘、刀）角度，0＝垂直往下、90＝朝敵人、180＝朝上
         cv=Image.new('RGBA',(A.CW,A.CH)); hY=GY-(la+lb)*h; cx=A.CW/2+shift; T=M(hx,hy,lean,bx,1,cx,hY); at=lambda x,y:(T@np.array([x,y,1]))[:2]
         def leg(f,dim,off):
@@ -32,7 +32,9 @@ def rig(name,P):
             A.put(cv,up,m1,dim)
             if w_ is not None: A.put(cv,wp,M(400,284,w_,1,1,g[0],g[1]),dim if dim==1 else .8)
             A.put(cv,hd,m3,dim); A.put(cv,lo,m2,dim)
-        arm(far,.62,-12+yaw); leg(feet[1],.7,-6); leg(feet[0],1,4); A.put(cv,L['tor'],T); A.put(cv,L['over'],T) if name in ('doulun','knight','claire') else None
+        arm(far,.62,-12+yaw)
+        if 'cloak' in P: X,Y=at(nx+6*A.SC,ny+14*A.SC); cv.alpha_composite(A.cloak(P['cloak'],'side',(X,Y),min(346*A.SC,(GY-Y)*1.02),(8+wind*1.0)*A.SC,ph,(3+wind*.07)*A.SC))
+        leg(feet[1],.7,-6); leg(feet[0],1,4); A.put(cv,L['tor'],T); A.put(cv,L['over'],T) if name in ('doulun','knight','claire') else None
         arm(near,1,-yaw)
         if name=='patia': A.put(cv,L['over'],T)
         X,Y=at(nx,ny); A.put(cv,L['head'],M(nx,ny,lean*.35+head,hs*P.get('hx',1),hs,X,Y+P.get('sink',0))); arm(near,1,-yaw) if top else None; return cv      # top：手舉到臉前面，要蓋在頭上
@@ -60,6 +62,9 @@ def frames(name):
         dict(lung,lean=-14,yaw=10,**F(g(62,14,66),g(44,12,68)) if two else F(g(-36,40,44 if pa else 68),(98,6,0))),                     # 特技：出手
         dict(lean=3,h=.97,feet=((-34,0),(44,0)),**F(g(108,34,68),g(-12,18,66)) if two else F(g(*(56,48,44) if pa else (104,34,68)),(-24,64,0))),   # 勝利
         dict(lean=-26,h=.56,feet=((-74,0),(118,0)),head=-10,**F((44,42,14),(30,52,10)))]                                 # 倒下（單膝跪地，刀插在地上撐著）
+    if name=='kris':                                     # 披風：待命時輕輕晃，跑和出刀時往後飛
+        cutw=(20,8,64,104,84,52,24); W_=[0]*12+[92+8*math.sin(i*math.pi/3) for i in range(12)]+[*cutw,*cutw]+[-14,12,26,96,18,0]
+        for i,f in enumerate(o): f.update(wind=W_[i]+(4*math.sin(i*math.pi/6) if i<12 else 0),ph=i*math.pi/(6 if i<12 else 3))
     for i,f in enumerate(o):
         for q in (f['near'],f['far']): d=abs(q[0]+q[1]-q[2]) if q[2] is not None else 60; assert pa or 60<=d<=80,(name,i,q)
     return o

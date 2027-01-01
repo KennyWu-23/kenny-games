@@ -181,8 +181,9 @@ def pt_():
 def point(): sheet('point',run(pt_,22),110)
 # ── 不動的劇情姿勢（poses.py 拼進 pose.png）：用同一副骨架擺，手腳的數量和關節才不會錯。都面向左
 def stills():
-    P,D=Fig(A.PA),Fig(A.DU); d=lambda F,**q:F.draw('still',**q)
-    return dict(patiaK=d(P,hip=(8,21),lean=-14,head=-8,feet=((25,0,-76),(19,0,-76)),near=(-22,34),far=(-19,38)),              # 兩膝跪著，雙手往前握住他的手
+    P,D,C=Fig(A.PA),Fig(A.DU),Fig(A.CL); d=lambda F,**q:F.draw('still',**q)
+    return dict(claireK=d(C,hip=(8,21),lean=-12,head=-10,feet=((25,0,-76),(19,0,-76)),near=(-21,30),far=(-17,33)),             # 克蕾亞跪在弟弟旁邊
+        patiaK=d(P,hip=(8,21),lean=-14,head=-8,feet=((25,0,-76),(19,0,-76)),near=(-22,34),far=(-19,38)),              # 兩膝跪著，雙手往前握住他的手
         patiaS=d(P,hip=(8,22),lean=0,head=0,feet=((-15,0,0),(-3,0,-14)),near=(12,22),far=(6,22)),                            # 坐在樹枝、石頭上
         patiaC=d(P,hip=(9,18),lean=-24,head=-2,feet=((-6,0,0),(21,0,-72)),near=(-31,33),far=(-6,24)),                     # 蹲下來，一手指著前面
         doulunX=d(D,hip=(4,36),lean=-16,head=-14,feet=((-8,0,0),(12,0,-14)),near=(-5,88),far=(-21,84),only='FLlTHN'),                   # 頭痛，雙手抱頭

@@ -7,8 +7,8 @@ import { playMusic, sfx } from './audio.js';
 import { grow, need, ITEMS, EQUIP, FOES } from './data.js'; import { stage } from './dialog.js';
 import { pixTex, canvas } from './util.js'; import { cloth, PLAID } from './room.js';
 
-const PITCH = .60, POSE = ['doulunL', 'priestL', 'monkL', 'abbotL', 'patiaK', 'doulunS', 'abbotK', 'claireF', 'doulunX', 'patiaS', 'alusZ', 'claireZ', 'patiaC', 'hyumiS', 'patiaL', 'claireL', 'beggL', 'patiaG']; export const FOLK = {};                  // 居民圖 folk.png：名字 → 第幾個人（people.py 的順序，每人 6 格：正面、側面朝左、背面，各兩格呼吸）
-'priest nun monk abbot raya suesa mage evan smith witch wife maid lida elicia rosa girl man elder keeper painter maris clerk guard boy kid sina aubon oden und1 und2 old buck hyumi clown lina jessica gari serin begg ding granny gyp gypw shaman frans simi tail'.split(' ').forEach((n, i) => { FOLK[n] = i; });
+const PITCH = .60, POSE = ['doulunL', 'priestL', 'monkL', 'abbotL', 'patiaK', 'doulunS', 'abbotK', 'claireF', 'doulunX', 'patiaS', 'alusZ', 'claireZ', 'patiaC', 'hyumiS', 'patiaL', 'claireL', 'beggL', 'patiaG', 'hyumiL', 'obenL', 'claireK']; export const FOLK = {};                  // 居民圖 folk.png：名字 → 第幾個人（people.py 的順序，每人 6 格：正面、側面朝左、背面，各兩格呼吸）
+'priest nun monk abbot raya suesa mage evan smith witch wife maid lida elicia rosa girl man elder keeper painter maris clerk guard boy kid sina aubon oden und1 und2 old buck hyumi clown lina jessica gari serin begg ding granny gyp gypw shaman frans simi tail oben anni isol hasi rio'.split(' ').forEach((n, i) => { FOLK[n] = i; });
 const SMALL = ['boy', 'kid', 'hyumi', 'simi', 'tail'];
 export class Folk extends Sprite {
   constructor(scene, img, who, x, z, ground) { super(scene, img, 96, 152, x, z, PITCH, .95, ground); this.n = FOLK[who]; this.rows = Math.round(img.height / 152); this.tall = SMALL.includes(who) ? 1.35 : 1.74; this.fwd = FOOT / APX / Math.sin(PITCH); this.dir = 'down'; this.moving = false; this.phase = 0; this.breath = Math.random() * 3; this.sync(0); }
@@ -35,6 +35,8 @@ export function makeWorld(g, ch) {
   // 黑畫面裡有人在叫名字：白字一個一個浮出來，再從右邊開始化成煙
   g.call = async text => { const e = document.querySelector('#call'), n = text.length; e.innerHTML = ''; [...text].forEach((s, i) => { const q = document.createElement('span'); q.textContent = s; q.style.animationDelay = `${(n - 1 - i) * .34}s`; e.append(q); }); e.classList.add('on'); await wait(4.6 + (n - 1) * .34); e.classList.remove('on'); };
   g.emote = (a, k, life) => emote(g.mapNow(), a, k, life);
+  // 自己一張圖的姿勢（不在 pose.png 裡）：奧本夏瑪舉劍
+  g.figure = (map, name, x, z, o = {}) => { const im = ch[name], s = new Still(map.scene, im, im.width, 0, x, z, PITCH, { tall: 1.7, sw: 1.0, ground: map.height, ...o }); g.stills.push(s); return s; };
   // 小東西（老鼠……）：兩格的小圖在地上跑
   g.critter = (map, name, x, z, o = {}) => { const im = ch[name], s = new Still(map.scene, im, im.width / 2, 0, x, z, PITCH, { tall: .4, sw: .4, ground: map.height, ...o }); g.stills.push(s); s.go = async (X, v = 3) => { const x0 = s.x, d = X - x0; s.mesh.scale.x = d < 0 ? -1 : 1; await tween(Math.abs(d) / v, k => { s.cell(k * Math.abs(d) * 6 & 1, 0); s.at(x0 + d * k, s.z); }); s.cell(0, 0); }; return s; };
   g.draw = (map, L, tx, who = 'knight') => L.map(a => { a.strike?.(false); a.show(false); return g.duel(map, who, a.x, a.z, { flip: a.x < tx }); });      // 一群人一起拔劍（換成戰鬥的樣子），面向 tx

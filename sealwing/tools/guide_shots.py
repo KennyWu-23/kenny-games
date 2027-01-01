@@ -62,12 +62,23 @@ L = {
  '32': [WIN, *goto('uritt', 0, 8.6, 'up'), *say('一直守在這座泉邊', 'venn', 900)],
  '33.2': [WIN, *say('愛利思娜和克萊曼慈一世', 'stone', 900), ],
  '33.3': [WIN, *say('出大事了', 'news', 700)],
+ '34': [WIN, *say('公主！', None), *play, *visit('cap', 12.4, -1.6, 'siege')],
+ '34.2': [WIN, *say('要下地獄', 'obens', 700)],
+ '35': [WIN, *say('傳給我的姊姊', 'crown', 700)],
+ '36.3': [WIN, *say('新國王陛下', 'trio', 700)],
+ '37': [*play, J("__sw.g.ride={to:'cap',at:[12.6,14.4],dir:'right',id:'ride'}"), {'wait': 200}, *say('這傢伙嗎', 'lead', 700), ON, U("__sw.g.mode==='battle'", 30000), OFF, U('__sw.BT.state()?.menu'), *shot('murk', 300)],
+ '37.2': [WIN, *say('誰跟你是同伴', 'again', 900)],
+ '38': [WIN, *say('跟我站在同一邊了', 'apart', 900)],
+ '38.2': [WIN, *say('那麼高興！', 'late', 1200)],
+ '38.4': [WIN, *say('我已經決定了', 'aerie', 700)],
+ '39': [WIN, *say('本來就只有一半', 'half', 1200)],
+ '39.3': [*play, J('__sw.g.done.ekey=1'), J("visit('pyre',0,.4,'up')"), {'wait': 1200}, J("__sw.g.spots.find(s=>s.map===__sw.g.pyre&&s.mark).use()"), *say('火之神，宜波特', 'ibote', 700), ON, U("document.querySelector('#ask').classList.contains('on')", 20000), {'wait': 400}, OFF, {'press': 'KeyZ'}, ON, U("__sw.g.mode==='battle'", 30000), OFF, U('__sw.BT.state()?.menu'), *shot('pit', 300)],
  'x': [WIN, U(PLAY), *visit('blue', -3, 2, 'blue'), *visit('mhall', 0, 3.4, 'mhall')],
 }
 if __name__ == '__main__':
     a = sys.argv[1:]; look = 'look' in a; bad = []
     for k in [x for x in a if x != 'look'] or L:
-        S = [J(f"location.hash='#{'33' if k == 'x' else k.rstrip('b')}'"), {'press': 'KeyZ'}, {'press': 'KeyH'}, {'eval': HELP}] + L[k]
+        S = [J(f"location.hash='#{'39' if k == 'x' else k.rstrip('b')}'"), {'press': 'KeyZ'}, {'press': 'KeyH'}, {'eval': HELP}] + L[k]
         r = subprocess.run([BASH, 'tools/shot.sh', json.dumps(S, ensure_ascii=False), '1600x900'], capture_output=True, text=True, encoding='utf8', errors='ignore')
         out = [t for t in r.stdout.splitlines() if t.startswith(('ERR', '等不到', 'error', 'warn'))] + ([] if '每秒' in r.stdout else ['沒有跑完：' + (r.stderr or r.stdout)[-200:]]); print(k, 'OK' if not out else out, flush=True); bad += out
         for n in [s['shot'][3:] for s in L[k] if s.get('shot')]:

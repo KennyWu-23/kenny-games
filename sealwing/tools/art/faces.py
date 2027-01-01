@@ -17,6 +17,7 @@ WHO={'doulun':('fdu_1101_0',.52,505,4,(300,300,690,585),{'stern':('fdu2_stern',(
      'hyumi':('fhyumi_8081',.52,480,4,(350,280,690,600),{}), 'fion':('ffion_8091',.52,500,4,(400,180,650,480),{}), 'kal':('fkal2_8106',.52,500,4,(390,230,640,500),{}), 'ven':('fven_8111',.52,400,4,(240,230,540,520),{}),
      'des':('fdes_6303',.52,490,4,(385,215,660,450),{'stern':'fdes_x.74'}),
      'kris':('fkris_6312',.52,490,4,(385,215,660,470),{'sly':'fkris_x.74'}),
+     'ibote':('ffirew_9102',.50,505,4,(440,280,690,560),{}),
      'abbot':('fabbot_6321',.52,480,4,(380,180,680,460),{}), 'sis':('fsis_6331',.52,480,4,(380,180,680,460),{}), 'sina':('fsina_6342',.52,480,4,(380,180,680,460),{})}
 def cut(im):                                            # 去掉洋紅底：取四邊的顏色，邊緣往內收一點免得留粉紅邊
     a=np.asarray(im.convert('RGB')).astype(float); h,w=a.shape[:2]; yy,xx=np.mgrid[0:h,0:w]; e=np.zeros((h,w),bool); e[:14]=1; e[:int(h*.45),:14]=1; e[:int(h*.45),-14:]=1
@@ -52,7 +53,9 @@ def main():
                 im=Image.composite(E,B,m.filter(ImageFilter.GaussianBlur(16)))
             if name=='oden':                                         # 白色的交叉領像和服，改成金色聖帶（跟小人的金領圈一致）
                 q=np.asarray(im).astype(float); y=q[455:665,365:600]; g=y.mean(2); w=((g>95)&(y.max(2)-y.min(2)<34)); w=ndi.binary_dilation(ndi.binary_opening(w,iterations=2),iterations=2)&(y.max(2)-y.min(2)<60)&(g>80); t=np.clip(y*.82+30,0,255)*np.array([.93,.74,.36]); q=q.copy(); q[455:665,365:600]=np.where(w[...,None],t,y); im=Image.fromarray(q.astype('uint8'))
-            c=Image.fromarray(cut(im)); k=s*2; c=c.resize((round(c.width*k),round(c.height*k)),Image.LANCZOS); fig=Image.new('RGBA',(Z*2,Z*2)); fig.paste(c,(round(Z-cx*k),top*2))
+            c=cut(im)
+            if name=='ibote': q=c[...,:3].astype(int); w=(q[...,0]>100)&(q[...,2]>q[...,1]+26)&(q[...,2]>78); c[ndi.binary_dilation(w,iterations=2)&(q[...,2]>q[...,1]+8),:3]=(58,22,20)      # 髮絲縫裡沒去乾淨的粉紅底
+            c=Image.fromarray(c); k=s*2; c=c.resize((round(c.width*k),round(c.height*k)),Image.LANCZOS); fig=Image.new('RGBA',(Z*2,Z*2)); fig.paste(c,(round(Z-cx*k),top*2))
             P=panel(); clip=Image.new('L',(Z*2,Z*2)); d=ImageDraw.Draw(clip); d.rounded_rectangle((32,236,Z*2-32,Z*2-14),40,fill=255); d.rectangle((60,0,Z*2-60,430),fill=255); a=np.asarray(fig).copy(); a[...,3]=np.minimum(a[...,3],np.asarray(clip)); P.alpha_composite(Image.fromarray(a))
             rim=Image.new('RGBA',(Z*2,Z*2)); r=ImageDraw.Draw(rim); r.rounded_rectangle((26,230,Z*2-26,Z*2-8),46,outline=(122,90,52,255),width=9); r.rounded_rectangle((31,235,Z*2-31,Z*2-13),42,outline=(226,190,120,255),width=3); q=np.asarray(rim).copy(); body=(a[...,3]>40)&(np.arange(Z*2)[:,None]<520); q[body,3]=0; P.alpha_composite(Image.fromarray(q))
             P.resize((Z,Z),Image.LANCZOS).save(OUT+f'{name}_{lab}.webp',quality=90,method=6); print(name,lab,os.path.getsize(OUT+f'{name}_{lab}.webp'))

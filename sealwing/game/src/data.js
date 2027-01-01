@@ -21,13 +21,14 @@ export const SKILLS = {
   hell: { name: '地獄火球', ap: 26, xp: 10, all: true, tip: '頭上升起一圈火球，一顆接一顆砸下去' },
   aid: { name: '援隊術', ap: 25, xp: 0, all: true, heal: 130, tip: '讓所有人恢復 130 點 HP' },
   raise: { name: '回生術', ap: 22, xp: 0, ally: true, up: .4, tip: '把倒下的人叫回來，恢復四成 HP' },
+  phoenix: { name: '不死鳥', ap: 40, xp: 30, all: true, tip: '王家代代相傳的火。一隻火鳥從天上飛下來，掃過整個戰場' },
   fire: { name: '火球', ap: 7, xp: 5, tip: '凝聚一團火焰砸過去，不用跑到敵人面前' },
 };
 export const ITEMS = { heal: { name: '恢復劑', hp: 30, cost: 30, tip: '恢復 30 點 HP' }, revive: { name: '甦生藥', up: .5, cost: 500, tip: '讓倒下的人站起來，恢復一半 HP' }, heal2: { name: '高恢復劑', hp: 100, cost: 100, tip: '恢復 100 點 HP' }, magic: { name: '魔法劑', apUp: 50, cost: 70, tip: '恢復 50 點 AP' }, heal3: { name: '超恢復劑', hp: 999, cost: 500, tip: 'HP 全部恢復' }, magic2: { name: '高魔法劑', apUp: 100, cost: 150, tip: '恢復 100 點 AP' }, magic3: { name: '超魔法劑', apUp: 999, cost: 500, tip: 'AP 全部恢復' },
   // 重要的東西：不能用、不能賣
   garlic: { name: '趕走巴宜的項鍊', key: true, tip: '大蒜、十字架……貝加路思用巴宜討厭的東西串成的。味道很重' },
   ore: { name: '鐵之原石', key: true, tip: '樹根洞穴的牆裡挖出來的石頭，沉甸甸的。鐵匠應該會喜歡' },
-  letter: { name: '院長的信', key: true, tip: '克蕾米歐院長寫給愛利歐思教團的信，要交給馬達里教會的修絲' }, candy: { name: '糖果', key: true, tip: '從小男孩那裡……拿來的糖果。看起來很甜' }, flower: { name: '一朵白花', key: true, tip: '跟利達買的花。派蒂亞說很好看' }, neck: { name: '銀項鍊', key: true, tip: '貴族小姐在路上掉的項鍊，墜子上刻著家徽' }, pass0: { name: '通行證', key: true, tip: '愛利西阿給的通行證。只能讓一個人進去' }, pass: { name: '通行證（兩張）', key: true, tip: '一張是真的，一張是阿菲德畫的。看不出哪張是哪張' }, toy: { name: '裝飾用劍', key: true, tip: '武器店門口的擺飾。金光閃閃，可是砍不了東西' }, specs: { name: '奶奶的眼鏡', key: true, tip: '賽比斯村西斯塔娜奶奶的老花眼鏡' }, shaman: { name: '沙蔓的項鍊', key: true, tip: '賽比斯墓地的沙蔓送的項鍊，串著很舊的骨珠' }, gem: { name: '倫的寶石', key: true, tip: '藍眼要塞的守謎人給的獎品。看起來很普通' } };
+  letter: { name: '院長的信', key: true, tip: '克蕾米歐院長寫給愛利歐思教團的信，要交給馬達里教會的修絲' }, candy: { name: '糖果', key: true, tip: '從小男孩那裡……拿來的糖果。看起來很甜' }, flower: { name: '一朵白花', key: true, tip: '跟利達買的花。派蒂亞說很好看' }, neck: { name: '銀項鍊', key: true, tip: '貴族小姐在路上掉的項鍊，墜子上刻著家徽' }, pass0: { name: '通行證', key: true, tip: '愛利西阿給的通行證。只能讓一個人進去' }, pass: { name: '通行證（兩張）', key: true, tip: '一張是真的，一張是阿菲德畫的。看不出哪張是哪張' }, toy: { name: '裝飾用劍', key: true, tip: '武器店門口的擺飾。金光閃閃，可是砍不了東西' }, specs: { name: '奶奶的眼鏡', key: true, tip: '賽比斯村西斯塔娜奶奶的老花眼鏡' }, shaman: { name: '沙蔓的項鍊', key: true, tip: '賽比斯墓地的沙蔓送的項鍊，串著很舊的骨珠' }, ekey: { name: '地下室的鑰匙', key: true, tip: '先王留下來的鑰匙，可以打開地牢最裡面的門' }, seal11: { name: '里歐的介紹信', key: true, tip: '蓋著聖麗慈家徽的信。拿給迪馬爾的吟遊詩人看，他就會說實話' }, gem: { name: '倫的寶石', key: true, tip: '藍眼要塞的守謎人給的獎品。看起來很普通' } };
 // 裝備。slot：武器、頭、身體、披風、腳、飾品；who：誰能用（沒寫就是兩個人都行）。名稱、價錢、數值照原作商店畫面，影片裡沒拍到的不放
 export const SLOT = { weapon: '武器', head: '頭', body: '身體', cape: '披風', foot: '腳', neck: '飾品' };
 export const EQUIP = {
@@ -91,4 +92,9 @@ export const FOES = {
   pelia: { name: '佩莉亞', pic: 'mwitch', size: 1.5, tall: 1.75, wide: .8, magic: true, hp: 3000, atk: [32, 42], spd: .17, exp: 9000, money: 300, loot: 1, glow: 0xc8b8ff },
   sala: { name: '沙拉曼德', pic: 'msala', size: 1.0, tall: .95, wide: .7, crawl: true, hp: 300, atk: [30, 40], spd: .15, exp: 900, money: 0, loot: 0 },
   bk: { name: '黑騎士', man: 'bk', hp: 200, atk: [25, 32], spd: .10, exp: 420, money: 40, loot: .3, arc: 2.8, glow: 0xc0c8ff }, kris: { name: '克里斯', man: 'kris', hp: 9999, atk: [64, 80], hits: 2, spd: .22, exp: 0, money: 0, loot: 0, arc: 3.4, glow: 0xff5a5a },
+  // 影片 11：首都被攻擊。toss：有時候會站在原地丟火球；ember：用火的魔法
+  imp: { name: '金角怪', pic: 'mgold', walk: true, toss: true, size: 1.25, tall: 1.25, wide: .6, hp: 260, atk: [27, 36], spd: .14, exp: 1100, money: 130, loot: .4 }, impb: { name: '金角頭目', pic: 'mgold', walk: true, toss: true, size: 1.75, tall: 1.75, wide: .8, tint: 0xffc0a0, hp: 2200, atk: [40, 52], spd: .15, exp: 4200, money: 500, loot: 1 },
+  kris11: { name: '克里斯', man: 'kris', hp: 2600, atk: [42, 54], hits: 2, spd: .16, exp: 9000, money: 0, loot: 0, arc: 3.4, glow: 0xff5a5a },
+  ibote: { name: '宜波特', pic: 'mfire', magic: true, ember: true, size: 2.0, tall: 1.9, wide: .7, hp: 1100, atk: [32, 42], spd: .15, exp: 6000, money: 0, loot: 0 },
+  sun11: { name: '孫', man: 'mil3', hp: 620, atk: [28, 37], spd: .115, exp: 1800, money: 0, loot: 0 }, fei11: { name: '菲莉', man: 'mil', hp: 560, atk: [26, 35], spd: .13, exp: 1800, money: 0, loot: 0 }, zhen11: { name: '阿真', man: 'mil2', hp: 760, atk: [30, 40], spd: .125, exp: 2200, money: 0, loot: 0 }, mil11: { name: '市民團員', man: 'mil', hp: 220, atk: [20, 28], spd: .095, exp: 600, money: 60, loot: .2 }, mil12: { name: '市民團員', man: 'mil2', hp: 220, atk: [20, 28], spd: .10, exp: 600, money: 60, loot: .2 },
 };

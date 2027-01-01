@@ -95,6 +95,17 @@ def mgarg():                                             # 原圖三個姿勢：
     return dict(rig={'a':A_,'b':B_,'c':C_},colors=56,post=halo,idle=lambda t:dict(sy=1+.016*s_(t),wing=5*s_(t),tail=8*s_(t,1,.2),head=2*s_(t,1,.1),an=2*s_(t)),walk=lambda t:dict(rot=2.5*s_(t),dy=-8*abs(s_(t)),ln=11*s_(t),lf=-13*s_(t),an=-8*s_(t),wing=6*s_(t,2),tail=6*s_(t,1,.2)),
         W=[dict(sy=.96,wing=8,tail=6),dict(sy=.94,lean=4,wing=14,tail=10),b(sy=.95),b(sy=1.02,lean=-3),b(sy=1.01,lean=-6),b(lean=-5),b(sy=1.01,lean=-6),b(lean=-5)],
         X=[b(lean=9,dx=14),c(lean=2,dx=16),c(lean=5,dx=28),c(lean=5,dx=29),c(lean=3,dx=24),dict(lean=10,dx=16,wing=6),dict(lean=4,dx=6),{}],H=dict(lean=-17,an=14,wing=-20,head=-16,tail=-20,dx=-10),bounce=6,F=dict(rot=-90,rp=(150,508),dx=120,wing=(0,.3,1),tail=(-115,.8,.8),ln=-8,an=-4,head=-8,gnd=True))
+def mgold():                                             # 原圖三個姿勢：a 站著、b 托著一團火、c 把火丟出去。火球是戰鬥程式畫的，圖上手裡那團只在蓄力時看得到
+    f='mgold_8903.png'; U=335; GY=466
+    def pre(a,m): y=np.mgrid[:m.shape[0],:m.shape[1]][0]; q=(a[...,2]-a[...,1]>38)&(y>420); return a,m&~q             # 腳底下的紫色影子拿掉
+    A_=Rig(f,(40,372),215,GY,U,pre=pre,parts=dict(
+        an=([(120,198),(178,201),(190,235),(184,258),(165,275),(148,300),(147,340),(154,350),(154,378),(140,394),(98,394),(86,300),(100,262),(118,232)],(157,224),dict(r=30,keep=30)), tail=([(56,322),(78,322),(92,368),(102,384),(152,382),(152,408),(98,408),(62,372)],(150,394),dict(r=100,z=-1,par='ln',keep=12)),
+        head=([(138,86),(308,86),(308,198),(275,222),(235,222),(205,206),(180,204),(140,172)],(226,206),dict(r=20,keep=30)),
+        ln=([(118,472),(120,440),(133,400),(146,358),(165,350),(208,365),(206,400),(190,435),(182,472)],(178,366),dict(r=22,keep=24)), lf=([(246,466),(250,405),(262,375),(275,352),(300,352),(322,385),(320,410),(302,432),(338,448),(338,466)],(284,370),dict(r=0,z=-1,keep=24))))
+    B_=Rig(f,(395,715),565,GY,U,pre=pre); C_=Rig(f,(740,1180),950,GY,U,pre=pre); b=lambda **q:dict(rig='b',**q); c=lambda **q:dict(rig='c',**q)
+    return dict(rig={'a':A_,'b':B_,'c':C_},colors=52,post=halo,idle=lambda t:dict(sy=1+.018*s_(t),head=2.5*s_(t,1,.1),tail=9*s_(t,1,.2),an=3*s_(t)),walk=lambda t:dict(rot=3*s_(t),dy=-8*abs(s_(t)),ln=13*s_(t),lf=-14*s_(t),an=-12*s_(t),tail=8*s_(t,1,.2)),
+        W=[dict(sy=.96,an=14),dict(sy=.94,lean=4,an=22),b(sy=.95),b(sy=1.02,lean=-3),b(sy=1.01,lean=-5),b(lean=-4),b(sy=1.01,lean=-5),b(lean=-4)],
+        X=[b(lean=8,dx=8),c(lean=2,dx=10),c(lean=5,dx=18),c(lean=5,dx=19),c(lean=3,dx=14),dict(lean=8,dx=10,an=-10),dict(lean=3,dx=4),{}],H=dict(lean=-18,an=16,head=-4,tail=-18,dx=-10),bounce=7,F=dict(rot=-90,rp=(140,466),dx=110,tail=(-110,.8,.8),ln=-8,an=-4,head=0,gnd=True))
 def mrat():                                              # 原圖三個姿勢：a 短劍擺在前面、b 舉過頭、c 往前刺。手臂不靠轉的
     f='mrat3_8601.png'; U=390; GY=486
     def pre(a,m):                                          # 下巴底下的白鬍鬚縮小後像口水，拿掉
@@ -168,4 +179,4 @@ def mrab():                                              # 照原作：灰白、
         X=[c(dy=-26,dx=-12,rot=8,ears=16,tail=14),c(dy=-50,dx=-38,ears=10),c(dy=-42,dx=-58,rot=-7,ears=-6,arm=-16),c(dy=-38,dx=-60,rot=-8,ears=-8,arm=-16),c(dy=-18,dx=-48,rot=-6,ears=-12,arm=-10),b(sy=.87,dx=-30,ears=-12),b(sy=.96,dx=-12,ears=-4),b()],
         H=b(lean=20,dx=16,head=12,ears=-24,tail=24),bounce=8,FM=b(rot=48,rp=(600,465),dx=-60,dy=-24,ears=-20,head=14,bg=True),F=b(rot=98,rp=(600,465),dx=-150,ears=-64,head=30,tail=(0,.2,.2),gnd=True))
 def biggest1(q): l,n=ndi.label(q); return l==1+np.argmax(ndi.sum(q,l,range(1,n+1)))
-BEASTS={f.__name__:f for f in (clam,mcap,mbird,mworm,mbeet,mshrimp,mleaf,mmoth,mmant,mgob,mrab,mbrute,mgarg,mrat,mwitch,mguard,msala)}
+BEASTS={f.__name__:f for f in (clam,mcap,mbird,mworm,mbeet,mshrimp,mleaf,mmoth,mmant,mgob,mrab,mbrute,mgarg,mgold,mrat,mwitch,mguard,msala)}

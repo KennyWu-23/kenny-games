@@ -4,7 +4,7 @@ import { openAudio, sfx } from './audio.js';
 import { readLines } from './lines.js';
 import { drawAtlas } from './atlasview.js';
 import scene10 from 'script:scene10.js'; import scene11 from 'script:scene11.js'; import scene12 from 'script:scene12.js'; import scene13 from 'script:scene13.js'; import scene14 from 'script:scene14.js'; import scene15 from 'script:scene15.js'; import scene16 from 'script:scene16.js'; import scene17 from 'script:scene17.js'; import scene18 from 'script:scene18.js'; import scene19 from 'script:scene19.js'; import scene20 from 'script:scene20.js';
-import scene21 from 'script:scene21.js'; import scene22 from 'script:scene22.js'; import scene23 from 'script:scene23.js'; import scene24 from 'script:scene24.js'; import scene25 from 'script:scene25.js'; import scene26 from 'script:scene26.js'; import scene27 from 'script:scene27.js'; import scene28 from 'script:scene28.js'; import scene29 from 'script:scene29.js'; import scene30 from 'script:scene30.js'; import scene31 from 'script:scene31.js'; import scene32 from 'script:scene32.js'; import scene33 from 'script:scene33.js';
+import scene21 from 'script:scene21.js'; import scene22 from 'script:scene22.js'; import scene23 from 'script:scene23.js'; import scene24 from 'script:scene24.js'; import scene25 from 'script:scene25.js'; import scene26 from 'script:scene26.js'; import scene27 from 'script:scene27.js'; import scene28 from 'script:scene28.js'; import scene29 from 'script:scene29.js'; import scene30 from 'script:scene30.js'; import scene31 from 'script:scene31.js'; import scene32 from 'script:scene32.js'; import scene33 from 'script:scene33.js'; import scene34 from 'script:scene34.js'; import scene35 from 'script:scene35.js'; import scene36 from 'script:scene36.js'; import scene37 from 'script:scene37.js'; import scene38 from 'script:scene38.js'; import scene39 from 'script:scene39.js'; import siegefolk from 'script:siegefolk.js';
 import town from 'script:townfolk.js'; import abbey from 'script:abbey.js'; import city from 'script:city.js'; import road from 'script:road.js'; import palace from 'script:palace.js'; import outer from 'script:outer.js'; import capfolk from 'script:capfolk.js'; import sebfolk from 'script:sebfolk.js'; import gypsy from 'script:gypsy.js'; import moorfolk from 'script:moorfolk.js';
 import scene1 from 'script:scene1.js'; import scene2 from 'script:scene2.js'; import scene3 from 'script:scene3.js'; import scene4 from 'script:scene4.js'; import scene5 from 'script:scene5.js'; import scene6 from 'script:scene6.js'; import scene7 from 'script:scene7.js'; import scene8 from 'script:scene8.js'; import scene9 from 'script:scene9.js';
 
@@ -49,17 +49,17 @@ const MEN = [
   ['jis', '吉絲', '市民團員・多倫的同伴', '跟宜安一搭一唱，最愛鬧多倫。把派蒂亞丟給多倫照顧的就是他。', '一手搭在皮帶上，另一手垂著'],
   ['ian', '宜安', '市民團員・多倫的同伴', '話比吉絲少一點，心比較軟，會幫派蒂亞說話。', '雙手叉在皮帶上，手肘往外'],
   ['alus', '阿路思', '聖麗慈騎士團新人・用劍', '認真、寡言、對人有禮，第一次出這種任務。原作的另一位主角，第二十一段起常常輪到玩家跟著他走。皇宮政變那晚選擇護著公主；後來答應把靈魂交給佩莉亞，誰也沒說。', '站得筆直，雙手貼著身體'],
-  ['claire', '克蕾亞', '公主・火魔法', '冷靜、會追問，不否定預言也不盲信。皇宮政變以後跟大家一起逃出來，決定自己去找會封印卡莉蓮恩的人。講到弟弟修米絲，語氣就軟了下來。', '站得直直的，雙手垂在兩側'],
+  ['claire', '克蕾亞', '公主・火魔法', '冷靜、會追問，不否定預言也不盲信。皇宮政變以後跟大家一起逃出來，決定自己去找會封印卡莉蓮恩的人。講到弟弟修米絲，語氣就軟了下來。第三十五段起是聖麗慈第九代國王，但她說打倒卡莉蓮恩以前不坐王位。', '站得直直的，雙手垂在兩側'],
   ['begg', '貝加路思', '失去記憶的老人・土魔法', '在波移富士山腳撿到的第五個人。瘦瘦的老人家，臉頰凹凹的。肚子餓、忘了自己是誰，名字是自己隨口取的。愛笑、愛湊熱鬧，偶爾會說出不像他會知道的事。', '圓兜帽蓋著頭，領口圍了好幾圈布，雙手垂在寬袖子裡'],
   ['lady', '白髮女子（佩莉亞）', '卡莉蓮恩的分身', '在巢穴深處獨自走出來，光著腳，白髮長到腳踝，問她什麼都不回答，只會指路。第三十段在吉普賽人手裡被阿路思救下來，帶他回自己住的洞，問他願不願意把靈魂給她；第三十一段才知道她是誰。', '兩手垂著，靜靜看著前方'],
   ['knight', '騎士', '聖麗慈騎士團・三個人同一套裝備', '兩個老鳥滿腦子賞金和摸魚，隊長只管催人動。誰也說不清教徒的消息是誰報的。', '站得筆直，披風垂在背後'],
   ['cult', '法莉亞教徒', '拜卡莉蓮恩的邪教徒・三個人', '從頭到腳纏著灰布，像石像一樣，只露出一雙粉紅色的眼睛。唸咒把自己的命獻出去，跟周圍的人同歸於盡。', '雙手合在胸前唸咒'],
-  ['jel', '捷萊特', '地下村的雙刀好手', '住在首都地底下的人推出來的代表。先打一場，才肯帶路。', ''],
+  ['jel', '捷萊特', '地下村的雙刀好手', '住在首都地底下的人推出來的代表。先打一場，才肯帶路。首都被攻擊的時候，騎士都跑了，他帶著地下人留下來守。', ''],
   ['mil', '菲莉', '市民團員・據點', '棕髮、棕色外套，跟多倫認識很久。多倫闖回來那次，跟孫一起擋在前面。', ''],
   ['mil2', '阿真', '市民團員・據點', '金髮、綠色外套。把多倫當成好朋友，也因此最氣他，一個人先衝上來。', ''],
   ['mil3', '孫', '市民團員・據點', '深藍色頭髮和外套。多倫闖回來那次，跟菲莉一起擋在前面。', ''],
-  ['des', '迪斯伯特', '市民團隊長・有點像貴族', '對部下客氣、講話有分寸。暗中跟奧登巴克往來，奉命除掉多倫，最後卻放他走。', ''],
-  ['kris', '克里斯', '黑騎士團的首領', '黑色長髮、黑色鎧甲。講話慢條斯理，殺人之前也不提高聲音。', ''],
+  ['des', '迪斯伯特', '市民團隊長・有點像貴族', '對部下客氣、講話有分寸。暗中跟奧登巴克往來，奉命除掉多倫，最後卻放他走。首都的城牆倒了以後，跟奧登巴克翻臉。', ''],
+  ['kris', '克里斯', '黑騎士團的首領', '黑色長髮、黑色鎧甲。講話慢條斯理，殺人之前也不提高聲音。修米絲死的那一晚再出現，披著暗紅色的披風。', ''],
   ['bk', '黑騎士', '黑騎士團', '從頭到腳包在黑色鎧甲裡，看不到臉，也幾乎不說話。', ''],
   ['oden', '奧登巴克', '主教', '表面恭敬，話中有話。總是先問別人怎麼想，自己的答案只說一半。', ''],
   ['rio', '里歐', '解讀預言的老者', '說話慢條斯理，知道的事比誰都多。原作沒有頭像，只看得到背影。', ''],
@@ -67,7 +67,7 @@ const MEN = [
 const COURT = { rio: [[4, '背對鏡頭'], [6, '轉頭']], oden: [[8, '背對鏡頭，拄著手杖'], [10, '轉頭看里歐']] };      // 里歐和奧登巴克沒有走路圖：court.png 的第幾格（一格 144×152，下一格是吸氣）
 // 劇情裡才用到的姿勢：數字＝down.png 的第幾格（一格 136×112）；其他＝自己一張圖，96×152 一格、輪流放兩格（圖名、從第幾格開始）；第二項給函式＝自己排哪一格放多久，第三項＝一格多寬
 const lie = (k, n) => { const f = el('figure'), y = k > 3 && k < 14 ? 0 : 42; f.append(mover(136, 112 - y, 2, g => put(g, pic('pose.png'), k * 136, y, 136, 112 - y)), el('figcaption', '', n)); return f; };      // 第一章的姿勢（pose.png）
-const POSE = { doulun: [[['ache', 0], '頭痛，一手扶著額頭'], [['pose', 0], '倒在地上'], [['pose', 5], '坐在地上，不想說話'], [['pose', 8], '雙手抱頭，頭痛發作']], patia: [[['pose', 4], '跪著，握住他的手'], [['pose', 9], '坐在樹枝上'], [['pose', 17], '抱著膝蓋坐在地上'], [['pose', 12], '蹲著看'], [['pose', 14], '倒在地上']], claire: [[['pose', 7], '躲開，嚇到往後縮'], [['pose', 11], '坐著睡著'], [['pose', 15], '倒在地上'], [['court', 0], '第九段：坐在書房的桌子後面'], [['court', 2], '第九段：閉上眼睛']], begg: [[['pose', 16], '昏倒']], alus: [[0, '昏倒'], [1, '醒來坐起'], [['pose', 10], '坐著睡著'], [['alus_slash', t => { t %= 4.2; const [a, b, s, d] = [[0, 0, 0, .7], [1, 3, .7, .5], [4, 9, 1.2, .42], [10, 13, 1.62, .4], [14, 18, 2.02, .18], [19, 23, 2.2, .3], [23, 23, 2.5, 2]].findLast(q => t >= q[2]); return Math.min(b, a + Math.floor((t - s) / d * (b - a + 1))); }, 176], '背對鏡頭，一劍劈下']], knight: [[2, '倒下（仰著）'], [3, '倒下（披風蓋著）']], jis: [[4, '倒下']], ian: [[5, '倒下']] };
+const POSE = { doulun: [[['ache', 0], '頭痛，一手扶著額頭'], [['pose', 0], '倒在地上'], [['pose', 5], '坐在地上，不想說話'], [['pose', 8], '雙手抱頭，頭痛發作']], patia: [[['pose', 4], '跪著，握住他的手'], [['pose', 9], '坐在樹枝上'], [['pose', 17], '抱著膝蓋坐在地上'], [['pose', 12], '蹲著看'], [['pose', 14], '倒在地上']], claire: [[['pose', 7], '躲開，嚇到往後縮'], [['pose', 11], '坐著睡著'], [['pose', 15], '倒在地上'], [['pose', 20], '跪在弟弟身邊'], [['court', 0], '第九段：坐在書房的桌子後面'], [['court', 2], '第九段：閉上眼睛']], begg: [[['pose', 16], '昏倒']], alus: [[0, '昏倒'], [1, '醒來坐起'], [['pose', 10], '坐著睡著'], [['alus_slash', t => { t %= 4.2; const [a, b, s, d] = [[0, 0, 0, .7], [1, 3, .7, .5], [4, 9, 1.2, .42], [10, 13, 1.62, .4], [14, 18, 2.02, .18], [19, 23, 2.2, .3], [23, 23, 2.5, 2]].findLast(q => t >= q[2]); return Math.min(b, a + Math.floor((t - s) / d * (b - a + 1))); }, 176], '背對鏡頭，一劍劈下']], knight: [[2, '倒下（仰著）'], [3, '倒下（披風蓋著）']], jis: [[4, '倒下']], ian: [[5, '倒下']] };
 // 劇情動畫：一格一格畫的連續動作。[說明, [圖…], 一格寬, 高, 放大, [[從第幾格, 到第幾格, 一秒幾格, 放幾秒（循環的才寫）]…]]；快慢跟 scene3、6、7 一樣
 const FILM = {
   patia: [['腳下的木板掉了，抓住橋邊，再被拉上來', ['slip'], 256, 208, 2, [[0, 9, 20], [10, 21, 14, 1.4], [22, 29, 17], [30, 41, 14, 1.4], [42, 57, 13], [58, 69, 7, 1.7], [70, 81, 10], [81, 81, 1]]]],
@@ -99,7 +99,7 @@ const run_ = (...a) => { const D = a.map(([r, fps, p, q, s]) => s || (Math.abs(q
 const of = (k, s) => [...ACTS[k].slice(0, 4), s, ACTS[k][5]];
 const BEAST = [['待命', run_(of('idle', 8 / 7))], ['走動', run_(of('walk', 8 / 11))], ['準備出手', run_(of('idle', .6), of('wind', 1.2))], ['出手', run_(of('idle', .5), of('wind', .6), of('strike', .34), of('back'))], ['被打中', run_(of('idle', .7), of('hurt'))], ['倒下', run_(of('idle', .6), of('fall', 1.7))]];
 const MAN = k => [['待命', cyc(F.idle, BREATH, 1 / 12.6)], ['衝過來', cyc(F.run, DASH, .035)], ['準備出手', seq([F.idle, .6], [F.a + CUT.up, 1])], [k.hits ? '出手（兩刀）' : '出手', seq([F.idle, .5], [F.a + CUT.up, .5], ...cut(F.a), ...(k.hits ? cut(F.b) : []))], ['被打中', seq([F.idle, .8], [F.hurt, .34])], ['倒下', seq([F.idle, .7], [F.hurt, .2], [F.down, 1.6])]];
-const TIMES = { guard9: '第一次', guard10: '站起來以後再打一次' };
+const TIMES = { guard9: '第一次', guard10: '站起來以後再打一次', kris: '修道院後園（打不贏）', kris11: '皇宮的王座廳', sun11: '孫（首都）', fei11: '菲莉（首都）', zhen11: '阿真（首都）', mil11: '市民團員（首都，棕髮）', mil12: '市民團員（首都，金髮）' };
 function foes() {
   const all = {}; for (const [id, k] of Object.entries(FOES)) (all[k.man ? 'm' + k.man : (k.pic || 'clam') + (k.tint || '')] ||= []).push([id, k]);
   for (const set of Object.values(all)) {
@@ -119,7 +119,7 @@ const table = (head, rows) => `<div class="tw"><table><thead><tr>${head.map(h =>
 function numbers() {
   const P0 = newParty(), L = [...P0.list, ...P0.bench], who = k => L.filter(d => d.skills.includes(k)).map(d => d.name).join('、');
   $('#party').innerHTML = table(['人物', '等級', 'HP', 'AP', '一刀的威力', '一次砍幾刀', '集氣條滿一次'], L.map(d => [d.name, d.lv, d.hpMax, d.apMax, d.atk, d.hits, (1 / d.spd).toFixed(1) + ' 秒']));
-  $('#skills').innerHTML = table(['特技', '誰會', 'AP', 'XP', '效果'], Object.entries(SKILLS).map(([k, s]) => [s.name + (k === 'focus' ? '<em>暫定</em>' : ''), who(k), s.ap, s.xp, s.tip]));
+  $('#skills').innerHTML = table(['特技', '誰會', 'AP', 'XP', '效果'], Object.entries(SKILLS).map(([k, s]) => [s.name + (k === 'focus' ? '<em>暫定</em>' : ''), who(k) || (k === 'phoenix' ? '克蕾亞（通過火之神的試煉）' : ''), s.ap, s.xp, s.tip]));
   $('#items').innerHTML = table(['道具', '效果'], Object.values(ITEMS).map(i => [i.name, i.tip]));
   $('#equip').innerHTML = table(['裝備', '部位', '誰能用', '效果', '價錢', '說明'], Object.values(EQUIP).map(e => [e.name, SLOT[e.slot], e.who ? e.who.split(' ').map(id => L.find(d => d.id === id).name).join('、') : '每個人都行', [['攻擊', e.atk], ['防禦', e.def], ['敏捷', e.dex]].filter(x => x[1]).map(([n, v]) => n + (v > 0 ? ' +' : ' ') + v).join('、'), e.cost ? e.cost + ' 賽格' : '買不到', e.tip]));
   $('#levels').innerHTML = table(['等級', ...[4, 5, 6, 7, 8].map(n => `${n} → ${n + 1}`)], [['要多少經驗值', ...[4, 5, 6, 7, 8].map(need)]]);
@@ -143,7 +143,7 @@ function lines() {
 }
 
 // 第十段以後和居民的台詞：lines.js 直接從劇本讀，不用一句一句登記
-const FACEID = { 貝加路思: 'begg', 捷萊特: 'jel', 巴克: 'buck', 賽琳: 'serin', 雲提娜: 'ven', 修米絲: 'hyumi', 卡莉蓮恩: 'kal', 佩莉亞: 'lady', 女人: 'lady', 多倫: 'doulun', 派蒂亞: 'patia', 阿路思: 'alus', 白髮女子: 'lady', 克蕾亞: 'claire2', 奧登巴克: 'oden', 迪斯伯特: 'des', 克里斯: 'kris', 克蕾米歐: 'abbot', 西斯: 'sis', 西娜: 'sina' };
+const FACEID = { 貝加路思: 'begg', 捷萊特: 'jel', 巴克: 'buck', 賽琳: 'serin', 雲提娜: 'ven', 修米絲: 'hyumi', 卡莉蓮恩: 'kal', 佩莉亞: 'lady', 女人: 'lady', 多倫: 'doulun', 派蒂亞: 'patia', 阿路思: 'alus', 白髮女子: 'lady', 克蕾亞: 'claire2', 奧登巴克: 'oden', 迪斯伯特: 'des', 克里斯: 'kris', 克蕾米歐: 'abbot', 西斯: 'sis', 西娜: 'sina', 宜波特: 'ibote' };
 function more() {
   const box = $('#lines'), part2 = (title, src, open) => {
     const sec = el('details', 'scene'); sec.open = open; sec.dataset.title = title; sec.append(el('summary', '', title)); let part = null;
@@ -153,12 +153,12 @@ function more() {
     }
     box.append(sec);
   };
-  [['第十段　西倫森林', scene10], ['第十一段　市民團的據點', scene11], ['第十二段　陷害', scene12], ['第十三段　派蒂亞脫逃', scene13], ['第十四段　跳崖', scene14], ['第十五段　惡夢、阿德修道院', scene15], ['第十六段　馬達里', scene16], ['第十七段　回市民團', scene17], ['第十八段　黑騎士', scene18], ['第十九段　通行證', scene19], ['第二十段　首都的晚上', scene20], ['第二十一段　皇宮政變', scene21], ['第二十二段　密道與庭園', scene22], ['第二十三段　倉庫、地下水道', scene23], ['第二十四段　水道出口、修道院', scene24], ['第二十五段　公主的決定', scene25], ['第二十六段　白天的首都', scene26], ['第二十七段　道別', scene27], ['第二十八段　賽比斯', scene28], ['第二十九段　第五個人', scene29], ['第三十段　空的水晶', scene30], ['第三十一段　樹林裡的魔女', scene31], ['第三十二段　泉水和隱藏的預言', scene32], ['第三十三段　石壁上的字', scene33]].forEach(([t, s]) => part2(t, s, s === scene33));
-  [['居民　阿德修道院', abbey], ['居民　馬達里', town], ['居民　首都西郊', road], ['居民　首都耶林（晚上）', city], ['居民　皇宮', palace], ['居民　地下村、修道院後面', outer], ['居民　首都耶林（白天）', capfolk], ['居民　賽比斯', sebfolk], ['居民　吉普賽人的營地', gypsy], ['居民　東邊的荒野、魔法師的會議場', moorfolk]].forEach(([t, s]) => part2(t, s.replace(/\/\/ ── .*/g, ''), false));
+  [['第十段　西倫森林', scene10], ['第十一段　市民團的據點', scene11], ['第十二段　陷害', scene12], ['第十三段　派蒂亞脫逃', scene13], ['第十四段　跳崖', scene14], ['第十五段　惡夢、阿德修道院', scene15], ['第十六段　馬達里', scene16], ['第十七段　回市民團', scene17], ['第十八段　黑騎士', scene18], ['第十九段　通行證', scene19], ['第二十段　首都的晚上', scene20], ['第二十一段　皇宮政變', scene21], ['第二十二段　密道與庭園', scene22], ['第二十三段　倉庫、地下水道', scene23], ['第二十四段　水道出口、修道院', scene24], ['第二十五段　公主的決定', scene25], ['第二十六段　白天的首都', scene26], ['第二十七段　道別', scene27], ['第二十八段　賽比斯', scene28], ['第二十九段　第五個人', scene29], ['第三十段　空的水晶', scene30], ['第三十一段　樹林裡的魔女', scene31], ['第三十二段　泉水和隱藏的預言', scene32], ['第三十三段　石壁上的字', scene33], ['第三十四段　破牆', scene34], ['第三十五段　第九代國王', scene35], ['第三十六段　三個國王', scene36], ['第三十七段　帶頭的巴宜', scene37], ['第三十八段　遲到的騎士', scene38], ['第三十九段　一半的預言', scene39]].forEach(([t, s]) => part2(t, s, s === scene39));
+  [['居民　阿德修道院', abbey], ['居民　馬達里', town], ['居民　首都西郊', road], ['居民　首都耶林（晚上）', city], ['居民　皇宮', palace], ['居民　地下村、修道院後面', outer], ['居民　首都耶林（白天）', capfolk], ['居民　賽比斯', sebfolk], ['居民　吉普賽人的營地', gypsy], ['居民　東邊的荒野、魔法師的會議場', moorfolk], ['居民　首都被攻擊的那天和之後、火之神', siegefolk]].forEach(([t, s]) => part2(t, s.replace(/\/\/ ── .*/g, ''), false));
 }
 // ── 居民：folk.png 每人 6 格（正面、朝左、背面，各兩格呼吸），順序跟 world.js 的 FOLK 一樣
-const TOWN = ['聖職者', '修女　尼爾', '阿德的修士　西斯、西特', '院長　克蕾米歐', '修女　拉亞', '修絲　馬達里的教會', '魔法師　奧登巴克的手下', '宜凡　研究元素的老人', '武器店主人、羅安', '魔法師　旅館的客人', '婦人', '愛瑞斯、拉蒂兒', '利達　賣花的', '愛利西阿　首都來的貴族小姐', '羅詹尼　首都的旅館', '年輕女子', '村民', '老人', '店主', '阿菲德　畫家', '馬里斯', '管理官', '守衛', '捷恩', '小孩', '西娜', '奧本夏瑪　騎士團', '奧登巴克　主教', '村民、地下人', '流浪的少年、地下人', '流浪的老人', '巴克　阿德修道院', '修米絲　克蕾亞的弟弟', '小丑', '莉娜　說故事的人', '潔西卡　首都', '加里歐斯　愛利歐思教會', '賽琳　賽比斯的妖精學者', '貝加路思', '丁　賽比斯', '西斯塔娜　賽比斯', '流浪的人', '流浪的婦人', '夏曼　教魔法的吉普賽人', '法蘭斯　賽比斯', '志米', '尼娜、馬麗'];
-function folk() { const box = $('#folk'), d = el('div', 'folk'), p = el('div', 'fights'); for (const [k, n] of [[1, '聖職者倒在地下室'], [2, '西斯倒下'], [3, '院長倒下'], [6, '院長撐著地面']]) p.append(lie(k, n)); TOWN.forEach((n, i) => { const f = el('figure'), r = el('div', 'trio'); for (const c of [0, 2, 4]) r.append(mover(CW, CH, 1, (g, t) => { const k = i * 6 + c + ((t + i * .4) % 3 > 1.7 ? 1 : 0); put(g, pic('folk.png'), k % 12 * 96 + CX, (k / 12 | 0) * 152 + CY, CW, CH); })); f.append(r, el('figcaption', '', n)); d.append(f); }); box.append(d, el('h3', '', '倒下和跪著的姿勢'), p); }
+const TOWN = ['聖職者', '修女　尼爾', '阿德的修士　西斯、西特', '院長　克蕾米歐', '修女　拉亞', '修絲　馬達里的教會', '魔法師　奧登巴克的手下', '宜凡　研究元素的老人', '武器店主人、羅安', '魔法師　旅館的客人', '婦人', '愛瑞斯、拉蒂兒', '利達　賣花的', '愛利西阿　首都來的貴族小姐', '羅詹尼　首都的旅館', '年輕女子', '村民', '老人', '店主', '阿菲德　畫家', '馬里斯', '管理官', '守衛', '捷恩', '小孩', '西娜', '奧本夏瑪　騎士團', '奧登巴克　主教', '村民、地下人', '流浪的少年、地下人', '流浪的老人', '巴克　阿德修道院', '修米絲　克蕾亞的弟弟', '小丑', '莉娜　說故事的人', '潔西卡　首都', '加里歐斯　愛利歐思教會', '賽琳　賽比斯的妖精學者', '貝加路思', '丁　賽比斯', '西斯塔娜　賽比斯', '流浪的人', '流浪的婦人', '夏曼　教魔法的吉普賽人', '法蘭斯　賽比斯', '志米', '尼娜、馬麗', '奧本夏瑪　騎士團長（沒戴頭盔）', '安利克　圖書館二樓', '移索德　雲海上的山崖', '哈西德　雲海上的山崖', '里歐　解讀預言的老者'];
+function folk() { const box = $('#folk'), d = el('div', 'folk'), p = el('div', 'fights'); for (const [k, n] of [[1, '聖職者倒在地下室'], [2, '西斯倒下'], [3, '院長倒下'], [6, '院長撐著地面'], [13, '修米絲'], [18, '修米絲倒在王座前'], [19, '奧本夏瑪倒在城牆上']]) p.append(lie(k, n)); TOWN.forEach((n, i) => { const f = el('figure'), r = el('div', 'trio'); for (const c of [0, 2, 4]) r.append(mover(CW, CH, 1, (g, t) => { const k = i * 6 + c + ((t + i * .4) % 3 > 1.7 ? 1 : 0); put(g, pic('folk.png'), k % 12 * 96 + CX, (k / 12 | 0) * 152 + CY, CW, CH); })); f.append(r, el('figcaption', '', n)); d.append(f); }); box.append(d, el('h3', '', '倒下和跪著的姿勢'), p); }
 
 // ── 音效
 const SOUND = { 寶箱: { rattle: '寶箱晃動', lid: '箱蓋打開', item: '得到東西' }, 移動: { leap: '跳起來', land: '落地', dash: '衝過去', flee: '逃跑' }, '第三段': { gust: '谷裡的風', creak: '橋吱吱響', snap: '木板斷掉', aura: '教徒發光', stop: '時間停住', back: '時間回來', boom: '自爆', wisp: '光點出現', away: '光點飛走', fall: '撐起身體' }, '第四段': { quake: '洞穴大搖', tremor: '洞穴小搖' }, '第五段': { throb: '頭痛' }, '第七段': { unsheathe: '拔劍', smash: '牆破了' }, '第一章': { splash: '掉進河裡', coin: '付錢' }, 戰鬥: { start: '開打', slash: '多倫的刀', knife: '派蒂亞的短刀', hit: '打中', crack: '打在殼上', break: '敵人被打倒', guard: '防禦', warn: '敵人快出手', charge: '蓄力', steal: '偷東西', heal: '恢復' }, 選單: { ready: '集氣滿了', move: '移動', ok: '決定', no: '不行' } };

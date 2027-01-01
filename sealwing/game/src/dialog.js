@@ -30,6 +30,7 @@ function place(a, cam) {
   const box = $('#dlg'), W = innerWidth, H = innerHeight, w = box.offsetWidth, h = box.offsetHeight; v.set(a.x, a.mesh.position.y + a.tall, a.z).project(cam);
   if (box.classList.contains('verse')) { box.style.transform = `translate(${((W - w + $('#dlg .face').offsetWidth * .62) / 2).toFixed(1)}px,${(H - h - Math.max(26, H * .045)).toFixed(1)}px)`; return; }
   const px = (v.x * .5 + .5) * W, py = (.5 - v.y * .5) * H, pic = box.classList.contains('pic') ? $('#dlg .face').offsetWidth * .62 : 0, m = 18;
+  box.classList.toggle('side', !!a.side); if (a.side) { box.style.transform = `translate(${Math.min(W - w - m, px + pic + a.side * W / 1600).toFixed(1)}px,${Math.max(m + (pic ? $('#dlg .face').offsetHeight - h : 0), py - h * .2).toFixed(1)}px)`; return; }      // side：框放在這個人的右邊（上面沒有地方，或是不能蓋到他）
   const y0 = Math.min(H - h - 70, Math.max(m + (pic ? $('#dlg .face').offsetHeight - h : 0), py - h - 30));
   const at = f => Math.min(W - w - m, Math.max(m + pic, px - w * f));
   if (cur.f === undefined) {                                // 這句話開始時挑一個不會蓋到人臉的左右位置，都閃不開就往上抬一點（尾巴跟著拉長；最多抬多高看 reach，沒寫是 120），之後不再變，免得跳來跳去

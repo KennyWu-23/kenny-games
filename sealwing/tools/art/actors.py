@@ -155,7 +155,8 @@ def side(P,a,m):
         swm=lambda:put(cv,L['sw'],M(*p['swp'],-lean+arms[0][0]*.12,P['blade'],P['blade'],*at(*p['swp']))) if 'sword' in p else None
         TR,OV=(twist(L['tor'],ny,hy,-sw_['yaw']*K*tw),twist(L['over'],ny,hy,-sw_['yaw']*K*tw)) if move else (L['tor'],L['over']); drawarm(arms[1],P.get('far',.62) if move else .62,-8-sx_ if move else -10)
         if far_sword: swm()
-        drawleg(legs[1],.7,-6 if move else -10); drawleg(legs[0],1,0); put(cv,TR,B)
+        if 'cloak' in P: r_=move and t[0]=='run'; X,Y=at(nx+6*SC,ny+14*SC); ck=cloak(P['cloak'],'side',(X,Y),(352 if not move else 340)*SC,(0,32*SC,128*SC)[0 if not move else 2 if r_ else 1],4*math.pi*tk/8 if move else 0,(0,4*SC,9*SC)[0 if not move else 2 if r_ else 1])
+        drawleg(legs[1],.7,-6 if move else -10); cv.alpha_composite(ck) if 'cloak' in P else None; drawleg(legs[0],1,0); put(cv,TR,B)
         if not far_sword: swm()
         if 'sash' in P and far_sword: q,sp=P['sash']; put(cv,layer(a,m&poly(sh,q)),M(*sp,8+(arms[0][0]*.4 if move else 0)+lean,.9,.95,*at(*p['sash'])))
         drawarm(arms[0],1,sx_); fl=P.get('flow'); put(cv,OV,B if not fl or not move else M(nx,ny,-lean*.6-fl[t[0]=='run']-2.5*math.sin(t[1]/N*4*math.pi),1,1,*at(nx,ny))); X,Y=at(nx,ny); X0,Y0=CW/2+p.get('cx',0)+nx-hx,GY-H+ny-hy; dx,dy=round((X-X0)/K),round((Y-Y0)/K); pose.off=(dx,dy)
@@ -191,6 +192,8 @@ def front(P,a,m,key_):
         if t is None:
             hY=GY-H; T=lambda x,y:(cx+(x-cx0),hY+(y-hy)); n_=P.get('near',0)
             if cape: put(cv,cape,M(cx0,hy,0,1,1,cx,hY))
+            nk=(cx+p['neck'][0]-cx0,hY+p['neck'][1]-hy+14*SC)
+            if 'cloak' in P and not back: cv.alpha_composite(cloak(P['cloak'],'front',nk,352*SC))
             for i in (0,1): put(cv,L[2+i],M(p['hipx'][i],hy,0,1,Ls,*T(p['hipx'][i]+(n_ if i==0 else -n_),hy)))
             put(cv,L[1],M(cx0,hy,0,1,1,cx,hY))
             if 'sword' in p: put(cv,L[7],M(*p['swp'],0,1,1,*T(*p['swp'])))
@@ -200,7 +203,7 @@ def front(P,a,m,key_):
                     up,fa,hd,sp,ep,wp,bot=AM_[i]; S=np.array(T(*sp)); E_=np.array([cx+P['reach'][i][0]*K,GY-P['reach'][i][1]*K]); l1,l2=math.hypot(*(ep-sp))*P['armk'],math.hypot(*(wp-ep))*P['armk']; D=E_-S; d=min(math.hypot(*D),(l1+l2)*.995); u=D/math.hypot(*D); W=S+u*d; k=(l1*l1-l2*l2+d*d)/(2*d); E=S+u*k+np.array([-u[1],u[0]])*math.sqrt(max(0,l1*l1-k*k))*(1 if i else -1); V=(W-E)/math.hypot(*(W-E)); bone(cv,hd,wp,wp+[0,60],W,W+V*58,.97); bone(cv,fa,ep,wp,E,W,.98); bone(cv,up,sp,ep,S,E,.98)
                 elif 'near' in P: up,fa,hd,sp,ep,wp,bot=AM_[i]; S=np.array(T(*sp)); q=math.radians(P.get('tuck',0)*(-1 if i==0 else 1)); R=np.array([[math.cos(q),math.sin(q)],[-math.sin(q),math.cos(q)]]); E=S+R@(ep-sp)*P['armk']; W=E+R@(wp-ep)*P['armk']; bone(cv,hd,wp,wp+[0,60],W,W+[0,58],.97); bone(cv,fa,ep,wp,E,W,.98); bone(cv,up,sp,ep,S,E,.98)      # 站得筆直，手貼著身體
                 else: x,y=p['sho'][i]; put(cv,L[4+i],M(x,y,0,1,.97,*T(x,y)))
-            put(cv,L[6],M(cx0,hy,0,1,1,cx,hY)); put(cv,L[0],M(*p['neck'],0,hs,hs,cx+p['neck'][0]-cx0,hY+p['neck'][1]-hy)); return cv
+            put(cv,L[6],M(cx0,hy,0,1,1,cx,hY)); cv.alpha_composite(cloak(P['cloak'],'back',nk,352*SC)) if 'cloak' in P and back else None; put(cv,L[0],M(*p['neck'],0,hs,hs,cx+p['neck'][0]-cx0,hY+p['neck'][1]-hy)); return cv
         kind,run=t[0],t[0]=='run'; legs,ar,h,lean=G[kind].pose(t[1]); hY=GY-round(h/K)*K; la,lb=(kn-hy)*Ls,(an-kn)*Ls
         sg=lambda i:1 if (i==1) else -1; side_=lambda i:i^(1 if back else 0)      # 背面圖上左邊那隻是他的左手左腳，跟正面相反
         tw=(ar[side_(1)][0]-ar[side_(0)][0])/80*(1 if run else .8)               # 上身跟著手轉：哪邊的手在前，那邊的肩膀就往前
@@ -218,6 +221,8 @@ def front(P,a,m,key_):
             else: bone(cv,th,hp,kp,a,k,1,d(z1)); low()
         J=[]
         if cape: put(cv,cape,M(*p['neck'],2.2*tw,1-.03*abs(tw),1-(.13 if run else .02)-.03*abs(tw),*at(*p['neck'])))
+        if 'cloak' in P: X,Y=at(*p['neck']); ck=cloak(P['cloak'],key_,(X,Y+12*SC),(318 if run else 340)*SC,0,4*math.pi*tk/8,(7 if run else 4)*SC)
+        if 'cloak' in P and not back: cv.alpha_composite(ck)
         for i in (0,1):                                  # 手：手肘貼著身體，前臂往前、往內收
             if armless: break
             u,b=ar[side_(i)]; up,fa,hd,sp,ep,wp,bot=AM_[i]; l1,l2=math.hypot(*(ep-sp))*P['armk'],math.hypot(*(wp-ep))*P['armk']; S=(B2@np.array([*BT(sp),1]))[:2]; c=sg(i); fw=ahead(u)*run; w=u+b+fw*(0 if back else P.get('lift',26))     # 往前擺的手，拳頭抬到胸前
@@ -239,12 +244,20 @@ def front(P,a,m,key_):
             if back: upper(q)
             else: upper(q); fore(q)
         put(cv,OL,B)
-        if not(back and run): hd()
+        if 'cloak' in P and back: cv.alpha_composite(ck)
+        if not(back and run) or 'cloak' in P: hd()
         return cv
     return pose
 
 def shrink(cv):
     a=np.asarray(cv).astype('float32'); A=a[...,3]/255; b=lambda z:z.reshape(FH,K,FW,K).mean((1,3)); al=b(A); C=np.stack([b(a[...,k]*A) for k in range(3)],2)/np.maximum(al,1e-3)[...,None]; return C,al
+def cloak(c,view,O,ln,flare=0,ph=0,amp=0):                # 背後的披風，用算的：O＝領口的位置（畫布座標），ln＝多長，flare＝下襬往後飄多遠，ph、amp＝布料的波浪
+    Y,X=np.mgrid[0:CH,0:CW].astype('float32'); s=((Y-O[1])/ln); q=s.clip(0,1); wav=amp*q*np.sin(q*4.6-ph)
+    if view=='side': a=-16*SC-4*SC*q+flare*.55*q**1.5+wav*.7; b=(40+50*q**.8)*SC+flare*q**1.35+wav; hem=1-.05*np.sin((X-O[0])/(13*SC)+ph)*.5-.04
+    else: w=(66+(56 if view=='front' else 50)*q**.75)*SC; a,b=-w+wav,w+wav; hem=1-.022*np.cos((X-O[0])/(17*SC))-.03*np.abs((X-O[0])/w)
+    x=X-O[0]; u=((x-a)/np.maximum(b-a,1)).clip(0,1); m=(x>=a)&(x<=b)&(s>=0)&(s<=hem); n=3 if view=='side' else 5
+    fo=np.cos((u-.5)*2*math.pi*n*(.82+.18*q)+.5*np.sin(q*3+ph*.5)); base=np.array(c[1] if view=='front' else c[0],float); k=(.80+.24*fo*(.25+.75*q)+(.10*(1-u) if view!='side' else -.10*u))*(1.06-.20*q); k=np.where(k>.96,1.12,np.where(k>.80,.94,np.where(k>.66,.74,.56)))      # 明暗分四階，像手畫的布褶
+    o=base[None,None]*k[...,None]; rim=m&~ndi.binary_erosion(m,iterations=6); o[rim]=base*.26; ed=m&~rim&(s>hem-.030); o[ed]=np.array(c[2])*(.8+.25*fo[ed])[:,None]; return layer(o,m)
 def biggest(m): l,n=ndi.label(m); return l==1+np.argmax(ndi.sum(m,l,range(1,n+1)))
 HEADK=.80                                                # 頭縮成原稿的幾倍（原稿是三頭身，頭太大）
 def smallhead(a,m,cx,ny,k=HEADK,T=40,x0=0,x1=None,up=(0,-1)):      # 以下巴 (cx,ny) 為軸把頭縮小；下巴以下 T 像素內慢慢回到原來的寬度，頭髮、脖子、領口都不會斷開。up：頭頂朝哪個方向（躺著、彎腰的人用）
@@ -259,6 +272,7 @@ def load(P,f=None):                                      # 去背後放大到畫
     a,m=key(Image.open(f or SRC+P['src']))
     for x0,y0,x1,y1,c in P.get('dab',()) if f is None else (): a[y0:y1,x0:x1]=c or np.median(np.concatenate([a[y0-4:y0,x0:x1],a[y1:y1+4,x0:x1]]).reshape(-1,3),0)       # 塗掉不要的小東西（徽章、張開的嘴）
     if 'floor' in P: r,g,b=[a[...,i].astype(int) for i in range(3)]; m&=~((r-g>14)&(b-g>2)&(np.arange(a.shape[0])[:,None]>P['floor']))      # 腳邊沾到的紫色影子
+    for q in P.get('trim',()) if f is None else (): m=m&~poly(m.shape,q)
     m=ndi.binary_opening(m,iterations=1)|(m&ndi.uniform_filter(m.astype(float),5).__gt__(.5)); h,w=m.shape; W,H=round(w*SC),round(h*SC); y=(np.arange(H)/SC).astype(int).clip(0,h-1); x=(np.arange(W)/SC).astype(int).clip(0,w-1); return heads(P,a[y][:,x],m[y][:,x])
 def finish(C,A,colors):                                  # 補一點銳利、限色
     lo=ndi.uniform_filter(C*A[...,None],(3,3,1))/np.maximum(ndi.uniform_filter(A.astype(float),3),.1)[...,None]; C=np.clip(C+(C-lo)*.35,0,255)*A[...,None]
@@ -296,7 +310,7 @@ def scale(v,k=None):                                     # 座標表寫的是底
     if isinstance(v,dict): return {q:scale(w,q) for q,w in v.items()}
     if isinstance(v,(list,tuple)): return type(v)(scale(w,k) for w in v)
     return v if isinstance(v,str) or k in RAW else (round(v*SC) if isinstance(v,int) else v*SC)
-RAW=('armk','armw','hang','bend','colors','dab','head_','leg','bx','fx','hx','far','blade','sway','elb','feet','hips','outw','inw','lift','flow')
+RAW=('armk','armw','hang','bend','colors','dab','head_','leg','bx','fx','hx','far','blade','sway','elb','feet','hips','outw','inw','lift','flow','cloak','trim')
 def person(name,sheet,**kw):
     P=scale(kw); P.update(name=name,src=f'st/{sheet}.png',out=name+'.png',head=1,leg=1,blade=1); P.setdefault('armk',.85); P.setdefault('armw',1); return P
 SASH=[(160,418),(190,418),(194,540),(170,540),(150,528),(154,480)]
@@ -392,7 +406,10 @@ CL=person('claire','x',armk=.80,navy=1,glove=1,tuck=9,near=0,ht=dict(front=130,s
   back=dict(x=(860,1155),mid=1008,hip=455,hem=642,foot=684,hipx=(978,1037),head=[(890,20),(1130,20),(1130,300),(1092,300),(1092,456),(926,456),(926,300),(890,300)],neck=(1008,282),
     arms=[[(860,366),(928,366),(944,400),(938,440),(934,484),(918,500),(918,560),(860,560)],[(1156,366),(1088,366),(1072,400),(1078,440),(1082,484),(1098,500),(1098,560),(1156,560)]],sho=((940,335),(1076,335)))); CL['src']='pp/claire.png'
 JE=like(IA,'jel','jel',dark=60,colors=235)      # 顏色留幾個空位給 black()
-MI,DE=like(IA,'mil','mil_9101'),like(AL,'des','des_7101',ht=LONG); BK,KR=like(AL,'bk','bk_9121',floor=600),like(AL,'kris','kris_9131',ht=LONG,dark=84)      # dark：頭髮很暗，補背後的時候也要算進去
+KA=[(60,272),(117,276),(122,300),(126,345),(132,372),(138,420),(133,470),(133,560),(60,560)]; KH=[(90,20),(335,20),(335,262),(301,290),(301,330),(292,410),(263,410),(263,300),(250,268),(232,273),(222,278),(200,278),(190,273),(172,268),(157,300),(157,410),(128,410),(119,330),(119,290),(90,262)]      # 克里斯：長髮和手臂的範圍
+MI,DE=like(IA,'mil','mil_9101'),like(AL,'des','des_7101',ht=LONG); BK,KR=like(AL,'bk','bk_9121',floor=600),like(AL,'kris','kris_9131',ht=LONG,dark=84,cloak=((178,34,46),(120,22,34),(222,196,190)),trim=[[(641,450),(662,452),(700,590),(660,590),(633,529)]],
+  front={**AL['front'],**scale(dict(head=KH,arms=[KA,mr(KA,211)]))},
+  back={**AL['back'],**scale(dict(head=[(890,20),(1125,20),(1125,262),(1104,300),(1104,440),(913,440),(913,300),(890,262)],arms=[[(850,272),(912,276),(912,560),(850,560)],[(1166,272),(1105,276),(1105,560),(1166,560)]]))})      # cloak：披風（外面、裡面、滾邊）；trim：側面那片衣角切掉，改由披風蓋住；長髮整片算頭髮，跟著頭動、蓋在披風上面      # dark：頭髮很暗，補背後的時候也要算進去
 M2,M3=like(IA,'mil2','mil2'),like(IA,'mil3','mil3')
 PEOPLE=dict(doulun=DU,patia=PA,jis=JI,ian=IA,alus=AL,knight=KN,mil=MI,mil2=M2,mil3=M3,des=DE,bk=BK,kris=KR,claire=CL,jel=JE)
 def shell(im,i):                                          # 粉紅的陰影收成骨頭色
