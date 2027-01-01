@@ -252,5 +252,39 @@ def misol():                                             # 塔裡的白紗女子
     return dict(rig={'a':R,'c':C_},colors=64,post=veil,idle=lambda t:arms(4*s_(t),dy=-9-4*s_(t,1,.2),wave=(.008,90,t)),walk=lambda t:arms(6*s_(t),dy=-10-5*s_(t,1,.2),lean=4,wave=(.012,90,t)),
         W=up+[arms(20,dy=-22),arms(22,dy=-24),arms(20,dy=-22),arms(22,dy=-24)],X=[arms(10,dy=-20),arms(-3,dy=-12,lean=3,dx=6),c(dy=-10,dx=-12),c(dy=-9,dx=-16),c(dy=-9,dx=-16),c(dy=-9,dx=-10),arms(0,dy=-9),arms(0,dy=-9)],
         H=arms(12,lean=-13,dx=-12,dy=-6),bounce=0,FM=c(sy=.97,lean=-3),F=c(sy=.84,sx=1.05,lean=-9))
+def mwyv():                                              # 藍眼要塞、埃思德倫的飛龍：黃綠色，兩隻腳、兩隻小手、一對翅膀。原圖三個姿勢：a 站著、b 抬頭、c 伸長脖子咬
+    G=484; sh_=shade(lambda r,g,b,y:(y>452)&(r>140)&(b>110)&(g<70)); R=three('mwyv_9571.png',G,282,((20,390),215),((400,790),600),((780,1195),985),sh_,dict(
+        wing=([(25,155),(130,152),(200,178),(208,190),(232,196),(236,240),(226,300),(262,322),(266,336),(252,346),(228,358),(205,362),(120,332),(60,262)],(258,333),dict(r=70,keep=16)), tail=([(28,398),(60,402),(150,416),(192,388),(200,394),(196,424),(184,440),(140,462),(60,450)],(198,416),dict(r=130,z=-1,keep=24)),
+        ln=([(182,436),(196,420),(192,386),(222,378),(242,400),(242,440),(214,454),(232,470),(238,492),(176,492)],(214,404),dict(r=26,keep=44)), lf=([(256,436),(272,412),(298,392),(322,410),(320,440),(292,448),(304,460),(340,466),(340,480),(272,480)],(286,410),dict(r=0,z=-1,keep=24))),{},{})
+    return dict(rig=R,colors=64,post=halo,idle=lambda t:dict(sy=1+.014*s_(t),wing=6*s_(t,1,.1),tail=5*s_(t)),walk=lambda t:dict(rot=2*s_(t),dy=-8*abs(s_(t)),wing=13*s_(t,1,.2),tail=7*s_(t),ln=12*s_(t),lf=-12*s_(t),lean=3),
+        W=[dict(sy=.96,wing=10),dict(sy=.94,wing=16)]+[dict(rig='b',lean=q) for q in (1,-2,-5,-4,-5,-4)],X=[dict(rig='b',lean=7,dx=12),dict(rig='c',dx=10),dict(rig='c',lean=3,dx=22),dict(rig='c',lean=3,dx=23),dict(rig='c',lean=1,dx=15),dict(lean=6,dx=10,wing=8),dict(lean=2,dx=4,wing=3),{}],
+        H=dict(lean=-14,wing=-12,tail=-12,dx=-10),bounce=6,FM=dict(rig='c',sy=.82,lean=4,dx=-4),F=dict(rig='c',sy=.60,sx=1.05,lean=6,dx=-6))
+def mbat():                                              # 神殿的蝙蝠怪：灰黑的獸人，會說話。a 蹲著、b 張開翅膀、c 伸手抓
+    G=532; f='mbat_9581.png'
+    def only(b):                                         # b、c 兩張的翅膀交錯，去背會黏在一起，先切開；站姿看不到尾巴，另外兩張的也去掉
+        def q(a,m): y,x=np.mgrid[:m.shape[0],:m.shape[1]]; L=(x<744)|(y<150); return a,m&(L if b else ~L)&~E.poly(m.shape,[(440,345),(488,345),(488,395),(520,420),(508,462),(440,462)])&~E.poly(m.shape,[(800,350),(840,350),(840,405),(893,408),(890,446),(800,446)])
+        return q
+    R=dict(a=None,b=Rig(f,(300,815),560,G,345,pre=only(1),low=0),c=Rig(f,(735,1165),960,G,345,pre=only(0),low=0)); R['a']=Rig(f,(40,360),200,G,345,parts=dict(
+        wn=([(46,228),(192,228),(190,252),(180,312),(166,340),(160,392),(150,424),(128,440),(110,472),(88,470),(64,492),(64,534),(46,534)],(182,308),dict(r=90,z=-1,keep=22)), af=([(300,372),(320,372),(344,420),(352,490),(322,490),(304,468),(312,442),(300,424),(290,400)],(304,392),dict(r=20,keep=18))))
+    def dim(C,al): C,al=halo(C,al); return C*np.array([1.16,1.2,1.22])+np.array([12,13,18]),al
+    return dict(rig=R,colors=48,post=dim,idle=lambda t:dict(sy=1+.02*s_(t),wn=4*s_(t,1,.1),af=3*s_(t)),walk=lambda t:dict(rot=3*s_(t),dy=-12*abs(s_(t)),wn=9*s_(t,1,.2),af=9*s_(t),lean=5),**punch(.9,1.2),H=dict(lean=-14,wn=10,af=12,dx=-10),bounce=6,F=dict(rot=-88,rp=(120,532),dx=110,wn=10,gnd=True))
+def mblade():                                            # 羅德索移的長角鐵甲：沒有人的盔甲自己在走。a 劍垂著、b 舉過頭、c 掃出去
+    G=540; R=three('mblade_9591.png',G,352,((80,318),220),((465,748),600),((805,1185),955),None,dict(
+        sa=([(84,552),(84,500),(130,384),(118,364),(128,342),(124,262),(140,232),(138,210),(170,176),(194,182),(199,214),(176,236),(168,262),(166,300),(180,318),(178,342),(166,368),(180,388),(160,398),(112,545)],(182,214),dict(r=20,keep=24)), oa=([(256,186),(284,204),(286,236),(280,268),(302,336),(310,352),(306,388),(274,378),(274,342),(262,294),(262,236)],(270,214),dict(r=18,keep=20)),
+        ln=([(186,326),(226,350),(208,420),(192,470),(182,552),(146,552),(152,460),(176,380)],(202,338),dict(r=22,keep=28)), lf=([(234,356),(268,334),(288,410),(278,500),(316,538),(316,552),(248,552),(240,460),(244,410)],(254,350),dict(r=20,z=-1,keep=26))),{},{},lk=.6)
+    return dict(rig=R,colors=60,post=halo,idle=lambda t:dict(sy=1+.01*s_(t),sa=2.5*s_(t,1,.1),oa=-2*s_(t)),walk=lambda t:dict(ln=12*s_(t),lf=-12*s_(t),sa=-5*s_(t),oa=8*s_(t),dy=-6*abs(s_(t,1,.25)),lean=3),**punch(.8,1.1),H=dict(lean=-14,sa=10,oa=-12,dx=-10),bounce=6,F=dict(rot=-88,rp=(130,540),dx=120,sa=-14,gnd=True))
+def mbone():                                             # 神殿深處的枯木殭屍：頭骨、乾掉的肉和樹根。a 駝著站、b 雙手舉高、c 往前抓
+    G=520; sh_=lambda a,m:(a,(m|(np.abs(a-np.median(a[:8].reshape(-1,3),0)).sum(2)>205)|((a[...,2].astype(int)-a[...,1]<36)&(np.abs(a-np.median(a[:8].reshape(-1,3),0)).sum(2)>110)))&~((np.mgrid[:m.shape[0],:m.shape[1]][0]>482)&(a[...,2].astype(int)-a[...,1]>44)&(a[...,2]>72))); R=three('mbone_9601.png',G,345,((70,330),205),((420,700),555),((760,1180),950),sh_,dict(
+        an=([(150,218),(176,190),(206,206),(206,232),(182,246),(152,268),(140,286),(160,360),(180,394),(180,410),(166,438),(122,428),(122,360),(102,300),(98,274),(138,230)],(184,212),dict(r=28,keep=34)), af=([(238,262),(260,236),(270,280),(288,322),(308,350),(322,380),(322,424),(278,424),(280,362),(248,322),(230,300)],(254,250),dict(r=20,z=-1,keep=26)), head=([(236,132),(322,132),(322,238),(280,238),(258,208),(238,186)],(250,196),dict(r=18,keep=26)),
+        ln=([(150,320),(180,345),(190,370),(192,424),(172,448),(152,472),(174,510),(174,526),(112,526),(98,480),(130,440),(156,420)],(166,336),dict(r=22,keep=26)), lf=([(186,350),(206,324),(278,384),(280,412),(266,440),(252,480),(302,494),(302,514),(204,512),(222,460),(238,410)],(202,340),dict(r=0,z=-1,keep=26))),{},{},low=0)
+    def edge(C,al): r,g,b=C[...,0],C[...,1],C[...,2]; return C,al&~((b>g+34)&(b>72))      # 腳是暗紅色，不能用 halo 去掉
+    return dict(rig=R,colors=60,post=edge,idle=lambda t:dict(sy=1+.018*s_(t),head=3*s_(t,1,.1),an=3*s_(t),af=-3*s_(t,1,.1)),walk=lambda t:dict(rot=2*s_(t),dy=-6*abs(s_(t)),ln=12*s_(t),lf=-13*s_(t),an=-7*s_(t),af=7*s_(t),lean=3),**punch(.9,1.1),H=dict(lean=-16,an=10,af=-10,head=-14,dx=-10),bounce=6,F=dict(rot=-90,rp=(120,520),dx=110,an=-6,ln=-8,head=-4,gnd=True))
+def mkal():                                              # 卡莉蓮恩：白袍、銀色長髮，浮在空中。a 站著、b 兩手舉高召來光環、c 往前一揮
+    G=604; f='mkal_9611.png'; R=Rig(f,(40,360),205,G,408,parts=dict(
+        al=([(98,374),(98,334),(122,318),(166,232),(178,194),(192,194),(190,240),(166,292),(140,330),(132,372)],(182,210),dict(r=26,keep=16)), ar=([(342,376),(348,340),(320,318),(286,262),(270,194),(258,194),(262,236),(286,292),(310,352),(330,374)],(266,210),dict(r=26,keep=16)))); B_=Rig(f,(370,755),565,G,408); C_=Rig(f,(780,1205),965,G,408,flip=True)
+    c=lambda **q:dict(rig='c',**q); b=lambda **q:dict(rig='b',**q)
+    return dict(rig={'a':R,'b':B_,'c':C_},colors=60,post=halo,idle=lambda t:dict(dy=-10-5*s_(t),al=2*s_(t),ar=-2*s_(t),wave=(.006,110,t)),walk=lambda t:dict(dy=-10-6*s_(t,1,.2),lean=3,al=3*s_(t),ar=-3*s_(t),wave=(.010,110,t)),
+        W=[dict(dy=-10,al=5,ar=-5),dict(dy=-12,al=8,ar=-8)]+[b(dy=q) for q in (-12,-17,-20,-18,-20,-18)],X=[b(dy=-20,lean=3),c(dy=-12,dx=-10),c(dy=-10,dx=-16),c(dy=-10,dx=-17),c(dy=-10,dx=-12),dict(dy=-10,lean=2),dict(dy=-10),dict(dy=-10)],
+        H=dict(lean=-12,dx=-12,dy=-8,al=8,ar=-8),bounce=0,FM=dict(sy=.94,lean=-6,dy=-4),F=dict(sy=.80,sx=1.05,lean=-9))
 def biggest1(q): l,n=ndi.label(q); return l==1+np.argmax(ndi.sum(q,l,range(1,n+1)))
-BEASTS={f.__name__:f for f in (clam,mcap,mbird,mworm,mbeet,mshrimp,mleaf,mmoth,mmant,mgob,mrab,mbrute,mgarg,mgold,mrat,mwitch,mguard,msala,mshade,mape,mquad,mcultb,mcoco,mjack,mwing,misol)}
+BEASTS={f.__name__:f for f in (clam,mcap,mbird,mworm,mbeet,mshrimp,mleaf,mmoth,mmant,mgob,mrab,mbrute,mgarg,mgold,mrat,mwitch,mguard,msala,mshade,mape,mquad,mcultb,mcoco,mjack,mwing,misol,mwyv,mbat,mblade,mbone,mkal)}

@@ -1,4 +1,5 @@
 // 第一章第二十三段：泉水和隱藏的預言。情節照原作（影片 9 的後段）：吳利特泉前面擋著一群怪物，打跑以後派蒂亞掉進水裡，水精靈雲提娜把她托上來、教她回生術；賽琳說還有一份沒有流傳出來的預言，刻在吉普賽人營地東邊的洞穴裡
+import { stone } from './stone.js';
 import { say, wait, walk, turn, look, fade, close, shake, tween, toast } from './director.js';
 import { playMusic, sfx, hush } from './audio.js';
 import { dust, burst } from './fx.js';
@@ -23,8 +24,8 @@ async function venn(g) {
   look(0, edge - 2.7); const v = { x: .2, z: vz - 1.0, tall: 0, mesh: { position: { y: y + 3.0 }, visible: true } }, vS = t => say(v, '雲提娜', t, { face: 'calm' }); await vS('歡迎你們，\n旅行的人。'); await vS('你們打跑\n那些傢伙的樣子，\n我都看見了。\n真的很謝謝你們。'); await vS('牠們一直\n守在這座泉邊，\n等我回來。'); await vS('我好怕被吃掉，\n怕得\n動都不敢動。'); await pS('這樣啊……\n太好了，\n妳沒事！', 'smile'); await vS('為了報答妳，\n我把\n治癒的力量\n分給妳。'); await vS('呵呵……\n願妳的夢，\n都能成真。'); sfx('charge'); for (let i = 0; i < 26; i++) { const a = i * .6; burst(m.air, pa.x + Math.cos(a) * .6, .1 + i * .06, pa.z + .1 + Math.sin(a) * .3, { n: 2, v: .1, up: .9, g: -.4, size: .08, life: .9, color: [0x9ae0ff, 0xffffff], glow: 2.8 }); await wait(.03); } sfx('blast'); await fade(1, .14, '#fff'); on = false; await flow; G.removeFromParent(); V.geometry.dispose(); V.material.dispose(); hold.mesh.removeFromParent(); hold.shadow.removeFromParent(); g.stills.splice(g.stills.indexOf(hold), 1); look(0, edge + .3); await wait(.4); await fade(0, .9); const k = g.who('patia').skills; if (!k.includes('raise')) { k.push('raise'); toast('派蒂亞學會了特技【回生術】', 3); } else g.gift({ magic3: 2 }); sfx('item'); await wait(1.4); await pS('……啊……\n身體裡面，\n好像有什麼\n暖暖的力量……\n是什麼呢？', 'smile'); await dS('不要再說\n什麼感覺到力量了。\n算我求妳，\n別再嚇我。', 'annoyed'); g.emote(pa, '…'); await pS('哼！\n多倫你\n什麼態度嘛！', 'shout'); await g.exp(5000); await wait(1.0);
 }
 // ── 路上會自己發生的事：不管主線走到哪裡，經過就會遇到
-const SIDE = { venn, celit: tale, five: five10 };
-const meet = (g, h, m) => g.be.mesh.visible && (m === 'uritt' && !g.done.venn && h.z < 9.4 ? 'venn' : m === 'blue' && !g.done.celit && !g.wait10 && Math.hypot(h.x - CEL[0], h.z - CEL[1]) < 3.6 ? 'celit' : m === 'mhall' && !g.done.five && Math.hypot(h.x - ROUND[0], h.z - ROUND[1]) < 5.0 ? 'five' : null);
+const SIDE = { venn, celit: tale, five: five10, stone };
+const meet = (g, h, m) => g.be.mesh.visible && (m === 'uritt' && !g.done.venn && h.z < 9.4 ? 'venn' : m === 'uritt' && g.done.venn && g.party.bag.water0 > 0 && !g.done.stone && h.z < 2.6 && Math.abs(h.x) < 2.4 ? 'stone' : m === 'blue' && !g.done.celit && !g.wait10 && Math.hypot(h.x - CEL[0], h.z - CEL[1]) < 3.6 ? 'celit' : m === 'mhall' && !g.done.five && Math.hypot(h.x - ROUND[0], h.z - ROUND[1]) < 5.0 ? 'five' : null);
 export async function roam5(g, o) { let at = o.at; for (; ;) { const r = await g.roamer({ ...o, at, stop: (h, m) => { if (m !== 'blue') g.wait10 = 0; return o.stop?.(h, m) || meet(g, h, m); } }); g.leave = null; at = r.at; const ev = SIDE[r.hit] ? r.hit : null; if (!ev) return r; g.sig = null; await SIDE[ev](g); } }
 
 export async function scene32(g) {

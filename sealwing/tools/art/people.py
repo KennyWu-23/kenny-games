@@ -141,6 +141,13 @@ clara=(dict(kind='gown',k=.70,top=(200,190,226),low=(214,206,236),arm=(200,190,2
 fion=(dict(kind='robe',top=(92,72,132),hair=((70,48,40),'short'),hat=('hood',(82,62,122)),belt=(60,44,90),trim=(130,110,170)),'a serious slim handsome adult man aged twenty-eight, long dusty deep purple hooded robe that hides the feet, hood up around his head, dark brown hair with bangs parted in the middle under the hood, narrow dark eyes, clean-shaven face, wide sleeves, hands hanging at the sides.'))
 READY=('oden','rio','zeal')                              # zeal：灰袍的法莉亞信徒，從菲奧林的袍子改色
 SPEC['zeal']=SPEC['fion']                                     # 已經有三面圖的人（redo.py 畫的）
+# 第五批（影片 16～19）：天使的賢者虎克瑪、愛利思娜（大人、小時候）、第一代國王克萊曼慈、很久以前的獸耳妖精
+SPEC.update(
+hukma=(dict(kind='robe',top=(232,230,240),hair=((244,244,248),'long'),beard=170,belt=(190,180,210),cape=(214,210,230),capey=390,trim=(196,176,120)),'an ancient severe angel sage aged eighty, bald forehead with very long straight white hair at the sides and back, thick white eyebrows, extremely long straight white beard reaching the waist, pale wrinkled stern face, pure white draped floor-length robe with wide sleeves that hides the feet, pale lavender shoulder mantle with a thin dull gold trim, hands hidden in the sleeves.'),
+eli=(dict(kind='gown',top=(244,242,246),low=(248,246,250),hair=((246,214,110),'bun'),belt=(214,190,120),arm=(244,242,246)),'a noble sorrowful adult woman aged thirty-five, great white mage and guardian of the kingdom, golden blond hair braided and pinned up high into an elegant tall chignon at the back of the head, calm sad mature face with half-lowered blue-grey eyes, modest pure white robe with a closed high collar, long wide sleeves and a thin golden belt, long flowing skirt that widens and spreads on the floor with the toes of white shoes peeking out under the hem, tall slender body with long legs under the skirt, hands folded in front.'),
+elik=(dict(kind='gown',k=.72,top=(238,206,112),low=(242,214,128),arm=(246,240,226),hair=((246,214,110),'long'),belt=(190,140,60)),'a brave sad ten-year-old girl, small child body, long straight golden blond hair down her back with a thin white hairband, big blue-grey eyes, modest plain mustard yellow floor-length dress with long cream white sleeves and a closed collar.'),
+clem=(dict(kind='robe',top=(132,36,48),hair=((226,224,226),'long'),beard=120,cape=(240,238,244),capey=420,trim=GO,hat=('cap',(232,188,76)),belt=GO),'a wise weary old king in his seventies, the first king of the realm, tall golden crown with small red jewels, long wavy white hair, full white beard down to the chest, kind deeply wrinkled face, deep crimson floor-length royal robe with gold embroidery that hides the feet, wide white ermine shoulder cape with a gold border.'),
+earf=(dict(kind='pants',top=(146,122,84),low=(104,92,76),arm=(206,190,150),hair=((196,132,74),'long'),belt=(90,60,36),boot=(110,80,52)),'a wary adult beast-eared fairy warrior man aged thirty, two large pointed fox ears standing up on top of his head, long shaggy reddish brown hair, sharp amber eyes, sleeveless ochre brown leather tunic with a fur collar over a cream long-sleeved shirt, brown trousers, leather boots, holding one tall plain wooden spear upright.'))
 BIG=dict(isol=1.18,hasi=1.22)                            # 比一般人高
 # 會走路的四個人：拿現成的三面圖改顏色當草稿，部位的位置才會跟骨架一樣
 RIG=dict(
@@ -185,7 +192,7 @@ def rough():
     for n,(o,_) in SPEC.items():
         im=Image.new('RGB',(1216,704),BG); d=ImageDraw.Draw(im); [doll(d,x,v,o) for x,v in ((211,'f'),(608,'s'),(1008,'b'))]; im.save(D+f'rough_{n}.png')
     for n in RIG: tint(n).save(D+f'rough_{n}.png')
-SEED=dict(mil=(9101,9102),des=(9111,9112),bk=(9121,9122),kris=(9131,9132),claire=(9141,9142),jel=(9151,9152))
+SEED=dict(eli=(9471,9472),mil=(9101,9102),des=(9111,9112),bk=(9121,9122),kris=(9131,9132),claire=(9141,9142),jel=(9151,9152))
 def draw(names):
     os.chdir('C:/Users/user/ai-draw'); sys.path.insert(0,'.'); import cool
     for k in (0,1):

@@ -92,6 +92,17 @@ L = {
  '51.2': [WIN, *play, *shot('burn', 1500)],
  '52': [WIN, *say('可以安息了', 'pyre9', 1500)],
  '52.2': [WIN, *say('不要一起喊', 'fion9', 700)],
+ '54': [WIN, *say('隨便坐', 'hut54', 700)],
+ '56.2': [WIN, *say('就是他嗎', 'dais', 700)],
+ '58': [WIN, *play, J("__sw.g.sig='pelia'"), *say('等了好久好久', 'bone58', 900)],
+ '59': [WIN, *say('慈悲的哈西德', 'hasi59', 900)],
+ '60.2': [WIN, *say('就是這一把吧', 'rode', 900), *say('好久不見，多倫', 'noir', 900), *say('你醒醒', 'duel60', 300)],
+ '61.2': [WIN, *say('四塊都要', 'pads', 700)],
+ '61.4': [WIN, *say('是克蕾亞', 'isol61', 900)],
+ '62': [WIN, *say('只有你不一樣', 'burn62', 900), *say('不可以再欺負', 'ridge', 6000)],
+ '63.2': [WIN, *say('堤利安王子', 'teri63', 900)],
+ '64.3': [WIN, *say('跟妳道別的', 'bye64', 900)],
+ '61': [WIN, *play, *visit('esder', 0, -2.2, 'esder', 'up')],
  'x': [WIN, U(PLAY), *visit('blue', -3, 2, 'blue'), *visit('mhall', 0, 3.4, 'mhall')],
 }
 if __name__ == '__main__':

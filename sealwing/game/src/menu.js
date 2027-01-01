@@ -4,7 +4,7 @@ import { SKILLS, ITEMS, EQUIP, SLOT, need, stat } from './data.js';
 import { fits, change, wear, strip, words } from './ask.js';
 import { sfx } from './audio.js';
 const $ = s => document.querySelector(s); let M = null;
-const rows = () => { const { party } = M.g, list = Object.entries(party.bag).filter(([, n]) => n > 0).map(([k, n]) => ({ k, name: ITEMS[k].name, right: `× ${n}`, tip: ITEMS[k].tip, ok: d => ITEMS[k].hp ? d.hp < d.hpMax : ITEMS[k].apUp ? d.ap < d.apMax : false }));
+const rows = () => { const { party } = M.g, list = Object.entries(party.bag).filter(([, n]) => n > 0).map(([k, n]) => ({ k, name: ITEMS[k].name, right: `× ${n}`, tip: ITEMS[k].tip, ok: d => ITEMS[k].hp && ITEMS[k].apUp ? d.hp < d.hpMax || d.ap < d.apMax : ITEMS[k].hp ? d.hp < d.hpMax : ITEMS[k].apUp ? d.ap < d.apMax : false }));
   for (const d of party.list) for (const k of d.skills) if (SKILLS[k].hp) list.push({ k, by: d, name: SKILLS[k].name, right: `${d.name}　AP ${SKILLS[k].ap}`, tip: SKILLS[k].tip, dim: d.ap < SKILLS[k].ap, ok: t => t.hp < t.hpMax && d.ap >= SKILLS[k].ap });
   let first = true; for (const k of party.gear) { list.push({ k, gear: true, head: first, name: EQUIP[k].name, right: SLOT[EQUIP[k].slot], tip: `${EQUIP[k].tip}　${words(k)}`, ok: d => fits(d, k) }); first = false; }
   for (const d of party.list) for (const s in SLOT) if (d.eq[s]) { const k = d.eq[s]; list.push({ k, off: d, slot: s, head: first, name: EQUIP[k].name, right: `${d.name}裝備中`, tip: `${EQUIP[k].tip}　${words(k)}` }); first = false; } return list; };
@@ -25,7 +25,7 @@ export function menuKey(code) {
   if (M.who < 0) { if (ITEMS[r.k]?.key && !r.gear) { sfx('no'); return draw('這個要好好收著，不能亂用。'); } if (r.k in ITEMS && !ITEMS[r.k].hp && !ITEMS[r.k].apUp) { sfx('no'); return draw('這個要在戰鬥中才用得到。'); } if (r.dim) { sfx('no'); return draw('AP 不夠。'); } M.who = Math.max(0, party.list.findIndex(t => r.ok(t))); sfx('ok'); return draw(); }
   const t = party.list[M.who];
   if (r.gear) { if (!r.ok(t)) { sfx('no'); return draw(`${t.name}不能用這個。`); } wear(party, t, r.k); M.who = -1; sfx('item'); return draw(`${t.name}裝備了【${r.name}】。`); }
-  if (r.k in ITEMS && ITEMS[r.k].apUp) { if (!r.ok(t)) { sfx('no'); return draw(`${t.name}的 AP 是滿的，不用浪費。`); } const up = Math.min(t.apMax - t.ap, ITEMS[r.k].apUp); t.ap += up; party.bag[r.k]--; if (!party.bag[r.k]) M.who = -1; sfx('heal'); return draw(`${t.name}的 AP 恢復了 ${Math.ceil(up)} 點。`); }
+  if (r.k in ITEMS && ITEMS[r.k].apUp) { if (!r.ok(t)) { sfx('no'); return draw(`${t.name}的 AP 是滿的，不用浪費。`); } const up = Math.min(t.apMax - t.ap, ITEMS[r.k].apUp); t.ap += up; if (ITEMS[r.k].hp) { const n = Math.min(t.hpMax - t.hp, ITEMS[r.k].hp); t.hp += n; } party.bag[r.k]--; if (!party.bag[r.k]) M.who = -1; sfx('heal'); return draw(`${t.name}的${ITEMS[r.k].hp ? ' HP 和' : ''} AP 恢復了${ITEMS[r.k].hp ? '' : ` ${Math.ceil(up)} 點`}。`); }
   if (!r.ok(t)) { sfx('no'); return draw(`${t.name}的 HP 是滿的，不用浪費。`); }
   const up = Math.min(t.hpMax - t.hp, (r.by ? SKILLS : ITEMS)[r.k].hp); t.hp += up; if (r.by) r.by.ap -= SKILLS[r.k].ap; else party.bag[r.k]--; sfx('heal'); const left = rows().some(q => q.k === r.k && q.by === r.by && !q.dim); if (!left) M.who = -1; draw(`${t.name}的 HP 恢復了 ${Math.ceil(up)} 點。`);
 }

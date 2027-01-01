@@ -8,8 +8,8 @@ import { grow, need, ITEMS, EQUIP, FOES } from './data.js'; import { stage } fro
 import { pixTex, canvas } from './util.js'; import { cloth, PLAID } from './room.js';
 
 const PITCH = .60, POSE = ['doulunL', 'priestL', 'monkL', 'abbotL', 'patiaK', 'doulunS', 'abbotK', 'claireF', 'doulunX', 'patiaS', 'alusZ', 'claireZ', 'patiaC', 'hyumiS', 'patiaL', 'claireL', 'beggL', 'patiaG', 'hyumiL', 'obenL', 'claireK']; export const FOLK = {};                  // 居民圖 folk.png：名字 → 第幾個人（people.py 的順序，每人 6 格：正面、側面朝左、背面，各兩格呼吸）
-'priest nun monk abbot raya suesa mage evan smith witch wife maid lida elicia rosa girl man elder keeper painter maris clerk guard boy kid sina aubon oden und1 und2 old buck hyumi clown lina jessica gari serin begg ding granny gyp gypw shaman frans simi tail oben anni isol hasi rio max emil hali joan josen aino rad mayor tomas leiyin dryad teri qilai olive spark clara fion zeal'.split(' ').forEach((n, i) => { FOLK[n] = i; });
-const SMALL = ['boy', 'kid', 'hyumi', 'simi', 'tail', 'joan', 'josen', 'aino', 'clara'];
+'priest nun monk abbot raya suesa mage evan smith witch wife maid lida elicia rosa girl man elder keeper painter maris clerk guard boy kid sina aubon oden und1 und2 old buck hyumi clown lina jessica gari serin begg ding granny gyp gypw shaman frans simi tail oben anni isol hasi rio max emil hali joan josen aino rad mayor tomas leiyin dryad teri qilai olive spark clara fion zeal hukma eli elik clem earf'.split(' ').forEach((n, i) => { FOLK[n] = i; });
+const SMALL = ['boy', 'kid', 'hyumi', 'simi', 'tail', 'joan', 'josen', 'aino', 'clara', 'elik'];
 export class Folk extends Sprite {
   constructor(scene, img, who, x, z, ground) { super(scene, img, 96, 152, x, z, PITCH, .95, ground); this.n = FOLK[who]; this.rows = Math.round(img.height / 152); this.tall = SMALL.includes(who) ? 1.35 : 1.74; this.fwd = FOOT / APX / Math.sin(PITCH); this.dir = 'down'; this.moving = false; this.phase = 0; this.breath = Math.random() * 3; this.sync(0); }
   idle() { const c = { down: 0, left: 2, right: 2, up: 4 }[this.dir] + (!this.moving && (performance.now() / 1000 + this.breath) % 3 > 1.7 ? 1 : 0), k = this.n * 6 + c; this.cell(k % this.cols, k / this.cols | 0); this.mesh.scale.x = this.dir === 'right' ? -1 : 1; }
@@ -29,7 +29,7 @@ export function makeWorld(g, ch) {
   g.stills = []; g.still = (map, name, x, z, o = {}) => { const s = new Still(map.scene, ch.pose, 136, POSE.indexOf(name), x, z, PITCH, { tall: .8, sw: name.endsWith('L') ? 1.7 : 1.1, ground: map.height, ...o }); g.stills.push(s); return s; };
   g.allOff = () => { for (const s of g.stances.splice(0)) s.dispose(); for (const s of g.stills.splice(0)) { s.mesh.removeFromParent(); s.shadow.removeFromParent(); } for (const a of [...g.cast, g.hold, g.point, g.pt, g.slip, g.blade, g.ache, ...g.court, ...Object.values(g.lie), ...g.cult, ...Object.values(g.pose), g.hug]) a.show(false); };
   // 倒在地上的騎士（down.png）；拔劍過招的人（戰鬥圖）：g.duel(地圖, 'alus', x, z, {flip})，cut(k)＝揮第 k 刀（0、1），打中時叫一次 on()
-  g.fallen = (map, x, z, k = 0) => { const s = new Still(map.scene, ch.down, 136, k & 1 ? 2 : 3, x, z, PITCH, { tall: .75, sw: 1.7, flip: k > 1, ground: map.height }); g.stills.push(s); return s; };
+  g.fallen = (map, x, z, k = 0) => { const s = new Still(map.scene, ch.down, 136, k === 'al' ? 0 : k & 1 ? 2 : 3, x, z, PITCH, { tall: .75, sw: 1.7, flip: k > 1, ground: map.height }); g.stills.push(s); return s; };
   // 黑畫面中間打出大字，慢慢放大、淡掉（預言）
   g.verse = async (...lines) => { const e = document.querySelector('#verse'); e.innerHTML = ''; e.classList.add('on'); for (const s of lines) { e.innerHTML = ''; const q = document.createElement('span'); q.textContent = s; e.append(q); await wait(3.7); } e.classList.remove('on'); };
   // 黑畫面裡有人在叫名字：白字一個一個浮出來，再從右邊開始化成煙
@@ -84,10 +84,11 @@ export function makeWorld(g, ch) {
   // 直接從中間開始時，補上之前的劇情學到的特技、拿到的東西
   g.since = n => { const [pa, du] = g.party.list, b = g.party.bag; if (n > 15) { pa.skills.push('cure'); if (n < 17) b.letter = 1; } if (n > 14) g.party.money = Math.max(g.party.money, 300 + (n - 14) * 260); if (n > 27) g.done.king = 1; if (n > 29) Object.assign(g.done, { simask: 1, simi: 1, fairy: 1, begg: 1, coach: 1 }); if (n > 30) { g.done.vault = g.done.witch = 1; g.who('claire').skills.push('flames', 'isle'); g.who('begg').skills.push('slide'); } if (n > 31) { g.done.pelia = g.done.moved = 1; b.garlic = 1; } if (n > 32) { g.done.venn = g.done.ask10 = 1; pa.skills.push('raise'); } if (n > 16) { b.heal = Math.max(b.heal || 0, 6); b.heal2 = 2; b.magic = 2; }
     if (n > 40) g.done.maxdoor = g.done.maxbook = 1; if (n > 41) g.done.coco = 1; if (n > 42) g.done.jelgate = g.done.trio = g.done.peep = 1; if (n > 45) g.done.gold = g.done.maze1 = g.done.maze7 = 1; if (n > 46) g.done.gal = g.done.dark = 1; if (n > 47) g.done.gems = g.done.gem1 = 1; if (n > 50) { g.done.word = g.done.kris50 = 1; g.young(); g.level(31, 'begg'); }
+    if (n > 53) { g.done.scroll = 1; b.scroll = 1; } if (n > 55) g.done.fort = g.done.bridge = 1; if (n > 56) g.done.moss = g.done.des56 = 1; if (n > 57) g.done.pelia57 = g.done.verse57 = 1; if (n > 58) g.done.pelia58 = 1; if (n > 59) g.done.out59 = g.done.serin59 = 1; if (n > 60) { const w = g.who('doulun'); g.done.kirai = 1; (g.party.gear ||= []).push('kirai'); w.blest = 1; w.hpMax += 100; w.apMax += 10; w.hp = w.hpMax; w.ap = w.apMax; } if (n > 61) g.done.seal60 = g.done.lever61 = g.done.isol61 = 1; if (n > 63) g.done.teri63 = g.done.cage = 1;
     if (n > 42) for (const [id, x] of [['claire', 'hell'], ['patia', 'aid']]) if (!g.who(id).skills.includes(x)) g.who(id).skills.push(x); };
   // 劇情給的經驗值：全隊都拿到；升級就補 HP
   g.exp = async n => { let up = 0; for (const d of g.party.list) { d.exp += n; while (d.exp >= need(d.lv)) { d.exp -= need(d.lv); grow(d); d.hp = d.hpMax; up = 1; } } sfx(up ? 'heal' : 'item'); toast(`經驗值增加了 ${n}${up ? '　　等級提升了！' : ''}`, 3); await wait(.3); };
-  g.beast = (map, id, x, z) => { const K = FOES[id]; return new Beast(map.scene, g.pics[K.pic], x, z, PITCH, { ...K, ground: map.height }); };
+  g.beast = (map, id, x, z) => { const K = FOES[id]; return new Beast(map.scene, g.pics[K.pic] || g.clamImg, x, z, PITCH, { ...K, ground: map.height }); };
   g.level = (lv, ...ids) => { for (const d of ids.length ? ids.map(g.who) : g.party.list) { while (d.lv < lv) grow(d); d.hp = d.hpMax; d.ap = d.apMax; } }; g.rest_ = () => { for (const d of g.party.list) { d.hp = d.hpMax; d.ap = d.apMax; } };
 }
 // 躺在床上睡覺的人：床是 room.js 的，這裡只放枕頭上的頭（從走路圖剪下來、把眼睛閉上）和蓋著被子的隆起

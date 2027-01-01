@@ -22,7 +22,10 @@ export function people(g) {
     if (g.done.hint) return s('那位貴族小姐\n就住在旅館的二樓。\n嘴巴甜一點啊，嘿嘿。'); g.done.hint = 1; await s('嘿嘿，兩位。\n看你們走出來的臉色，\n就知道沒拿到，對吧？'); await D_('少管閒事。', 'annoyed'); await s('通行證哪有那麼好拿。\n與其找那個胖子，不如去找\n從首都來的人。'); await P_('從首都來的人……？', 'calm'); await s('對他們拍拍馬屁，\n機會還大一點。'); await s('旅館的二樓，\n正好住著一位貴族小姐。\n不去看看嗎？');
   });
   N('lida', 3.6, 1.0, 'down', '利達', async a => {
-    const s = t => say(a, '利達', t); if (g.done.flower) { if (g.be.mesh.visible && !g.done.flowerb) { g.done.flowerb = 1; await say(g.be, '貝加路思', '嗯……\n這朵花……\n好像……\n在哪裡看過……？', { face: 'calm' }); g.emote(g.be, '?'); await wait(.9); await say(g.be, '貝加路思', '……想不起來。\n算了。', { face: 'smile' }); } await s('啊，你買過我的花了吧？\n我對每個人都只賣一朵。'); await s('一個人一朵就夠了。\n你說對不對？'); return D_('這個嘛……？', 'annoyed'); }
+    const s = t => say(a, '利達', t); if (g.era >= 59) {
+      const F_ = t => say(g.be, '菲奧林', t, { face: 'calm' }); if (g.be.mesh.visible && !g.done.herb) { g.done.herb = 1; await s('這位\n好帥的魔法師，\n要不要\n買我的花？'); await F_('聽到妳\n說我帥，\n不買不行\n了呢。'); g.emote(g.be, '?'); await wait(.7); await F_('……嗯？\n這朵花……'); await F_('小妹妹，\n這種花\n妳還有沒有？'); if (g.cl.mesh.visible) await say(g.cl, '克蕾亞', '怎麼了，\n菲奧林？', { face: 'calm' }); await F_('長得\n不太一樣，\n可是跟吳利特泉的\n甦生草\n是同一種。\n這是藥草喔。'); await F_('沒想到\n在這裡\n能找到。'); await F_('這麼漂亮、\n這麼香的花，\n可不可以\n一直\n賣給我們？'); await s('嗯……\n可是一個人\n只能買一朵，\n這是我的\n原則……'); await F_('我付\n十倍的錢。'); g.emote(a, '!'); await wait(.5); await s('……\n既然你都\n這麼說了，\n那就\n沒辦法囉！'); }
+      if (!g.done.herb) return s('一個人一朵\n就夠了。\n你說對不對？'); await s('甦生草，\n一朵\n1000 賽格喔！'); return g.shop(['herb'], '利達的花'); }
+    if (g.done.flower) { if (g.be.mesh.visible && !g.done.flowerb) { g.done.flowerb = 1; await say(g.be, '貝加路思', '嗯……\n這朵花……\n好像……\n在哪裡看過……？', { face: 'calm' }); g.emote(g.be, '?'); await wait(.9); await say(g.be, '貝加路思', '……想不起來。\n算了。', { face: 'smile' }); } await s('啊，你買過我的花了吧？\n我對每個人都只賣一朵。'); await s('一個人一朵就夠了。\n你說對不對？'); return D_('這個嘛……？', 'annoyed'); }
     await s('兩位看起來好親密喔。\n要不要買一朵花？'); await s('只要 100 賽格！'); if (await g.ask(['買一朵', '不用了'], { title: `身上有 ${g.party.money} 賽格` })) return s('這樣啊……\n改變主意的話，再來找我喔。'); if (!pay(g, 100)) return; g.done.flower = 1; g.gift({ flower: 1 }); await s('謝謝你！'); if (g.mateNow()) { await D_('這種東西\n到底有什麼用啊。', 'annoyed'); await P_('怎麼樣？嗯？\n很好看吧！', 'grin'); await D_('……女人的想法，\n真搞不懂。', 'annoyed'); }
   });
   N('boy', -3.2, 1.2, 'down', '捷恩', async a => {
@@ -31,7 +34,7 @@ export function people(g) {
     if (await g.ask(['把糖果給他', '不給'])) return D_('…………', 'annoyed'); bag.candy = 0; g.done.candy = 1; sfx('item'); await s('哇！是糖果！\n看起來好好吃！'); await s('真好吃，謝謝你！\n好吧，我知道的\n全部告訴你！'); await map();
   }, { wander: .7 });
   if (late && !g.done.rumor) { N('man', 1.6, -5.6, 'left', '村民', ['……嚇死人了。']).gossip = 1; N('elder', -.2, -5.4, 'right', '村民', ['……你是不是看錯了？']).gossip = 2; }
-  else if (late) N('man', 1.6, -5.6, 'left', '村民', ['一直往南、往西走，\n會看到一片藍色，\n我們都叫它「海」。', '那裡是沒有盡頭的懸崖。\n有一股奇怪的力量，\n從虛空開始守著這塊地。']);
+  else if (late) N('man', 1.6, -5.6, 'left', '村民', g.era > 51 ? ['聽說\n法莉亞教徒的\n總本山\n被毀掉了！', '那些混蛋，\n總算遭到\n報應了。', '這樣一來，\n這個國家\n會不會\n太平一點？'] : ['一直往南、往西走，\n會看到一片藍色，\n我們都叫它「海」。', '那裡是沒有盡頭的懸崖。\n有一股奇怪的力量，\n從虛空開始守著這塊地。']);
   else N('man', 2.4, -5.6, 'down', '村民', ['首都好像\n出了什麼事的樣子。', '可是城門關得緊緊的，\n我們在外面，\n什麼都不知道啊。'], { wander: .8 });
 }
 

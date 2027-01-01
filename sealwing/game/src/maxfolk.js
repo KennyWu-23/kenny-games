@@ -47,5 +47,5 @@ export async function cocoon(g) {
 
 // ── 賢人
 export function sagefolk(g) {
-  if (g.era < 42) return; const { dS, pS, cS, all } = voices(g); g.npc('sage', 'hali', 1.2, -4.2, 'down', async a => { const s = t => say(a, '哈利卡思', t); if (g.done.stone1) { await s('又是你們。\n……哼。\n這次的眼神\n倒是不一樣了。'); await s('法莉亞教徒\n趕走了沒有？\n還沒有？\n那就快去！'); return; } await s('我沒有東西\n可以跟你們說。'); await s('先把\n法莉亞教徒\n趕出這個國家，\n再來找我！'); if (all() && once(g, 'halibye')) { await pS('老爺爺，\n那屋頂上\n不冷嗎？', 'calm'); await s('…………\n冷。'); } }, { fixed: true });
+  if (g.era < 42) return; const { dS, pS, cS, all } = voices(g); g.npc('sage', 'hali', 1.2, -4.2, 'down', async a => { const s = t => say(a, '哈利卡思', t); if (g.done.serin59) { await s('人死了，\n約定還在。\n……你們\n也有要守的\n約定吧。\n快去。'); return; } if (g.done.scroll) { await s('卷軸\n不是給你了嗎？'); await s('藍眼要塞\n在瓦爾傑特\n過去的地方。\n路很遠，\n自己小心。'); return; } if (g.done.stone1) { await s('又是你們。\n……哼。\n這次的眼神\n倒是不一樣了。'); await s('法莉亞教徒\n趕走了沒有？\n還沒有？\n那就快去！'); return; } await s('我沒有東西\n可以跟你們說。'); await s('先把\n法莉亞教徒\n趕出這個國家，\n再來找我！'); if (all() && once(g, 'halibye')) { await pS('老爺爺，\n那屋頂上\n不冷嗎？', 'calm'); await s('…………\n冷。'); } }, { fixed: true });
 }

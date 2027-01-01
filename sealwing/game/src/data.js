@@ -29,16 +29,29 @@ export const SKILLS = {
   aid: { name: '援隊術', ap: 25, xp: 0, all: true, heal: 130, tip: '讓所有人恢復 130 點 HP' },
   raise: { name: '回生術', ap: 22, xp: 0, ally: true, up: .4, tip: '把倒下的人叫回來，恢復四成 HP' },
   phoenix: { name: '不死鳥', ap: 40, xp: 30, all: true, tip: '王家代代相傳的火。一隻火鳥從天上飛下來，掃過整個戰場' },
+  // 影片 16～19：升到某一級自己學會的（LEARN）
+  water: { name: '水性術', ap: 26, xp: 5, all: true, tip: '把整個戰場變成水。火海會熄掉，敵人的火也變弱' },
+  haste: { name: '敏捷術', ap: 18, xp: 0, ally: true, tip: '風托著一個人的腳步，這一場集氣條都跑得快三成五' },
+  cure2: { name: '大恢復術', ap: 20, xp: 0, hp: 260, tip: '恢復一個人 260 點 HP' },
+  aid2: { name: '大援隊術', ap: 52, xp: 0, all: true, heal: 260, tip: '讓所有人恢復 260 點 HP' },
+  qi: { name: '劍氣術', ap: 26, xp: 25, all: true, tip: '站在原地揮劍，劍氣貫穿所有敵人' },
+  charge: { name: '突擊術', ap: 24, xp: 35, tip: '什麼都不想，整個人撞過去，一劍定輸贏' },
+  wall: { name: '火焰牆', ap: 30, xp: 10, all: true, tip: '在敵人腳下豎起一道火牆。接下來三次，牠們一動手就會先被燒' },
   fire: { name: '火球', ap: 7, xp: 5, tip: '凝聚一團火焰砸過去，不用跑到敵人面前' },
 };
-export const ITEMS = { heal: { name: '恢復劑', hp: 30, cost: 30, tip: '恢復 30 點 HP' }, revive: { name: '甦生藥', up: .5, cost: 500, tip: '讓倒下的人站起來，恢復一半 HP' }, heal2: { name: '高恢復劑', hp: 100, cost: 100, tip: '恢復 100 點 HP' }, magic: { name: '魔法劑', apUp: 50, cost: 70, tip: '恢復 50 點 AP' }, heal3: { name: '超恢復劑', hp: 999, cost: 500, tip: 'HP 全部恢復' }, magic2: { name: '高魔法劑', apUp: 100, cost: 150, tip: '恢復 100 點 AP' }, magic3: { name: '超魔法劑', apUp: 999, cost: 500, tip: 'AP 全部恢復' },
+export const LEARN = { patia: { 34: 'water', 35: 'haste', 36: 'cure2', 38: 'aid2' }, alus: { 35: 'qi' }, doulun: { 36: 'charge' }, claire: { 37: 'wall' } };      // 升到幾級學會什麼（等級是暫定的，影片只看得到學會了）
+export const ITEMS = { herb: { name: '甦生草', hp: 400, apUp: 400, cost: 1000, tip: '恢復 400 點 HP 和 400 點 AP。利達賣的花，其實是藥草' }, heal: { name: '恢復劑', hp: 30, cost: 30, tip: '恢復 30 點 HP' }, revive: { name: '甦生藥', up: .5, cost: 500, tip: '讓倒下的人站起來，恢復一半 HP' }, heal2: { name: '高恢復劑', hp: 100, cost: 100, tip: '恢復 100 點 HP' }, magic: { name: '魔法劑', apUp: 50, cost: 70, tip: '恢復 50 點 AP' }, heal3: { name: '超恢復劑', hp: 999, cost: 500, tip: 'HP 全部恢復' }, magic2: { name: '高魔法劑', apUp: 100, cost: 150, tip: '恢復 100 點 AP' }, magic3: { name: '超魔法劑', apUp: 999, cost: 500, tip: 'AP 全部恢復' },
   // 重要的東西：不能用、不能賣
+  scroll: { name: '開門的卷軸', key: true, tip: '賢人哈利卡思寫的卷軸，可以打開藍眼要塞的門' }, tkey: { name: '祭台的鑰匙', key: true, tip: '埃思德倫神殿裡找到的鑰匙，上面刻著八樣花紋' }, water0: { name: '水之原石', key: true, tip: '神殿深處的藍色石頭，握久了手會濕。也許該拿去有水的地方' },
   garlic: { name: '趕走巴宜的項鍊', key: true, tip: '大蒜、十字架……貝加路思用巴宜討厭的東西串成的。味道很重' },
   ore: { name: '鐵之原石', key: true, tip: '樹根洞穴的牆裡挖出來的石頭，沉甸甸的。鐵匠應該會喜歡' },
   letter: { name: '院長的信', key: true, tip: '克蕾米歐院長寫給愛利歐思教團的信，要交給馬達里教會的修絲' }, candy: { name: '糖果', key: true, tip: '從小男孩那裡……拿來的糖果。看起來很甜' }, flower: { name: '一朵白花', key: true, tip: '跟利達買的花。派蒂亞說很好看' }, neck: { name: '銀項鍊', key: true, tip: '貴族小姐在路上掉的項鍊，墜子上刻著家徽' }, pass0: { name: '通行證', key: true, tip: '愛利西阿給的通行證。只能讓一個人進去' }, pass: { name: '通行證（兩張）', key: true, tip: '一張是真的，一張是阿菲德畫的。看不出哪張是哪張' }, toy: { name: '裝飾用劍', key: true, tip: '武器店門口的擺飾。金光閃閃，可是砍不了東西' }, specs: { name: '奶奶的眼鏡', key: true, tip: '賽比斯村西斯塔娜奶奶的老花眼鏡' }, shaman: { name: '沙蔓的項鍊', key: true, tip: '賽比斯墓地的沙蔓送的項鍊，串著很舊的骨珠' }, ekey: { name: '地下室的鑰匙', key: true, tip: '先王留下來的鑰匙，可以打開地牢最裡面的門' }, seal11: { name: '里歐的介紹信', key: true, tip: '蓋著聖麗慈家徽的信。拿給迪馬爾的吟遊詩人看，他就會說實話' }, gem: { name: '倫的寶石', key: true, tip: '藍眼要塞的守謎人給的獎品。看起來很普通' } };
 // 裝備。slot：武器、頭、身體、披風、腳、飾品；who：誰能用（沒寫就是兩個人都行）。名稱、價錢、數值照原作商店畫面，影片裡沒拍到的不放
 export const SLOT = { weapon: '武器', head: '頭', body: '身體', cape: '披風', foot: '腳', neck: '飾品' };
 export const EQUIP = {
+  kirai: { name: '奇萊之劍', slot: 'weapon', who: 'doulun', atk: 90, def: 10, dex: 10, tip: '獅子騎士團長的劍，劍身上有八樣花紋。別人拿會被詛咒，多倫說他不怕' },
+  eyering: { name: '藍眼戒指', slot: 'neck', atk: 12, def: 10, dex: 6, tip: '石頭裡有一隻藍色的眼睛。轉一下手，它好像也跟著看過來' }, oldmail: { name: '要塞的鎧甲', slot: 'body', who: 'doulun alus', def: 62, dex: -8, tip: '幾百年前的騎士留下來的。擦一擦，還是亮的' }, angelr: { name: '營火的護符', slot: 'neck', def: 20, dex: 12, tip: '床底下找到的護符，背面刻著一個小孩的名字' },
+  serob: { name: '巫女的祭服', slot: 'body', who: 'patia claire', def: 42, dex: 10, tip: '供奉在神殿裡的白衣，一點灰塵都沒有' }, wingb: { name: '風之靴', slot: 'foot', def: 16, dex: 24, tip: '穿上去，腳步聲會晚一拍才到' }, sagerod: { name: '大地之杖', slot: 'weapon', who: 'patia begg', atk: 78, def: 10, tip: '杖頭的石頭摸起來是溫的，像剛曬過太陽' }, lionh: { name: '獅子頭盔', slot: 'head', who: 'doulun alus', def: 36, tip: '獅子騎士團的頭盔。裡面刻著主人的名字，已經看不清楚了' },
   fionrod: { name: '菲奧林之枴杖', slot: 'weapon', who: 'begg', atk: 60, def: 20, tip: '同一根枴杖，寶石醒過來了。愛利思娜留給繼承者的東西' },
   desword: { name: '迪斯伯特之劍', slot: 'weapon', who: 'doulun', atk: 12, tip: '市民團隊長的佩劍。劍柄上的家徽被人磨掉了' },
   long: { name: '長劍', slot: 'weapon', who: 'doulun alus claire', atk: 10, cost: 150, tip: '哪裡都買得到的好劍' }, scimitar: { name: '彎刀', slot: 'weapon', who: 'doulun alus claire', atk: 15, cost: 300, tip: '刀身彎彎的，揮起來很順手' }, broad: { name: '大刀', slot: 'weapon', who: 'doulun alus claire', atk: 25, cost: 2000, tip: '又寬又沉，砍下去沒什麼擋得住' },
@@ -67,7 +80,7 @@ export const newParty = () => ({ money: 0, bag: { heal: 0, revive: 0, heal2: 0, 
 ] });
 export const need = lv => Math.floor(49 * 1.5 ** (lv - 4));          // 升下一級要的經驗值，跟原作一樣：49、73、110……
 // 升一級加多少（戰鬥中升級、從中間的段落開始都用這個）
-export const grow = d => { d.lv++; d.hpMax += 10; d.apMax += 5; d.ap += 5; d.atk += d.hits > 1 ? 2 : 3; };
+export const grow = d => { d.lv++; const k = LEARN[d.id]?.[d.lv]; if (k && !d.skills.includes(k)) { d.skills.push(k); (d.fresh ||= []).push(k); } d.hpMax += 10; d.apMax += 5; d.ap += 5; d.atk += d.hits > 1 ? 2 : 3; };
 // 怪物（tools/art/beast.py 產的圖）：一格 176×128、一排 8 格，每一排一個動作，都面向右邊。[第幾排, 一秒幾格, 從第幾格, 到第幾格, 播完接什麼（沒寫＝停在最後一格）, 一直循環]
 export const BW = 176, BH = 128, ACTS = { idle: [0, 7, 0, 7, 'idle', true], walk: [1, 11, 0, 7, 'walk', true], wind: [2, 18, 0, 7], strike: [3, 22, 0, 3], back: [3, 13, 4, 7, 'idle'], hurt: [4, 17, 0, 7, 'idle'], fall: [5, 14, 0, 7], rise: [5, 8, 7, 0, 'idle'] };
 export const FOES = {
@@ -111,6 +124,20 @@ export const FOES = {
   kris50: { name: '克里斯', man: 'kris', hp: 3200, atk: [44, 56], hits: 2, spd: .165, exp: 11000, money: 0, loot: 0, arc: 3.4, glow: 0xff5a5a }, kris50b: { name: '克里斯', man: 'kris', hp: 950, atk: [25, 33], hits: 2, spd: .13, exp: 0, money: 0, loot: 0, arc: 3.4, glow: 0xff5a5a }, wing: { name: '黑甲翼人', pic: 'mwing', walk: true, size: 1.8, tall: 1.7, wide: .9, hp: 760, atk: [40, 52], spd: .14, exp: 2600, money: 240, loot: .5 },
   jack: { name: '紅兔木偶', pic: 'mjack', walk: true, size: 1.7, tall: 1.6, wide: .8, hp: 620, atk: [38, 49], spd: .17, exp: 2200, money: 220, loot: .5 }, wood: { name: '大威斯波', pic: 'mape', walk: true, size: 1.5, tall: 1.4, wide: .8, tint: 0xb8c890, hp: 700, atk: [36, 46], spd: .12, exp: 2100, money: 200, loot: .5 },
   quad: { name: '土魔', pic: 'mquad', walk: true, size: 1.35, tall: 1.2, wide: .8, hp: 300, atk: [30, 40], spd: .14, exp: 900, money: 90, loot: .3 }, cultb: { name: '法莉亞信徒', pic: 'mcultb', walk: true, size: 1.75, tall: 1.72, wide: .6, hp: 470, atk: [36, 47], spd: .155, exp: 1700, money: 210, loot: .4 },
+  // 影片 16～19：藍眼要塞、羅德索移、埃思德倫。fiery：在火海裡打得更痛，在水裡變弱；sleep：會讓人睡著
+  mant2: { name: '要塞螳螂', pic: 'mmant', walk: true, size: 1.75, tall: 1.5, wide: .9, tint: 0xd8ffb0, hp: 620, atk: [40, 52], spd: .15, exp: 2100, money: 210, loot: .4 }, wyv: { name: '黃鱗飛龍', pic: 'mwyv', walk: true, toss: true, size: 1.75, tall: 1.55, wide: 1.0, hp: 720, atk: [42, 54], spd: .14, exp: 2500, money: 260, loot: .45 },
+  redb: { name: '小紅巴宜', size: .8, tint: 0xff8f7a, hp: 420, atk: [34, 44], spd: .17, exp: 1500, money: 120, loot: .5 },
+  des55: { name: '迪斯伯特', man: 'des', fiery: true, hp: 2900, atk: [44, 57], hits: 2, spd: .15, exp: 9000, money: 0, loot: 0, arc: 3, glow: 0xffb060 }, des56: { name: '迪斯伯特', man: 'des', fiery: true, hp: 2700, atk: [42, 54], hits: 2, spd: .15, exp: 9000, money: 0, loot: 0, arc: 3, glow: 0xffb060 },
+  pelia54: { name: '佩莉亞', pic: 'mwitch', size: 1.5, tall: 1.75, wide: .8, magic: true, sleep: true, hp: 5200, atk: [42, 54], spd: .16, exp: 11000, money: 0, loot: 0, glow: 0xc8b8ff },
+  pelia57: { name: '佩莉亞', pic: 'mwitch', size: 1.5, tall: 1.75, wide: .8, magic: true, sleep: true, hp: 1150, atk: [30, 39], spd: .13, exp: 9000, money: 0, loot: 0, glow: 0xc8b8ff }, pelia58: { name: '佩莉亞', pic: 'mwitch', size: 1.5, tall: 1.75, wide: .8, magic: true, sleep: true, hp: 6800, atk: [53, 67], spd: .17, exp: 14000, money: 0, loot: 1, glow: 0xc8b8ff },
+  hasi: { name: '哈西德', pic: 'misol', magic: true, water: true, size: 2.5, tall: 2.15, wide: 1.0, tint: 0xfff0d0, hp: 1350, atk: [36, 46], spd: .13, exp: 9000, money: 0, loot: 0, glow: 0xffe8b0 },
+  blade: { name: '空心的鎧甲', pic: 'mblade', walk: true, size: 1.85, tall: 1.8, wide: .8, hp: 860, atk: [46, 60], spd: .12, exp: 3000, money: 300, loot: .4 }, mist: { name: '戰場的影子', pic: 'mshade', walk: true, size: 1.5, tall: 1.4, wide: .7, tint: 0xffa890, hp: 520, atk: [38, 49], spd: .17, exp: 1900, money: 130, loot: .35 },
+  bat: { name: '蝙蝠怪', pic: 'mbat', walk: true, size: 1.75, tall: 1.5, wide: .95, hp: 680, atk: [42, 54], spd: .16, exp: 2500, money: 240, loot: .4 }, bone: { name: '枯木殭屍', pic: 'mbone', walk: true, size: 1.65, tall: 1.55, wide: .75, hp: 900, atk: [45, 58], spd: .11, exp: 2900, money: 260, loot: .4 }, imp2: { name: '金角怪', pic: 'mgold', walk: true, toss: true, size: 1.4, tall: 1.4, wide: .65, hp: 700, atk: [43, 55], spd: .15, exp: 2600, money: 260, loot: .4 }, mist2: { name: '影子', pic: 'mshade', walk: true, size: 1.55, tall: 1.45, wide: .7, hp: 640, atk: [41, 53], spd: .17, exp: 2300, money: 180, loot: .35 },
+  isol61: { name: '移索德', pic: 'misol', magic: true, water: true, sleep: true, size: 2.7, tall: 2.3, wide: 1.1, hp: 8000, atk: [56, 72], spd: .165, exp: 16000, money: 0, loot: 1, glow: 0xa8d8ff },
+  flam: { name: '起火的影子', pic: 'mbat', walk: true, size: 1.5, tall: 1.3, wide: .8, tint: 0xff9a7a, hp: 260, atk: [27, 35], spd: .12, exp: 1500, money: 280, loot: 0 }, flamw: { name: '黃鱗飛龍', pic: 'mwyv', walk: true, size: 1.5, tall: 1.3, wide: .85, tint: 0xffb080, hp: 300, atk: [29, 38], spd: .11, exp: 1700, money: 300, loot: 0 },
+  kalb: { name: '卡莉蓮恩', pic: 'mkal', tint: 0x9aa4ff, magic: true, sleep: true, size: 1.75, tall: 2.0, wide: .9, hp: 1500, atk: [37, 47], spd: .135, exp: 12000, money: 0, loot: 0, glow: 0xd0c0ff },
+  teri: { name: '堤利安', man: 'des', fiery: true, hp: 8200, atk: [58, 74], hits: 2, spd: .20, exp: 18000, money: 0, loot: 0, arc: 3.2, glow: 0xffb060 }, teri2: { name: '堤利安', man: 'des', fiery: true, hp: 1500, atk: [31, 40], hits: 2, spd: .13, exp: 12000, money: 0, loot: 0, arc: 3.2, glow: 0xffb060 },
+  shrimp2: { name: '白殼蝦', pic: 'mshrimpw', size: 1.15, tall: .58, wide: 1, crawl: true, hp: 480, atk: [38, 49], spd: .16, exp: 1800, money: 140, loot: .35 }, gob2: { name: '綠妖精兵', pic: 'mgob', walk: true, size: 1.5, tall: 1.5, wide: .6, hp: 720, atk: [42, 54], spd: .15, exp: 2500, money: 240, loot: .45 },
   ape: { name: '威斯波', pic: 'mape', walk: true, toss: true, size: 1.45, tall: 1.4, wide: .7, hp: 460, atk: [34, 45], spd: .15, exp: 1600, money: 160, loot: .4 }, apeb: { name: '大威斯波', pic: 'mape', walk: true, toss: true, size: 2.1, tall: 2.0, wide: .95, tint: 0xffc8a0, hp: 2600, atk: [42, 55], spd: .15, exp: 5200, money: 600, loot: 1 },
   sun11: { name: '孫', man: 'mil3', hp: 620, atk: [28, 37], spd: .115, exp: 1800, money: 0, loot: 0 }, fei11: { name: '菲莉', man: 'mil', hp: 560, atk: [26, 35], spd: .13, exp: 1800, money: 0, loot: 0 }, zhen11: { name: '阿真', man: 'mil2', hp: 760, atk: [30, 40], spd: .125, exp: 2200, money: 0, loot: 0 }, mil11: { name: '市民團員', man: 'mil', hp: 220, atk: [20, 28], spd: .095, exp: 600, money: 60, loot: .2 }, mil12: { name: '市民團員', man: 'mil2', hp: 220, atk: [20, 28], spd: .10, exp: 600, money: 60, loot: .2 },
 };
