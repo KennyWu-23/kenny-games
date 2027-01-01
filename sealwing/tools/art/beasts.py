@@ -286,5 +286,26 @@ def mkal():                                              # 卡莉蓮恩：白袍
     return dict(rig={'a':R,'b':B_,'c':C_},colors=60,post=halo,idle=lambda t:dict(dy=-10-5*s_(t),al=2*s_(t),ar=-2*s_(t),wave=(.006,110,t)),walk=lambda t:dict(dy=-10-6*s_(t,1,.2),lean=3,al=3*s_(t),ar=-3*s_(t),wave=(.010,110,t)),
         W=[dict(dy=-10,al=5,ar=-5),dict(dy=-12,al=8,ar=-8)]+[b(dy=q) for q in (-12,-17,-20,-18,-20,-18)],X=[b(dy=-20,lean=3),c(dy=-12,dx=-10),c(dy=-10,dx=-16),c(dy=-10,dx=-17),c(dy=-10,dx=-12),dict(dy=-10,lean=2),dict(dy=-10),dict(dy=-10)],
         H=dict(lean=-12,dx=-12,dy=-8,al=8,ar=-8),bounce=0,FM=dict(sy=.94,lean=-6,dy=-4),F=dict(sy=.80,sx=1.05,lean=-9))
+def mvoid():                                             # 另一個次元的怪：灰黑色的甲殼、兩根長角、背上的尖刺、長尾巴。a 站、b 兩手舉高、c 往前撲
+    G=546; R=three('mvoid_9811.png',G,385,((30,320),205),((418,690),560),((745,1200),930),None,dict(
+        tail=([(48,404),(70,404),(84,456),(112,474),(146,436),(156,384),(161,356),(166,360),(164,410),(150,452),(112,496),(72,496),(48,456)],(172,340),dict(r=90,z=-1,keep=14)),
+        an=([(124,160),(168,166),(182,196),(166,236),(152,262),(150,300),(168,342),(164,356),(160,384),(126,384),(124,320),(114,280),(134,230)],(162,194),dict(r=28,keep=30)), af=([(246,176),(264,176),(264,250),(290,340),(290,378),(252,378),(258,330),(240,292),(240,240)],(250,200),dict(r=22,keep=24)),
+        head=([(152,32),(274,32),(274,120),(246,146),(236,168),(214,162),(198,146),(186,130),(152,100)],(212,160),dict(r=18,keep=26)),
+        ln=([(166,302),(208,302),(210,340),(206,380),(200,424),(182,452),(172,500),(188,556),(142,556),(142,505),(156,440),(164,410)],(188,312),dict(r=22,keep=28)), lf=([(212,330),(252,302),(258,400),(252,430),(236,460),(236,500),(284,530),(284,548),(206,548),(210,500),(210,430),(222,380)],(232,322),dict(r=20,z=-1,keep=26))),{},{},low=0)
+    def lift(C,al): C,al=halo(C,al); return C*np.array([1.22,1.24,1.26])+np.array([8,8,14]),al
+    return dict(rig=R,colors=60,post=lift,idle=lambda t:dict(sy=1+.016*s_(t),head=3*s_(t,1,.1),an=3*s_(t),af=-3*s_(t,1,.1),tail=6*s_(t,1,.2)),walk=lambda t:dict(rot=2*s_(t),dy=-7*abs(s_(t)),ln=13*s_(t),lf=-13*s_(t),an=-8*s_(t),af=8*s_(t),lean=4,tail=9*s_(t)),**punch(.9,1.2),H=dict(lean=-16,an=12,af=-10,head=-12,dx=-10,tail=-10),bounce=6,F=dict(rot=-90,rp=(130,546),dx=110,an=-6,ln=-8,head=-4,gnd=True))
+def silver(a):                                            # 太藍的頭髮改成銀白帶一點淡紫（原作的樣子）；皮膚、石頭不動
+    a=np.asarray(a).astype(np.float32).copy(); r,g,b=a[...,0],a[...,1],a[...,2]; k=np.clip((b-r-10)/16,0,1)[...,None]; l=np.clip((r*.3+g*.5+b*.2-30)/205,0,1)[...,None]; q=np.array([66,54,104])*(1-l)**2+2*l*(1-l)*np.array([176,166,214])+l*l*np.array([250,249,255]); a[...,:3]=a[...,:3]*(1-k)+q*k; return a
+def mkalx():                                             # 在自己的宮殿裡的卡莉蓮恩：藍白色的長髮拖到地上。a 站、b 兩手舉高、c 往前一揮
+    def skin(a,m):                                         # 原圖的皮膚是水藍色，改成跟頭像一樣的膚色
+        a=a.astype(np.float32).copy(); r,g,b=a[...,0],a[...,1],a[...,2]; k=np.zeros(m.shape,bool)
+        for x0,y0,x1,y1 in ((199,158,242,204),(165,155,188,185),(156,221,198,260),(206,222,250,264),(250,222,267,246),(86,370,122,412),(308,364,342,410),(568,150,609,201),(540,148,560,172),(616,148,634,172),(565,212,616,262),(530,204,560,246),(622,204,650,246),(420,98,466,142),(712,98,758,142),(938,150,955,208),(968,160,995,186),(925,218,976,282),(792,186,842,232)): k[y0:y1,x0:x1]=True
+        k&=(r<g-10)&(g>96)&(b-g<46); l=np.clip((g-96)/150,0,1)[...,None]; q=np.array([150,98,104])*(1-l)**2+2*l*(1-l)*np.array([232,176,160])+l*l*np.array([255,238,226]); k=~k; w=silver(a); w[~k]=q[~k]; return w,m
+    G=650; f='mkalx_9821.png'; R=Rig(f,(0,372),218,G,420,pre=skin,parts=dict(
+        al=([(82,412),(82,384),(108,360),(148,264),(180,250),(184,276),(168,302),(126,358),(120,412)],(168,264),dict(r=26,keep=18)), ar=([(256,262),(270,260),(302,325),(338,374),(342,408),(314,408),(296,372),(254,312)],(263,268),dict(r=26,keep=18)))); B_=Rig(f,(385,780),588,G,420,pre=skin); C_=Rig(f,(790,1216),985,G,420,pre=skin,flip=True)
+    c=lambda **q:dict(rig='c',**q); b=lambda **q:dict(rig='b',**q)
+    return dict(rig={'a':R,'b':B_,'c':C_},colors=64,post=halo,idle=lambda t:dict(dy=-8-4*s_(t),al=2*s_(t),ar=-2*s_(t),wave=(.005,110,t)),walk=lambda t:dict(dy=-8-5*s_(t,1,.2),lean=3,al=3*s_(t),ar=-3*s_(t),wave=(.009,110,t)),
+        W=[dict(dy=-8,al=5,ar=-5),dict(dy=-10,al=8,ar=-8)]+[b(dy=q) for q in (-10,-15,-18,-16,-18,-16)],X=[b(dy=-18,lean=3),c(dy=-10,dx=-10),c(dy=-8,dx=-16),c(dy=-8,dx=-17),c(dy=-8,dx=-12),dict(dy=-8,lean=2),dict(dy=-8),dict(dy=-8)],
+        H=dict(lean=-12,dx=-12,dy=-6,al=8,ar=-8),bounce=0,FM=dict(sy=.94,lean=-6,dy=-4),F=dict(sy=.82,sx=1.04,lean=-9))
 def biggest1(q): l,n=ndi.label(q); return l==1+np.argmax(ndi.sum(q,l,range(1,n+1)))
-BEASTS={f.__name__:f for f in (clam,mcap,mbird,mworm,mbeet,mshrimp,mleaf,mmoth,mmant,mgob,mrab,mbrute,mgarg,mgold,mrat,mwitch,mguard,msala,mshade,mape,mquad,mcultb,mcoco,mjack,mwing,misol,mwyv,mbat,mblade,mbone,mkal)}
+BEASTS={f.__name__:f for f in (clam,mcap,mbird,mworm,mbeet,mshrimp,mleaf,mmoth,mmant,mgob,mrab,mbrute,mgarg,mgold,mrat,mwitch,mguard,msala,mshade,mape,mquad,mcultb,mcoco,mjack,mwing,misol,mwyv,mbat,mblade,mbone,mkal,mvoid,mkalx)}

@@ -7,8 +7,11 @@ export const stage = { cast: [], more: () => [] };                        // 台
 let cur = null; const PAUSE = { '，': .10, '、': .08, '。': .20, '！': .18, '？': .18, '…': .07, '—': .06 };
 
 export const talking = () => !!cur;
+// 超過五行就把太短的兩行接起來（句尾先不接），對話框才不會太高、蓋到後面的東西
+const fold = t => { const L = t.split('\n'), len = s => s.replace(/…+/g, '…').length; for (let p = 0; L.length > 5 && p < 2;) { let b = -1, m = 11; for (let i = 0; i < L.length - 1; i++) { const n = len(L[i]) + len(L[i + 1]); if (n < m && !(p ? /[。？！…」]$/ : /[。？！…」，]$/).test(L[i])) { m = n; b = i; } } if (b < 0) p++; else L.splice(b, 2, L[b] + L[b + 1]); } return L.join('\n'); };
 // who：名字；actor：泡泡跟著誰；face：表情；mode：''（一般）、'think'（心裡的話）、'soft'（小聲說）、'verse'（唸石碑：人在畫面外，固定在畫面下方）、'poem'（當面唸預言：深色泡泡，跟著說話的人）
 export function say(actor, who, text, { face = 'calm', mode = '' } = {}) {
+  if (mode !== 'verse' && mode !== 'poem') text = fold(text);
   const box = $('#dlg'), pic = FACES[who]?.[face] || FACES[who]?.calm;
   box.className = `${mode} ${pic ? 'pic' : ''}`; $('#dlg .face').src = pic || 'data:,'; $('#dlg .name').textContent = who + (mode === 'soft' ? '（小聲）' : '');
   // 整句先排好版、沒打出來的字用透明的，換行才不會跳

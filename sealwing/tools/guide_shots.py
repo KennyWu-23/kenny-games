@@ -15,6 +15,7 @@ def J(s): return {'eval': f'void ({s})'}
 def U(c, ms=30000): return {'until': c, 'ms': ms}
 def shot(n, wait=500): return [{'wait': wait}, {'shot': 'gs_' + n}]
 def say(t, n=None, wait=500, ms=60000): return [J(f'window.held=0,window.want={json.dumps(t, ensure_ascii=False)},window.quick=1'), U('window.held===1', ms), U("document.querySelector('#dlg').classList.contains('end')", 9000)] + (shot(n, wait) if n else [])      # 快轉到這句台詞、等字出完、截圖
+def tell(t, n, wait=500): return [J(f'window.held=0,window.want={json.dumps(t, ensure_ascii=False)},window.quick=1'), {'go': 'window.held===1', 'ms': 30000}, U("document.querySelector('#dlg').classList.contains('end')", 9000)] + shot(n, wait)      # 中間有選項的段落：一直按確定
 def warp(x, z, d='down', ms=0): return [{'warp': [x, z, d]}, {'wait': 120}] + ([{'hold': {'right': 'ArrowRight', 'left': 'ArrowLeft', 'up': 'ArrowUp', 'down': 'ArrowDown'}[d], 'ms': ms}] if ms else [])
 def visit(k, x, z, n, d='down', wait=3600): return [J(f"visit('{k}',{x},{z},'{d}')"), U(f'__sw.map===__sw.g.{k}'), *shot(n, wait)]
 play = [ON, U(PLAY), OFF]
@@ -102,6 +103,18 @@ L = {
  '62': [WIN, *say('只有你不一樣', 'burn62', 900), *say('不可以再欺負', 'ridge', 6000)],
  '63.2': [WIN, *say('堤利安王子', 'teri63', 900)],
  '64.3': [WIN, *say('跟妳道別的', 'bye64', 900)],
+ '66.2': [WIN, *tell('你的願望', 'roof66', 700)],
+ '67.3': [WIN, *say('讓妳活下來', 'word67', 700)],
+ '69.2': [WIN, ON, {'go': '__sw.g.stances.length>1', 'ms': 30000}, OFF, *shot('spar69', 900)],
+ '71.2': [WIN, *tell('才不是遊戲', 'espo71', 700)],
+ '73.2': [WIN, *play, J("__sw.g.sig='claire'"), *say('你叫我', 'camp73', 700)],
+ '75': [WIN, *say('不要開這個門', 'rift75', 700)],
+ '76': [WIN, *say('關起來', 'khall', 700)],
+ '76.2': [WIN, *play, *visit('km0', 0, .2, 'km', 'up')],
+ '77.2': [WIN, *say('都來啦', 'kthr', 700)],
+ '78': [WIN, ON, {'go': "document.querySelector('#verse').classList.contains('on')", 'ms': 30000}, OFF, U('document.querySelector("#verse").textContent.includes("思念")', 40000), *shot('seal78', 900)],
+ '78.2': [WIN, *say('停住了。', 'gray78', 700)],
+ '79': [WIN, *say('很奇怪', 'wing79', 700)],
  '61': [WIN, *play, *visit('esder', 0, -2.2, 'esder', 'up')],
  'x': [WIN, U(PLAY), *visit('blue', -3, 2, 'blue'), *visit('mhall', 0, 3.4, 'mhall')],
 }

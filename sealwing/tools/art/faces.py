@@ -15,7 +15,7 @@ WHO={'hasi':('fhasi_9701',.52,520,4,(430,190,640,420),{}), 'hukma':('fhukma_9711
      'claire2':('fcl_6023',.52,470,4,(400,195,625,440),{'worry':'fclaire_x.74','stern':'fcl_stern','smile':'fcl_smile','shock':'fcl_shock'}),      # 逃出皇宮以後的旅行服：衣服換成 fclb，臉和頭髮不變
      'oden':('fod_6101',.52,520,4,(375,235,670,500),{'sly':'foden_x.74'}),
      'jel':('fjel2_8045',.52,500,4,(380,220,680,520),{}), 'buck':('fbuck_8051',.52,460,4,(330,220,610,500),{}), 'serin':('fserin_8061',.52,480,4,(380,240,660,540),{'smile':'fserin_smile'}), 'begg':('fbg5_calm_.45',.52,455,4,(372,226,650,546),{'smile':'fbg5_smile_.45'}),
-     'hyumi':('fhyumi_8081',.52,480,4,(350,280,690,600),{}), 'fion':('ffion_8091',.52,500,4,(400,180,650,480),{}), 'kal':('fkal2_8106',.52,500,4,(390,230,640,500),{}), 'ven':('fven_8111',.52,400,4,(240,230,540,520),{}),
+     'hyumi':('fhyumi_8081',.52,480,4,(350,280,690,600),{}), 'fion':('ffion_8091',.52,500,4,(400,180,650,480),{}), 'kal':('fkal2_8106',.52,500,4,(390,230,640,500),{'gown':('fkalw_0.82',[(0,470),(330,470),(420,560),(560,560),(640,500),(896,500),(896,896),(0,896)])}), 'ven':('fven_8111',.52,400,4,(240,230,540,520),{}),
      'des':('fdes_6303',.52,490,4,(385,215,660,450),{'stern':'fdes_x.74'}),
      'kris':('fkris_6312',.52,490,4,(385,215,660,470),{'sly':'fkris_x.74'}),
      'joan':('fjoan_9481',.52,476,4,(330,210,620,500),{}), 'teri':('fteri_9491',.52,475,4,(330,210,620,500),{}), 'spark':('fspark_9502',.52,455,4,(330,210,620,500),{}),
@@ -45,6 +45,8 @@ def main():
                 f,bx=(ex[e],box) if isinstance(ex[e],str) else ex[e]; f=SRC+f+'.png'
                 if not os.path.exists(f): print('還沒有',f); continue
                 m=Image.new('L',B.size); D=ImageDraw.Draw(m); (D.ellipse if len(bx)==4 else D.polygon)(bx,fill=255); E=deep(Image.open(f).convert('RGB'))
+                if e=='gown':                                          # 王座上的白洋裝：臉不變，只拿衣服；底色換回原本那張的，去背才會乾淨
+                    q=np.asarray(E).astype(float); o=np.asarray(B).astype(float); c0=np.median(q[:60].reshape(-1,3),0); k=ndi.binary_opening(np.abs(q-c0).sum(2)<80,iterations=2); l_,_n=ndi.label(k); k=np.isin(l_,[i for i in range(1,_n+1) if (l_==i).sum()>1500]); k=ndi.binary_dilation(k,iterations=3); q=np.clip((q-118)*1.16+138,0,255); q[k]=o[8:20].mean((0,1)); E=Image.fromarray(q.astype('uint8'))
                 if e=='shout' and name=='doulun':                     # 嘴角多畫了一顆直的怪牙，塗成嘴巴裡的暗色
                     k=ImageDraw.Draw(E); k.polygon([(550,472),(565,474),(561,480),(558,494),(556,503),(551,503),(552,494),(549,482)],fill=(52,18,26))
                 if name in('claire','claire2','oden'):                           # 臉頰多一顆黑點，補成旁邊的膚色；主教這張的眼珠畫淺了，壓回跟平常那張一樣深

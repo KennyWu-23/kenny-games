@@ -1,5 +1,6 @@
 // 首都被攻擊的那天，和之後：門後面不肯開門的人、躲在教會的人、打完以後回到街上的人；皇宮裡的傭人、圖書館二樓的安利克、地牢最裡面的火之神。照原作影片 11 的內容重寫
 // g.done：ekey 拿到地下室的鑰匙、seal11 里歐給的家徽、phoenix 打贏火之神、pope 里歐說過預言的事（這樣才會有後面的對話）
+import { later } from './riftfolk.js';
 import * as THREE from 'three';
 import { say, toast, wait, fade, turn, look, walk, close, shake, tween } from './director.js';
 import { playMusic, sfx } from './audio.js';
@@ -17,7 +18,7 @@ export const inSiege = g => siegeOf(g) === 1;
 export async function gate11(g) { const { cS, lS } = kit(g); if (g.era < 36) { await cS('不行。\n修米絲\n還在裡面……！', 'stern'); return; } await cS('城裡的人\n還沒有救完。\n……現在\n不能走。', 'stern'); await lS('是！', 'tense'); }
 
 // ── 街上。被攻擊時沒有人，只有教會還開著；打完以後大家慢慢回來
-export function street11(g) {
+export function street11(g) { if (later(g, 'cap')) { g.capGate = async g => true; if (!g.capDoor) g.capDoor = async () => { }; driver(g, 'cap'); return; }
   const { dS, pS, lS, cS, bS, all } = kit(g), N = (w, x, z, d, n, t, o) => g.npc('cap', w, x, z, d, typeof t === 'function' ? t : L(n, ...t), o); if (!g.capDoor) g.capDoor = async () => { };
   if (inSiege(g)) { g.capGate = gate11; N('priest', -11.0, -8.4, 'down', '聖職者', ['這裡是教會！\n快進去躲一躲，\n門是開著的！', '裡面有藥，\n也可以\n歇一口氣。'], { fixed: true }); return; }
   g.capGate = async g => true; driver(g, 'cap');
@@ -50,7 +51,7 @@ export function rooms11(g, k) {
 
 // ── 皇宮裡的人（打完以後）
 export function palace11(g, k) {
-  if (g.era < 39) return; const { dS, pS, lS, cS, bS, all } = kit(g), N = (w, x, z, d, n, t, o) => g.npc(k, w, x, z, d, typeof t === 'function' ? t : L(n, ...t), o), maid = (x, z, d, t, o) => N('maid', x, z, d, '侍女', t, o);
+  if (g.era < 39 || later(g, k)) return; const { dS, pS, lS, cS, bS, all } = kit(g), N = (w, x, z, d, n, t, o) => g.npc(k, w, x, z, d, typeof t === 'function' ? t : L(n, ...t), o), maid = (x, z, d, t, o) => N('maid', x, z, d, '侍女', t, o);
   if (k === 'phall') { N('knight', -1.9, 4.9, 'down', '騎士', ['殿下的房間\n在二樓。\n……那張王座，\n還是空的。'], { fixed: true }); N('knight', 1.9, 4.9, 'down', '騎士', ['從今天起，\n我們不會再\n離開這裡一步。'], { fixed: true }); maid(-6.4, 2.6, 'right', ['地毯怎麼洗，\n都洗不乾淨……\n就是那一塊。'], { wander: .7 }); }
   if (k === 'den') { N('rio', -2.0, -.9, 'right', '里歐', g.done.pope ? ['馬克斯\n以前管的文件，\n比這整間書房\n還要多。', '路上小心，\n公主殿下。'] : ['…………'], { fixed: true }); N('buck', 2.7, -.5, 'left', '巴克', g.done.pope ? ['首都交給我們。\n請您放心。', '……城牆\n可以再蓋。\n人\n也會回來的。'] : ['…………'], { fixed: true }); }
   if (k === 'pcor') { maid(-16.4, .8, 'right', ['里歐大人\n從早上\n就一直待在\n最裡面的書房。'], { wander: .8 }); N('man', 5.2, .6, 'left', '傭人', ['城牆塌下來也好，\n誰當國王也好，\n跟我們\n都沒有關係。', '碗盤\n還是一樣多啊。'], { wander: .8 }); N('man', 14.6, 1.0, 'left', '傭人', ['這種話\n有點不好意思……', '要是巴宜\n沒有闖進來，\n宮裡早晚會變成\n貴族的大本營。\n那可比巴宜\n可怕多了。']); }

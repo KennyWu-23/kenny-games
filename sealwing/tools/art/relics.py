@@ -2,7 +2,9 @@
 # 用法：uv run --no-project --with pillow --with numpy --with scipy python tools/art/relics.py
 import sys,os; sys.path.insert(0,os.path.dirname(__file__))
 from props import *
-for n,o,w,c in (('pbone_9752','gbone',270,26),('psword_9762','ksword',46,26),('kiraiM_9801','kiraiL',134,40)):      # 名字、輸出、多寬、幾色
-    im=Image.open(SRC+n+'.png'); a,m=key(im); r,g,b=a[...,0],a[...,1],a[...,2]; m&=~((r-g>34)&(b-g>34)); l,k=ndi.label(ndi.binary_dilation(m,iterations=3)); m&=l==1+np.argmax(ndi.sum(m,l,range(1,k+1))); ys,xs=np.where(m); q=(xs.min(),ys.min(),xs.max()+1,ys.max()+1); h=round(w*(q[3]-q[1])/(q[2]-q[0])); down(a,m,q,w,h,c,.45).save(OUT+o+'.png'); print(o,w,h)
+def silver(a):                                            # 太藍的頭髮改成銀白帶一點淡紫（原作的樣子）；皮膚、石頭不動
+    a=np.asarray(a).astype(np.float32).copy(); r,g,b=a[...,0],a[...,1],a[...,2]; k=np.clip((b-r-10)/16,0,1)[...,None]; l=np.clip((r*.3+g*.5+b*.2-30)/205,0,1)[...,None]; q=np.array([66,54,104])*(1-l)**2+2*l*(1-l)*np.array([176,166,214])+l*l*np.array([250,249,255]); a[...,:3]=a[...,:3]*(1-k)+q*k; return a
+for n,o,w,c in (('pbone_9752','gbone',270,26),('psword_9762','ksword',46,26),('kiraiM_9801','kiraiL',134,40),('krisM_9842','krisL',134,40),('teriM_9891','teriL',132,40),('fallk_9871','fallk1',132,36),('fallk_9872','fallk2',132,36),('teriK_9901','teriK',84,40),('kalsit_9831','kalsit',190,60)):      # 名字、輸出、多寬、幾色
+    im=Image.open(SRC+n+'.png'); a,m=key(im); a=silver(a) if o=='kalsit' else a; r,g,b=a[...,0],a[...,1],a[...,2]; m&=~((r-g>34)&(b-g>34)); l,k=ndi.label(ndi.binary_dilation(m,iterations=3)); m&=l==1+np.argmax(ndi.sum(m,l,range(1,k+1))); ys,xs=np.where(m); q=(xs.min(),ys.min(),xs.max()+1,ys.max()+1); h=round(w*(q[3]-q[1])/(q[2]-q[0])); down(a,m,q,w,h,c,.45).save(OUT+o+'.png'); print(o,w,h)
 # 白殼蝦：綠殼蝦換成灰白色
 a=np.asarray(Image.open(OUT+'mshrimp.png').convert('RGBA')).astype(float); k=a[...,:3]@[.3,.59,.11]; k=np.clip(k*1.5+34,0,250); a[...,:3]=np.stack([k*.98,k*.97,k*1.02],-1); Image.fromarray(a.clip(0,255).astype('uint8')).save(OUT+'mshrimpw.png')

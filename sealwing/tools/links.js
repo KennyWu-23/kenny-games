@@ -1,6 +1,6 @@
 // 檢查地圖怎麼相連（在遊戲裡執行，見 links.sh）：從每個進來的地方出發，出口、寶箱、怪物、站著的人都要走得到；落點不可以卡在牆裡，也不可以一進來就又踩到出口
 (async want => {
-  const g = __sw.g, M = g.maps, out = [], say = (k, t) => out.push(`${k}：${t}`), S = .25, key = (x, z) => Math.round(x / S) + ',' + Math.round(z / S);
+  const g = __sw.g; g.done.fort = 1; const M = g.maps, out = [], say = (k, t) => out.push(`${k}：${t}`), S = .25, key = (x, z) => Math.round(x / S) + ',' + Math.round(z / S);
   const list = want.length ? want : ['forest', 'camp', 'vale', 'yard', 'town', 'east', 'outfall', 'swest', 'sroad', 'sebis', 'uritt', 'hill', 'crag', 'crest', 'gypsy', 'glen', 'moor', 'blue', 'dry'].filter(k => M[k]);
   for (const k of list) {
     await g.need(k); g.fill(k, true); const m = g[k], o = M[k], starts = Object.entries(M).flatMap(([f, q]) => (q.exits || []).filter(e => e.to === k && e.at).map(e => [f, ...e.at])); if (!starts.length) { say(k, '沒有路進來'); continue; }
