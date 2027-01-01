@@ -19,14 +19,14 @@
   };
   // 飛出去的企劃書，後面掉幾張紙
   const flyPlan = (g, s) => { const d = s.dir; for (let i = 0; i < 3; i++) { const q = (s.t * 0.05 + i * 0.33) % 1; g.save(); g.globalAlpha = 1 - q; g.translate(-d * (30 + q * 54), Math.sin(s.t * 0.2 + i * 2) * 15 + q * 12); g.rotate(s.t * 0.12 + i); box(g, -8, -10, 16, 20, 2, '#fff', 4); g.restore(); } g.globalAlpha = 1; g.rotate(Math.sin(s.t * 0.3) * 0.16); g.scale(1.08, 1.08); plan(g); };
-  // 藍白拖：從上面看，邊飛邊轉；白色鞋底、藍色寬帶子，腳趾那頭比較寬。原點是鞋子中間
-  const slipper = g => {
-    g.scale(1.22, 1.22); g.beginPath(); g.moveTo(-36, 0); g.bezierCurveTo(-37, -14, -20, -14, -8, -10); g.bezierCurveTo(4, -8, 12, -20, 26, -17); g.bezierCurveTo(40, -14, 41, 10, 28, 15); g.bezierCurveTo(14, 19, 4, 9, -8, 11); g.bezierCurveTo(-20, 14, -36, 13, -36, 0); g.closePath(); ink(g, 6); g.fillStyle = '#fdfdfb'; g.fill();
-    g.strokeStyle = '#c3d3de'; g.lineWidth = 1.8; for (let i = 0; i < 4; i++) { g.beginPath(); g.moveTo(-29 + i * 6, -6); g.lineTo(-29 + i * 6, 6); g.stroke(); } g.beginPath(); g.moveTo(2, -13); g.quadraticCurveTo(12, -22, 24, -20); g.quadraticCurveTo(15, -2, 25, 18); g.quadraticCurveTo(12, 20, 1, 13); g.quadraticCurveTo(-4, 0, 2, -13); g.closePath(); ink(g, 6); g.fillStyle = '#2f7fd6'; g.fill();
-    g.strokeStyle = '#a9d5ff'; g.lineWidth = 2.6; for (const x of [5, 12]) { g.beginPath(); g.moveTo(x, -11); g.quadraticCurveTo(x - 6, 0, x, 11); g.stroke(); }
+  // 游泳圈：珊瑚紅和白色相間，正面看是一個甜甜圈。原點是中間，a 轉了多少
+  const RING = 33, ring = (g, a) => {
+    g.beginPath(); g.arc(0, 0, RING, 0, Math.PI * 2); g.closePath(); g.moveTo(14, 0); g.arc(0, 0, 14, 0, Math.PI * 2, true); g.closePath(); ink(g, 7); g.save(); g.clip('evenodd'); g.fillStyle = '#fffaf2'; g.fillRect(-40, -40, 80, 80); g.rotate(a); g.fillStyle = '#ff7f86'; for (let i = 0; i < 4; i++) { const b = i * Math.PI / 2; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, 40, b, b + Math.PI / 4); g.fill(); } g.restore();
+    g.lineCap = 'round'; g.strokeStyle = 'rgba(160,60,80,.28)'; g.lineWidth = 5; g.beginPath(); g.arc(0, 0, 29, 0.3, 2.3); g.stroke(); g.strokeStyle = '#fff'; g.lineWidth = 5; g.beginPath(); g.arc(0, 0, 24, Math.PI * 1.1, Math.PI * 1.45); g.stroke();
   };
-  const holdSlipper = (g, { k, t, mv }) => { if (t >= mv.s) return; const a = grip(g, k); g.rotate(a); g.translate(20, 0); slipper(g); };
-  const flySlipper = (g, s) => { const d = s.dir; g.lineCap = 'round'; for (let i = 0; i < 3; i++) { const a = s.t * 0.42 * d + i * 2.1; g.globalAlpha = 0.5; g.strokeStyle = '#8fc6ff'; g.lineWidth = 4; g.beginPath(); g.arc(0, 0, 42, a, a + 1); g.stroke(); } g.globalAlpha = 1; g.rotate(s.t * 0.42 * d); slipper(g); };
+  // 丟出去之前提在手上；滾的時候一邊滾一邊濺水
+  const holdRing = (g, { k, t, mv }) => { if (t >= mv.s) return; grip(g, k); g.translate(0, Math.min(20, k.y - RING - k.af[2].y)); ring(g, -t * 0.06 * k.dir); };
+  const rollRing = (g, s) => { const d = Math.sign(s.vx) || s.dir; for (let i = 0; i < 4; i++) { const q = (s.t * 0.06 + i * 0.25) % 1; g.globalAlpha = 1 - q; g.beginPath(); g.arc(-d * (20 + q * 34), RING - 5 - Math.sin(q * 3.1) * (16 + i * 5), 5 * (1 - q * 0.5), 0, 7); ink(g, 4); g.fillStyle = '#9adcff'; g.fill(); } g.globalAlpha = 1; ring(g, s.dir * (s.t * 11.5 - s.t * s.t * 0.12) / RING); };
   // 媽媽包：從手上甩下去
   const BAG = 0.16, bag = (g, { k }) => { const a = grip(g, k); g.rotate(a - Math.PI / 2); g.scale(k.dir, 1); g.beginPath(); g.ellipse(0, 12, 13, 15, 0, Math.PI, 0); ink(g, 9); g.strokeStyle = '#a8643c'; g.lineWidth = 4; g.stroke(); box(g, -25, 12, 50, 38, 11, '#c98452'); box(g, -25, 12, 50, 16, 9, '#a8643c', 0); box(g, -6, 23, 12, 10, 3, '#ffd76a', 4); };
   // 行李箱：人騎在上面，輪子在地上滾。畫在人的後面
@@ -83,10 +83,10 @@
       dl: [['職業', '行銷企劃'], ['家庭', '孩子的媽媽'], ['興趣', '看劇、旅遊'], ['身材', '165 公分、50 公斤，標準身材'], ['類型', '速度型：走得快、跳得高，力氣和血少一點']],
       list: [
         '外觀：深棕黑色的及肩直髮，中分、髮尾往內彎；圓圓的眼睛、細細的眉毛、甜甜的笑容；粉色針織外套、袖子推到手肘下面，裡面黑色上衣，深藍牛仔褲、白鞋。',
-        '個性：平常笑咪咪，點子很多，拿起藍白拖就換了一個人。',
+        '個性：平常笑咪咪，點子很多，一放假就想出門玩。',
         '動作：開場兩手叉腰；贏了抱著爆米花看好戲。',
-        '招式分四種：企劃（企劃書、活動開跑）、媽媽（迴力拖鞋、媽媽包）、旅遊（趕飛機、自拍棒）、看劇（暫停、追劇淚崩）。',
-        '打法：先丟企劃書，再丟拖鞋，對手以為躲過了，拖鞋還會從背後飛回來；跳過來就用自拍棒；有 40 氣先按暫停，再走過去打；大絕招對手在前面用活動開跑，被貼住、被跳到背後用追劇淚崩，兩邊都沖得到。',
+        '招式分四種：企劃（企劃書、活動開跑）、媽媽（媽媽包）、旅遊（游泳圈、趕飛機、自拍棒）、看劇（暫停、追劇淚崩）。',
+        '打法：先丟企劃書，再滾游泳圈，對手以為躲過了，游泳圈還會從背後滾回來；跳過來就用自拍棒；有 40 氣先按暫停，再走過去打；大絕招對手在前面用活動開跑，被貼住、被跳到背後用追劇淚崩，兩邊都沖得到。',
       ],
     },
     body: { cm: 165, head: 1, build: 0.88, belly: 0, arms: 0.98, legs: 1.04 },
@@ -105,8 +105,8 @@
       win: P(-5, -3, [14, 96], [-34, 30], 0.95, -0.02, [-0.28], [0.32]),
       pitch0: P(-9, 6, [-10, 112], [-20, 70], 0.84, -0.16, [-0.42], [0.36]),
       pitch1: P(13, -8, [50, 104], [-46, 20], 0.82, 0.22, [-0.52], [0.5], { go: 4, sa: 1.08, tf: -14 }),
-      throw0: P(-14, 8, [-96, -20], [50, 100], 0.84, -0.22, [-0.44], [0.4]),
-      throw1: P(18, -10, [78, 88], [-50, 20], 0.8, 0.24, [-0.56, 0.06], [0.5], { go: 6, tw: -1.2, sa: 1.14, tf: -26 }),
+      throw0: P(-8, 6, [-62, -24], [44, 96], 0.8, -0.2, [-0.44], [0.4]),
+      throw1: P(24, -16, [44, 60], [-50, 20], 0.72, 0.24, [-0.56, 0.06], [0.5], { go: 6, tw: -1.2, sa: 1.1, tf: -26 }),
       ride0: P(10, -6, [-50, 30], [-30, 30], 0.66, -0.06, [-0.2], [0.44]),
       ride1: P(-12, 6, [58, 96], [-62, -20], 0.52, 0, [0.9, 0.44], [0.78, 0.24], { go: 30, sl: 1.12, tf: 24, tb: 14 }),
       self0: P(12, -8, [20, 92], [20, 84], 0.58, 0, [-0.16], [0.46]),
@@ -124,7 +124,7 @@
     moves: { apunch: { name: '媽媽包', desc: '跳起來把包包往下甩，什麼都裝的媽媽包很重；對手要站著擋', s: 7, a: 9, dmg: 8, pose: ['bag0', 'bag1'], prop: bag, reach: BAG } },
     skills: {
       '236P': KAO.special('shot', { name: '企劃書', desc: '頭上燈泡一亮，有靈感了，把整本企劃書提出去，直直飛', say: '我有一個企劃！', sfx: 'idea', pose: ['pitch0', 'pitch1'], prop: idea, shot: { r: 23, speed: 8.6, draw: flyPlan } }),
-      '214P': KAO.special('shot', { name: '迴力拖鞋', desc: '丟出藍白拖，飛到一半會轉回來，去和回來都打得到人', say: '還不去洗澡！', s: 15, r: 20, dmg: 5, push: 6, pose: ['throw0', 'throw1'], prop: holdSlipper, shot: { r: 21, speed: 11.5, turn: 0.24, hits: 2, draw: flySlipper } }),
+      '214P': KAO.special('shot', { name: '游泳圈', desc: '放假去海邊，把游泳圈往前一滾，滾到一半會自己滾回來，去和回來都打得到人；貼著地滾，跳起來就躲得掉', say: '放假囉！去海邊！', s: 15, r: 20, dmg: 5, push: 6, pose: ['throw0', 'throw1'], prop: holdRing, shot: { r: RING, y: -RING, speed: 11.5, turn: 0.24, hits: 2, draw: rollRing } }),
       '236K': KAO.special('dash', {
         name: '趕飛機', desc: '騎上行李箱一路滑過去，用腳把人撞開；打中會倒地', say: '要遲到了！', pose: ['ride0', 'ride1'], prop: suitcase, under: true, lift: 44, s: 13, a: 18, r: 18, dmg: 12, vx: 12,
         shape: f => ({ a: { x: f.k.hip.x, y: f.y - 46 }, b: { x: f.k.lf[2].x + f.dir * 14, y: f.y - 58 }, r: 27 }),

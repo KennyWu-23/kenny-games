@@ -33,12 +33,13 @@
   KAO.Fx = class {
     constructor() { this.list = []; this.shake = 0; }
     add(k, x, y, more) { this.list.push({ k, x, y, t: 0, a: Math.random() * 6, ...more }); }
-    step() { for (const p of this.list) p.t++; this.list = this.list.filter(p => p.t < 18); this.shake *= 0.85; }
+    step() { for (const p of this.list) p.t += p.k === 'text' ? 0.4 : 1; this.list = this.list.filter(p => p.t < 18); this.shake *= 0.85; }
     draw(g) {
       for (const p of this.list) {
         const q = p.t / 18; g.save(); g.translate(p.x, p.y); g.globalAlpha = 1 - q;
         if (p.k === 'dust') { g.fillStyle = '#fff6e0'; for (const s of [-1, 1]) { g.beginPath(); g.arc(s * (10 + q * 34), -6 - q * 8, 9 * (1 - q * 0.5), 0, 7); g.fill(); } }
         else if (p.k === 'undo') { g.strokeStyle = '#7fe0c0'; g.lineWidth = 8 * (1 - q); g.setLineDash([26, 14]); g.beginPath(); g.ellipse(0, 0, 30 + q * 60, 70 + q * 50, 0, -q * 5, 6.28 - q * 5); g.stroke(); g.setLineDash([]); }
+        else if (p.k === 'text') { g.globalAlpha = Math.min(1, (1 - q) * 3); T(g, p.s, 0, -q * 34, 30, { col: '#8fe6ff' }); }
         else if (p.k === 'guard') { g.strokeStyle = '#a8e4ff'; g.lineWidth = 7 * (1 - q); g.beginPath(); g.arc(0, 0, 14 + q * 40, 0, 7); g.stroke(); }
         else { g.rotate(p.a); const R = (p.big ? 74 : 46) * (0.5 + 0.7 * Math.sqrt(q)); for (const [r, c] of [[1, '#ff8a2a'], [0.62, '#fff3b0']]) { g.fillStyle = c; g.beginPath(); for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8, d = R * r * (i % 2 ? 0.42 : 1); g.lineTo(Math.cos(a) * d, Math.sin(a) * d); } g.fill(); } }
         g.restore();

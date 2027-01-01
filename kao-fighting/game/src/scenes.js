@@ -11,7 +11,7 @@
     step(ps, app) { move(ps, this, 2); if (ps.some(yes)) { S.play('ok'); app.go(new KAO.Select(this.at === 1)); } }
     draw(g, t) {
       bg(g, '#ffb347', '#d9483b'); g.save(); g.translate(W / 2, 250); g.fillStyle = 'rgba(255,240,190,.16)'; for (let i = 0; i < 14; i++) { g.rotate(Math.PI / 7); g.beginPath(); g.moveTo(0, 0); g.lineTo(-90, -1000); g.lineTo(90, -1000); g.fill(); } g.restore();
-      const R = KAO.roster; R.slice(0, 6).forEach((c, i, a) => { const k = i - (a.length - 1) / 2; KAO.drawStand(g, c, W / 2 + k * 190 + Math.sign(k) * 150, 690, 1.15, t + i * 20, { dir: k < 0 ? 1 : -1 }); });
+      const R = KAO.roster; R.slice(0, 6).forEach((c, i, a) => { const k = i - (a.length - 1) / 2; KAO.drawStand(g, c, W / 2 + k * (a.length > 4 ? 140 : 190) + Math.sign(k) * (a.length > 4 ? 190 : 150), 690, 1.15, t + i * 20, { dir: k < 0 ? 1 : -1 }); });
       T(g, X.title, W / 2, 160, 132, { col: '#ffe15a', w: 0.24 }); T(g, X.sub, W / 2, 262, 40, { col: '#fff' });
       menu(g, X.modes, this.at, 370);
       T(g, X.titleHint, W / 2, 482, 20);
@@ -79,8 +79,10 @@
     react() {
       const M = this.M, fx = this.fx;
       for (const e of M.events) {
-        if (e.mv?.say) this.ui.say[e.side] = { s: e.mv.say, t: 55 };
+        if (e.mv?.say) this.ui.say[e.side] = { s: e.mv.say, t: 55, up: e.mv.sayUp || 0 };
         if (e.k === 'undo') { fx.add('undo', e.from, -90); fx.add('undo', e.x, -90); }
+        else if (e.k === 'fart') this.ui.say[e.side].t = Math.min(this.ui.say[e.side].t, 6);   // 換「噗——！」出場
+        else if (e.k === 'taunt') fx.add('text', e.x, e.y - 150, { s: X.gain(e.n) });
         else if (e.k === 'hit') { fx.add('hit', e.x, e.y, { big: e.big }); fx.shake = e.big ? 11 : 4; this.ui.combo[e.by] = { n: e.combo, t: 60 }; }
         else if (e.k === 'guard') fx.add('guard', e.x, e.y); else if (e.k === 'land' || e.k === 'fall' || e.k === 'jump') fx.add('dust', e.x, 0);
         else if (e.k === 'nope') this.ui.nope[e.side] = 40; else if (e.k === 'super') { fx.shake = 8; fx.add('guard', e.x, e.y - 100); }
@@ -94,8 +96,10 @@
       this.stage?.draw(g, c, t);
       for (const f of M.f) { if (f.side === hide) continue; g.fillStyle = 'rgba(30,15,30,.28)'; g.beginPath(); g.ellipse(f.x, 4, f.m.H * 0.24 * KAO.clamp(1 + f.y / 500, 0.5, 1), 9, 0, 0, 7); g.fill(); }
       const same = this.o.p[0] === this.o.p[1], order = M.f[1].state === 'attack' ? [0, 1] : [1, 0];   // 出招的人畫在前面
-      for (const i of order) { if (i === hide) continue; const f = M.f[i]; KAO.drawFighter(g, f.c, f.m, f.k, { face: M.phase === 'intro' && f.c.poses.intro && M.t > 24 && M.t < 84 ? 'focus' : f.face, alt: i === 1 && same, flash: f.move?.rank > 3, move: f.move || (f.state === 'win' ? f.c.winProp : null), t: f.t }); }
-      for (const s of M.shots) KAO.drawShot(g, s, t); for (const f of M.f) if (f.pause > 0) KAO.drawPause(g, f); this.fx.draw(g); M.f.forEach((f, i) => { const q = this.ui.say[i]; if (q.t > 0) KAO.drawSay(g, q.s, f.x, f.y - f.m.H - 26, Math.min(1, q.t / 10)); }); if (app.debug) this.shapes(g); g.restore();
+      for (const s of M.shots) if (s.mv.shot.behind) { g.save(); g.translate(s.x, s.y); s.mv.shot.behind(g, s); g.restore(); }
+      const show = f => f.move || (f.state === 'win' ? f.c.winProp : M.phase === 'intro' && M.t > 18 && M.t < 84 ? f.c.introProp : null);
+      for (const i of order) { if (i === hide) continue; const f = M.f[i]; KAO.drawFighter(g, f.c, f.m, f.k, { face: M.phase === 'intro' && f.c.poses.intro && M.t > 24 && M.t < 84 ? 'focus' : f.face, alt: i === 1 && same, flash: f.move?.rank > 3, move: show(f), t: f.t }); }
+      for (const s of M.shots) KAO.drawShot(g, s, t); for (const f of M.f) if (f.pause > 0) KAO.drawPause(g, f); this.fx.draw(g); M.f.forEach((f, i) => { const q = this.ui.say[i]; if (q.t > 0) KAO.drawSay(g, q.s, f.x, f.y - f.m.H - 26 - (q.up || 0), Math.min(1, q.t / 10)); }); if (app.debug) this.shapes(g); g.restore();
     }
     draw(g, t, app) {
       const M = this.M; this.world(g, t, app); KAO.drawHud(g, M, this.ui);

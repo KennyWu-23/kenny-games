@@ -14,7 +14,8 @@
     get air() { return this.y < 0; }
     get free() { return !!FREE[this.state]; }
     // lift：騎在東西上的招式，人離地多高（只有出招時）
-    bones() { const v = this.state === 'attack' && this.move, lift = v && v.lift ? v.lift * ease(clamp(this.t / v.s, 0, 1)) * ease(clamp((v.s + v.a + v.r - this.t) / 9, 0, 1)) : 0; this.k = KAO.skeleton(this.m, this.pose, this.x, this.y - lift, this.dir, this.aim); Object.assign(this.k, { sq: this.sq, x: this.x, y: this.y, lag: this.hl * this.dir }); }
+    bones() { const v = this.state === 'attack' && this.move, lift = v && v.lift ? v.lift * ease(clamp(this.t / v.s, 0, 1)) * ease(clamp((v.s + v.a + v.r - this.t) / 9, 0, 1)) : 0; this.k = KAO.skeleton(this.m, this.pose, this.x, this.y - lift, v && v.spin && this.t > 3 && this.t < v.s + v.a + v.r - 8 ? -this.dir : this.dir, this.aim);   // spin：轉過去用背後對著對手
+      Object.assign(this.k, { sq: this.sq, x: this.x, y: this.y, lag: this.hl * this.dir }); }
 
     // 每格一次
     step(pad, opp, M) {
@@ -93,7 +94,7 @@
     hitShape() { const l = this.k[this.move.limb]; const mv = this.move; if (mv.shape) return mv.shape(this); if (mv.body) return { a: this.k.hip, b: l[2], r: this.m.half }; if (mv.reach) { const d = Math.hypot(l[2].x - l[1].x, l[2].y - l[1].y), q = mv.reach * this.m.H / d; return { a: l[1], b: { x: l[2].x + (l[2].x - l[1].x) * q, y: l[2].y + (l[2].y - l[1].y) * q }, r: this.m.hand * 1.15 }; }
       return { a: l[1], b: l[2], r: mv.limb === 'lf' ? this.m.foot * 1.5 : this.m.hand * 1.15 }; }
     get face() {
-      const s = this.state; if (s === 'attack') return this.move.face || 'attack';
+      const s = this.state; if (s === 'attack') { const e = this.move.face; return typeof e === 'function' ? e(this.t) : e || 'attack'; }
       return s === 'hurt' || s === 'knock' || s === 'down' ? 'hurt' : s === 'win' ? 'win' : 'normal';
     }
     canGuard(mv) { return !this.pause && this.back && !this.air && (this.free || this.state === 'guard') && !(mv.level === 'low' && !this.low) && !(mv.level === 'high' && this.low); }

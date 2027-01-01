@@ -67,7 +67,7 @@
       F(g); g.lineJoin = 'round'; if (!open || point) { g.lineWidth = LW * 2; g.strokeStyle = INK; g.stroke(); } if (point) { g.lineWidth = R * 0.56; g.strokeStyle = s; g.stroke(new Path2D(`M${R * 0.4} ${-R * 0.45} L${R * 1.2} ${-R * 0.47}`)); } g.fillStyle = open ? s : tone(s); g.fill(); g.save(); g.translate(R * 0.09, -R * 0.08); g.scale(0.9, 0.9); F(g); g.fillStyle = s; g.fill(); g.restore(); g.strokeStyle = '#b9775a'; g.lineWidth = 2; g.lineCap = 'round'; for (const y of open ? [] : [0.12]) { g.beginPath(); g.moveTo(R * 1.02, y * R); g.quadraticCurveTo(R * 0.82, (y + 0.05) * R, R * 0.68, (y - 0.02) * R); g.stroke(); } if (!open) { g.beginPath(); g.moveTo(R * 0.5, -R * 0.84); g.quadraticCurveTo(R * 0.62, -R * 0.3, R * 0.12, -R * 0.26); g.stroke(); } g.restore();
       // 袖子：肩膀圓、袖口微微張開，看得到袖子裡面
       if (o.sleeve === 'none') return;
-      const z = v(cut); g.save(); pipe(g, tube(v, 0.02, cut, n => r * lerp(1.12, 1.5, n), 1, 0.34), dim(o.top, q), sx * 1.2, sy);
+      const z = v(cut); g.save(); pipe(g, tube(v, 0.02, cut, n => r * lerp(1.12, 1.5, n), 1, 0.34), dim(move?.wear && t > 3 ? move.wear : o.top, q), sx * 1.2, sy);
       g.translate(z.x, z.y); g.rotate(z.a); g.strokeStyle = 'rgba(90,50,40,.5)'; g.lineWidth = 2; g.beginPath(); g.ellipse(-r * 0.42, 0, r * 0.46, r * 1.36, 0, -1.35, 1.35); g.stroke(); g.restore();
     };
     const leg = (p, toe, near, on) => {
@@ -107,6 +107,7 @@
     }
     g.save(); g.translate(k.neck.x, k.neck.y); g.rotate((k.tilt + (k.lag || 0)) * rad); g.scale(dir, 1); g.translate(0, -m.headR * 0.84); KAO.drawHead(g, c, m.headR, face); g.restore();
     if (move?.prop && !move.under) { g.save(); move.prop(g, { m, k, t, mv: move }); g.restore(); g.lineCap = g.lineJoin = 'round'; }
+    if (move?.over) { g.save(); move.over(g, { m, k, t, mv: move }); g.restore(); g.lineCap = g.lineJoin = 'round'; }
     if (!k.cross) arm(k.af, true); if (k.front) arm(k.ab, true, false); g.restore();
   };
   // 標題、選角畫面用：原地站著的人

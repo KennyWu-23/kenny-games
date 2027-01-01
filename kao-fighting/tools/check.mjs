@@ -94,6 +94,23 @@ for (const a of R) for (const b of R) for (const [id] of skills(a)) {
   if (mv.around) for (const back of [false, true]) { const M = arena(a, b, 60), [f, o] = M.f; let hit = 0, vx = 0; for (let i = 0; i < 120; i++) { M.step(at(i), {}); if (back && i === 22) o.x = f.x - (o.x - f.x); if (M.events.some(e => e.k === 'hit')) { hit++; vx = o.vx; } } if (hit !== 1 || Math.sign(vx) !== (back ? -1 : 1)) fail(`${a.name} ${mv.name} 打${back ? '背後' : '前面'}的 ${b.name} 不對：${hit} 下、往 ${vx}`); }
   if (mv.shot?.back) for (const g of [4, 200]) { const e = run(side(g), 190, at).filter(v => v.k === 'hit'); if (e.length < mv.shot.hits) fail(`${a.name} 貼牆用 ${mv.name}（距離 ${g}）只打到 ${b.name} ${e.length} 下`); }
 }
+// 一次丟好幾個的：貼身每個都打得到、不同距離至少中一個、掉到地上就收掉。從背後噴一長條的：遠近都打滿、擋得住、背後打不到、會把飛過來的東西燒掉（貼著地飛的會從火下面鑽過去）。留在原地的雲：對手後來才走進去也會被打、時間到會消失。
+// 扮鬼臉：做完加氣、被打斷就沒有。轉身的招式：做完要轉回來
+for (const a of R) for (const b of R) for (const [id] of skills(a)) {
+  const mv = a.moves[id], w = mv.shot, at = typed(id), say = (ok, t) => ok || fail(`${a.name} ${mv.name} 對 ${b.name}：${t}`), hits = e => e.filter(v => v.k === 'hit').length, still = i => i < 16 ? {} : { right: true };
+  if (w?.fan) { say(hits(run(arena(a, b, 4), 120, at)) === w.fan.length, '貼身沒有每個都打到'); for (const g of [60, 120, 180]) { const M = arena(a, b, g); say(hits(run(M, 130, at)) >= 1, `距離 ${g} 一個都沒打到`); say(!M.shots.length, '沒有收掉'); } }
+  if (w?.beam) {
+    for (const g of [4, 150, 300]) { const M = arena(a, b, g), e = run(M, 190, at); say(hits(e) === w.hits && e.some(v => v.k === 'fall'), `距離 ${g} 只打到 ${hits(e)} 下`); say(!M.shots.length && M.f[0].state === 'idle', '打完沒有收乾淨'); const r = run(arena(a, b, g), 190, at, still); say(!hits(r) && r.some(v => v.k === 'guard'), `距離 ${g} 擋不住`); }
+    { const M = arena(a, b, 60), [f, o] = M.f; let n = 0; for (let i = 0; i < 190; i++) { M.step(at(i), {}); if (i === 22) o.x = f.x - (o.x - f.x); n += M.events.filter(v => v.k === 'hit').length; } say(!n, '站到背後還是被打到'); }
+    { const M = arena(a, b, 360), k = KAO.typing('236P', 52, -1); let seen = false, left = true; for (let i = 0; i < 140; i++) { M.step(at(i), k(i)); const s = M.shots.find(s => s.side === 1); seen ||= !!s || M.events.some(e => e.k === 'guard'); left = !!s && s.y < -60; if (s && s.y > -60) break; if (M.events.some(e => e.k === 'hit' && e.by === 1)) say(false, '火擋不住飛過來的東西'); } say(seen && !left, '飛過來的東西沒有燒掉'); }
+  }
+  if (w?.life && !w.beam) {
+    for (const g of [4, 60]) { const e = run(arena(a, b, g), 230, at); say(hits(e) >= 4, `距離 ${g} 只打到 ${hits(e)} 下`); const r = run(arena(a, b, g), 230, at, still); say(!hits(r) && r.some(v => v.k === 'guard'), `距離 ${g} 擋不住`); }
+    { const M = arena(a, b, 420); run(M, 90, at); say(M.shots.length === 1, '沒有留在場上'); const e = run(M, 60, null, () => ({ left: true })); say(hits(e) >= 1, '走進去沒有被打到'); } { const M = arena(a, b, 800); run(M, 40 + mv.s + w.life, at); say(!M.shots.length, '時間到沒有消失'); }
+  }
+  if (mv.spin) { const M = arena(a, b, 300), f = M.f[0]; let back = false; for (let i = 0; i < 120; i++) { M.step(at(i), {}); back ||= f.k.dir === -f.dir; } say(back && f.k.dir === f.dir && f.state === 'idle', '沒有轉過去，或沒有轉回來'); }
+  if (mv.use === 'taunt') { const M = arena(a, b, 300), f = M.f[0]; f.energy = 20; run(M, 90, at); say(f.energy === 35, `加氣不對：20 → ${f.energy}`); const N = arena(a, b, 4), p = N.f[0]; p.energy = 20; const e = run(N, 60, at, i => i >= 24 && i < 27 ? { punch: true } : {}); say(hits(e) && !e.some(v => v.k === 'taunt'), '被打到還是加了氣'); }
+}
 // 跳起來往前踢，從幾個距離試，至少要有一個打得到
 for (const a of R) for (const b of R) { let ok = false; for (let g = 40; g <= 240 && !ok; g += 20) for (let w = 16; w <= 30 && !ok; w += 2) ok = run(arena(a, b, g), 60, i => i < 3 ? { up: true, right: true } : i === w ? { kick: true } : {}).some(e => e.k === 'hit'); if (!ok) fail(`${a.name} 跳踢打不到 ${b.name}`); }
 // 防禦：中段站著蹲著都擋得住、掃腿要蹲著擋、跳踢要站著擋

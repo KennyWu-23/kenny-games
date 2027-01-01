@@ -42,16 +42,17 @@
     // 絕招照種類站遠近，指令是真的一個方向一個方向按
   };
   const play = (c, id, foe, more = {}) => {
-    const mv = c.moves[id], far = mv.shot ? 150 : mv.vy ? 30 : 110, o = { ...(PLAY[id] || { act: KAO.typing(id, 26), gap: far, mid: mv.vx > 8 && !mv.vy ? (mv.rank > 3 ? 170 : 110) : 0, len: mv.rank > 3 ? 170 : mv.shot?.g ? 130 : 115, zoom: mv.shot?.lob ? 0.42 : mv.vy || mv.rank > 3 && mv.vx ? 0.47 : 0.62 }), want: 'hit', name: c.name + ' ' + mv.name, ...more };
+    const mv = c.moves[id], far = mv.shot ? 150 : mv.vy ? 30 : 110, o = { ...(PLAY[id] || { act: KAO.typing(id, 26), gap: far, mid: mv.vx > 8 && !mv.vy ? (mv.rank > 3 ? 170 : 110) : 0, len: mv.rank > 3 ? 170 : mv.shot?.g ? 130 : 115, zoom: mv.shot?.lob ? 0.42 : mv.vy || mv.rank > 3 && mv.vx ? 0.47 : 0.62 }), want: 'hit', name: c.name + ' ' + mv.name, ...mv.demo, ...more };
     if (mv.freeze) Object.assign(o, { gap: 140, len: 130, want: 'pause', act: t => t > 56 && t < 78 ? { right: 1 } : t > 80 && t < 84 ? { kick: 1 } : KAO.typing(id, 26)(t) });
+    if (mv.use === 'taunt') Object.assign(o, { want: 'taunt', len: 100 });
     if (mv.use === 'undo') Object.assign(o, { gap: 26, len: 170, hp: true, want: 'undo', mid: -60, setup: (M, p, q) => { q.energy = 0; }, foe: press(14, { kick: 1 }), act: t => t > 60 && t < 84 ? { left: 1 } : KAO.typing(id, 98)(t) });
     return show(c, foe, o);
   };
   const moveCard = (c, id, key, foe, more) => {
-    const mv = c.moves[id], n = hitsOf(mv), tags = [];
-    if (mv.dmg) { tags.push($('span', { class: 'tag' }, n > 1 ? `傷害 ${mv.dmg} × ${n} 下` : `傷害 ${mv.dmg}`)); tags.push($('span', { class: 'tag ' + LEVEL[mv.level][1] }, LEVEL[mv.level][0])); }
+    const mv = c.moves[id], n = hitsOf(mv), tags = [], many = mv.shot?.fan?.length;
+    if (many) tags.push($('span', { class: 'tag' }, `傷害 ${mv.dmg} × ${many} 個`), $('span', { class: 'tag' }, LEVEL[mv.level][0])); else if (mv.dmg) { tags.push($('span', { class: 'tag' }, n > 1 ? `傷害 ${mv.dmg} × ${n} 下` : `傷害 ${mv.dmg}`)); tags.push($('span', { class: 'tag ' + LEVEL[mv.level][1] }, LEVEL[mv.level][0])); }
     if (mv.freeze) tags.push($('span', { class: 'tag' }, `定住 ${sec(mv.freeze)}`), $('span', { class: 'tag' }, LEVEL[mv.level][0]));
-    tags.push($('span', { class: 'tag' }, mv.shot?.lob ? `按下後 ${sec(mv.s + mv.shot.at + mv.shot.lob)}砸下來` : `按下後 ${sec(mv.s)}${mv.dmg ? '打出去' : '生效'}`)); if (mv.down) tags.push($('span', { class: 'tag down' }, '打中倒地')); if (KAO.cost(mv)) tags.push($('span', { class: 'tag' }, `用 ${KAO.cost(mv)} 氣`));
+    tags.push($('span', { class: 'tag' }, mv.shot?.lob ? `按下後 ${sec(mv.s + mv.shot.at + mv.shot.lob)}砸下來` : `按下後 ${sec(mv.s + (mv.shot?.lead || 0))}${mv.dmg ? '打出去' : '生效'}`)); if (mv.down) tags.push($('span', { class: 'tag down' }, '打中倒地')); if (KAO.cost(mv)) tags.push($('span', { class: 'tag' }, `用 ${KAO.cost(mv)} 氣`));
     const say = mv.say ? $('p', {}, `喊：「${mv.say}」`) : '';
     return $('div', { class: 'card inner' }, play(c, id, foe, more), $('h3', {}, mv.name, $('span', { class: 'key' }, key)), $('p', {}, mv.desc || ''), say, $('div', {}, ...tags));
   };
@@ -65,7 +66,7 @@
 
   // ---- 人物
   {
-    const s = section('heroes', '人物', '高家每個人一個角色；做好一位就加一位'), FACE = { normal: '平常', attack: '出招', hurt: '被打', win: '贏了', focus: '專注（開場、大絕招）', cry: '大哭（追劇淚崩）' };
+    const s = section('heroes', '人物', '高家每個人一個角色；做好一位就加一位'), FACE = { normal: '平常', attack: '出招', hurt: '被打', win: '贏了', focus: '專注（開場、大絕招）', cry: '大哭（追劇淚崩）', tease: '扮鬼臉（眼睛要閉不閉）', strain: '憋氣（超級臭屁）' };
     for (const c of family) {
       nav.append($('a', { href: '#c-' + c.id, class: 'r' }, c.name)); const foe = demo[1] || R.find(o => o !== c) || c, kid = demo[0] || foe, a = c.about || { dl: [], list: [] };
       const faces = Object.keys(c.head.img || { normal: 1 }).map(f => $('figure', {}, canvas1(110, 116, g => { g.translate(55, 62); KAO.drawHead(g, c, 50, f); }), $('figcaption', {}, FACE[f] || f)));
@@ -151,7 +152,7 @@
   // ---- 進度
   {
     const s = section('todo', '進度和還沒決定的事', '');
-    sub(s, 'ask', '要 Kenny 決定'); s.append($('ul', {}, ...['安妮的臉像不像、要不要調（髮型、眼睛、臉型）', '安妮的招式看不看得懂、有沒有想換的', '兩個人的衣服要怎麼微調（安妮的牛仔褲和鞋子照片看不到，是我配的）', '嬰兒車裡的小孩長相（現在是一般的圓臉、黃衣服）要不要照真的調', '推上公開的 repo 之前：名字、照片特徵畫成的臉、職業、身高體重這些，哪些可以公開', '指令好不好按：太難出、還是太容易不小心出；一般絕招不用氣會不會太強'].map(v => $('li', {}, v))));
+    sub(s, 'ask', '要 Kenny 決定'); s.append($('ul', {}, ...['juju 奶爸衝刺車上的小孩，要不要改成小瓶子的臉', '三個人的衣服要怎麼微調（安妮的牛仔褲和鞋子照片看不到，是我配的）', '推上公開的 repo 之前：名字、照片特徵畫成的臉、職業、身高體重這些，哪些可以公開', '指令好不好按：太難出、還是太容易不小心出；一般絕招不用氣會不會太強'].map(v => $('li', {}, v))));
     sub(s, 'next', '接下來'); s.append(table(['項目', '現在', '之後'], [['人物', `${family.map(c => c.name).join('、')} 換成新畫風，衣服還會微調`, '一位一位做，到齊後刪掉測試人物'], ['場景', '兩個暫時的', '家裡、常去的地方，換成正式的圖'], ['音樂', '沒有', '標題、選角、場景、勝利'], ['音效', '暫時的', '換成比較有打擊感的，也可以錄每個人的叫聲'], ['強弱平衡', '電腦互打量過一輪', '人物到齊再調，最後要真人試'], ['之後再決定', '', '投技、手把、一個人連打全家的闖關模式、手機觸控、連線對打']]));
   }
 
