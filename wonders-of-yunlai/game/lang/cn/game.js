@@ -4890,8 +4890,9 @@
     } else if (f.phase === 'reel') {
       box(70, 150, 180, 44);
       const tc = f.ten < 0.6 ? '#6ad86a' : f.ten < 0.85 ? '#ffd23a' : (Math.floor(st.t * 12) % 2 ? '#ff4a3a' : '#ff9a8a');
-      text('张力', 80, 156, { size: 9 }); bar(106, 159, 132, 6, f.ten, tc);
-      text('收线', 80, 172, { size: 9 }); bar(106, 175, 132, 6, f.prog, '#5ad0ff');
+      const gx = EN ? 112 : 106, gw = 238 - gx;
+      text('张力', 80, 156, { size: 9 }); bar(gx, 159, gw, 6, f.ten, tc);
+      text('收线', 80, 172, { size: 9 }); bar(gx, 175, gw, 6, f.prog, '#5ad0ff');
       text(f.strug ? '鱼在挣扎！先放开 {act}！' : '按住 {act} 收线', 160, 132, { size: 11, align: 'center', color: f.strug ? '#ff6a5a' : '#ffffff' });
     } else if (f.phase === 'caught') {
       const F = G.fish[f.fish];

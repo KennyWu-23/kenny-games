@@ -4890,8 +4890,9 @@
     } else if (f.phase === 'reel') {
       box(70, 150, 180, 44);
       const tc = f.ten < 0.6 ? '#6ad86a' : f.ten < 0.85 ? '#ffd23a' : (Math.floor(st.t * 12) % 2 ? '#ff4a3a' : '#ff9a8a');
-      text('張力', 80, 156, { size: 9 }); bar(106, 159, 132, 6, f.ten, tc);
-      text('收線', 80, 172, { size: 9 }); bar(106, 175, 132, 6, f.prog, '#5ad0ff');
+      const gx = EN ? 112 : 106, gw = 238 - gx;   // 英文的 Strain 比較長，量條往右讓一點
+      text('張力', 80, 156, { size: 9 }); bar(gx, 159, gw, 6, f.ten, tc);
+      text('收線', 80, 172, { size: 9 }); bar(gx, 175, gw, 6, f.prog, '#5ad0ff');
       text(f.strug ? '魚在掙扎！先放開 {act}！' : '按住 {act} 收線', 160, 132, { size: 11, align: 'center', color: f.strug ? '#ff6a5a' : '#ffffff' });
     } else if (f.phase === 'caught') {
       const F = G.fish[f.fish];

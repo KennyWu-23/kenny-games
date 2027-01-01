@@ -109,7 +109,7 @@
     { ids: ['fatkid', 'polegirl'], sets: () => [[[1, '站住！你是妖怪！'], [0, '為什麼每次都是我！']], [[0, '換你當妖怪啦！'], [1, '不要，我是大英雄！']], [[1, '看我的旋轉大竹竿！'], [0, '哇啊啊啊——！']]] }
   ];
   const near = (a, b, x, y) => Math.abs(a.x - b.x) < x && Math.abs(a.y - b.y) < (y == null ? x : y);
-  let sayN = 0; const talk = (e, s, t) => { e.sayN = ++sayN; e.bo = null; e.say = s; e.sayT = t || 1.3 + s.length * (G.lang === 'en' ? 0.055 : 0.11); };
+  let sayN = 0; const talk = (e, s, t) => { e.sayN = ++sayN; e.bo = null; e.ba = 1; e.sayP = [e.x, e.y]; e.sayM = 0; e.say = s; e.sayT = t || 1.3 + s.length * (G.lang === 'en' ? 0.055 : 0.11); };
   // 往 (x, y) 走一步；碰到主角、碰到東西就停。回傳 'go'、'hero'（主角擋著）、'wall'、'there'
   function stepTo(e, x, y, v, dt) {
     const dx = x - e.x, dy = y - e.y, d = Math.hypot(dx, dy), p = S().p; if (d < 1) return 'there'; const n = Math.min(d, v * dt), nx = e.x + dx / d * n, ny = e.y + dy / d * n, want = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 3 : 2) : dy > 0 ? 0 : 1;
@@ -239,20 +239,24 @@
     const B = []; for (const o of S().ents) if (o.sayT > 0) B.push(box0(o, o.say)); if (chat) for (const q of chat.L) { const o = ent(chat.g.ids[q[0]]); if (o) B.push(box0(o, q[1])); }
     return P.some(([e, s]) => { const a = box0(e, s); return B.some(o => o.e !== e && lap(a, o, 5)); });
   }
-  // 排位置：先開口的留在原位，後開口的疊到了就往上、往旁邊讓（挑移動最少的）；真的沒有空位就先不顯示。滑過去，不要用跳的
+  // 排位置：站著的人、先開口的留在原位；走動的、後開口的疊到了就往上、往旁邊讓（挑移動最少的）；真的沒有空位就先不顯示。滑過去，不要用跳的
   let layT = 0;
   function layout(t) {
     const k = Math.min(1, Math.max(0, t - layT) * 12); layT = t; const A = [];
-    for (const e of S().ents.filter(o => o.sayT > 0).sort((a, b) => (a.sayN || 0) - (b.sayN || 0))) {
+    const T = S().ents.filter(o => o.sayT > 0); for (const e of T) if (e.sayP && Math.abs(e.x - e.sayP[0]) + Math.abs(e.y - e.sayP[1]) > 2) e.sayM = 1; // 講話的時候走動過
+    for (const e of T.sort((a, b) => (a.sayM || 0) - (b.sayM || 0) || (a.sayN || 0) - (b.sayN || 0))) {
       const o = box0(e, e.say); if (o.x < -20 || o.x > 340 || o.y0 < 25 || o.y > 240) continue; const X = o.x0, Y = o.y0, ok = (x, y) => y >= 25 && x >= 4 && x + o.w <= 316 && o.x > x - 30 && o.x < x + o.w + 30 && !A.some(q => lap({ x0: x, y0: y, w: o.w, h: o.h }, q, 2.5)); let best = null;
       if (!A.some(q => lap(o, q, 2.5))) best = [X, Y]; else { const xs = [X], ys = [Y]; for (const q of A) { xs.push(q.x0 - o.w - 3, q.x0 + q.w + 3); ys.push(q.y0 - o.h - 3); } let m = 1e9; for (const x of xs) for (const y of ys) { const d = Math.abs(x - X) + Math.abs(y - Y) * 1.2; if (y <= Y && d < m && ok(x, y)) { m = d; best = [x, y]; } } }
-      if (!best) { e.bo = null; continue; } const g = [best[0] - X, best[1] - Y]; e.bo = e.bo ? [e.bo[0] + (g[0] - e.bo[0]) * k, e.bo[1] + (g[1] - e.bo[1]) * k] : g; o.x0 = best[0]; o.y0 = best[1]; o.dx = X + e.bo[0]; o.dy = Y + e.bo[1]; A.push(o); // dx、dy：滑到一半的位置
+      if (!best) { e.bo = null; continue; } const g = [best[0] - X, best[1] - Y]; e.bo = e.bo ? [e.bo[0] + (g[0] - e.bo[0]) * k, e.bo[1] + (g[1] - e.bo[1]) * k] : g; o.x0 = best[0]; o.y0 = best[1]; o.dx = X + e.bo[0]; o.dy = Y + e.bo[1]; // dx、dy：滑到一半的位置
+      const hit = () => A.some(q => q.a > 0 && lap({ x0: o.dx, y0: o.dy, w: o.w, h: o.h }, { x0: q.dx, y0: q.dy, w: q.w, h: q.h }, 1.5)); // 滑過去的路上會壓到別人：不滑了，直接到定位再淡入
+      o.a = e.ba = Math.min(1, (e.ba == null ? 1 : e.ba) + k * 0.7); if (hit()) { e.bo = g; o.dx = best[0]; o.dy = best[1]; o.a = e.ba = hit() ? 0 : 0.01; } A.push(o);
     }
     return A;
   }
-  function bubble(b, U, { L, w, h, x, y, dx: x0, dy: y0 }) {
+  function bubble(b, U, { L, w, h, x, y, a, dx: x0, dy: y0 }) {
+    if (a < 0.02) return; b.globalAlpha = a;
     const box = (g, c) => { b.fillStyle = c; b.beginPath(); b.roundRect(x0 - g, y0 - g, w + g * 2, h + g * 2, 4); b.fill(); const u = Math.max(x0 + 6, Math.min(x0 + w - 6, x)); b.beginPath(); b.moveTo(u - 3 - g, y0 + h - 0.5); b.lineTo(u + 3 + g, y0 + h - 0.5); b.lineTo(u + (x - u) * 0.75, y + g * 1.4); b.fill(); };
-    box(0.9, '#3a2440'); box(0, '#fffaf0'); L.forEach((q, i) => U.text(q, x0 + w / 2, y0 + 3 + i * BH, { size: BZ, align: 'center', color: '#3a2440', outline: false }));
+    box(0.9, '#3a2440'); box(0, '#fffaf0'); L.forEach((q, i) => U.text(q, x0 + w / 2, y0 + 3 + i * BH, { size: BZ, align: 'center', color: '#3a2440', outline: false, a })); b.globalAlpha = 1;
   }
   let dv = null;
   function dreamDraw(b, U) { // 夢裡：四周一圈淡淡的紫霧，右上角記時間

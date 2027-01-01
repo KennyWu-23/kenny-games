@@ -7,16 +7,16 @@ FF = imageio_ffmpeg.get_ffmpeg_exe(); ROOT = pathlib.Path(__file__).resolve().pa
 L = next((a for a in sys.argv[1:] if a in ('tw', 'cn', 'en')), 'tw'); DRAFT = '--draft' in sys.argv
 TXT = {
  'tw': dict(crow='先澆熄牠身上的火', wolf='引牠撞碎自己的冰甲', drum='引牠撞上雷樁', demon='把黑氣打回去', fish='水邊釣魚', pet='摸摸小狗', skate='冰上滑一圈', town='六座小鎮，慢慢逛'),
- 'cn': dict(crow='先浇熄它身上的火', wolf='引它撞碎自己的冰甲', drum='引它撞上雷桩', demon='把黑气打回去', fish='水边钓鱼', pet='摸摸小狗', skate='冰上滑一圈', town='六座小镇，慢慢逛'),
- 'en': dict(crow='Put out its flames first', wolf='Bait it into smashing its own ice armor', drum='Lure it into the lightning rods', demon='Strike the dark orb back', fish='Fish by the water', pet='Pet the dog', skate='Skate a lap on the ice', town='Six towns to wander'),
+ 'cn': dict(crow='先浇熄它身上的火', wolf='引它撞碎自己的冰甲', drum='引它撞上雷桩', demon='把黑气打回去', fish='水边钓鱼', pet='摸摸小狗', skate='冰上滑一圈', town='六座小镇 慢慢逛'),
+ 'en': dict(crow='Put out its flames first', wolf='Bait it into smashing its own ice armor', drum='Lure it into the lightning rods', demon='Knock the dark orb back', fish='Fish by the water', pet='Pet the dog', skate='Skate a lap on the ice', town='Six towns to explore'),
 }[L]
-FONT = str(ROOT / 'pc/fonts' / dict(tw='WenKaiTC-Bold.ttf', cn='NotoSansSC.ttf', en='Gelasio.ttf')[L])
+FONT = str(ROOT / 'pc/fonts' / dict(tw='WenKaiTC-Bold.ttf', cn='WenKaiTC-Bold.ttf', en='Gelasio.ttf')[L])
 # 配樂：(曲名, 狀態, 起始小節, 結束小節, 一小節幾秒, 音量)
 BAR = dict(b_drum=1.536, cloudpalace=3.158, town=2.5, b_demon=1.653, reedbay=2.449, festival=2.308)
 def info(n): return json.loads((D / f'{L}_{n}.json').read_text('utf8'))
 # 每段：(片段, 從第幾格, 秒數, 字幕, 字幕位置)
 b = BAR['b_drum']; c = BAR['town'] / 2; d = BAR['b_demon'] * 2; e = BAR['reedbay']
-CUT = json.loads((ROOT / 'pc/test/trailer_cut.json').read_text('utf8')) # 每段從第幾格開始用
+CUT = json.loads((ROOT / 'pc/test/trailer_cut.json').read_text('utf8')); CUT.update(CUT.get(L, {})) # 每段從第幾格開始用（各語言的時間差一點，分開寫）
 SEC = [
  dict(mus=('b_drum', '大招', 20, 24), vol=1.0, fo=0.15, shots=[(n, b, None) for n in ('a1', 'a2', 'a3', 'a4')]),
  dict(mus=('cloudpalace', '平常', 0, 2), vol=1.5, fi=0.35, fo=0.4, shots=[('b', 2 * BAR['cloudpalace'], None)]),
@@ -27,7 +27,7 @@ SEC = [
 ]
 def caption(s, size, name):
     f = ImageFont.truetype(FONT, size)
-    if L != 'tw': f.set_variation_by_axes([700])
+    if L == 'en': f.set_variation_by_axes([700])
     x0, y0, x1, y1 = f.getbbox(s); p = 40; im = Image.new('RGBA', (x1 - x0 + 2 * p, y1 - y0 + 2 * p)); xy = (p - x0, p - y0)
     sh = Image.new('RGBA', im.size); ImageDraw.Draw(sh).text((xy[0], xy[1] + 4), s, font=f, fill=(0, 0, 0, 255), stroke_width=12, stroke_fill=(0, 0, 0, 255)); sh = sh.filter(ImageFilter.GaussianBlur(9))
     m = Image.new('L', im.size); ImageDraw.Draw(m).text(xy, s, font=f, fill=255); g = np.zeros((im.size[1], im.size[0], 4), np.uint8); t = np.linspace(0, 1, im.size[1])[:, None]; A, B = np.array([255, 240, 178]), np.array([240, 176, 74]); g[..., :3] = (A * (1 - t) + B * t)[:, None, :]; g[..., 3] = np.array(m)
@@ -46,7 +46,7 @@ for S in SEC:
         if i == 0 and S.get('fi'): v += f',fade=t=in:st=0:d={S["fi"]}'
         if i == len(S['shots']) - 1: v += f',fade=t=out:st={n / FPS - S["fo"]:.3f}:d={S["fo"]}'
         if cap and cap != 'LOGO':
-            area = cap == 'AREA'; png, (w, h) = caption(J['name'] if area else cap, 76 if area else 62, name); x, y = (54, 1080 - h - 24) if area else ((1920 - w) // 2, 26 if name[0] == 'e' else 1080 - h - 30); tl = n / FPS
+            area = cap == 'AREA'; png, (w, h) = caption(J['name'] if area else cap, 76 if area else 62, name); x, y = (54, 1080 - h - 24) if area else ((1920 - w) // 2, 26 if name in (('e1', 'e3') if L != 'tw' else ('e1', 'e2', 'e3', 'e4')) else 1080 - h - 30); tl = n / FPS
             inp += ['-loop', '1', '-framerate', '60', '-t', f'{tl:.3f}', '-i', str(png)]; flt.append(f'[{k}:v]format=rgba,fade=t=in:st=0.05:d=0.16:alpha=1,fade=t=out:st={tl - 0.18:.3f}:d=0.16:alpha=1[c{k}]'); flt.append(v + f'[v{k}]'); flt.append(f'[v{k}][c{k}]overlay={x}:{y}:eof_action=pass,format=yuv420p[s{len(cat)}]'); k += 1
         elif cap == 'LOGO':
             im = Image.open(ROOT / f'docs/img/logo{"" if L == "tw" else "-" + L}.png').convert('RGBA'); im = im.crop(im.getbbox()); z = min(1180 / im.width, 620 / im.height); im = im.resize((round(im.width * z), round(im.height * z)), Image.LANCZOS)
