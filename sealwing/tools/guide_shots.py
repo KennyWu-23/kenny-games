@@ -116,6 +116,18 @@ L = {
  '78.2': [WIN, *say('停住了。', 'gray78', 700)],
  '79': [WIN, *say('很奇怪', 'wing79', 700)],
  '61': [WIN, *play, *visit('esder', 0, -2.2, 'esder', 'up')],
+ '81': [WIN, *say('也是一個十字', 'lake81', 900)],
+ '82': [WIN, *say('向你求婚', 'vow82', 900)],
+ '85': [WIN, *play, *visit('carrid', 0, 3.5, 'carrid', 'up')],
+ '87': [WIN, *say('這是什麼', 'light87', 900)],
+ '88': [WIN, *say('不要看我的臉', 'face88', 700)],
+ '89': [WIN, *say('操縱不了人', 'duel89', 700)],
+ '91': [WIN, *say('不會給妳', 'white91', 900)],
+ '92': [WIN, *say('我愛你', 'wing92', 900)],
+ '93': [WIN, ON, {'go': '__sw.map===__sw.g.phall', 'ms': 60000}, OFF, *shot('throne93', 4400)],
+ '94': [WIN, *say('你還記得', 'top94', 700)],
+ '95': [WIN, *say('古書裡寫到的', 'friend95', 700)],
+ '96': [WIN, *say('我想得到的', 'end96', 700)],
  'x': [WIN, U(PLAY), *visit('blue', -3, 2, 'blue'), *visit('mhall', 0, 3.4, 'mhall')],
 }
 if __name__ == '__main__':

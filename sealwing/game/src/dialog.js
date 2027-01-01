@@ -33,7 +33,7 @@ function place(a, cam) {
   const box = $('#dlg'), W = innerWidth, H = innerHeight, w = box.offsetWidth, h = box.offsetHeight; v.set(a.x, a.mesh.position.y + a.tall, a.z).project(cam);
   if (box.classList.contains('verse')) { box.style.transform = `translate(${((W - w + $('#dlg .face').offsetWidth * .62) / 2).toFixed(1)}px,${(H - h - Math.max(26, H * .045)).toFixed(1)}px)`; return; }
   const px = (v.x * .5 + .5) * W, py = (.5 - v.y * .5) * H, pic = box.classList.contains('pic') ? $('#dlg .face').offsetWidth * .62 : 0, m = 18;
-  box.classList.toggle('notail', !!a.notail); box.classList.toggle('side', !!a.side); if (a.side) { box.style.transform = `translate(${Math.min(W - w - m, px + pic + a.side * W / 1600).toFixed(1)}px,${Math.max(m + (pic ? $('#dlg .face').offsetHeight - h : 0), py - h * .2).toFixed(1)}px)`; return; }      // side：框放在這個人的右邊（上面沒有地方，或是不能蓋到他）
+  box.classList.toggle('notail', !!a.notail); box.classList.toggle('side', !!a.side); if (a.side) { box.style.transform = `translate(${(a.side < 0 ? Math.max(m + pic, px - w + a.side * W / 1600) : Math.min(W - w - m, px + pic + a.side * W / 1600)).toFixed(1)}px,${Math.max(m + (pic ? $('#dlg .face').offsetHeight - h : 0), py - h * .2).toFixed(1)}px)`; return; }      // side：框放在這個人的右邊，負的放左邊（上面沒有地方，或是不能蓋到他）
   const y0 = Math.min(H - h - 70, Math.max(m + (pic ? $('#dlg .face').offsetHeight - h : 0), py - h - 30));
   const at = f => Math.min(W - w - m, Math.max(m + pic, px - w * f));
   if (cur.f === undefined) {                                // 這句話開始時挑一個不會蓋到人臉的左右位置，都閃不開就往上抬一點（尾巴跟著拉長；最多抬多高看 reach，沒寫是 120），之後不再變，免得跳來跳去
@@ -42,7 +42,11 @@ function place(a, cam) {
     let best = 1e9; [.42, .16, .72, .06, .9].forEach((f, i) => {
       let up = 0, q = hit(f, 0); const n = q.length; for (let k = 0; k < 4 && q.length; k++) { up = y0 + h + 26 * s - Math.min(...q.map(p => p[1])); q = hit(f, up); }
       if (q.length || up > (a.reach || 120) * s || y0 - up < m + (pic ? $('#dlg .face').offsetHeight - h : 0)) up = 0; const cost = (n && !up ? 200 + n * 100 : up / s) + i; if (cost < best) { best = cost; cur.f = f; cur.up = up; }
-    }); box.style.setProperty('--l', cur.up.toFixed(1) + 'px');
+    });
+    // 頭上怎麼放都會蓋到別人的臉：改放到腳下（沒有尾巴；a.low＝一定放腳下，很高大的人用）；腳下比較少人才換
+    if (best >= 200 || a.low) { if (a.low) best = 1e9; v.set(a.x, a.mesh.position.y, a.z).project(cam); const fy = (.5 - v.y * .5) * H + 22 * s, hf = pic ? Math.max(0, $('#dlg .face').offsetHeight - h) : 0, yl = Math.min(fy + hf, H - m - h); if (yl - hf > fy - 60 * s) for (const [i, f] of [.42, .16, .72, .06, .9].entries()) { const c = 200 + hit(f, y0 - yl).length * 100 + i - 50; if (c < best) { best = c; cur.f = f; cur.up = 0; cur.low = yl; } } }
+    box.style.setProperty('--l', cur.up.toFixed(1) + 'px');
   }
+  if (cur.low) { box.classList.add('notail'); box.style.transform = `translate(${at(cur.f).toFixed(1)}px,${cur.low.toFixed(1)}px)`; return; }
   const y = y0 - cur.up, x = at(cur.f); box.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; const t = Math.min(w - 34, Math.max(34, px - x)); box.style.setProperty('--t', t.toFixed(1) + 'px');
 }
