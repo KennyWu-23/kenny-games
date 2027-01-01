@@ -1,0 +1,12 @@
+{
+  "name": "kao-fighting",
+  "private": true,
+  "description": "高家大亂鬥 KAO FIGHTING：網頁版橫向格鬥",
+  "scripts": {
+    "check": "node tools/check.mjs",
+    "shot": "bash tools/shot.sh"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^24.43.1"
+  }
+}

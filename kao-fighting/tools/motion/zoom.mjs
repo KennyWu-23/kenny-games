@@ -1,0 +1,9 @@
+// 放大看腳踝和關節 → tools/shots/zoom.png。argv[5]＝[[第幾個示範, 第幾格, 放大倍率],…]，一排四張
+import path from 'node:path'; import { pathToFileURL } from 'node:url';
+const root = process.argv[4], puppeteer = (await import(pathToFileURL(path.join(root, 'node_modules/puppeteer-core/lib/esm/puppeteer/puppeteer-core.js')).href)).default;
+const b = await puppeteer.launch({ executablePath: process.argv[3], userDataDir: process.argv[2], headless: true, defaultViewport: { width: 1640, height: 2100 }, args: ['--mute-audio'] });
+try { const p = await b.newPage(); p.on('pageerror', e => console.log('ERR', e.message)); await p.goto(pathToFileURL(path.join(root, 'tools/motion/index.html')).href + '?c=' + (process.argv[6] || '')); await p.waitForFunction('window.READY');
+  await p.evaluate(rows => { window.HOLD = true; const c = document.createElement('canvas'); c.id = 'sheet'; c.width = 1600; c.height = Math.ceil(rows.length / 4) * 400; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 9999, 9999);
+    rows.forEach(([i, n, z], j) => { const a = ALL[i], f = () => a.f.M.f[0]; a.seek(n); const k = f().k, cv = a.cv; const cx = (k.hip.x + k.neck.x) / 2, t = document.createElement('canvas'); t.width = t.height = 400; const q = t.getContext('2d'); q.translate(200, 385); q.scale(z || 2.6, z || 2.6); q.translate(-k.hip.x, -KAO.GROUND - Math.min(0, f().y)); a.f.cam = { x: KAO.W / 2, z: 1 }; a.f.world(q, n, {}, 1); g.drawImage(t, j % 4 * 400, (j / 4 | 0) * 400); g.fillStyle = '#c33'; g.font = '16px sans-serif'; g.fillText(a.name.slice(0, 7) + ' ' + n, j % 4 * 400 + 6, (j / 4 | 0) * 400 + 18); });
+    document.body.innerHTML = ''; c.style.width = '1600px'; document.body.append(c); }, JSON.parse(process.argv[5]));
+  await (await p.$('#sheet')).screenshot({ path: path.join(root, 'tools/shots/zoom.png') }); } finally { await b.close(); }

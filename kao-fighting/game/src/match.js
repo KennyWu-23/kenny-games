@@ -1,0 +1,109 @@
+// 一場對打：回合、打擊、飛行道具、時間。同樣的種子＋同樣的按鍵＝同樣的結果。
+// phase：intro（喊開始）→ fight → over（分出勝負）→ 下一回合或 done
+// 喊開始時按的拳腳不算，方向有記著：開打前先搓好，一開打按拳就是絕招
+{
+  const { clamp, lerp } = KAO;
+  KAO.Match = class {
+    constructor(c1, c2, seed = 1) { this.rng = KAO.rng(seed); this.f = [new KAO.Fighter(c1, 0), new KAO.Fighter(c2, 1)]; this.pads = [new KAO.Pad(), new KAO.Pad()]; this.round = 0; this.events = []; this.log = []; this.next(); }
+    next() { this.round++; for (const f of this.f) f.reset(); this.pads.forEach(p => p.clear()); this.shots = []; this.time = KAO.ROUND_SEC * KAO.FPS; this.stop = this.slow = 0; this.phase = 'intro'; this.t = 0; this.result = null; }
+    emit(k, f, more) { this.events.push({ k, side: f ? f.side : -1, x: f ? f.x : 0, y: f ? f.y : 0, ...more }); }
+    // 對手的攻擊是不是快到了（用來決定按著後要走路還是擋）
+    threat(me, opp) {
+      const d = Math.abs(opp.x - me.x), v = opp.move;
+      return opp.state === 'attack' && opp.t <= v.s + v.a && d < (v.vx ? 420 : 210) || this.shots.some(s => s.side !== me.side && s.left > 0 && (s.mv.shot.lob ? s.t > s.mv.shot.lob - 14 && Math.abs(me.x - s.aim) < 130 : (me.x - s.x) * s.vx > 0 && Math.abs(me.x - s.x) < 260));
+    }
+    // 第一格從身體中間掃到手前面，貼身時才不會從對手背後冒出來
+    shoot(f, mv, o) {
+      const h = f.k.af[2], w = mv.shot;
+      // 拋到對手頭上的籃框、再掉下來砸人。aim 是籃框在哪裡，會跟著對手，快進框時才停住
+      if (w.lob) { const x = h.x, y = h.y - w.r0; this.shots.push({ side: f.side, mv, x, y, px: x, py: y, x0: x, y0: y, aim: o.x, rim: -o.m.H - w.over, vx: f.dir, vy: 0, r: w.r0, left: 1, wait: 0, t: 0 }); return; }
+      this.shots.push({ side: f.side, mv, x: h.x + f.dir * mv.shot.r, y: mv.shot.y ?? h.y, px: f.x, py: mv.shot.y ?? h.y, vx: mv.shot.speed * f.dir, vy: -(mv.shot.up || 0), hops: 0, r: mv.shot.r, left: mv.shot.hits, wait: 0, t: 0 });
+    }
+    // 拋出去的：飛向籃框 → 進框 → 直直掉下來 → 打完彈開
+    lob(s) {
+      const w = s.mv.shot, o = this.f[1 - s.side], n = ++s.t; s.px = s.x; s.py = s.y;
+      if (s.out) { s.out--; s.x -= s.vx * 5; s.y = Math.min(-s.r, s.y + s.vy); s.vy = s.y >= -s.r ? -s.vy * 0.6 : s.vy + 0.9; return; }
+      if (n <= w.lob) {
+        if (n < w.lob - 20) s.aim += clamp(o.x - s.aim, -9, 9); const q = n / w.lob; s.r = lerp(w.r0, w.r, q); s.x = lerp(s.x0, s.aim, q); s.y = lerp(s.y0, s.rim, q) - 4 * w.peak * q * (1 - q); s.vy = s.y - s.py;
+        if (n === w.lob) this.emit('swish', this.f[s.side], { x: s.x });
+      } else { s.vy += 0.9; s.y += s.vy; if (s.y > -s.r) { s.y = -s.r; this.bounce(s); this.emit('hop', this.f[s.side], { x: s.x }); } }
+    }
+    bounce(s) { s.left = 0; s.out = 40; s.vy = -4; }
+
+    step(raw1, raw2) {
+      const frozen = this.stop > 0; this.events.length = 0;
+      this.pads[0].set(raw1, frozen); this.pads[1].set(raw2, frozen);
+      if (frozen) { this.stop--; return; }                     // 打中的瞬間停幾格，才有打到的感覺
+      if (this.slow > 0 && this.slow-- % 2) return;            // K.O. 慢動作
+      const [a, b] = this.f; this.t++;
+      if (this.phase === 'intro') { if (this.t === 1) this.emit('round'); if (this.t >= 110) { this.phase = 'fight'; this.t = 0; this.pads.forEach(p => { p.buf = {}; }); this.emit('fight'); } }
+      const live = this.phase === 'fight', p = live ? this.pads : [IDLE, IDLE];
+      a.step(p[0], b, this); b.step(p[1], a, this);
+      this.apart(a, b); a.bones(); b.bones();
+      if (live) {
+        const hits = [this.contact(a, b), this.contact(b, a)];  // 先看完兩邊再算，同時打中就是互相打到
+        if (hits[0]) this.hit(a, b, a.move, hits[0]); if (hits[1]) this.hit(b, a, hits[1].mv, hits[1]);
+      }
+      this.flying(live);
+      if (live) { if (this.phase === 'fight' && --this.time <= 0) this.finish('time'); }
+      else if (this.phase === 'over') this.ending();
+    }
+    contact(f, o) {
+      if (!f.active || o.inv > 0 || o.state === 'down' || o.state === 'knock' && o.combo >= 8) return null;
+      const s = f.hitShape(); for (const h of KAO.hurtShapes(o.m, o.k)) { const at = KAO.touch(s, h); if (at) return { ...at, mv: f.move }; } return null;
+    }
+    hit(f, o, mv, at, shot) {
+      if (!shot) f.touched = true;
+      const air = o.air;
+      const dir = shot ? Math.sign(shot.vx) : f.dir, big = mv.rank > 2;
+      if (o.canGuard(mv)) {
+        const chip = big ? mv.dmg * 0.1 : 0; o.hp = Math.max(1, o.hp - chip); o.stun = Math.max(8, mv.stun - 6); o.go('guard'); o.vx = dir * mv.push * 0.9; o.energy = Math.min(100, o.energy + 3);
+        this.stop = 5; this.emit('guard', o, { x: at.x, y: at.y });
+      } else {
+        o.combo++; const dmg = mv.dmg * f.c.stats.power * Math.max(0.4, 1 - (o.combo - 1) * 0.12);   // 連段越長，每下越不痛
+        o.hp = Math.max(0, o.hp - dmg); f.energy = Math.min(100, f.energy + dmg * [1.3, 1.3, 0.7, 0][mv.rank - 1]); o.energy = Math.min(100, o.energy + dmg * 0.7);
+        o.move = null; o.aim = 0; o.gut = mv.low || at.y > o.k.sh.y + 6; o.dir = -dir; const fall = air || mv.down || o.hp <= 0 || o.combo >= 8;
+        if (fall) { o.go('knock'); o.vy = -(o.hp <= 0 ? 11 : 8); o.vx = dir * (3 + mv.push * 0.35); o.y = Math.min(o.y, -0.01); o.lag = 0; } else { o.go('hurt'); o.stun = mv.stun; o.vx = dir * mv.push; }
+        this.stop = Math.round(clamp(4 + mv.dmg * 0.6, 6, 13)); this.emit('hit', o, { x: at.x, y: at.y, dmg, big: big || mv.dmg >= 9, combo: o.combo, by: f.side });
+        if (o.hp <= 0) this.finish('ko');
+      }
+      // 對手已經貼牆時，換自己被推開，不然牆角會被一直打
+      if (!shot && !f.air && !mv.vx && (dir > 0 ? o.x > KAO.STAGE - 100 : o.x < 100)) { f.x -= dir * mv.push * 3; f.bones(); }
+    }
+    // 兩個人不能重疊，也不能離得比畫面還遠
+    apart(a, b) {
+      const L = 60, R = KAO.STAGE - 60, gone = f => f.state === 'down' || f.state === 'knock', need = a.m.push + b.m.push, high = a.y < b.y ? [a, b] : [b, a];
+      if (!gone(a) && !gone(b) && Math.abs(a.x - b.x) < need && high[1].y - high[0].y < high[1].m.H * 0.75) {
+        const s = a.x === b.x ? (a.side ? 1 : -1) : Math.sign(a.x - b.x), mv = (need - Math.abs(a.x - b.x)) / 2; a.x += s * mv; b.x -= s * mv;
+        for (const [f, o] of [[a, b], [b, a]]) { const c = clamp(f.x, L, R); if (c !== f.x) { o.x += c - f.x; f.x = c; } }
+      }
+      const far = Math.abs(a.x - b.x) - 1060; if (far > 0) { const s = Math.sign(a.x - b.x); a.x -= s * far / 2; b.x += s * far / 2; }
+    }
+    flying(live) {
+      for (const s of this.shots) {
+        const w = s.mv.shot; if (w.lob) this.lob(s); else { if (s.t++) { s.px = s.x; s.py = s.y; } s.x += s.vx; }
+        if (w.g) { s.y += s.vy; s.vy += w.g; if (s.y > -s.r && s.vy > 0) { s.y = -s.r; s.vy = -w.hop; if (++s.hops > w.hops) s.left = 0; else this.emit('hop', this.f[s.side], { x: s.x }); } }   // 會彈的
+        if (s.wait > 0) s.wait--; const o = this.f[1 - s.side], f = this.f[s.side];
+        if (!w.lob) for (const q of this.shots) if (q !== s && !q.mv.shot.lob && q.side !== s.side && s.left > 0 && q.left > 0 && Math.hypot(q.x - s.x, q.y - s.y) < q.r + s.r) { const n = Math.min(s.left, q.left); s.left -= n; q.left -= n; this.emit('guard', f, { x: (s.x + q.x) / 2, y: s.y }); }
+        if (live && this.phase === 'fight' && s.left > 0 && !s.wait && !(s.t < w.lob) && o.inv <= 0 && o.state !== 'down') {
+          // 連續打好幾下的飛行道具，最後一下才把人打倒
+          const last = s.left === 1, mv = { ...s.mv, down: s.mv.down && last }, q = s.mv.shot.h || 0, seg = q ? { a: { x: s.x, y: s.y - q }, b: { x: s.x, y: s.y + q }, r: s.r } : { a: { x: s.px, y: s.py }, b: s, r: s.r };
+          for (const h of KAO.hurtShapes(o.m, o.k)) { const at = KAO.touch(seg, h); if (at) { this.hit(f, o, mv, at, s); s.left--; s.wait = 5; if (w.lob) this.bounce(s); break; } }
+        }
+      }
+      this.shots = this.shots.filter(s => (s.left > 0 || s.out > 0) && s.x > -120 && s.x < KAO.STAGE + 120 && s.t < 240);
+    }
+    finish(why) {
+      if (this.phase !== 'fight') { if (why === 'ko' && this.result) this.result.win = -1; return; }   // 同一格互相打倒＝平手
+      this.phase = 'over'; this.t = 0; const [a, b] = this.f, win = a.hp > b.hp ? 0 : b.hp > a.hp ? 1 : -1;
+      this.result = { why, win }; if (why === 'ko') this.slow = 60; this.emit(why);
+    }
+    ending() {
+      const r = this.result, w = this.f[r.win];
+      if (this.t === 1) this.f.forEach((f, i) => { if (r.win < 0 || r.win === i) f.wins++; this.log.push(f.hp); });
+      if (this.t > 40 && w && !w.air && w.state !== 'win' && (w.free || w.state === 'land')) { w.go('win'); w.vx = 0; }
+      if (this.t > 190) { if (this.f.some(f => f.wins >= KAO.WINS)) { this.phase = 'done'; const [a, b] = this.f; this.winner = a.wins === b.wins ? -1 : a.wins > b.wins ? 0 : 1; } else this.next(); }
+    }
+  };
+  const IDLE = new KAO.Pad();   // 喊開始、分出勝負以後，兩邊都當作沒按
+}

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>高家大亂鬥：遊戲設定集</title>
+<style>
+  :root { --bg:#17132a; --card:#231d3e; --line:#3b3364; --gold:#f2c23a; --text:#ece8f6; --dim:#a69fc4; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.6 "Noto Sans TC","Microsoft JhengHei",sans-serif; }
+  header { padding:20px 24px 12px; max-width:1240px; margin:auto; } header canvas { display:block; margin:0 auto 12px; max-width:100%; }
+  h1 { margin:0 0 6px; color:var(--gold); font-size:28px; letter-spacing:2px; }
+  .sub { color:var(--dim); margin:0; }
+  nav { position:sticky; top:0; z-index:5; background:rgba(23,19,42,.94); border-bottom:1px solid var(--line); backdrop-filter:blur(4px); }
+  nav div { max-width:1240px; margin:auto; padding:8px 24px; display:flex; flex-wrap:wrap; gap:6px 14px; }
+  nav a { color:var(--gold); text-decoration:none; font-size:14px; } nav a.r { color:var(--dim); font-size:13px; } nav a:hover { text-decoration:underline; }
+  main { max-width:1240px; margin:auto; padding:0 24px 60px; }
+  section { scroll-margin-top:82px; }
+  section > h2 { color:var(--gold); border-bottom:2px solid var(--line); padding-bottom:6px; margin:36px 0 14px; font-size:22px; scroll-margin-top:78px; }
+  h1 small, section > h2 small, h3.group small { color:var(--dim); font-weight:normal; font-size:14px; margin-left:10px; letter-spacing:0; }
+  h3.group { margin:22px 0 10px; font-size:17px; color:#d9d2f2; scroll-margin-top:78px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:12px; }
+  .grid.wide { grid-template-columns:repeat(auto-fill,minmax(360px,1fr)); } .grid.two { grid-template-columns:repeat(auto-fill,minmax(480px,1fr)); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px 14px; }
+  .card h3 { margin:8px 0 4px; font-size:17px; display:flex; flex-wrap:wrap; align-items:baseline; gap:6px; }
+  .card h3 code, .card h3 .key { font:12px Consolas,monospace; color:var(--dim); background:#1a1630; padding:1px 7px; border-radius:4px; } .card h3 .key { color:var(--gold); font-family:inherit; }
+  .card canvas { display:block; width:100%; border-radius:8px; background:radial-gradient(ellipse at 50% 85%,#3a3266 0,#231d3e 70%); }
+  .pics { display:flex; flex-wrap:wrap; justify-content:space-around; align-items:flex-end; background:radial-gradient(ellipse at 50% 85%,#3a3266 0,#231d3e 70%); border-radius:8px; padding:12px 6px 6px; }
+  .pics canvas { background:none; width:auto; margin:auto; } figure { margin:0; text-align:center; } figcaption { color:var(--dim); font-size:12px; }
+  h4 { margin:12px 0 4px; font-size:13px; font-weight:normal; color:var(--dim); }
+  dl { display:grid; grid-template-columns:auto 1fr; gap:2px 10px; margin:4px 0; font-size:14px; } dt { color:var(--dim); } dd { margin:0; }
+  p, ul { margin:6px 0 0; font-size:14px; color:#d6d0ea; } ul { padding-left:20px; } li { margin:3px 0; }
+  .legend { font-size:13px; color:var(--dim); margin:4px 0 10px; }
+  .tag { display:inline-block; font-size:12px; padding:0 8px; margin:3px 3px 0 0; border-radius:10px; background:#3a3168; color:#ece8f6; } .tag.low { background:#8a5a1e; } .tag.high { background:#2f5f9a; } .tag.down { background:#8a3048; } .tag.wip { background:#8a5a1e; }
+  .sw { display:inline-block; width:16px; height:16px; border-radius:4px; margin:0 4px 0 0; vertical-align:-3px; border:1px solid #0006; }
+  table.t { width:100%; border-collapse:collapse; font-size:14px; background:var(--card); border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+  table.t th, table.t td { text-align:left; padding:6px 10px; border-bottom:1px solid var(--line); vertical-align:top; } table.t th { color:var(--gold); font-weight:normal; background:#1d1834; white-space:nowrap; } table.t td:first-child { color:var(--gold); white-space:nowrap; }
+  button { font:inherit; font-size:14px; color:var(--text); background:#332b5c; border:1px solid #57499a; border-radius:7px; padding:6px 12px; min-height:38px; cursor:pointer; } button:hover { background:#43397a; } button:focus-visible, a:focus-visible { outline:3px solid var(--gold); outline-offset:2px; }
+  .btns { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; align-items:center; }
+  .hero { padding:16px 18px; } .hero + .hero { margin-top:14px; } .top { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:6px 22px; align-items:start; } @media (max-width:860px) { .top { grid-template-columns:1fr; } }
+  .hero .inner { background:#1d1834; }
+  footer { max-width:1240px; margin:auto; padding:0 24px 40px; color:var(--dim); font-size:13px; }
+</style>
+</head>
+<body>
+<header><canvas id="logo"></canvas><h1>高家大亂鬥：遊戲設定集</h1><p class="sub" id="sum"></p></header>
+<nav><div id="nav"></div></nav>
+<main id="main"></main>
+<footer>這一頁直接跑遊戲的程式（game/src、game/roster）：人物、招式示範、數字、文字都跟遊戲一樣，改了遊戲就會跟著變。版面在 docs/game_guide.html，內容在 docs/guide.js，改完跑 bash tools/guide.sh 檢查。</footer>
+<!-- 跟 game/index.html 同一份清單（少 main.js），tools/check.mjs 會比對 -->
+<script>
+// 檔名後面加時間，每次打開都讀最新的檔案，不會看到瀏覽器留著的舊內容。加人物就在這裡加一行
+for (const f of [
+  "../game/src/core.js",
+  "../game/src/text.js",
+  "../game/src/input.js",
+  "../game/src/skeleton.js",
+  "../game/src/poses.js",
+  "../game/src/moves.js",
+  "../game/src/fighter.js",
+  "../game/src/match.js",
+  "../game/src/ai.js",
+  "../game/roster/juju.js",
+  "../game/roster/demo_mid.js",
+  "../game/roster/demo_round.js",
+  "../game/roster/demo_kid.js",
+  "../game/src/draw.js",
+  "../game/src/stages.js",
+  "../game/src/hud.js",
+  "../game/src/sound.js",
+  "../game/src/scenes.js",
+  "guide.js",
+]) document.write(`<script src="${f}?${Date.now()}"><\/script>`);
+</script>
+</body>
+</html>
