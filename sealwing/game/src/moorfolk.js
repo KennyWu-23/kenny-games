@@ -56,9 +56,9 @@ export async function five10(g) {
 }
 
 // ── 馬車：賽比斯、馬達里、首都之間，一趟 500
-const STOP = { sebis: ['賽比斯', [-24.4, 1.4], 'right', [-25.4, 4.6]], town: ['馬達里', [27.6, 4.3], 'left', [28.6, 2.0]], cap: ['首都耶林', [-32.4, 2.4], 'right', [-33.4, .4]] };
+const STOP = { sebis: ['賽比斯', [-24.4, 1.4], 'right', [-25.4, 4.6]], town: ['馬達里', [27.6, 4.3], 'left', [28.6, 2.0]], cap: ['首都耶林', [-32.4, 2.4], 'right', [-33.4, .4]], sika: ['西卡拉', [6.4, 14.4], 'left', [8.4, 13.4]] };
 export function driver(g, k) {
-  if (g.era < 31) return; const [here, , , [x, z]] = STOP[k]; g.npc(k, 'frans', x, z, 'down', async a => { const s = t => say(a, '馬車夫', t), T = Object.entries(STOP).filter(q => q[0] !== k); await s(`歡迎光臨！\n這裡是${here}。\n一趟 500 賽格，\n要送您到哪裡？`); const n = await g.ask([...T.map(q => q[1][0]), '不坐了'], { title: `身上有 ${g.party.money} 賽格` }); if (n < 0 || n > 1 || !pay(g, 500)) return; const [to, [nm, at, dir]] = T[n]; await s(`好，請上車吧！\n往${nm}，\n出發囉！`); g.ride = { id: 'ride', to, at, dir, sound: 'grind', coach: nm }; }, { fixed: true });
+  if (g.era < 31) return; const [here, , , [x, z]] = STOP[k]; g.npc(k, 'frans', x, z, 'down', async a => { const s = t => say(a, '馬車夫', t), T = Object.entries(STOP).filter(q => q[0] !== k && (q[0] !== 'sika' || g.era > 41)); await s(`歡迎光臨！\n這裡是${here}。\n一趟 500 賽格，\n要送您到哪裡？`); const n = await g.ask([...T.map(q => q[1][0]), '不坐了'], { title: `身上有 ${g.party.money} 賽格` }); if (n < 0 || n >= T.length || !pay(g, 500)) return; const [to, [nm, at, dir]] = T[n]; await s(`好，請上車吧！\n往${nm}，\n出發囉！`); g.ride = { id: 'ride', to, at, dir, sound: 'grind', coach: nm }; }, { fixed: true });
 }
 // ── 首都的倉庫：會說話的箱子。胖魔法師：分四次付錢，教克蕾亞【暴風火】
 export const trunk10 = g => [{ x: -2.2, z: -1.6, r: 1.4, mark: true, y: 1.3, get off() { return g.era < 32 || !!g.done.sala && !g.done.storm9; }, async use() {

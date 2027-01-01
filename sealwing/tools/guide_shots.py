@@ -7,7 +7,7 @@ BASH = next((p for p in ('C:/Program Files/Git/bin/bash.exe',) if os.path.exists
 ON, OFF = {'eval': 'void (window.quick=1)'}, {'eval': "void (window.quick=0,__sw.keys.delete('fast'))"}
 PLAY = "__sw.g.mode==='play'"
 HELP = """void (window.quick=0,window.want=null,document.querySelector('#hint').style.display='none',setInterval(()=>{if(window.quick)__sw.keys.add('fast');
-const t=document.querySelector('#dlg .text').textContent;if(window.want&&__sw.talking()&&t.includes(window.want)){window.want=null;window.quick=0;__sw.keys.delete('fast');window.held=1}},4),
+const t=[...document.querySelector('#dlg .text').textContent].filter(c=>c.trim()).join('');if(window.want&&__sw.talking()&&t.includes(window.want)){window.want=null;window.quick=0;__sw.keys.delete('fast');window.held=1}},4),
 window.visit=async(k,x,z,d)=>{await __sw.g.need(k);__sw.g.calm=9999;__sw.g.enter(__sw.g[k]);__sw.g.fill(k,1);__sw.warp(x,z,d||'down')})"""
 WIN = {'eval': "void (__sw.g.calm=9999,__sw.g.fought=[],__sw.g.fight=async o=>{__sw.g.fought.push(o.foes.join('+'));return 'win'})"}      # 不真的打，直接算贏
 AUTO = {'eval': "void setInterval(()=>{const b=__sw.BT.state?.();if(window.auto&&b&&(b.go||b.menu&&b.menu.u!==window.stopAt))__sw.BT.key('KeyZ')},120)"}
@@ -73,6 +73,25 @@ L = {
  '38.4': [WIN, *say('我已經決定了', 'aerie', 700)],
  '39': [WIN, *say('本來就只有一半', 'half', 1200)],
  '39.3': [*play, J('__sw.g.done.ekey=1'), J("visit('pyre',0,.4,'up')"), {'wait': 1200}, J("__sw.g.spots.find(s=>s.map===__sw.g.pyre&&s.mark).use()"), *say('火之神，宜波特', 'ibote', 700), ON, U("document.querySelector('#ask').classList.contains('on')", 20000), {'wait': 400}, OFF, {'press': 'KeyZ'}, ON, U("__sw.g.mode==='battle'", 30000), OFF, U('__sw.BT.state()?.menu'), *shot('pit', 300)],
+ '40': [WIN, *goto('maxh', 0, 2, 'up'), *say('打碎不就好了', 'maxdoor', 700)],
+ '40.3': [WIN, *say('就是這個吧', 'maxbook', 1200)],
+ '41': [WIN, *play, *visit('raymok', 10, 4.4, 'raymok')],
+ '41.2': [WIN, *say('哈哈哈哈哈哈', 'hali', 900), *say('找預言', 'sage', 700)],
+ '42': [WIN, *play, *visit('sgate', 0, 1.6, 'sgate'), *visit('ranch', -2, 1.6, 'ranch'), *visit('sika', -3.4, 9, 'sika')],
+ '43.2': [WIN, *say('看得到嗎', 'peep', 900)],
+ '44': [WIN, *say('把這封信交給', 'horse9', 700)],
+ '45': [WIN, *say('好像打不開', 'gold', 700), *play, *visit('maze', 0, 1.6, 'maze', 'up')],
+ '45.2': [WIN, *say('三百年的週期', 'cycle', 900)],
+ '46.2': [WIN, *say('守護人類的', 'isol', 900)],
+ '47.2': [WIN, *play, J("__sw.g.sig='du'"), *say('叫不醒他', 'crys', 700)],
+ '49.2': [WIN, *say('需要新的身體', 'dimen', 900)],
+ '49.3': [WIN, *say('跟著我，就能', 'rite', 1200)],
+ '50.2': [WIN, *play, *visit('vlet', 0, 2.6, 'letters', 'up')],
+ '50.2b': [WIN, *play, J("__sw.g.sig='kris'"), *say('不是丟臉的事', 'spare', 900)],
+ '51': [WIN, *say('終究還是來了', 'odens', 900)],
+ '51.2': [WIN, *play, *shot('burn', 1500)],
+ '52': [WIN, *say('可以安息了', 'pyre9', 1500)],
+ '52.2': [WIN, *say('不要一起喊', 'fion9', 700)],
  'x': [WIN, U(PLAY), *visit('blue', -3, 2, 'blue'), *visit('mhall', 0, 3.4, 'mhall')],
 }
 if __name__ == '__main__':
@@ -80,7 +99,7 @@ if __name__ == '__main__':
     for k in [x for x in a if x != 'look'] or L:
         S = [J(f"location.hash='#{'39' if k == 'x' else k.rstrip('b')}'"), {'press': 'KeyZ'}, {'press': 'KeyH'}, {'eval': HELP}] + L[k]
         r = subprocess.run([BASH, 'tools/shot.sh', json.dumps(S, ensure_ascii=False), '1600x900'], capture_output=True, text=True, encoding='utf8', errors='ignore')
-        out = [t for t in r.stdout.splitlines() if t.startswith(('ERR', '等不到', 'error', 'warn'))] + ([] if '每秒' in r.stdout else ['沒有跑完：' + (r.stderr or r.stdout)[-200:]]); print(k, 'OK' if not out else out, flush=True); bad += out
+        out = [t for t in r.stdout.splitlines() if t.startswith(('ERR', '等不到', 'error', 'warn'))] + ([] if '每秒' in r.stdout else ['沒有跑完：' + (r.stderr or r.stdout)[:600]]); print(k, 'OK' if not out else out, flush=True); bad += out
         for n in [s['shot'][3:] for s in L[k] if s.get('shot')]:
             if not look and n != 'x' and not out: Image.open(f'tools/shots/gs_{n}.png').convert('RGB').save(f'docs/img/{n}.webp', quality=84, method=6)
     print('有問題的段沒有換圖' if bad else '完成')

@@ -10,8 +10,8 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #hud b{font-weight:600;color:#ffd99a}
 #say{position:fixed;left:50%;top:9%;transform:translateX(-50%);max-width:min(620px,86vw);padding:12px 30px;border-radius:4px;background:linear-gradient(#efe3c4,#dccba2);color:#3b2a1a;border:1px solid #8a6a3a;box-shadow:0 0 0 3px rgba(60,40,20,.55),0 6px 22px rgba(0,0,0,.5);font-size:19px;letter-spacing:.06em;line-height:1.7;opacity:0;transition:opacity .25s;pointer-events:none}
 #say.on{opacity:1}
-#hint{position:fixed;left:50%;bottom:3.6%;transform:translateX(-50%);font-size:19px;letter-spacing:.08em;text-shadow:0 1px 3px #000,0 0 10px #000;opacity:0;transition:opacity .4s;pointer-events:none;white-space:nowrap}
-#hint.on{opacity:1}.fight #hint{padding:7px 26px;background:linear-gradient(90deg,transparent,rgba(8,5,12,.78) 9%,rgba(8,5,12,.78) 91%,transparent)}#hint b{color:#ffd99a}
+#hint{position:fixed;left:50%;bottom:10.6%;transform:translateX(-50%);font-size:19px;letter-spacing:.08em;text-shadow:0 1px 3px #000,0 0 10px #000;opacity:0;transition:opacity .4s;pointer-events:none;white-space:nowrap}
+#hint.on{opacity:1}.fight #hint{bottom:3.6%;padding:7px 26px;background:linear-gradient(90deg,transparent,rgba(8,5,12,.78) 9%,rgba(8,5,12,.78) 91%,transparent)}#hint b{color:#ffd99a}
 #area{position:fixed;left:50%;top:15%;transform:translateX(-50%);font-size:34px;letter-spacing:.42em;text-indent:.42em;padding:0 60px 14px;border-bottom:1px solid rgba(233,205,150,.6);text-shadow:0 2px 6px #000,0 0 22px #000;opacity:0;transition:opacity 1.1s;pointer-events:none}
 #area.on{opacity:1}
 #book{position:fixed;inset:0;display:none;place-items:center;perspective:2200px;background:radial-gradient(ellipse at 50% 46%,#5a3d24 0,#38241a 46%,#120b08 100%)}
@@ -53,7 +53,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #dlg.think::before{width:calc(17px*var(--k));height:calc(13px*var(--k));top:calc(100% + 4px*var(--k))}
 #dlg.think::after{width:calc(9px*var(--k));height:calc(7px*var(--k));top:calc(100% + 21px*var(--k));margin-left:calc(-2px*var(--k))}
 #dlg.verse{--paper:rgba(22,18,28,.74);--ink:#f3e6c4;--edge:#a98a52;width:calc(600px*var(--k));box-shadow:0 calc(8px*var(--k)) calc(30px*var(--k)) rgba(0,0,0,.6)}
-#dlg.verse .name{color:#d9a24f}#dlg.verse .text{line-height:1.6;letter-spacing:.08em}#dlg.verse .next{border-top-color:#d9a24f}#dlg.verse::before,#dlg.verse::after,#dlg.side::before,#dlg.side::after{display:none}
+#dlg.verse .name{color:#d9a24f}#dlg.verse .text{line-height:1.6;letter-spacing:.08em}#dlg.verse .next{border-top-color:#d9a24f}#dlg.verse::before,#dlg.verse::after,#dlg.side::before,#dlg.side::after,#dlg.notail::before,#dlg.notail::after{display:none}
 #dlg.poem{--paper:rgba(22,18,28,.88);--ink:#f3e6c4;--edge:#a98a52}#dlg.poem::after{border-top-color:#1b1722}#dlg.poem .name{color:#d9a24f}#dlg.poem .text{line-height:1.6;letter-spacing:.08em}#dlg.poem .next{border-top-color:#d9a24f}
 #load,#end{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:20px;background:radial-gradient(ellipse at 50% 42%,rgba(5,3,8,.35),rgba(5,3,8,.88));transition:opacity 1s;text-shadow:0 2px 8px #000,0 0 26px #000}
 #load{background:radial-gradient(ellipse at 50% 42%,rgba(5,3,8,.25),rgba(5,3,8,.86))}
@@ -137,7 +137,7 @@ html{--k:1}
 <div id="hint"></div>
 <div id="say" role="status"></div>
 <div id="dlg" aria-live="polite"><img class="face" alt=""><div class="name"></div><div class="text"></div><span class="next"></span></div>
-<div id="end"><h1>第三十九段　完</h1><p>故事先做到這裡，後面還會繼續<br>按 Z 從頭再看一次</p></div>
+<div id="end"><h1>第五十二段　完</h1><p>故事先做到這裡，後面還會繼續<br>按 Z 從頭再看一次</p></div>
 <div id="load"><h1>封翼之詩</h1><h2>SEALWING</h2><div id="go">載入中</div></div>
 <script src="app.js"></script>
 </body>

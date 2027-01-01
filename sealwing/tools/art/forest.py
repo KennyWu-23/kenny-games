@@ -39,7 +39,7 @@ def prop(name,f,at,w=None,h=None,gain=(1,1,1),colors=26,thin=False,px=PX,f0=.08,
     else: h=round(h*px); w=round(h*(b[2]-b[0])/(b[3]-b[1]))
     im=down(np.clip(a*np.array(gain),0,255).astype(int),q,b,w,h,colors,cover); im.save(OUT+name+'.png'); print(name,w,h); return im
 # 路標：同一根木牌，每個路口寫不一樣的地名
-SIGNS={'sign':('東北 拉林','西 市民團'),'signv':('東 市民團','南 馬達里'),'signy':('東 平原','西 修道院'),'signe':('東 首都','西 馬達里'),'signo':('東 首都南門','南 賽比斯'),'signw':('北 地下水道','閒人勿入')}
+SIGNS={'sign':('東北 拉林','西 市民團'),'signv':('東 市民團','南 馬達里'),'signy':('東 平原','西 修道院'),'signe':('東 首都','西 馬達里'),'signo':('東 首都南門','南 賽比斯'),'signw':('北 地下水道','閒人勿入'),'signr':('東 馬達里','西 雷物克'),'signk':('北 首都耶林','西南 賽比斯'),'signq':('北 西卡拉','南 果樹園')}
 def signpost(base,name,up,dn):
     im=base.copy(); W,H=im.size; d=ImageDraw.Draw(im); T=ImageFont.truetype('C:/Windows/Fonts/msjhbd.ttc',15); d.fontmode='1'
     for t,x,y in [(up,W*.44,H*.187),(dn,W*.48,H*.414)]:

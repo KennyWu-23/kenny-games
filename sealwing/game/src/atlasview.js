@@ -11,18 +11,18 @@ const zh = n => n < 10 ? '一二三四五六七八九'[n - 1] : (n < 20 ? '' : '
 const curve = ps => ps.slice(1).reduce((d, p, i) => { const a = ps[i - 1] || ps[i], b = ps[i], c = ps[i + 2] || p; return d + `C${r1(b[0] + (p[0] - a[0]) / 6)},${r1(b[1] + (p[1] - a[1]) / 6)} ${r1(p[0] - (c[0] - b[0]) / 6)},${r1(p[1] - (c[1] - b[1]) / 6)} ${p[0]},${p[1]}`; }, `M${ps[0]}`);
 const pts = r => [PLACES[r[0]].at, ...r[3], PLACES[r[1]].at];
 
-// 走過的路：每兩個地點之間在已經通的路上找最短的；a~b 是走地下
+// 走過的路：每兩個地點之間在已經通的路上找最短的；a~b 是走地下，a^b 是坐馬車（還沒做出來的大路也算）
 function trail(go) {
-  const out = [], ok = ROADS.filter(r => r[4] && r[2] !== 'under'), len = r => pts(r).slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - pts(r)[i][0], p[1] - pts(r)[i][1]), 0); let at = null;
-  const walk = (a, b) => {
+  const out = [], land = ROADS.filter(r => r[2] !== 'under'), open = land.filter(r => r[4]), len = r => pts(r).slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - pts(r)[i][0], p[1] - pts(r)[i][1]), 0); let at = null;
+  const walk = (a, b, ok = open) => {
     const D = { [a]: 0 }, from = {}, todo = new Set([a]);
     while (todo.size) { const n = [...todo].sort((x, y) => D[x] - D[y])[0]; todo.delete(n); for (const r of ok) if (r[0] === n || r[1] === n) { const m = r[0] === n ? r[1] : r[0], d = D[n] + len(r); if (d < (D[m] ?? 1e9)) { D[m] = d; from[m] = [n, r]; todo.add(m); } } }
     for (let n = b; n !== a; n = from[n][0]) out.push(from[n][1]);
   };
-  for (const s of go.slice(1)) { const [a, b] = s.split('~'); if (at && at !== a) walk(at, a); at = a; if (b) { out.push(ROADS.find(r => r[2] === 'under')); at = b; } }
+  for (const s of go.slice(1)) { const [a, b] = s.split(/[~^]/); if (at && at !== a) walk(at, a); at = a; if (b) { s.includes('^') ? walk(a, b, land) : out.push(ROADS.find(r => r[2] === 'under')); at = b; } }
   return [...new Set(out)];
 }
-const stops = go => go.slice(go.length > 1 ? 1 : 0).flatMap(s => s.split('~')).filter((s, i, a) => s !== a[i - 1]);
+const stops = go => go.slice(go.length > 1 ? 1 : 0).flatMap(s => s.split(/[~^]/)).filter((s, i, a) => s !== a[i - 1]);
 
 // ── 地形：山、樹、水。做好的地方上色，還沒做的只留線條
 const hill = (x, y, s, on) => sv('g', { transform: `translate(${x} ${y}) scale(${s})`, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', stroke: on ? '#6b4d34' : '#cdbb97', 'stroke-width': 2.4 / s }, [sv('path', { d: 'M-30,14C-20,2 -12,-20 -2,-24C6,-20 16,0 30,14Z', fill: on ? '#c8a981' : 'none' }), sv('path', { d: 'M-2,-24C2,-12 0,-4 8,14C16,14 24,14 30,14C16,0 6,-20 -2,-24Z', fill: on ? '#9b7a58' : 'none', stroke: 'none' }), sv('path', { d: 'M-2,-24C2,-12 -1,-6 4,4M12,-4L15,4' })]);
@@ -33,7 +33,7 @@ const HILLS_ON = [[850, 236, 1.05], [896, 262, .85], [856, 290, .7], [585, 1050,
 const WOODS = [[300, 650, 5], [350, 730, 4], [250, 640, 3], [250, 530, 4], [980, 420, 4], [1080, 320, 4], [1110, 580, 4], [1050, 840, 3], [1390, 1040, 4], [1240, 1010, 3], [150, 1040, 4], [180, 860, 3], [320, 270, 4], [160, 560, 3], [1000, 1000, 4], [1340, 820, 3]];
 const WOODS_ON = [[720, 360, 5], [730, 420, 4], [880, 402, 0], [700, 330, 3], [560, 500, 4], [400, 590, 3], [560, 620, 4], [740, 640, 3], [740, 790, 5], [930, 860, 3], [530, 850, 4], [410, 850, 3], [420, 950, 4], [310, 1120, 4], [640, 950, 3], [800, 1196, 3], [590, 1160, 0], [610, 1010, 0], [430, 1160, 3], [760, 1230, 0], [930, 1230, 3]];
 // 已經做好的範圍（淡淡的草色）
-const LAND = [[640, 300, 90], [790, 210, 130], [960, 300, 120], [950, 470, 110], [1000, 640, 130], [980, 800, 120], [940, 980, 110], [990, 1130, 110], [980, 1290, 90], [760, 1330, 70], [540, 1345, 60], [260, 1320, 90], [170, 1150, 90], [180, 950, 90], [370, 870, 110], [330, 720, 80], [350, 560, 100], [440, 390, 100]];
+const LAND = [[640, 300, 90], [790, 210, 130], [960, 300, 120], [950, 470, 110], [1000, 640, 130], [980, 800, 120], [940, 980, 110], [990, 1130, 110], [980, 1290, 90], [760, 1330, 70], [540, 1345, 60], [260, 1320, 90], [170, 1150, 90], [180, 950, 90], [350, 880, 110], [170, 870, 60], [84, 800, 60], [130, 700, 60], [230, 630, 60], [220, 530, 60], [340, 490, 80], [440, 390, 100]];
 
 function icon(p, on) {
   const c = on ? INK : FAR, f = on ? '#d9a35a' : '#eee3c7', k = { stroke: c, 'stroke-width': 3, fill: f, 'stroke-linejoin': 'round' };
@@ -46,7 +46,7 @@ function icon(p, on) {
 export function drawAtlas() {
   const box = $('#map'); if (!box) return; const svg = sv('svg', { viewBox: `0 0 ${SIZE}`.replace(',', ' '), role: 'group', 'aria-label': '大地圖' }), layer = () => { const g = sv('g'); svg.append(g); return g; };
   svg.append(sv('defs', {}, [sv('filter', { id: 'soft', x: '-20%', y: '-20%', width: '140%', height: '140%' }, sv('feGaussianBlur', { stdDeviation: 26 })), sv('radialGradient', { id: 'old', cx: '50%', cy: '50%', r: '75%' }, [sv('stop', { offset: '62%', 'stop-color': '#c9a96f', 'stop-opacity': 0 }), sv('stop', { offset: '100%', 'stop-color': '#a37a45', 'stop-opacity': .5 })])]));
-  const land = LAND.map(([x, y]) => [x, y]); svg.append(sv('path', { d: curve([...land, land[0]]) + 'Z', fill: '#c3bd84', opacity: .62, filter: 'url(#soft)' }), sv('rect', { width: SIZE[0], height: SIZE[1], fill: 'url(#old)' }), sv('rect', { x: 16, y: 16, width: SIZE[0] - 32, height: SIZE[1] - 32, fill: 'none', stroke: '#7b5c36', 'stroke-width': 3 }), sv('rect', { x: 24, y: 24, width: SIZE[0] - 48, height: SIZE[1] - 48, fill: 'none', stroke: '#7b5c36', 'stroke-width': 1 }));
+  const land = LAND.map(([x, y]) => [x, y]); svg.append(sv('path', { d: curve([...land, land[0]]) + 'Z', fill: '#c3bd84', opacity: .62, filter: 'url(#soft)' }), sv('ellipse', { cx: 1175, cy: 1215, rx: 175, ry: 95, fill: '#c3bd84', opacity: .62, filter: 'url(#soft)' }), sv('rect', { width: SIZE[0], height: SIZE[1], fill: 'url(#old)' }), sv('rect', { x: 16, y: 16, width: SIZE[0] - 32, height: SIZE[1] - 32, fill: 'none', stroke: '#7b5c36', 'stroke-width': 3 }), sv('rect', { x: 24, y: 24, width: SIZE[0] - 48, height: SIZE[1] - 48, fill: 'none', stroke: '#7b5c36', 'stroke-width': 1 }));
   const deco = layer(); deco.append(...[[1080, 660, 30, 14], [300, 1290, 40, 14], [380, 1010 + 26, 30, 11], [1345, 622, 66, 26]].map(a => pond(...a, false)), ...[[650, 588 + 22, 40, 13], [700, 886, 36, 12], [470, 906, 34, 14], [690, 520, 18, 7]].map(a => pond(...a, true)));
   deco.append(...HILLS.map(a => hill(...a, false)), ...HILLS_ON.map(a => hill(...a, true)));
   for (const [L, on] of [[WOODS, false], [WOODS_ON, true]]) for (const [x, y, n] of L) for (let i = 0; i < n; i++) deco.append(tree(r1(x + (i - n / 2) * 20 + rnd(x + i) * 6), r1(y + (rnd(y + i * 3) - .5) * 22), .85 + rnd(i + x) * .3, on));

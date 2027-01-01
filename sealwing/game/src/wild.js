@@ -14,7 +14,7 @@ export const MOOD = {
   dusk: { sun: 0xffb070, power: 3.6, dir: [-16, 11, 8], hemi: [0x9a90b8, 0x6a5240, 1.35], fog: [0xb09080, .012], sky: 0xc89a80, lit: .7, beam: .7 },
   night: { sun: 0x8fb0ff, power: 1.55, dir: [-9, 18, 10], hemi: [0x5a72b0, 0x2a2c3c, 1.0], fog: [0x16203a, .016], sky: 0x0a1022, lit: 1.5, beam: .25, small: 0x8c98ac },
 };
-const HARD = { barrel: .46, barrels: .46, crate: .46, crates: .46, logs: .46, rack: .4, stump: .42, rock: .5, boulder: .5, log: .4, sign: .3, signv: .3, signy: .3, signe: .3, signo: .3, signw: .3, board: .3, vase: .3, table: .5 };
+const HARD = { barrel: .46, barrels: .46, crate: .46, crates: .46, logs: .46, rack: .4, stump: .42, rock: .5, boulder: .5, log: .4, sign: .3, signv: .3, signy: .3, signe: .3, signo: .3, signw: .3, signr: .3, signk: .3, signq: .3, board: .3, vase: .3, table: .5 };
 export function brickTex() { }                                       // （地磚直接畫在地面貼圖裡，見 land.js 的 paint）
 // 鐵柵欄、木柵欄：一格一格重複的透明貼圖
 let FT = {}; function fenceTex(kind) {

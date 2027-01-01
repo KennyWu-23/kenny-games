@@ -1,11 +1,20 @@
 # 貝加路思：長袍拖到地上，看不到腿，不能用 actors.py 拆關節的做法。身體整塊擺（前傾、上下、裙襬飄），鞋子和袖子另外擺
 # 用法（都在 sealwing/ 底下跑，前面加 uv run --no-project --with pillow --with numpy --with scipy）：python tools/art/robe.py [walk|battle] → game/assets/begg.png（欄位跟 actors.py 一樣：站、走 24、跑 24、吸氣）、begg_b.png（格子跟 battle.py 一樣）
-import math, sys; sys.path.insert(0,'tools/art')
+import math, os, sys; sys.path.insert(0,'tools/art')
 import numpy as np
 from multiprocessing import Pool
 from PIL import Image, ImageDraw
 from scipy import ndimage as ndi
 SRC='C:/Users/user/ai-draw/sw/pp/begg2_9511_.72.png'; GR=686; SH=(618,292); HA=(600,482); VIEW=dict(front=(218,64,392),side=(630,500,800),back=(1010,858,1160)); SLV=[(604,268),(634,266),(648,300),(655,400),(657,470),(641,530),(612,508),(582,500),(566,446),(584,370),(596,310)]
+WHO=os.environ.get('ROBE','begg')                         # ROBE=fion：變年輕的菲奧林（同一件袍子，深褐長髮、沒有皺紋）→ fion.png、fion_b.png
+def young():
+    im=Image.open(SRC).convert('RGB'); a=np.asarray(im).astype(float); yy,xx=np.mgrid[:704,:a.shape[1]]; l=a.mean(2); sat=a.max(2)-a.min(2); head=(yy>104)&(yy<240)&(((xx>170)&(xx<268))|((xx>530)&(xx<575)&(yy<165))); hair=head&(sat<34)&(l>95)
+    hair|=(yy>110)&(yy<160)&(xx>530)&(xx<560)&(l>120)&(a[...,1]>a[...,0]*.62)&(a[...,0]<a[...,2]+50); eye=(yy>151)&(yy<170)&(((xx>188)&(xx<212))|((xx>222)&(xx<246))); hair&=~eye; t=np.clip((l-95)/150,0,1)[...,None]; a=np.where(hair[...,None],np.array([46,30,26])*(1-t)+np.array([104,70,50])*t,a); im=Image.fromarray(a.clip(0,255).astype('uint8'))
+    k=4; c=im.crop((100,60,720,320)).resize((620*k,260*k),Image.BICUBIC); d=ImageDraw.Draw(c); P=lambda L:[((x-100)*k,(y-60)*k) for x,y in L]; line=lambda L,f,w:d.line(P(L),fill=f,width=int(w*k),joint='curve'); poly=lambda L,f:d.polygon(P(L),fill=f); LN,SK,HR=(128,54,44),(246,184,132),(50,32,28)
+    poly([(197,172),(237,172),(235,190),(217,196),(199,190)],SK); line([(210,184),(224,184)],LN,3.2)                                         # 嘴：平平的一條，不笑
+    for s in (-1,1): X=lambda x:217+s*x; line([(X(8),149),(X(28),146)],HR,4.6); line([(X(8),155),(X(27),154)],HR,4); line([(X(30),152),(X(33),176),(X(34),206)],HR,7)            # 眉毛、兩邊垂下來的頭髮
+    line([(552,149),(569,147)],HR,4.4); poly([(557,180),(572,174),(572,190),(557,190)],SK); line([(553,185),(562,185)],LN,3.2)
+    im.paste(c.resize((620,260),Image.LANCZOS),(100,60)); return np.asarray(im).astype(float)
 def base():                                              # 照原作：瘦、圓兜帽、短白髮、沒有鬍子、帶笑。底圖的臉年輕了一點，補法令紋、凹頰、額頭皺紋；胸口的交叉領蓋掉（縮成小人一格大約是這裡 5 像素，所以畫得粗）
     im=Image.open(SRC).convert('RGB'); k=4; c=im.crop((100,60,720,320)).resize((620*k,260*k),Image.BICUBIC); d=ImageDraw.Draw(c); P=lambda L:[((x-100)*k,(y-60)*k) for x,y in L]; line=lambda L,f,w:d.line(P(L),fill=f,width=int(w*k),joint='curve'); poly=lambda L,f:d.polygon(P(L),fill=f)
     LN,WH,IN,PU,SK=(128,54,44),(240,240,240),(56,38,76),(96,70,132),(232,164,112)
@@ -13,7 +22,7 @@ def base():                                              # 照原作：瘦、圓
         X=lambda x:217+s*x; poly([(X(42),180),(X(32),183),(X(27),196),(X(18),206),(X(17),214),(X(26),238),(X(48),236),(X(46),205)],IN); line([(X(9),150),(X(19),146),(X(29),151)],WH,5); line([(X(25),176),(X(22),188)],(198,122,78),3)
     poly([(196,203),(205,205),(217,220),(229,205),(238,203),(232,218),(217,231),(202,218)],PU); poly([(192,176),(242,176),(238,192),(217,196),(196,192)],SK); line([(207,182),(212,185),(217,186),(222,185),(227,182)],LN,3.6)      # 嘴：小小的、嘴角往上，縮小後大約 4 像素寬；畫大了會變成一張大嘴
     line([(553,150),(561,146),(570,149)],WH,5); poly([(556,180),(570,176),(570,190),(556,190)],SK); line([(552,186),(558,185),(562,182)],LN,3.4); line([(573,172),(571,184)],(198,122,78),3); poly([(570,216),(585,212),(584,228),(572,232)],PU)
-    im.paste(c.resize((620,260),Image.LANCZOS),(100,60)); a=np.asarray(im).astype(float); r,g,b=[a[...,i] for i in range(3)]; l=a.mean(2); pink=(r>g+80)&(b>g+60)&(r>150); yy,xx=np.mgrid[:704,:a.shape[1]]; q=pink&(yy>300)&(((xx>640)&(xx<662)&(yy>338)&(yy<388))|((xx>935)&(xx<1085)&(yy<470))); a[ndi.binary_dilation(q,iterations=3)&(yy>300)]=(58,42,82); r,g,b=[a[...,i] for i in range(3)]; pur=(b>g+10)&(r<175)&(g<150)&(b<190)&(r-b<6)       # 袍子壓深一點、紫一點，跟頭像同色
+    im.paste(c.resize((620,260),Image.LANCZOS),(100,60)); a=np.asarray(im).astype(float) if WHO=='begg' else young(); r,g,b=[a[...,i] for i in range(3)]; l=a.mean(2); pink=(r>g+80)&(b>g+60)&(r>150); yy,xx=np.mgrid[:704,:a.shape[1]]; q=pink&(yy>300)&(((xx>640)&(xx<662)&(yy>338)&(yy<388))|((xx>935)&(xx<1085)&(yy<470))); a[ndi.binary_dilation(q,iterations=3)&(yy>300)]=(58,42,82); r,g,b=[a[...,i] for i in range(3)]; pur=(b>g+10)&(r<175)&(g<150)&(b<190)&(r-b<6)       # 袍子壓深一點、紫一點，跟頭像同色
     a=np.where(pur[...,None],a*np.array([.90,.85,.91]),a); return Image.fromarray(a.clip(0,255).astype('uint8'))
 def sheet():
     from people import matte; from actors import smallhead
@@ -60,7 +69,7 @@ def walk():
     with Pool(4) as po: R=po.map(walk1,[(k,t) for k in('front','side','back') for t in ts],6)
     for r,(j,f) in enumerate(((0,0),(1,0),(2,0),(1,1))):
         for i in range(n): c,al=R[j*n+i]; at=np.s_[r*FH:(r+1)*FH,i*FW:(i+1)*FW]; C[at]=c[:,::-1] if f else c; A[at]=(al[:,::-1] if f else al)>.5
-    save(finish(C,A,120),'game/assets/begg.png')
+    save(finish(C,A,120),f'game/assets/{WHO}.png')
 # ── 戰鬥：一手拿著鑲寶石的枴杖
 def staff():
     im=Image.new('RGBA',(300,620)); d=ImageDraw.Draw(im); d.line([(150,70),(150,600)],fill=(40,28,34,255),width=22); d.line([(150,70),(150,597)],fill=(126,84,52,255),width=13); d.line([(147,80),(147,590)],fill=(168,120,76,255),width=4)
@@ -90,6 +99,6 @@ def battle():
     with Pool(4) as po: R=po.map(fight,ps,3)
     n=-(-len(ps)//COLS); C=np.zeros((H*n,W*COLS,3)); Al=np.zeros((H*n,W*COLS))
     for i,(c,al) in enumerate(R): r,k=divmod(i,COLS); C[r*H:(r+1)*H,k*W:(k+1)*W]=c; Al[r*H:(r+1)*H,k*W:(k+1)*W]=al
-    save(finish(C,Al>.5,200),'game/assets/begg_b.png')
+    save(finish(C,Al>.5,200),f'game/assets/{WHO}_b.png')
 if __name__=='__main__':
     for f in (sys.argv[1:] or ['walk','battle']): dict(walk=walk,battle=battle)[f]()

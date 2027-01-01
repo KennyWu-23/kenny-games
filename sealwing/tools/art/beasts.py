@@ -178,5 +178,79 @@ def mrab():                                              # 照原作：灰白、
         W=[b(sy=.96,ears=8),b(sy=.90,sx=1.03,ears=18,lean=3),b(sy=.84,sx=1.05,ears=28,lean=5,tail=-14),b(sy=.81,sx=1.06,ears=32,lean=6,tail=-18),b(sy=.82,sx=1.06,ears=30,lean=6,tail=-12),b(sy=.81,sx=1.06,ears=33,lean=6,tail=-18),b(sy=.82,sx=1.06,ears=30,lean=6,tail=-12),b(sy=.81,sx=1.06,ears=33,lean=6,tail=-18)],
         X=[c(dy=-26,dx=-12,rot=8,ears=16,tail=14),c(dy=-50,dx=-38,ears=10),c(dy=-42,dx=-58,rot=-7,ears=-6,arm=-16),c(dy=-38,dx=-60,rot=-8,ears=-8,arm=-16),c(dy=-18,dx=-48,rot=-6,ears=-12,arm=-10),b(sy=.87,dx=-30,ears=-12),b(sy=.96,dx=-12,ears=-4),b()],
         H=b(lean=20,dx=16,head=12,ears=-24,tail=24),bounce=8,FM=b(rot=48,rp=(600,465),dx=-60,dy=-24,ears=-20,head=14,bg=True),F=b(rot=98,rp=(600,465),dx=-150,ears=-64,head=30,tail=(0,.2,.2),gnd=True))
+# ── 影片 12～15。原圖三個姿勢：a 站著、b 舉高、c 打出去（tools 外的 ai-draw/sw/job52.py 畫的）
+def three(f,GY,U,A,B,C,pre,a,b,c,**o):                   # a：站姿的部位；b、c：第二、三個姿勢的左右範圍和中間
+    return {'a':Rig(f,*A,GY,U,pre=pre,parts=a,**o),'b':Rig(f,*B,GY,U,pre=pre,parts=b,**o),'c':Rig(f,*C,GY,U,pre=pre,parts=c,**o)}
+def shade(t): return lambda a,m:(a,m&~t(a[...,0],a[...,1],a[...,2],np.mgrid[:m.shape[0],:m.shape[1]][0]))      # 腳底下畫出來的影子拿掉
+def bald(t,*P):                                          # 原圖三個姿勢的尾巴長短不一，站著的時候又幾乎看不到：全部拿掉才會一致
+    def f(a,m):
+        a,m=t(a,m); m=m.copy()
+        for p in P: m&=~E.poly(m.shape,p)
+        return a,m
+    return f
+def punch(lean=1,dx=1):                                  # 三姿勢通用的蓄力和出手
+    b=lambda **q:dict(rig='b',**q); c=lambda **q:dict(rig='c',**q); L,D=lean,dx
+    return dict(W=[dict(sy=.96),dict(sy=.94,lean=4*L),b(sy=.95),b(sy=1.02,lean=-3*L),b(sy=1.01,lean=-6*L),b(lean=-5*L),b(sy=1.01,lean=-6*L),b(lean=-5*L)],X=[b(lean=8*L,dx=12*D),c(lean=2*L,dx=14*D),c(lean=5*L,dx=24*D),c(lean=5*L,dx=25*D),c(lean=3*L,dx=18*D),dict(lean=8*L,dx=12*D),dict(lean=3*L,dx=5*D),{}])
+def mshade():
+    G=468; R=three('mshade_9411.png',G,300,((20,370),200),((395,690),560),((700,1120),905),bald(shade(lambda r,g,b,y:(y>440)&(r>66)),[(36,305),(60,305),(62,358),(36,358)],[(103,334),(134,331),(138,345),(139,360),(103,360)],[(410,240),(498,240),(504,300),(511,325),(506,366),(410,366)],[(775,205),(885,205),(884,300),(873,326),(866,360),(775,360)]),dict(
+        an=([(118,188),(166,188),(168,240),(138,272),(114,300),(94,345),(110,372),(108,404),(98,422),(56,422),(54,290),(78,262),(100,232)],(142,222),dict(r=30,keep=34)), af=([(252,276),(292,272),(334,345),(354,360),(354,410),(316,412),(306,385),(306,345),(262,325)],(270,288),dict(r=20,keep=26)), head=([(200,148),(278,148),(278,242),(226,246),(204,206)],(226,218),dict(r=18,keep=30)),
+        ln=([(126,345),(150,322),(188,335),(184,372),(180,405),(150,432),(140,450),(156,478),(94,478),(94,420),(126,392)],(166,345),dict(r=22,keep=28)), lf=([(208,345),(235,318),(268,345),(292,368),(286,400),(264,430),(264,440),(308,462),(308,474),(214,474),(220,400),(234,378),(208,370)],(234,346),dict(r=0,z=-1,keep=26))),{},{})
+    def dim(C,al): C,al=tidy(C,al); return C*np.array([1.25,1.35,1.28])+np.array([10,12,20]),al      # 原圖太黑，提亮一點才看得出身體
+    return dict(rig=R,colors=48,post=dim,idle=lambda t:dict(sy=1+.022*s_(t),head=3*s_(t,1,.1),an=3*s_(t),af=-3*s_(t,1,.1)),walk=lambda t:dict(rot=2*s_(t),dy=-8*abs(s_(t)),ln=14*s_(t),lf=-15*s_(t),an=-10*s_(t),af=8*s_(t),lean=4),**punch(1.1,1.2),
+        H=dict(lean=-18,an=12,af=-10,head=-14,dx=-10),bounce=6,F=dict(rot=-90,rp=(120,468),dx=100,an=-6,ln=-8,head=-4,gnd=True))
+def mape():
+    G=470; R=three('mape_9431.png',G,320,((30,370),205),((400,750),575),((770,1210),965),bald(shade(lambda r,g,b,y:(y>436)&(b>58)&(r.astype(int)-g>84)&(g<46)),[(125,329),(147,329),(147,350),(125,350)],[(430,265),(505,265),(502,335),(497,358),(430,358)],[(818,322),(884,322),(886,345),(878,364),(818,364)]),dict(
+        an=([(112,182),(162,182),(168,235),(152,262),(134,290),(130,340),(144,370),(144,398),(128,412),(82,404),(66,330),(56,300),(88,240)],(146,222),dict(r=30,keep=36)), af=([(262,258),(302,232),(338,320),(346,360),(344,404),(303,404),(301,350),(262,300)],(286,256),dict(r=20,keep=26)), head=([(188,126),(274,126),(274,226),(236,224),(200,206),(188,180)],(226,206),dict(r=16,keep=30)),
+        ln=([(148,328),(196,328),(212,360),(204,400),(186,440),(188,478),(114,478),(114,420),(138,385)],(172,345),dict(r=22,keep=30)), lf=([(222,350),(236,334),(264,322),(304,370),(308,400),(288,430),(288,448),(320,474),(228,474),(230,410),(240,392),(216,372)],(250,350),dict(r=0,z=-1,keep=28))),{},{})
+    return dict(rig=R,colors=60,post=halo,idle=lambda t:dict(sy=1+.02*s_(t),head=2.5*s_(t,1,.1),an=3*s_(t),af=-2*s_(t,1,.1)),walk=lambda t:dict(rot=3*s_(t),dy=-8*abs(s_(t)),ln=14*s_(t),lf=-14*s_(t),an=-9*s_(t),af=7*s_(t)),**punch(),
+        H=dict(lean=-17,an=12,af=-10,head=-14,dx=-10),bounce=8,F=dict(rot=-90,rp=(130,470),dx=110,an=-6,ln=-8,head=-4,gnd=True))
+def mquad():
+    G=413; keep=lambda a,m:(a,(m|(np.abs(a-np.median(a[:8].reshape(-1,3),0)).sum(2)>215))&~((np.mgrid[:m.shape[0],:m.shape[1]][0]>380)&(a[...,2]>62)&(a[...,0].astype(int)-a[...,1]>70)))      # 遠側的腳是暗紅色，去背會被吃掉，照顏色差多少補回來
+    R=three('mquad_9441.png',G,290,((20,395),205),((400,770),590),((790,1180),985),keep,dict(
+        fn=([(204,284),(246,278),(256,300),(260,350),(264,385),(280,412),(280,418),(222,418),(214,350),(206,310)],(238,290),dict(r=20,keep=28)), bn=([(94,300),(104,258),(156,260),(164,330),(130,365),(132,390),(146,418),(84,418),(84,340)],(138,290),dict(r=20,keep=30)), head=([(280,186),(288,144),(374,144),(390,262),(326,270),(284,246)],(292,226),dict(r=20,keep=32)), tail=([(22,298),(75,298),(98,268),(108,300),(92,345),(70,358),(22,358)],(108,288),dict(r=90,z=-1,keep=18)),
+        bf=([(154,324),(208,328),(208,355),(204,385),(228,405),(228,410),(174,410),(166,370),(148,345)],(186,334),dict(r=0,z=-1,keep=18)), ff=([(272,324),(322,314),(322,385),(340,405),(340,412),(288,412),(276,350)],(300,326),dict(r=0,z=-1,keep=18))),{},{})
+    b=lambda **q:dict(rig='b',**q); c=lambda **q:dict(rig='c',**q)
+    def edge(C,al): r,g,b=C[...,0],C[...,1],C[...,2]; return C,al&~((b>g+34)&(r>138))      # 遠側的腳是暗紅色，不能用 halo 去掉
+    return dict(rig=R,colors=64,post=edge,idle=lambda t:dict(sy=1+.02*s_(t),head=3*s_(t,1,.1),tail=9*s_(t)),walk=lambda t:dict(rot=2.5*s_(t,1,.25),dy=-7*abs(s_(t)),fn=17*s_(t),bn=-16*s_(t),ff=-17*s_(t),bf=16*s_(t),tail=8*s_(t),head=-3*s_(t,2)),
+        W=[dict(sy=.96,tail=8),dict(sy=.92,dx=-8,tail=14,head=8)]+[dict(sy=q,dx=-16,sx=1.03,tail=20,head=12,rot=-2) for q in (.87,.84,.85,.84,.85,.84)],X=[dict(rot=-14,rp=(130,413),dx=10,dy=-10,fn=-24,ff=-18,tail=-10),c(rot=-10,rp=(900,413),dx=46,dy=-34),c(rot=-4,dx=84,dy=-38),c(rot=7,dx=92,dy=-10),c(dx=78),dict(sy=.94,dx=44,head=8),dict(sy=.97,dx=16),{}],
+        H=dict(lean=-10,sy=.95,head=-18,tail=-20,dx=-14),bounce=8,FM=dict(rot=-60,rp=(150,413),dx=20,dy=-20,fn=-20,ff=-30),F=dict(rot=-184,rp=(205,290),gnd=True,fn=22,ff=-16,bn=-18,bf=14,head=12,tail=-30))
+def mcultb():
+    G=455; R=three('mcultb_9401.png',G,335,((95,420),205),((425,740),590),((790,1200),965),None,dict(
+        sw=([(156,272),(228,265),(224,250),(238,250),(246,264),(404,238),(404,264),(252,292),(244,308),(228,304),(156,296)],(206,282),dict(r=0,keep=10)), lr=([(222,430),(252,426),(288,444),(288,460),(220,460)],(244,300),dict(r=0,z=-1,keep=4)), ll=([(134,430),(176,430),(178,460),(134,460)],(170,300),dict(r=0,z=-1,keep=4))),{},{},lk=.6)
+    return dict(rig=R,colors=48,post=halo,idle=lambda t:dict(sy=1+.014*s_(t),sw=2.5*s_(t,1,.1)),walk=lambda t:dict(rot=1.6*s_(t),dy=-6*abs(s_(t,1,.25)),ll=7*s_(t),lr=-7*s_(t),sw=3*s_(t),lean=3),**punch(1,1.2),H=dict(lean=-15,sw=-10,dx=-10),bounce=4,F=dict(rot=-90,rp=(140,455),dx=120,sw=-40,gnd=True))
+def mcoco():                                             # 影片 11 的椰子蟲：直立著一節一節的，只會一伸一縮。施法時壓扁再彈高
+    G=416; R=Rig('mcoco_9421.png',(480,720),600,G,330,pre=shade(lambda r,g,b,y:(y>398)&(b>70)&(r>g+30)),parts=dict(stem=([(580,128),(580,82),(622,82),(622,128)],(600,124),dict(r=10,keep=12))))
+    sq=lambda k,**q:dict(sy=1+k,sx=1-k*.55,**q)
+    return dict(rig=R,colors=48,post=halo,idle=lambda t:sq(.045*s_(t),stem=6*s_(t,1,.2)),walk=lambda t:sq(.11*s_(t,2),rot=3*s_(t),dy=-5*abs(s_(t)),stem=8*s_(t)),
+        W=[sq(-.06),sq(-.14),sq(-.20,stem=8),sq(-.23,stem=10),sq(-.20,stem=8),sq(-.23,stem=10),sq(-.20,stem=8),sq(-.23,stem=10)],X=[sq(.10,dy=-16,stem=-10),sq(.20,dy=-34,stem=-14),sq(.15,dy=-28,stem=-8),sq(.04,dy=-10),sq(-.13,stem=10),sq(.06,stem=-6),sq(-.03),{}],
+        H=sq(-.10,lean=-14,dx=-10,stem=-16),bounce=10,FM=dict(rot=-52,rp=(520,416),dx=30,stem=-10),F=dict(rot=-90,rp=(520,416),dx=70,sx=1.05,sy=.97,gnd=True))
+def mjack():                                             # 閃電精靈：裂開的紅陶兔耳人偶。c 是朝左打的，輸出時左右翻
+    G=603; f='mjack_9452.png'; sh_=shade(lambda r,g,b,y:(y>575)&(b>100)&(g<80)); U=480
+    A_=Rig(f,(60,360),205,G,U,pre=sh_,parts=dict(
+        ears=([(140,160),(136,40),(178,40),(204,110),(222,40),(246,40),(246,110),(224,162)],(196,166),dict(r=60,par='head',keep=10)), head=([(146,158),(248,158),(248,222),(232,232),(160,232),(146,216)],(197,226),dict(r=12,keep=18)),
+        hn=([(88,395),(132,395),(138,470),(84,470)],(108,396),dict(r=8,par='an',keep=10)), an=([(118,244),(146,240),(146,276),(128,320),(126,400),(90,400),(90,330),(104,285)],(132,256),dict(r=16,keep=16)),
+        hf=([(256,395),(296,395),(302,470),(252,470)],(280,396),dict(r=8,par='af',keep=10)), af=([(252,246),(270,246),(282,300),(290,330),(294,400),(262,400),(262,325),(252,290)],(260,258),dict(r=16,keep=16)),
+        cn=([(138,468),(180,468),(180,560),(188,608),(126,608),(136,560)],(160,478),dict(r=8,par='ln',z=-1,keep=10)), ln=([(140,372),(184,384),(182,472),(140,472)],(162,386),dict(r=12,z=-1,keep=22)), cf=([(210,468),(252,468),(254,560),(282,590),(280,608),(206,608),(210,560)],(232,478),dict(r=8,par='lf',z=-1,keep=10)), lf=([(206,384),(246,372),(252,472),(214,472)],(228,386),dict(r=12,z=-1,keep=22))))
+    B_=Rig(f,(420,740),565,G,U,pre=sh_); C_=Rig(f,(760,1200),1010,G,U,pre=sh_,flip=True); b=lambda **q:dict(rig='b',**q); c=lambda **q:dict(rig='c',**q)
+    return dict(rig={'a':A_,'b':B_,'c':C_},colors=64,post=halo,idle=lambda t:dict(sy=1+.012*s_(t),head=2*s_(t,1,.1),ears=4*s_(t,1,.2),an=2*s_(t),af=-2*s_(t)),walk=lambda t:dict(ln=-10*s_(t)+3,cn=9*max(0,s_(t,1,.2)),lf=10*s_(t)-3,cf=9*max(0,-s_(t,1,.2)),an=9*s_(t),af=5*s_(t),dy=-6*abs(s_(t,1,.25)),ears=5*s_(t,2),lean=3),
+        W=punch()['W'],X=[b(lean=7,dx=12),c(lean=3,dx=-14),c(lean=-3,dx=-30),c(lean=-3,dx=-32),c(lean=-1,dx=-24),c(lean=2,dx=-14),dict(lean=3,dx=5),{}],
+        H=dict(lean=-15,head=-10,ears=-16,an=10,af=-8,dx=-10),bounce=8,F=dict(rot=-90,rp=(130,603),dx=130,ears=-6,an=-4,gnd=True))
+def mwing():                                             # 奧登巴克叫出來的翅膀獸人：深銅色盔甲、白翅膀
+    G=466; f='mwing_9462.png'; U=372; tail=[[(405,290),(450,290),(450,325),(490,300),(513,295),(511,312),(505,322),(500,336),(496,350),(440,362),(405,355)],[(795,300),(830,300),(830,330),(870,350),(905,335),(918,334),(921,342),(925,352),(918,362),(900,366),(870,380),(795,365)]]
+    far=lambda a,m:(a,ndi.binary_opening(np.abs(a-np.median(a[:8].reshape(-1,3),0)).sum(2)>84,iterations=1)&~E.poly(m.shape,tail[0])&~E.poly(m.shape,tail[1]))      # 舉拳那張的輪廓有缺口，去背會淹進身體，改成照顏色差多少。站姿沒有尾巴，另外兩張的尾巴去掉才會一致
+    R=three(f,G,U,((20,330),222),((360,705),575),((790,1180),985),far,dict(
+        wn=([(20,30),(70,30),(160,118),(160,165),(132,216),(80,214),(30,130)],(150,168),dict(r=70,z=-1,keep=26)), wf=([(254,150),(272,70),(276,48),(294,48),(294,110),(282,168)],(268,160),dict(r=50,z=-1,keep=20))),{},{},lk=.9)
+    return dict(rig=R,colors=64,post=tidy,idle=lambda t:dict(sy=1+.014*s_(t),wn=7*s_(t),wf=-6*s_(t)),walk=lambda t:dict(dy=-16-9*s_(t,1,.25),rot=1.5*s_(t),lean=5,wn=18*s_(t),wf=-14*s_(t)),**punch(),
+        H=dict(lean=-14,wn=14,wf=-12,dx=-10),bounce=6,F=dict(rot=-90,rp=(140,466),dx=158,wn=16,gnd=True))
+def misol():                                             # 塔裡的白紗女子（移索德）：浮在空中，只有兩隻袖子和下襬在動
+    G=520; f='misol_9472.png'; sh_=shade(lambda r,g,b,y:(y>500)&(r>g+30)); C_=Rig(f,(816,1210),1030,544,395,pre=sh_,flip=True); R=Rig(f,(410,815),602,G,395,pre=sh_,parts=dict(
+        al=([(430,150),(470,146),(500,164),(530,176),(566,166),(566,206),(548,290),(520,340),(494,402),(491,330),(491,190),(470,182),(430,176)],(556,178),dict(r=26,keep=20,flat=(38,92,108),fill=[(480,186),(552,180),(560,300),(540,400),(480,402)])), ar=([(770,150),(734,146),(706,164),(672,176),(640,166),(640,206),(656,290),(684,340),(708,402),(713,330),(713,190),(734,182),(770,176)],(648,178),dict(r=26,keep=20,flat=(38,92,108),fill=[(724,186),(652,180),(644,300),(664,400),(724,402)]))))
+    arms=lambda k,**q:dict(al=k,ar=-k,**q)
+    def veil(C,al): return C*.94+np.array([150,200,210])*.06,al
+    up=[arms(6,dy=-8),arms(13,dy=-14),arms(19,dy=-20),arms(22,dy=-24)]
+    c=lambda **q:dict(rig='c',**q)
+    return dict(rig={'a':R,'c':C_},colors=64,post=veil,idle=lambda t:arms(4*s_(t),dy=-9-4*s_(t,1,.2),wave=(.008,90,t)),walk=lambda t:arms(6*s_(t),dy=-10-5*s_(t,1,.2),lean=4,wave=(.012,90,t)),
+        W=up+[arms(20,dy=-22),arms(22,dy=-24),arms(20,dy=-22),arms(22,dy=-24)],X=[arms(10,dy=-20),arms(-3,dy=-12,lean=3,dx=6),c(dy=-10,dx=-12),c(dy=-9,dx=-16),c(dy=-9,dx=-16),c(dy=-9,dx=-10),arms(0,dy=-9),arms(0,dy=-9)],
+        H=arms(12,lean=-13,dx=-12,dy=-6),bounce=0,FM=c(sy=.97,lean=-3),F=c(sy=.84,sx=1.05,lean=-9))
 def biggest1(q): l,n=ndi.label(q); return l==1+np.argmax(ndi.sum(q,l,range(1,n+1)))
-BEASTS={f.__name__:f for f in (clam,mcap,mbird,mworm,mbeet,mshrimp,mleaf,mmoth,mmant,mgob,mrab,mbrute,mgarg,mgold,mrat,mwitch,mguard,msala)}
+BEASTS={f.__name__:f for f in (clam,mcap,mbird,mworm,mbeet,mshrimp,mleaf,mmoth,mmant,mgob,mrab,mbrute,mgarg,mgold,mrat,mwitch,mguard,msala,mshade,mape,mquad,mcultb,mcoco,mjack,mwing,misol)}

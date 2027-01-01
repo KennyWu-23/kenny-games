@@ -71,7 +71,7 @@ export class Stance extends Sprite {
   frame(n) { this.f = n; this.hold = n > 0; this.cell(n % 11, n / 11 | 0); return this; }
   idle() { this.hold = false; this.f = 0; return this; }
   at(x, z) { this.x = x; this.z = z; this.place(); return this; }
-  tick(dt) { if (this.stop) return; if (!this.hold) { this.t += dt; const k = (this.t * 12.6 | 0) % 12; this.cell(k, 0); } this.place(); }
+  tick(dt) { if (this.stop) return; if (!this.hold) { this.t += dt; const k = (this.t * 12.6 | 0) % 12; this.cell(k % 11, k / 11 | 0); } this.place(); }
   dispose() { this.mesh.removeFromParent(); this.shadow.removeFromParent(); this.mesh.geometry.dispose(); this.mesh.material.dispose(); this.tex.dispose(); }
 }
 // 怪物：動作表在 data.js 的 ACTS

@@ -2,10 +2,13 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { rng, pixTex, canvas } from './util.js';
+import { seeThrough } from './land.js';
 const cache = new WeakMap(), memo = (k, f) => { let m = cache.get(k[0]); if (!m) cache.set(k[0], m = {}); return m[k[1]] ||= f(); };
-const ROOF = { slate: [[74, 82, 96], [52, 58, 74]], red: [[128, 58, 46], [88, 38, 34]], blue: [[62, 88, 132], [40, 58, 98]], wood: [[104, 74, 48], [70, 48, 34]], green: [[54, 104, 78], [34, 66, 56]], orange: [[146, 92, 54], [102, 60, 38]] };
+const ROOF = { slate: [[74, 82, 96], [52, 58, 74]], red: [[128, 58, 46], [88, 38, 34]], blue: [[62, 88, 132], [40, 58, 98]], wood: [[104, 74, 48], [70, 48, 34]], green: [[54, 104, 78], [34, 66, 56]], orange: [[146, 92, 54], [102, 60, 38]], thatch: [[186, 150, 88], [120, 88, 48]] };
 export function roofTex(kind) {                                          // 一排一排疊起來的瓦
-  const [A, B] = ROOF[kind], [c, g] = canvas(128, 128), R = rng(71); for (let r = 0; r < 16; r++) for (let i = -1; i < 11; i++) { const x = i * 12 + (r % 2) * 6, y = r * 8, k = .82 + R() * .34, m = R() < .12 ? .8 : 1; for (let v = 0; v < 8; v++) for (let u = 0; u < 12; u++) { const edge = u === 0 || v === 7 || (v === 6 && (u < 2 || u > 10)), top = v < 1, C = edge ? B.map(q => q * .55) : A.map((q, j) => (q * (1 - v * .035) + (B[j] - q) * (v > 4 ? .4 : 0)) * k * m * (top ? .72 : v === 2 ? 1.14 : 1)); g.fillStyle = `rgb(${C.map(q => Math.min(255, q) | 0)})`; g.fillRect(x + u, y + v, 1, 1); } }
+  const [A, B] = ROOF[kind], [c, g] = canvas(128, 128), R = rng(71); if (kind === 'thatch') {      // 稻草：一束一束往下垂，一層蓋一層
+    g.fillStyle = `rgb(${B})`; g.fillRect(0, 0, 128, 128); for (let r = 0; r < 5; r++) for (let i = 0; i < 620; i++) { const x = R() * 128 | 0, y = r * 26 + R() * 12 - 6 | 0, h = 14 + R() * 16 | 0, k = .62 + R() * .62, t = R(); g.fillStyle = `rgb(${A.map((v, j) => Math.min(255, (v * t + B[j] * (1 - t)) * k) | 0)})`; g.fillRect(x, y, 1, h); if (y < 0) g.fillRect(x, y + 130, 1, h); } for (let r = 0; r < 5; r++) for (let x = 0; x < 128; x++) { g.fillStyle = `rgba(50,32,18,${.25 + R() * .3})`; g.fillRect(x, r * 26 + 20 + R() * 5 | 0, 1, 2); } return pixTex(c, { repeat: true }); }
+  for (let r = 0; r < 16; r++) for (let i = -1; i < 11; i++) { const x = i * 12 + (r % 2) * 6, y = r * 8, k = .82 + R() * .34, m = R() < .12 ? .8 : 1; for (let v = 0; v < 8; v++) for (let u = 0; u < 12; u++) { const edge = u === 0 || v === 7 || (v === 6 && (u < 2 || u > 10)), top = v < 1, C = edge ? B.map(q => q * .55) : A.map((q, j) => (q * (1 - v * .035) + (B[j] - q) * (v > 4 ? .4 : 0)) * k * m * (top ? .72 : v === 2 ? 1.14 : 1)); g.fillStyle = `rgb(${C.map(q => Math.min(255, q) | 0)})`; g.fillRect(x + u, y + v, 1, 1); } }
   return pixTex(c, { repeat: true });
 }
 export const std = (map, o = {}) => new THREE.MeshStandardMaterial({ map, roughness: 1, vertexColors: true, side: THREE.DoubleSide, ...o });
@@ -29,5 +32,7 @@ export function house(S, tx, { x, z, w, d, base = 1.2, wall = 1.5, rise = 1.9, r
   const [dt] = memo([tx, 'door'], DOOR), [wt, we] = memo([tx, 'win'], WIN), glow = []; for (const [dx, dw = 1.0] of doors) { const m = new THREE.Mesh(new THREE.PlaneGeometry(dw, dw * 56 / 34), new THREE.MeshStandardMaterial({ map: dt, alphaTest: .5, roughness: 1 })); m.position.set(dx, dw * 28 / 34 - .02, .09); m.receiveShadow = true; G.add(m, join([slab(dw * 1.25, .14, .5, dx, -.06, .28, { s: 4 })], stone)); }
   for (const [a, b, s = .74] of windows) { const m = new THREE.Mesh(new THREE.PlaneGeometry(s, s), new THREE.MeshStandardMaterial({ map: wt, roughness: .6, emissive: 0xffffff, emissiveMap: we, emissiveIntensity: lit })); m.position.set(a, b, b > base ? .06 : .09); m.receiveShadow = true; G.add(m); glow.push(m.material); }
   if (chimney) { const cx = chimney * w * .32; G.add(join([slab(.6, 1.5, .6, cx, top - .9, -d * .62, { s: 3 }), slab(.74, .16, .74, cx, top + .56, -d * .62, { s: 3, tint: [.8, .8, .8] })], stone)); }
+  // 主角走到房子後面：擋住他的牆和屋頂也變成網點狀半透明（跟樹一樣）
+  const back = { value: z - d }, mine = new Map(); G.traverse(o => { if (!o.material) return; if (!mine.has(o.material)) { const i = glow.indexOf(o.material), m = o.material.clone(); m.onBeforeCompile = s => { s.uniforms.uBack = back; seeThrough(s, 'uBack'); s.vertexShader = 'uniform float uBack;\n' + s.vertexShader; }; if (i >= 0) glow[i] = m; mine.set(o.material, m); } o.material = mine.get(o.material); });
   G.position.set(x, ground, z); S.add(G); return { group: G, light(k) { for (const m of glow) m.emissiveIntensity = k; }, hit: (a, b, m = .4) => Math.abs(a - x) < w / 2 + m && b < z + m && b > z - d - m };
 }

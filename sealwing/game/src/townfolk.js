@@ -1,6 +1,6 @@
 // 馬達里的居民：每個人站在哪裡、說什麼。g.era＝演到第幾段（16 第一次來、17 回市民團前後、19 修道院出事之後）；g.done 記住做過的事
 import { say, walk, wait, look, fade, toast, turn } from './director.js';
-import { sfx } from './audio.js'; import { driver, night9 } from './moorfolk.js';
+import { sfx } from './audio.js'; import { driver, night9 } from './moorfolk.js'; import { voices } from './maxfolk.js'; import { graze } from './sikafolk.js';
 const D = '多倫', P = '派蒂亞';
 const kit = g => ({ D_: (t, f = 'calm') => say(g.du, D, t, { face: f }), P_: (t, f = 'smile') => say(g.pa, P, t, { face: f }), late: g.era >= 19 });
 const lines = (name, ...L) => async a => { for (const t of L) await say(a, name, t); };
@@ -9,7 +9,7 @@ const pay = (g, n) => { if (g.party.money < n) { toast(`錢不夠（要 ${n} 賽
 // ── 街上
 export function people(g) {
   const { D_, P_, late } = kit(g), T = 'town', N = (who, x, z, d, name, L, o = {}) => g.npc(T, who, x, z, d, typeof L === 'function' ? L : lines(name, ...L), o);
-  driver(g, 'town');
+  driver(g, 'town'); billy(g);
   N('man', -4.6, 8.4, 'right', '村民', ['像我們這種人啊，\n是進不了首都的。', '說是會發通行證……\n那麼貴的東西，\n誰買得起啊。']);
   N('wife', 12.6, 3.0, 'left', '村民', ['聽說以前在皇宮裡\n當秘書的人，\n就住在這個鎮上呢。'], { wander: 1.2 });
   N('elder', -13.2, 5.6, 'right', '村民', ['首都耶林的地底下，\n本來沒有那麼大的。', '為了抓從地下水道\n逃走的人，挖了又挖，\n才變成現在那樣。', '唉，錢都花到\n什麼地方去了。']);
@@ -35,6 +35,21 @@ export function people(g) {
   else N('man', 2.4, -5.6, 'down', '村民', ['首都好像\n出了什麼事的樣子。', '可是城門關得緊緊的，\n我們在外面，\n什麼都不知道啊。'], { wander: .8 });
 }
 
+// ── 比利和小鹿瑞咪（第四十段以後）：答應他 → 去西卡拉路上的牧場找 → 帶回來。原作沒拍到謝禮，金額和東西是暫定
+function billy(g) {
+  const m = g.town, pet = () => { const q = graze(g, m, 'odeer', 9.0, 5.2, { tall: 1.0, sw: .8 }); g.stills.splice(g.stills.indexOf(q), 1); m.rem = q; }; if (g.era < 40) return; if (m.rem) { m.rem.mesh.removeFromParent(); m.rem.shadow.removeFromParent(); m.rem = null; } if (g.done.billy) pet();
+  g.npc('town', 'kid', 10.3, 5.3, 'down', async a => {
+    const { dS, pS, cS, all } = voices(g), s = t => say(a, '比利', t);
+    if (g.done.billy) { await s('瑞咪晚上\n都跟我一起睡！'); await s('爸爸說，\n再也不會\n把牠賣掉了。'); return; }
+    if (g.done.fawn && all()) {
+      g.done.billy = 1; await pS('比利！\n你看誰回來了？', 'smile'); await fade(1, .4); pet(); await wait(.3); await fade(0, .4); g.emote(a, '!'); await s('瑞咪……！\n是瑞咪！'); await s('腳上的蝴蝶結\n也還在！'); await cS('這次\n要好好\n照顧牠喔。', 'smile'); await s('嗯！\n謝謝你們！\n這個給你們。\n是我存了\n很久的！'); g.gift({ money: 1500, heal2: 3 }); await wait(.5); await pS('多倫，\n你在笑耶。', 'grin'); await dS('……沒有。', 'annoyed'); return;
+    }
+    if (g.done.bambi) { await s('瑞咪\n在賽比斯那邊的\n鹿場。'); await s('腳上綁著\n蝴蝶結，\n一眼就看得出來！'); return; }
+    await s('嗚……\n嗚嗚……\n瑞咪……'); if (!all()) return;
+    await pS('怎麼了？\n為什麼在哭？', 'worry'); await s('爸爸把瑞咪……\n賣到賽比斯的\n鹿場去了……'); await cS('瑞咪\n是誰？', 'calm'); await s('是我的小鹿。\n從牠出生\n就跟我在一起。'); await s('在馬車停的\n那個地方。\n牠的腳上\n綁著蝴蝶結，\n一眼就看得出來！'); await dS('……我們\n可不是\n找小鹿的。', 'annoyed'); await pS('沒問題！\n我們幫你找！', 'smile'); await dS('喂。', 'annoyed'); await s('真的嗎？\n謝謝姊姊！'); g.done.bambi = 1;
+  });
+}
+
 // ── 屋子裡
 export function inside(g, k) {
   const { D_, P_, late } = kit(g), N = (who, x, z, d, name, L, o = {}) => g.npc(k, who, x, z, d, typeof L === 'function' ? L : lines(name, ...L), o), bag = g.party.bag, both = () => !!g.mateNow();
@@ -51,8 +66,19 @@ export function inside(g, k) {
     if (g.done.pass) return s('首都去過了嗎？\n聽說那裡的晚上很漂亮。'); if (bag.pass0 > 0) { if (g.done.copy) return go(); g.done.copy = 1; await D_('你說過，什麼東西都能\n畫得一模一樣，對吧？'); await s('當然。\n再難的畫，都拿來給我看看。'); await D_('通行證也可以嗎？'); await s('什麼？\n通行證？'); await D_('不行嗎？'); await s('……我從來沒想過耶，\n畫那種東西。'); await s('不過，可以試試看。\n算你 300 賽格就好。'); return go(); }
     await s('歡迎光臨。'); if (both()) await P_('哇……好厲害！\n這些都是叔叔畫的嗎？', 'shock'); await s('都是看著別人的畫\n畫出來的。'); await s('不管什麼，我都能\n畫得一模一樣。\n可是，我自己的畫……\n一張也沒畫過。'); await s('最近沒什麼生意。\n有賺錢的機會，\n記得告訴我啊。');
   });
+  if (k === 'sinah' && g.era > 39) {
+    const { dS, pS, cS, all } = voices(g); N('wife', 1.0, -.6, 'left', '哈宜', ['聽說三個妖精\n休息的地方，\n就在耶林附近。', '那裡開的花，\n連死去的人\n都救得回來……', '那朵花，\n能不能\n救救我的孩子呢？']); N('kid', -2.0, .8, 'left', '納丹', ['姊姊\n一直在生病。', '希望她\n早點好起來。']);
+    N('sina', -3.2, -2.0, 'down', '西娜', async a => {
+      const s = t => say(a, '西娜', t, { face: 'calm' }); await s('大地守護的地方……\n是不是\n在南邊？'); if (all()) await dS('南邊？', 'calm');
+      await s('守護聖麗慈的，\n是愛利歐思的\n四根柱子。'); await s('東邊有湖，\n西邊有森林，\n南邊有山。'); await s('湖是水\n守護的地方，\n森林是樹\n守護的地方……'); await s('……北邊，\n還沒有\n傳來消息。'); if (all()) await cS('大地……\n是南邊的山。', 'calm');
+      if (!g.done.coco) { await s('幻蟲\n還在樹林裡。\n牠睡著的時候，\n肚子\n也一直在叫。'); return; }
+      await s('那隻很會吃的幻蟲\n不見了。\n好像有好心人\n幫我們除掉了。\n心情好多了。'); if (!all() || g.done.sina40) return; g.done.sina40 = 1;
+      await dS('妳怎麼知道的？', 'calm'); await s('愛密莉亞姊姊\n告訴我的。'); await s('她說，\n每次來的客人\n都奇奇怪怪的，\n不過這次來的人\n看起來還不錯。'); await pS('多倫\n還不錯？\n到底是\n什麼樣的人啊？', 'grin'); await dS('妳現在\n是在惹我嗎？', 'annoyed');
+      await s('馬克斯先生\n每個禮拜\n都會來看我。\n下次\n我會跟他說的。');
+    }, { fixed: true }); return;
+  }
   if (k === 'sinah') { N('wife', 1.0, -.6, 'left', '哈宜', ['這孩子到底怎麼了……', '一直說羅宜優克森林裡，\n有一隻叫阿米馬伊特的\n幻蟲正在長大……\n是不是燒糊塗了呢。', '要是馬克斯肯來\n看看她就好了……']); N('kid', -2.0, .8, 'left', '納丹', ['姊姊一直在生病。', '姊姊，\n你要快點好起來喔。']); N('sina', -3.2, -2.0, 'down', '西娜', async a => { const s = t => say(a, '西娜', t, { face: 'calm' }); if (!g.done.sinawin) { await s('可以幫我\n把窗戶打開嗎？'); await wait(.3); sfx('lid'); await wait(.6); g.done.sinawin = 1; await s('謝謝你。\n你們都是好人。'); } await s('幻蟲阿米馬伊特，\n正在羅宜優克西邊的盡頭\n慢慢長大。'); await s('牠看到什麼，\n就吃掉什麼……\n等牠醒過來，\n第一個會來的就是這裡。'); await s('在那之前，\n一定要有人阻止牠……'); if (both()) await P_('…………\n多倫，她說的是真的嗎？', 'worry'); }, { fixed: true }); return; }
-  if (k === 'lucih') { N('wife', -2.4, -1.0, 'down', '露西阿', ['在這個家裡出生的孩子，\n天生就有勇士的本質。', '我的兒子也不例外！']); N('boy', 1.6, .8, 'left', '艾林', async a => { const s = t => say(a, '艾林', t); await s('你們好！\n你們是冒險家嗎？'); await s('走遍全世界，\n一定很好玩吧！\n對不對？'); if (!both()) return D_('……沒那麼好玩。'); await P_('才不會呢。又累，\n又餓，睡也睡不好……', 'worry'); await P_('要是旁邊有個帥哥，\n那就開心多了！', 'grin'); await D_('……什麼意思？', 'annoyed'); await s('等我長大，\n也要去流浪！'); await s('我會好好練劍，\n照愛利歐思的意思，\n幫助有困難的人！'); await P_('好可愛的孩子喔。\n對不對，多倫？', 'smile'); await D_('……嗯。'); }); return; }
+  if (k === 'lucih') { N('wife', -2.4, -1.0, 'down', '露西阿', g.era > 39 ? ['聽說法莉亞教團的本部，\n在南邊的某個地方。', '要不是我走不開，\n我現在就去看看\n是不是真的！'] : ['在這個家裡出生的孩子，\n天生就有勇士的本質。', '我的兒子也不例外！']); N('boy', 1.6, .8, 'left', '艾林', async a => { const s = t => say(a, '艾林', t); await s('你們好！\n你們是冒險家嗎？'); await s('走遍全世界，\n一定很好玩吧！\n對不對？'); if (!both()) return D_('……沒那麼好玩。'); await P_('才不會呢。又累，\n又餓，睡也睡不好……', 'worry'); await P_('要是旁邊有個帥哥，\n那就開心多了！', 'grin'); await D_('……什麼意思？', 'annoyed'); await s('等我長大，\n也要去流浪！'); await s('我會好好練劍，\n照愛利歐思的意思，\n幫助有困難的人！'); await P_('好可愛的孩子喔。\n對不對，多倫？', 'smile'); await D_('……嗯。'); }); return; }
   if (k === 'sageh') {
     N('evan', -1.4, -.4, 'right', '宜凡', async a => { const s = t => say(a, '宜凡', t); if (!g.done.quarrel) { g.done.quarrel = 1; const b = g.sageh.folk.find(q => q.npc === 'smith'), r = t => say(b, '羅安', t); await s('真是個講不通的\n老頭子！'); await r('你才是\n瘋老頭子！'); if (both()) await D_('……怎麼了？'); await s('他叫我去找\n五種元素的原石！\n那種東西，\n要上哪裡去找！'); await r('路上要是撿到了，\n就賣給我吧。\n我會出個好價錢。'); } await s('這個世界，\n是由五種元素構成的。\n聽好了，背起來\n對你會很有幫助。'); await s('火燒成土，土裡生金，\n金化為水，水養樹木，\n樹木生火——這是相生。'); await s('火熔金，金砍木，\n木破土，土擋水，\n水滅火——這是相剋。'); await s('無論什麼時候，\n都不能忘記啊。'); });
     N('smith', 1.6, -.2, 'left', '羅安', ['只要有五種原石，\n我就煉得出黃金！', '……宜凡那傢伙\n懂什麼。\n找到了就賣給我吧。']); return;

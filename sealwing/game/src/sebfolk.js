@@ -4,7 +4,7 @@ import { sfx } from './audio.js'; import { driver } from './moorfolk.js'; import
 import { Beast } from './actor.js';
 const D = '多倫', P = '派蒂亞', A = '阿路思', C = '克蕾亞', B = '貝加路思';
 const L = (n, ...t) => async a => { for (const s of t) await say(a, n, s); };
-export const kit = g => ({ D_: (t, f = 'calm') => say(g.du, D, t, { face: f }), P_: (t, f = 'smile') => say(g.pa, P, t, { face: f }), A_: (t, f = 'calm') => say(g.al, A, t, { face: f }), C_: (t, f = 'calm') => say(g.cl, C, t, { face: f }), B_: (t, f = 'calm') => say(g.be, B, t, { face: f }), all: () => [g.du, g.pa, g.cl, g.al].every(a => a.mesh.visible), five: () => g.be.mesh.visible });
+export const kit = g => ({ D_: (t, f = 'calm') => say(g.du, D, t, { face: f }), P_: (t, f = 'smile') => say(g.pa, P, t, { face: f }), A_: (t, f = 'calm') => say(g.al, A, t, { face: f }), C_: (t, f = 'calm') => say(g.cl, C, t, { face: f }), B_: (t, f = 'calm') => say(g.be, g.who('begg').name, t, { face: f }), all: () => [g.du, g.pa, g.cl, g.al].every(a => a.mesh.visible), five: () => g.be.mesh.visible && !g.who('begg').young });
 export const once = (g, k) => !g.done[k] && (g.done[k] = 1);
 export const pay = (g, n) => { if (g.party.money < n) { toast(`錢不夠（要 ${n} 賽格，身上有 ${g.party.money} 賽格）`); sfx('no'); return false; } g.party.money -= n; sfx('coin'); return true; };
 // 教特技的攤子：T＝[[特技, 誰, 名稱, 價錢]…]

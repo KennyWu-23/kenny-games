@@ -12,11 +12,18 @@ export const SKILLS = {
   cure: { name: '恢復術', ap: 6, xp: 0, hp: 55, tip: '向治療之神阿德祈禱，恢復一個人 55 點 HP' },
   triple: { name: '三連擊', ap: 10, xp: 30, tip: '一口氣連砍三劍' },
   roar: { name: '大吼', ap: 15, xp: 10, all: true, tip: '大喝一聲，所有敵人的集氣條都被嚇掉一大截' },
+  leaf: { name: '樹靈斬', ap: 24, xp: 16, all: true, tip: '樹精靈分給他的力量。樹根纏住所有敵人，再一刀掃過去' },
+  volt: { name: '雷靈斬', ap: 22, xp: 20, tip: '閃電精靈分給他的力量。人還沒到，雷就先劈下去了，再補上兩刀' },
   cheer: { name: '鼓舞', ap: 8, xp: 0, ally: true, tip: '替同伴打氣，那個人的 XP 增加 60' },
   rock: { name: '落石', ap: 9, xp: 5, all: true, tip: '讓大地裂開，石塊砸向所有敵人' },
   flames: { name: '火焰攻擊', ap: 20, xp: 8, all: true, tip: '一個敵人一顆火球，同時砸過去' },
   isle: { name: '火焰島', ap: 24, xp: 5, all: true, tip: '把整個戰場變成火海；之後，火的特技威力變成一倍半' },
   slide: { name: '山崩', ap: 20, xp: 8, all: true, tip: '讓半座山垮下來，比落石重得多' },
+  rain: { name: '石雨', ap: 30, xp: 10, all: true, tip: '整片天空的石頭一起掉下來。菲奧林最拿手的魔法' },
+  soil: { name: '大地島', ap: 22, xp: 5, all: true, tip: '把戰場變成大地的地盤；之後，石頭的特技威力變成一倍半' },
+  bog: { name: '沼澤術', ap: 18, xp: 0, all: true, tip: '地面變成爛泥，所有敵人的集氣條都跑得慢四成' },
+  rot: { name: '腐蝕術', ap: 14, xp: 0, tip: '敵人的防禦爛掉，之後受的傷多三成半' },
+  hide: { name: '隱石術', ap: 16, xp: 0, ally: true, tip: '用石頭把一個人包起來，接下來四次受的傷減半' },
   storm: { name: '暴風火', ap: 36, xp: 12, all: true, tip: '捲起一陣火焰的風暴，把所有敵人都吞進去' },
   hell: { name: '地獄火球', ap: 26, xp: 10, all: true, tip: '頭上升起一圈火球，一顆接一顆砸下去' },
   aid: { name: '援隊術', ap: 25, xp: 0, all: true, heal: 130, tip: '讓所有人恢復 130 點 HP' },
@@ -32,6 +39,7 @@ export const ITEMS = { heal: { name: '恢復劑', hp: 30, cost: 30, tip: '恢復
 // 裝備。slot：武器、頭、身體、披風、腳、飾品；who：誰能用（沒寫就是兩個人都行）。名稱、價錢、數值照原作商店畫面，影片裡沒拍到的不放
 export const SLOT = { weapon: '武器', head: '頭', body: '身體', cape: '披風', foot: '腳', neck: '飾品' };
 export const EQUIP = {
+  fionrod: { name: '菲奧林之枴杖', slot: 'weapon', who: 'begg', atk: 60, def: 20, tip: '同一根枴杖，寶石醒過來了。愛利思娜留給繼承者的東西' },
   desword: { name: '迪斯伯特之劍', slot: 'weapon', who: 'doulun', atk: 12, tip: '市民團隊長的佩劍。劍柄上的家徽被人磨掉了' },
   long: { name: '長劍', slot: 'weapon', who: 'doulun alus claire', atk: 10, cost: 150, tip: '哪裡都買得到的好劍' }, scimitar: { name: '彎刀', slot: 'weapon', who: 'doulun alus claire', atk: 15, cost: 300, tip: '刀身彎彎的，揮起來很順手' }, broad: { name: '大刀', slot: 'weapon', who: 'doulun alus claire', atk: 25, cost: 2000, tip: '又寬又沉，砍下去沒什麼擋得住' },
   flamesw: { name: '火焰劍', slot: 'weapon', who: 'doulun alus claire', atk: 60, def: 10, tip: '劍身摸起來是溫的。揮快一點，就會拖出一道火光' }, bloodr: { name: '鮮血之戒', slot: 'neck', def: 12, dex: 3, tip: '鑲著深紅色的石頭。戴上以後，心跳聽得特別清楚' },
@@ -44,7 +52,7 @@ export const EQUIP = {
   mail: { name: '鐵鎧甲', slot: 'body', who: 'doulun alus', def: 8, cost: 100, tip: '結實耐用' }, mystic: { name: '神秘鎧甲', slot: 'body', who: 'doulun alus', def: 15, dex: -3, cost: 300, tip: '不知道是誰打的，總之很硬' },
   cloak: { name: '布披風', slot: 'cape', def: 5, cost: 50, tip: '擋風擋雨，也擋一點傷' }, hide: { name: '皮披風', slot: 'cape', def: 12, dex: 2, cost: 150, tip: '又輕又韌' }, robe: { name: '神聖祭服', slot: 'body', who: 'patia', def: 20, dex: 5, cost: 300, tip: '修女們親手縫的，穿起來很暖' },
   platina: { name: '白金盔', slot: 'head', def: 15, cost: 400, tip: '擦得發亮，戴起來意外地輕' }, saber: { name: '戰刀', slot: 'weapon', who: 'doulun alus claire', atk: 45, cost: 4000, tip: '騎兵用的長刀，一刀就能分出勝負' }, scepter: { name: '精靈權杖', slot: 'weapon', who: 'patia begg', atk: 30, cost: 2200, tip: '木頭裡面流著微微的光。派蒂亞說它會唱歌' },
-  robe2: { name: '院長的祭服', slot: 'body', who: 'patia claire', def: 26, dex: 6, tip: '收在地窖箱子裡的舊祭服，領口繡著阿德的記號' }, boots2: { name: '地下人的軟靴', slot: 'foot', def: 5, dex: 12, tip: '踩在水裡也幾乎沒有聲音' }, boots: { name: '牛皮鞋', slot: 'foot', def: 2, dex: 5, cost: 50, tip: '好走的鞋子' }, swift: { name: '神秘靴', slot: 'foot', def: 6, dex: 5, cost: 100, tip: '腳步會變輕' }, skull: { name: '骷髏項鍊', slot: 'neck', def: 5, cost: 1500, tip: '有點可怕，但據說可以避邪' },
+  robe2: { name: '院長的祭服', slot: 'body', who: 'patia claire', def: 26, dex: 6, tip: '收在地窖箱子裡的舊祭服，領口繡著阿德的記號' }, boots2: { name: '地下人的軟靴', slot: 'foot', def: 5, dex: 12, tip: '踩在水裡也幾乎沒有聲音' }, boots: { name: '牛皮鞋', slot: 'foot', def: 2, dex: 5, cost: 50, tip: '好走的鞋子' }, swift: { name: '神秘靴', slot: 'foot', def: 6, dex: 5, cost: 100, tip: '腳步會變輕' }, sagering: { name: '書庫的戒指', slot: 'neck', def: 10, dex: 8, tip: '夾在一本舊書裡的戒指。戴上以後，字看得特別清楚' }, darkr: { name: '暗黑之戒', slot: 'neck', atk: 10, def: 6, tip: '黑色的石頭裡，好像有什麼東西在看著你' }, skull: { name: '骷髏項鍊', slot: 'neck', def: 5, cost: 1500, tip: '有點可怕，但據說可以避邪' },
 };
 export const stat = (d, k) => (d[k] || 0) + Object.values(d.eq || {}).reduce((n, e) => n + (EQUIP[e]?.[k] || 0), 0);
 export const armor = d => 40 / (40 + stat(d, 'def'));               // 防禦越高、受的傷越小：40 點剛好一半
@@ -96,5 +104,13 @@ export const FOES = {
   imp: { name: '金角怪', pic: 'mgold', walk: true, toss: true, size: 1.25, tall: 1.25, wide: .6, hp: 260, atk: [27, 36], spd: .14, exp: 1100, money: 130, loot: .4 }, impb: { name: '金角頭目', pic: 'mgold', walk: true, toss: true, size: 1.75, tall: 1.75, wide: .8, tint: 0xffc0a0, hp: 2200, atk: [40, 52], spd: .15, exp: 4200, money: 500, loot: 1 },
   kris11: { name: '克里斯', man: 'kris', hp: 2600, atk: [42, 54], hits: 2, spd: .16, exp: 9000, money: 0, loot: 0, arc: 3.4, glow: 0xff5a5a },
   ibote: { name: '宜波特', pic: 'mfire', magic: true, ember: true, size: 2.0, tall: 1.9, wide: .7, hp: 1100, atk: [32, 42], spd: .15, exp: 6000, money: 0, loot: 0 },
+  // 影片 12：封印裡的灰龍人和影子、雷物克樹林的幻蟲、賢人養的威斯波
+  drak: { name: '灰龍人', pic: 'mgarg', walk: true, toss: true, size: 1.7, tall: 1.65, wide: .9, tint: 0xb8bcd4, hp: 430, atk: [33, 43], spd: .10, exp: 1400, money: 180, loot: .4 }, shade: { name: '影子', pic: 'mshade', walk: true, size: 1.45, tall: 1.35, wide: .7, hp: 330, atk: [31, 41], spd: .16, exp: 1300, money: 120, loot: .35 },
+  coco: { name: '阿米馬伊特的幻蟲', pic: 'mcoco', magic: true, size: 2.5, tall: 1.7, wide: 1.5, hp: 4600, atk: [40, 52], spd: .13, exp: 9000, money: 800, loot: 1, glow: 0xffd060 }, worm40: { name: '金紋毛蟲', pic: 'mworm', size: 1.15, tall: .7, wide: .85, tint: 0xffe08a, crawl: true, hp: 320, atk: [30, 40], spd: .13, exp: 1200, money: 120, loot: .4 },
+  isol: { name: '移索德', pic: 'misol', magic: true, water: true, size: 2.7, tall: 2.3, wide: 1.1, hp: 5600, atk: [42, 54], spd: .14, exp: 12000, money: 0, loot: 1, glow: 0xa8d8ff }, mare: { name: '惡夢', pic: 'mshade', walk: true, size: 2.0, tall: 1.8, wide: .9, tint: 0xb8a0e8, hp: 900, atk: [30, 40], spd: .13, exp: 3200, money: 0, loot: .6 }, mare2: { name: '惡夢', pic: 'mshade', walk: true, size: 2.3, tall: 2.0, wide: 1.0, tint: 0xe08890, hp: 1700, atk: [36, 47], spd: .14, exp: 5200, money: 0, loot: 1 },
+  kris50: { name: '克里斯', man: 'kris', hp: 3200, atk: [44, 56], hits: 2, spd: .165, exp: 11000, money: 0, loot: 0, arc: 3.4, glow: 0xff5a5a }, kris50b: { name: '克里斯', man: 'kris', hp: 950, atk: [25, 33], hits: 2, spd: .13, exp: 0, money: 0, loot: 0, arc: 3.4, glow: 0xff5a5a }, wing: { name: '黑甲翼人', pic: 'mwing', walk: true, size: 1.8, tall: 1.7, wide: .9, hp: 760, atk: [40, 52], spd: .14, exp: 2600, money: 240, loot: .5 },
+  jack: { name: '紅兔木偶', pic: 'mjack', walk: true, size: 1.7, tall: 1.6, wide: .8, hp: 620, atk: [38, 49], spd: .17, exp: 2200, money: 220, loot: .5 }, wood: { name: '大威斯波', pic: 'mape', walk: true, size: 1.5, tall: 1.4, wide: .8, tint: 0xb8c890, hp: 700, atk: [36, 46], spd: .12, exp: 2100, money: 200, loot: .5 },
+  quad: { name: '土魔', pic: 'mquad', walk: true, size: 1.35, tall: 1.2, wide: .8, hp: 300, atk: [30, 40], spd: .14, exp: 900, money: 90, loot: .3 }, cultb: { name: '法莉亞信徒', pic: 'mcultb', walk: true, size: 1.75, tall: 1.72, wide: .6, hp: 470, atk: [36, 47], spd: .155, exp: 1700, money: 210, loot: .4 },
+  ape: { name: '威斯波', pic: 'mape', walk: true, toss: true, size: 1.45, tall: 1.4, wide: .7, hp: 460, atk: [34, 45], spd: .15, exp: 1600, money: 160, loot: .4 }, apeb: { name: '大威斯波', pic: 'mape', walk: true, toss: true, size: 2.1, tall: 2.0, wide: .95, tint: 0xffc8a0, hp: 2600, atk: [42, 55], spd: .15, exp: 5200, money: 600, loot: 1 },
   sun11: { name: '孫', man: 'mil3', hp: 620, atk: [28, 37], spd: .115, exp: 1800, money: 0, loot: 0 }, fei11: { name: '菲莉', man: 'mil', hp: 560, atk: [26, 35], spd: .13, exp: 1800, money: 0, loot: 0 }, zhen11: { name: '阿真', man: 'mil2', hp: 760, atk: [30, 40], spd: .125, exp: 2200, money: 0, loot: 0 }, mil11: { name: '市民團員', man: 'mil', hp: 220, atk: [20, 28], spd: .095, exp: 600, money: 60, loot: .2 }, mil12: { name: '市民團員', man: 'mil2', hp: 220, atk: [20, 28], spd: .10, exp: 600, money: 60, loot: .2 },
 };
