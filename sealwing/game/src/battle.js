@@ -116,12 +116,13 @@ export function makeBattle({ arenas, pics, party, fighters, cam }) {
   // 一刀的中間格：raise＝起手舉起來到快砍中（t 秒），lower＝砍中之後甩過去、收回來（t 秒）
   // 出刀的節奏。BEAT：每一格停幾秒（起手、舉到底、半路｜砍中、過去、收到底、回來）；蓄力久、揮得快、收刀停一下。沒寫的人照原來平均分
   const BEAT = { doulun: [.05, .13, .025, .075, .03, .14, .05], patia: [.04, .09, .02, .07, .025, .1, .045], alus: [.06, .15, .025, .08, .03, .16, .055], claire: [.05, .14, .02, .08, .03, .12, .06] };      // 派蒂亞輕快、阿路思沉重；克蕾亞用刺的（平刺、往上刺輪流），收手瞄準停久一點、刺出去最快
+  const MAN = [.04, .10, .02, .075, .025, .10, .04];          // 人形的敵人：總長跟以前一樣（.4 秒），只是蓄力、收刀停久一點，揮的那幾格變快
   const raise = async (s, q, t, b) => { for (const [i, k] of [[0, .32], [CUT.up, .42], [2, .26]]) { s.frame(q + i); await wait(b ? b[i] : t * k); } };
   const lower = async (u, q, t, b) => { for (const [i, k] of [[CUT.hit, .26], [4, .18], [5, .36], [CUT.last, .2]]) { if (u.hp > 0) u.s.frame(q + i); await wait(b ? b[i] : t * k); } };
   // 人形的敵人：跑過來砍，再跳回去
   async function swing(u, aim) {
     begin(u); const s = u.s, a = live(0), rest = a.filter(q => q.state !== 'act'), t = aim || (rest.length ? rest : a)[Math.random() * (rest.length || a.length) | 0]; if (!t) { end(u); return; } sfx('dash'); await dash(u, t.s.x - .8, t.s.z + .1, 11);
-    const sets = u.k.hits > 1 ? [F.a, F.b] : [F.a]; for (const q of sets) { if (u.hp <= 0 || t.hp <= 0) break; await raise(s, q, .16); if (u.hp <= 0) break; s.frame(q + CUT.hit); sfx('slash'); slash(arena.air, t.s.x - .1, t.s.mesh.position.y + .8, t.s.z + .35, { size: (u.k.arc || 2.4) * .85, rot: q === F.a ? .5 : -.7, flip: q !== F.a, color: u.k.glow || 0xffd8b0 }); hit(u, t, rnd(...u.k.atk)); await lower(u, q, .24); }
+    const sets = u.k.hits > 1 ? [F.a, F.b] : [F.a]; for (const q of sets) { if (u.hp <= 0 || t.hp <= 0) break; await raise(s, q, .16, MAN); if (u.hp <= 0) break; s.frame(q + CUT.hit); sfx('slash'); slash(arena.air, t.s.x - .1, t.s.mesh.position.y + .8, t.s.z + .35, { size: (u.k.arc || 2.4) * .85, rot: q === F.a ? .5 : -.7, flip: q !== F.a, color: u.k.glow || 0xffd8b0 }); hit(u, t, rnd(...u.k.atk)); await lower(u, q, .24, MAN); }
     if (u.hp > 0) await home(u); end(u);
   }
   // ── 我方行動

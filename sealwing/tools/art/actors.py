@@ -72,21 +72,33 @@ def trouser(f,lg,y0,Q):                                  # 克蕾亞的褲管（
     for a_,b_,h in ((.18,.52,22),(.40,.86,13),(.16,.44,6)):      # 靴口上面的幾道皺褶
         for i in range(60): y=round(y1-h*SC+4*math.sin(i/19)); l,r=np.interp(y,Q[:,0],Q[:,1]),np.interp(y,Q[:,0],Q[:,2]); x=round(l+(r-l)*(a_+(b_-a_)*i/59)); f[y:y+2,x]=(34,28,62)
     return f,lg
+def under(a,f,z,u):                                       # 被手擋住的衣服：照原圖的分層平塗（一條一條橫的：上下範圍、左邊顏色、右邊顏色、左右在哪裡分），不用漸層。顏色給座標就從底圖那一點拿
+    Y,X=np.mgrid[:a.shape[0],:a.shape[1]]/np.float64(SC); f=f.copy(); c=lambda q:np.median(a[round(q[1]*SC)-2:round(q[1]*SC)+3,round(q[0]*SC)-2:round(q[0]*SC)+3].reshape(-1,3),0) if len(q)==2 else q
+    for y0,y1,l,r,x in u['band']: w=z&(Y>=y0)&(Y<y1); f[w&(X<x)]=c(l); f[w&(X>=x)]=c(r)
+    for y in u['line']: f[z&(Y>=y-1)&(Y<y+1.2)]=(34,24,24)
+    return f
+def scab(sh,u):                                          # 整支劍鞘重畫：底圖中段被披風蓋住，披風一飄起來就斷成兩截。u：四角（上左、上右、下右、尖、下左）、顏色、暗面、暗面從哪裡開始往上
+    q,c,d,y0=u; Y=np.mgrid[:sh[0],:sh[1]][0]/SC; z=poly(sh,[(x*SC,y*SC) for x,y in q]); f=np.zeros((*sh[:2],3)); f[:]=c; f[Y<y0]=d; inn=ndi.binary_erosion(z,iterations=2); f[z&~inn]=(38,20,30); return layer(f,z)
 def parts(P,a,m):                                       # 側面圖拆成頭、身體、手、大腿、小腿
     sh=a.shape; p=P['side']; X=m&rect(sh,p['x'][0],0,p['x'][1],sh[0])
     sw=X&poly(sh,p['sword']) if 'sword' in p else np.zeros(sh[:2],bool)
     arm=X&poly(sh,p['arm'])&~sw; over=X&poly(sh,p['over']) if 'over' in p else np.zeros(sh[:2],bool)
     if 'bare' in P: arm&=~((a[...,2]>a[...,0]+4)&rect(sh,0,P['bare'],sh[1],sh[0]))       # 光著的手臂沾到的背心顏色去掉
+    if 'silver' in P: arm&=~ndi.binary_dilation(a[...,0].astype(int)-a[...,2]>60,iterations=1)      # 鐵甲邊上沾到的金髮去掉
     if 'hand' in p and not P.get('glove'):               # 手掌周圍沾到的褲子顏色去掉（白手套的人跳過）
-        z=arm&rect(sh,0,p['hand'],sh[1],sh[0]); q=z&~((a[...,0]-a[...,1]<24)&(a.mean(2)>88)); q=ndi.binary_fill_holes(ndi.binary_opening(q,iterations=1)); arm=(arm&~z)|(q&z)
+        z=arm&rect(sh,0,p['hand'],sh[1],sh[0]); q=z&~((a[...,0]-a[...,1]<P.get('pale',24))&(a.mean(2)>88)); q=ndi.binary_fill_holes(ndi.binary_opening(q,iterations=1)); arm=(arm&~z)|(q&z)
     sw&=~arm
     head=X&poly(sh,p['head']); hx,hy=p['hip']; kx,ky=p['knee']; body=X&~head
     ao=a
     if over.any():                                        # 裙襬前面有手：手底下的裙襬用旁邊的顏色補
         z=ndi.binary_dilation(arm,iterations=5); ok=over&~z; iy,ix=ndi.distance_transform_edt(~ok,return_distances=False,return_indices=True); ao=np.where((over&z)[...,None],a[iy,ix],a)
     keep=body&~arm&~sw; sil=body&poly(sh,p['sil']) if 'sil' in p else body; f=fill(a,(arm|sw)&sil,keep&~over,p.get('belt'),p.get('hem',0),P.get('dark',150),p.get('seam',()),p.get('blond',0))
+    if 'under' in P: u=P['under']; f=under(a,f,sil&poly(sh,[(x*SC,y*SC) for x,y in u['zone']])&ndi.binary_dilation(arm,iterations=9),u)
     tor,lg,fl=split(sil,f,hy,p.get('hem',hy+26)); fl,lg=trouser(fl,lg,hy-22,((400,591,640),(486,590,641),(540,591,637),(572,593,635),(594,592,639))) if 'navy' in P else (fl,lg); lg=lg if 'hem' in p else sil; th=lg&rect(sh,0,hy-22,sh[1],ky+10); shn=lg&rect(sh,0,ky-8,sh[1],sh[0])
-    L=dict(head=layer(a,head),tor=neckup(layer(f,tor),nx_(p)),th=layer(fl,th),sh=layer(fl,shn),arm=layer(a,arm),over=neckup(layer(ao,over),nx_(p)),sw=layer(a,sw)); return L
+    if 'under' in P:                                      # 膝蓋的切口修成圓的，跟正面一樣；平切的話彎起來會凸出兩個尖角
+        xs=np.where(lg[round(ky)])[0]; r=(xs[-1]-xs[0]+1)/2; Y,X_=np.mgrid[:sh[0],:sh[1]]; o=(X_-xs.mean())**2+(Y-ky)**2<=r*r; th=lg&rect(sh,0,hy-22,sh[1],sh[0])&((Y<=ky)|o); shn=lg&((Y>=ky)|o)
+    if 'lap' in P: q=head&ndi.binary_dilation(body&~arm,np.ones((29,1)))&rect(sh,p['neck'][0]+round(14*SC),0,sh[1],sh[0]); tor=tor|q; f=f.copy(); f[q]=a[q]      # 背後的長髮：頭和身體重疊一截，頭抬起來時中間才不會裂一條線
+    L=dict(head=layer(a,head),tor=neckup(layer(f,tor),nx_(p)),th=layer(fl,th),sh=layer(fl,shn),arm=layer(a,arm),over=neckup(layer(ao,over),nx_(p)),sw=scab(sh,p['scab']) if 'scab' in p else layer(a,sw)); return L
 # 走路和跑步的關鍵格：照原作實機影片逐格量的，一輪八個關鍵格；這裡寫前四格，後四格左右腳對調。中間的格子用平滑曲線補，一輪共 N 格。
 # 每格：（左腿：大腿角度、膝蓋彎度、腳掌角度）（右腿）（左手：上臂角度、手肘彎度）（右手）前傾角度。角度正的＝往前。
 LEAN=17                                                  # 跑步時上半身往前傾幾度（側面直接轉；正面、背面用 bow 做）
@@ -210,10 +222,12 @@ def still(g,H,rest):                                      # 站著：兩腳踩�
     return tuple(o),rest['arms'],H,0
 def cut(ly,y,o=10):                                      # 一塊圖從關節切成上下兩段，接縫重疊一點
     a=np.asarray(ly); yy=np.arange(a.shape[0])[:,None]; u,l=a.copy(),a.copy(); u[...,3]=np.where(yy<y+o,a[...,3],0); l[...,3]=np.where(yy>y-o,a[...,3],0); return Image.fromarray(u),Image.fromarray(l)
+def shin(ly,an):                                         # 小腿下緣：切腳踝時帶到的鞋面不要（小腿斜的時候會變成一根刺），寬度照腳踝上面一點的地方
+    a=np.asarray(ly).copy(); xs=np.where(a[an-22,:,3]>0)[0]; a[an-16:,:max(0,xs[0]-1),3]=0; a[an-16:,xs[-1]+2:,3]=0; return Image.fromarray(a)
 def side(P,a,m):
     sh=a.shape; p=P['side']; hx,hy=p['hip']; kx,ky=p['knee']; L=parts(P,a,m)
     foot=p['foot']; Ls=P['leg']; hs=P['head']; bx=P.get('bx',1); nx,ny=p['neck']; sx,sy=p['shoulder']; ex,ey=p['elbow']; AU,AL=joint(L['arm'],round(ey)); wr=p['hand']; AL,HD=cut(AL,wr,6); wx=np.where(np.asarray(L['arm'])[wr,:,3]>0)[0].mean(); ka=P['armk']      # 底圖的手太長：上臂、前臂縮短成 ka 倍，手掌不變
-    an=foot-34; SH,FT=cut(L['sh'],an,7); q=np.asarray(L['sh'])[an-24]; xs=np.where(q[:,3]>0)[0]; qx=xs.mean()                       # 腳踝：腳掌可以自己轉，踩在地上時是平的
+    an=foot-34; SH,FT=cut(L['sh'],an,7); SH=shin(SH,an) if 'under' in P else SH; q=np.asarray(L['sh'])[an-24]; xs=np.where(q[:,3]>0)[0]; qx=xs.mean()                       # 腳踝：腳掌可以自己轉，踩在地上時是平的
     fx_=np.where(np.asarray(FT)[...,3]>0)[1]; G={k:Gait(k,(ky-hy)*Ls,(an-ky)*Ls,(qx-fx_.min())*.8,(fx_.max()-qx)*.8,(foot-an)*Ls,manner(P,k)) for k in KEYS}
     CA=crossed(P,a,m,'side')
     def pose(t,far_sword):
@@ -274,16 +288,20 @@ def front(P,a,m,key_):
     for q in arms: q&=~over
     if 'over' in p: over&=~head
     f=aa=a; hole=None
+    if 'mane' in P:                                      # 披著長髮的鎧甲（迪斯伯特）：頭髮原本被切成頭、身體、兩手四塊，各自動就裂開。背面整片跟著頭；正面垂在胸前的兩束跟著身體，跟頭重疊一截
+        Y=np.arange(sh[0])[:,None]/SC; bl=X&(a[...,0].astype(int)-a[...,2]>45)&(a[...,0]>a[...,1])&(a[...,0]>90); near=lambda z,n:ndi.binary_dilation(z,iterations=n)
+        if key_=='back': h=biggest(ndi.binary_opening(bl|head,iterations=1)); h=ndi.binary_fill_holes(near(h,3)&X&(bl|head|(a.sum(2)<250))|h); head=h; f=a.copy(); hole=h&(Y>280)&(Y<436); f[hole]=(150,148,140); arms=[q&~near(h,1) for q in arms]
+        else: q=near(bl&(Y>250)&(Y<440),1)&X; arms=[z&~q for z in arms]; hole=q&(Y>p['head'][0][1]/SC)&(Y>252)&(np.abs(np.arange(sh[1])[None]-cx0)>34*SC)
     if 'long' in P: aa,arms,head,f,hole=longhair(a,X,cx0,arms,head,key_=='back')
-    body=X&~head&~arms[0]&~arms[1]; cape=None; body=body if hole is None else body|hole|(X&~head&rect(sh,0,round(330*SC),sh[1],round(430*SC))&(np.abs(np.arange(sh[1])[None]-cx0)<74*SC)); body=biggest(body) if 'tidy' in P else body      # tidy：切掉手以後，身體旁邊剩下的細線不要
+    body=X&~head&~arms[0]&~arms[1]; cape=None; body=body if hole is None else body|hole if 'mane' in P else body|hole|(X&~head&rect(sh,0,round(330*SC),sh[1],round(430*SC))&(np.abs(np.arange(sh[1])[None]-cx0)<74*SC)); body=biggest(body) if 'tidy' in P else body      # tidy：切掉手以後，身體旁邊剩下的細線不要
     if 'cape' in p:                                      # 披在背後的披風：正面看是身體後面的一大片，被身體和手蓋住的地方補成內裡的顏色
         z=poly(sh,p['cape']); tan=X&z&(a[...,0]-a[...,2]>30)&(a[...,0]-a[...,1]<46)&~poly(sh,p['tunic']); rim=z&X&~ndi.binary_erosion(z&X,iterations=5); q=tan&(a.sum(2)<430); c=a.copy(); yy=np.arange(sh[0])[:,None,None]; hole=z&~tan&~rim; c[hole]=(np.broadcast_to(np.median(a[q],0)*(.62+.38*((yy-p['cape'][0][1])/(p['hip']-p['cape'][0][1])).clip(0,1)),a.shape))[hole]; cape=layer(c,(z&X)|hole); body&=poly(sh,p['trunk'])&~tan
     if 'sword' in p: sil=poly(sh,p['sil']); hole=sw&sil; f=fill(a,hole,body&~sw); body=(body&~sw)|hole
     if key_=='back' and 'snap' in P and 'long' not in P: q=biggest(ndi.binary_opening(body,iterations=3)); body&=ndi.binary_dilation(q,iterations=5)      # 背面：切掉手以後，黏在外套旁邊的細線（袖子的邊）不要
     tor,l0,fl=split(body,f,hy,p.get('hem',hy+14))
     if 'navy' in P: q=body&rect(sh,0,p['hem'],sh[1],sh[0])&(ndi.uniform_filter((f[...,0]-f[...,2]).astype(float),5)>40); tor|=q; l0&=~q; l0&=rect(sh,round(p['hipx'][0]-34*SC),0,round(p['hipx'][1]+34*SC),sh[0])
-    fl=fl; l0=l0 if 'hem' in p else body&rect(sh,0,hy-14,sh[1],sh[0]); lg=[l0&rect(sh,0,0,cx0,sh[0]),l0&rect(sh,cx0,0,sh[1],sh[0])]; lg=[biggest(q) for q in lg] if 'tidy' in P else lg
-    L=[layer(a,head),neckup(layer(f,tor),nx_(p)),layer(fl,lg[0]),layer(fl,lg[1]),layer(aa,arms[0]),layer(aa,arms[1]) if 'mirror' not in p else mir(a,arms[0],2*p['mirror']),neckup(layer(a,over),nx_(p)),layer(a,sw)]
+    fl=fl; l0=l0 if 'hem' in p else body&rect(sh,0,hy-14,sh[1],sh[0]); lg=[l0&rect(sh,0,0,cx0,sh[0]),l0&rect(sh,cx0,0,sh[1],sh[0])]; lg=[biggest(q) for q in lg] if 'tidy' in P else [q&ndi.binary_dilation(ndi.binary_opening(q,np.ones((9,1))),iterations=2) for q in lg] if 'cape' in p else lg      # cape：小腿兩邊沾到的披風下襬線不要
+    L=[layer(a,head),neckup(layer(f,tor),nx_(p),p.get('nw',26)),layer(fl,lg[0]),layer(fl,lg[1]),layer(aa,arms[0]),layer(aa,arms[1]) if 'mirror' not in p else mir(a,arms[0],2*p['mirror']),neckup(layer(a,over),nx_(p)),layer(a,sw)]
     Ls,hs=P['leg'],P['head']; back=key_=='back'; sd=P['side']; F=-1 if back else 1; kn=round(hy+(foot-hy)*(sd['knee'][1]-sd['hip'][1])/(sd['foot']-sd['hip'][1])); an=foot-34; wr=sd['hand']
     def mid(l,y): xs=np.where(np.asarray(l)[y,:,3]>0)[0]; return np.array([xs.mean(),y])
     LG=[]; AM_=[]                                        # 每條腿切三段（大腿、小腿、腳掌）、每隻手切三段（上臂、前臂、手掌），記下圖上每個關節在哪裡
@@ -291,6 +309,7 @@ def front(P,a,m,key_):
         th,lo=joint(L[2+i],kn); sh_,ft=cut(lo,an,7); hp=np.array([p['hipx'][i],hy]); ap=mid(L[2+i],an-6)+[0,6]; LG.append((th,sh_,toes(ft,ap[0]),hp,mid(L[2+i],kn),ap))
         if 'arms' not in p: continue
         x,y=p['sho'][i]; q=np.asarray(L[4+i])[...,3]>0; bot=np.where(q.any(1))[0][-1]; el=round(y+(bot-y)*P.get('elb',.45)); up,lo=joint(L[4+i],el); fa,hd=cut(lo,wr,6); AM_.append((up,fa,hd,np.array([x,y]),mid(L[4+i],el),mid(L[4+i],wr),bot))
+    nape=0 if back else P.get('nape',0)*K/2              # 正面脖子太長的人：頭往下放幾個點（兩倍圖的點），下巴蓋住脖子
     armless='arms' not in p; BOW0=(.86,1.05,.93) if back else (.86,1,1.06); BSRC={i:layer(q,z&(np.arange(sh[0])[:,None]>p['neck'][1]-4*SC)) if back else L[i] for i,q,z in ((1,f,tor),(6,a,over))}; BL0={i:bow(x,p,*BOW0) for i,x in BSRC.items()}      # 背面：補在脖子上的那一截不要，不然會蓋到頭髮
     KZ=.42                                               # 鏡頭從上往下看：往鏡頭靠近的東西，在畫面上會往下掉
     G={k:Gait(k,(kn-hy)*Ls,(an-kn)*Ls,46,20,(foot-an)*Ls,manner(P,k,True)) for k in KEYS}
@@ -313,7 +332,7 @@ def front(P,a,m,key_):
                     up,fa,hd,sp,ep,wp,bot=AM_[i]; S=np.array(T(*sp)); E_=np.array([cx+P['reach'][i][0]*K,GY-P['reach'][i][1]*K]); l1,l2=math.hypot(*(ep-sp))*P['armk'],math.hypot(*(wp-ep))*P['armk']; D=E_-S; d=min(math.hypot(*D),(l1+l2)*.995); u=D/math.hypot(*D); W=S+u*d; k=(l1*l1-l2*l2+d*d)/(2*d); E=S+u*k+np.array([-u[1],u[0]])*math.sqrt(max(0,l1*l1-k*k))*(1 if i else -1); V=(W-E)/math.hypot(*(W-E)); bone(cv,hd,wp,wp+[0,60],W,W+V*58,.97); bone(cv,fa,ep,wp,E,W,.98); bone(cv,up,sp,ep,S,E,.98)
                 elif 'near' in P: up,fa,hd,sp,ep,wp,bot=AM_[i]; S=np.array(T(*sp)); q=math.radians(P.get('tuck',0)*(-1 if i==0 else 1)); R=np.array([[math.cos(q),math.sin(q)],[-math.sin(q),math.cos(q)]]); E=S+R@(ep-sp)*P['armk']; W=E+R@(wp-ep)*P['armk']; bone(cv,hd,wp,wp+[0,60],W,W+[0,58],.97); bone(cv,fa,ep,wp,E,W,.98); bone(cv,up,sp,ep,S,E,.98)      # 站得筆直，手貼著身體（tuck：負的往身體收、正的張開）
                 else: x,y=p['sho'][i]; put(cv,L[4+i],M(x,y,0,1,.97,*T(x,y)))
-            put(cv,L[6],M(cx0,hy,0,1,1,cx,hY)); cv.alpha_composite(cloak(P['cloak'],'back',nk,352*SC)) if 'cloak' in P and back else None; put(cv,L[0],M(*p['neck'],0,hs,hs,cx+p['neck'][0]-cx0,hY+p['neck'][1]-hy)); return cv
+            put(cv,L[6],M(cx0,hy,0,1,1,cx,hY)); cv.alpha_composite(cloak(P['cloak'],'back',nk,352*SC)) if 'cloak' in P and back else None; put(cv,L[0],M(*p['neck'],0,hs,hs,cx+p['neck'][0]-cx0,hY+p['neck'][1]-hy+nape)); return cv
         kind,run=t[0],t[0]=='run'; legs,ar,h,lean=still(G['run'],H-1,REST_['front']) if mx else G[kind].pose(t[1]); sp_=manner(P,kind,True); kk=K//2 if sp_ else K; hY=GY-round(h/kk)*kk; BOW,BL=BOW0,BL0; bb=float(sp_['curve']((t[1]*8/N)%4))*w_ if sp_ else 0
         if sp_ and run: q=1+sp_['sq']*bb-.006*sp_['lean']*w_*(1-bb)/2; BOW=tuple(1+(x-1)*w_ for x in sp_.get('bow',{}).get(key_,BOW0)); BOW=(BOW[0]*q,BOW[1]*(1-(q-1)*.5),BOW[2]*(1-(q-1)*.5)); BL={i:bow(x,p,*BOW) for i,x in BSRC.items()}      # 踩下去時上半身壓短、變寬一點，騰空時拉長
         la,lb=(kn-hy)*Ls,(an-kn)*Ls
@@ -351,7 +370,7 @@ def front(P,a,m,key_):
         if back:
             for q in J: fore(q)
         for q in order: leg(q)
-        vx=K*sw_['hair']*w_*math.sin(2*math.pi*(tk-STANCE[kind]/2-.35)/8)*-F; vy=K*sw_['hair']*w_*(float(sp_['curve']((tk-sp_.get('late',.9))%4))-bb)*.45 if sp_ else K*sw_['hair']*.7*math.sin(4*math.pi*(tk-.9)/8); HR=hair(L[0],p,key_,vx,-vy); hd=lambda:(lambda q:put(cv,HR,M(*p['neck'],sw_['roll']*wt*sw_['head'],hs*HS,hs*HS,q[0]+cc,round((q[1]-hY)/kk)*kk+hY+(0 if not run else P.get('sit',0)*K if sp_ else P.get('duck',5)*K if back else 1.5*K)+P.get('sink',0))))((B@np.array([*BT(p['neck']),1]))[:2]); HS=1 if not run or sp_ else .97 if back else 1.04      # 跑：正面頭往鏡頭靠、往下蓋住脖子；背面頭在肩膀前面，被肩膀擋住一點
+        vx=K*sw_['hair']*w_*math.sin(2*math.pi*(tk-STANCE[kind]/2-.35)/8)*-F; vy=K*sw_['hair']*w_*(float(sp_['curve']((tk-sp_.get('late',.9))%4))-bb)*.45 if sp_ else K*sw_['hair']*.7*math.sin(4*math.pi*(tk-.9)/8); HR=hair(L[0],p,key_,vx,-vy); hd=lambda:(lambda q:put(cv,HR,M(*p['neck'],sw_['roll']*wt*sw_['head'],hs*HS,hs*HS,q[0]+cc,round((q[1]-hY)/kk)*kk+hY+(0 if not run else P.get('sit',0)*K if sp_ else P.get('duck',5)*K if back else 1.5*K)+P.get('sink',0)+nape)))((B@np.array([*BT(p['neck']),1]))[:2]); HS=1 if not run or sp_ else .97 if back else 1.04      # 跑：正面頭往鏡頭靠、往下蓋住脖子；背面頭在肩膀前面，被肩膀擋住一點
         if back and run and not sp_ and 'long' not in P: hd()
         if nar and CU is not None and back: [put(cv,x,B@M(0,0,0,1,1,cx0-CW/2,0)) for x in (CU,CA)]      # 背面：叉腰的手掌在腰的前面，被身體擋住；袖子用正面那隻左右相反（flip），皺褶和手肘的接法才跟正面一樣
         put(cv,TL,B2)
@@ -364,7 +383,7 @@ def front(P,a,m,key_):
         put(cv,OL,B)
         if 'cloak' in P and back: cv.alpha_composite(ck)
         if not(back and run) or sp_ or 'cloak' in P or 'long' in P: hd()
-        return plug(cv) if sp_ and 'long' in P else cv
+        return plug(cv) if sp_ and ('long' in P or 'mane' in P) else cv
     return pose
 
 D=2                                                      # 遊戲用的圖比座標細幾倍（assets/hd/）：一格 192×304，臉和衣服的細節才看得到
@@ -388,7 +407,8 @@ def heads(P,a,m):                                        # 三面圖的三個頭
     for i,v in enumerate(('front','side','back')): p=P[v]; a,m=smallhead(a,m,p['neck'][0],p['neck'][1]+P.get('chin',0),P.get('hk',HEADK),P.get('ht',{}).get(v,40)*SC,b[i],b[i+1])
     return a,m
 def palm(a,m,q):                                         # 背面的手：底圖照搬正面那隻（看得到拇指和握拳的洞），從背後看應該是手背和小指那一側。q＝(框, 身體在哪一邊 1 右 -1 左, 樣子)，底圖的座標
-    (x0,y0,x1,y1),s,kind=q; box=np.s_[y0:y1,x0:x1]; c=a[box].astype(float); z=m[box].copy(); R,G,B=[c[...,i] for i in range(3)]
+    (x0,y0,x1,y1),s,kind=q; kind,cutv=kind if isinstance(kind,tuple) else (kind,0); box=np.s_[y0:y1,x0:x1]; c=a[box].astype(float); z=m[box].copy(); R,G,B=[c[...,i] for i in range(3)]
+    if kind=='plug2': l=c.sum(2); h=ndi.binary_fill_holes(z)&~z; v=c[z&(l>np.percentile(l[z],30))]; c[ndi.binary_dilation(h,iterations=1)]=np.median(v,0)*.42; a[box]=c; m[box]|=h; return      # 同上，戴手套、穿護甲的手
     if kind=='plug': h=ndi.binary_fill_holes(z)&~z; v=c[z&(R>150)]; h=ndi.binary_dilation(h,iterations=1); c[h]=np.median(v,0)*(.50,.40,.38); a[box]=c; m[box]|=h; return      # 正面握拳的洞：塗成手心的暗色，不要透出背景
     if kind=='fist': z&=((R>175)&(R>G+12)&(G>B-4))|(c.sum(2)<190)
     if kind=='fist': z&=~((np.abs(R-G)<14)&(np.abs(G-B)<22)&(c.sum(2)>230))      # 袖口的蕾絲不算手
@@ -398,6 +418,10 @@ def palm(a,m,q):                                         # 背面的手：底圖
     P_=lambda *k:[(np.interp(ys[0]+b*hgt,np.arange(len(L)),L)+(e if s>0 else 1-e)*np.interp(ys[0]+b*hgt,np.arange(len(L)),W-L),ys[0]+b*hgt) for e,b in k]; mid=lo*.72
     if kind=='fist' or kind=='armor':                     # 輕握的拳：小指從外側捲進來，下面露一點無名指
         o[(vv>.56+.10*(1-u))&(u>.34)]=lo; o[(vv>.80)]=lo*.86; o[near(P_((1,.56),(.66,.53),(.40,.60),(.30,.76)),1.5)]=mid*.7; o[near(P_((.10,.78),(.45,.84),(.96,.80)),1.3)]=mid*.7; o[near(P_((.08,.44),(.26,.50)),1.1)]=lo*.9
+    elif kind=='two':                                     # 半截手套、護甲：上面一段是手背的皮革（鐵片），下面是彎著的手指，兩種顏色各自從原圖那一段拿
+        T=lambda w:(lambda v:(np.median(v[v.sum(1)>=np.percentile(v.sum(1),55)],0),np.median(v[v.sum(1)<=np.percentile(v.sum(1),40)],0)))(c[z&~ink&w]); (h1,l1),(h2,l2)=T((vv<.34)&(u<.62)),T((vv>.72)&(u<.8)); tip=vv>cutv+.05*np.sin(u*3.1); lit=u<.58+.10*np.sin(vv*3); o=np.where(tip[...,None],np.where(lit[...,None],h2,l2),np.where(lit[...,None],h1,l1))
+        for e in (.28,.53,.77): o[near(P_((e+.02,cutv+.08),(e,.80),(e+.03,.97)),1.2)]=np.minimum(l2*.62,ln*2.2+20)
+        o[near(P_((0,cutv),(.5,cutv+.05),(1,cutv)),1.2)]=l1*.55
     else:                                                # 放鬆張開的手：手背朝外，四根手指垂著，看不到拇指
         for e in (.27,.52,.76): o[near(P_((e+.03,.56),(e,.78),(e+.04,.97)),1.25)]=mid*.72
         o[near(P_((.08,.50),(.92,.52)),1.0)]=lo*.92
@@ -421,10 +445,11 @@ def load(P,f=None):                                      # 去背後放大到畫
     if 'iris' in P:                                       # 側臉的眼珠：底圖只畫成一條直線，補成有顏色的（x0,y0,x1,y1；走路圖、站姿圖各一個），下面拖出來的那條線塗掉
         eye(a,P['iris'][f is not None])
     if 'calm' in P and f is None:
-        g=np.asarray(Image.open(SRC+f"st/{P['name']}S.png").convert('RGB')).astype(a.dtype).copy(); eye(g,P['iris'][1]); sk=lambda q:(q[...,0].astype(int)>225)&(q[...,0].astype(int)-q[...,2]>35)&(q[...,1]>170); hr=lambda q:(q[...,1].astype(int)>q[...,0].astype(int)+12)&(q[...,1].astype(int)>q[...,2])&(q[...,1]>110)
+        g=np.asarray(Image.open(SRC+f"st/{P['name']}S.png").convert('RGB')).astype(a.dtype).copy(); ('iris' in P) and eye(g,P['iris'][1]); sk=lambda q:(q[...,0].astype(int)>225)&(q[...,0].astype(int)-q[...,2]>35)&(q[...,1]>170); hr=lambda q:(q[...,1].astype(int)>q[...,0].astype(int)+12)&(q[...,1].astype(int)>q[...,2])&(q[...,1]>110)
         for q in P['calm']:
             z=poly(m.shape,q); h=g.astype(float); G=h[...,1]>h[...,0]+4
-            for c,w in ((sk,z&~G&(h[...,0]>150)&(h[...,0]-h[...,2]>18)),(hr,z&G)): h[w]=(h[w]*(np.median(a[z&c(a)].astype(float),0)/np.median(g[z&c(g)].astype(float),0))).clip(0,255)      # 膚色、髮色對齊走路圖
+            for c,w in ((sk,z&~G&(h[...,0]>150)&(h[...,0]-h[...,2]>18)),(hr,z&G)):
+                if (z&c(a)).any() and (z&c(g)).any(): h[w]=(h[w]*(np.median(a[z&c(a)].astype(float),0)/np.median(g[z&c(g)].astype(float),0))).clip(0,255)      # 膚色、髮色對齊走路圖
             a[z]=h[z].astype(a.dtype); m=m|(z&ndi.binary_fill_holes(m))      # 嘴唇的顏色太像底圖的背景，去背時破了洞，補回來
     if 'floor' in P: r,g,b=[a[...,i].astype(int) for i in range(3)]; m&=~((r-g>14)&(b-g>2)&(np.arange(a.shape[0])[:,None]>P['floor']))      # 腳邊沾到的紫色影子
     for q in P.get('trim',()) if f is None else (): m=m&~poly(m.shape,q)
@@ -440,7 +465,7 @@ def hdsave(o,name): os.makedirs(OUT+'hd',exist_ok=True); a=o.copy(); a[a[...,3]<
 def pale(o,H=0):                                            # 克蕾亞的金髮調淡、不要偏橘，跟頭像一樣；膚色和其他顏色不動
     h=np.asarray(Image.fromarray(o[...,:3].astype('uint8')).convert('HSV')).astype(float); k=((h[...,0]>14)&(h[...,0]<44)&(h[...,1]>95)&(h[...,2]>90))*1.; k=k*~((np.arange(len(o))[:,None]%H>H*.66)&(np.arange(len(o))[:,None]//H!=2)&ndi.binary_dilation((o[...,0]>110)&(o[...,1]<75)&(o[...,2]<75)&(o[...,3]>60),iterations=4)) if H else k; h[...,0]+=(33-h[...,0])*.7*k; h[...,1]*=1-.42*k; h[...,2]=np.minimum(255,h[...,2]*(1+.08*k)); o=o.copy(); o[...,:3]=np.asarray(Image.fromarray(h.astype('uint8'),'HSV').convert('RGB')); return o
 def black(o,H,top):                                     # 捷萊特的頭髮壓成黑色，跟頭像一樣（H：一格多高、top：頭髮只會在上面這幾像素）。皮衣偏紅、頭髮偏黃，用色相分得開
-    h=np.asarray(Image.fromarray(o[...,:3].astype('uint8')).convert('HSV')).astype(float); Y,X=np.mgrid[:o.shape[0],:o.shape[1]]; y=Y%H-26*((H==176)&(Y//H==3)&(X//192==10));      # 跪倒那一格的頭比較低
+    h=np.asarray(Image.fromarray(o[...,:3].astype('uint8')).convert('HSV')).astype(float); Y,X=np.mgrid[:o.shape[0],:o.shape[1]]; D=H//176; y=Y%H-26*D*((H%176==0)&(Y//H==3)&(X//(192*max(D,1))==10));      # 跪倒那一格的頭比較低
     k=(h[...,0]>=15)&(h[...,0]<44)&(h[...,1]>60)&(h[...,2]<150)&(y<top)&(o[...,3]>0); l=o[...,:3].mean(2,keepdims=True); o=o.copy(); o[...,:3]=np.where(k[...,None],np.clip(l//24*24*np.array([.62,.56,.60])+(l>70)*8,0,255),o[...,:3]).astype(o.dtype); return o
 def save(o,path):                                        # 顏色不到 256 種，存成索引色，檔案小很多
     a=np.where(o[...,3:]>0,o,0).reshape(-1,4); u,i=np.unique(a,axis=0,return_inverse=True); im=Image.fromarray(i.reshape(o.shape[:2]).astype('uint8'),'P'); im.putpalette(u[:,:3].tobytes()); assert len(u)<=256; z=np.where(u[:,3]==0)[0]; im.save(path,optimize=True,transparency=int(z[0]))
@@ -477,11 +502,11 @@ def build(P):
     save(pale(out) if P['out']=='claire.png' else black(out,152,74) if P['out']=='jel.png' else out,OUT+P['out']); print(P['out'],out.shape)
 
 def scale(v,k=None):                                     # 座標表寫的是底圖的像素，換成大張畫布的
-    if k in ('cross','snap','calm'): return v
+    if k in ('cross','snap','calm','under','scab'): return v
     if isinstance(v,dict): return {q:scale(w,q) for q,w in v.items()}
     if isinstance(v,(list,tuple)): return type(v)(scale(w,k) for w in v)
     return v if isinstance(v,str) or k in RAW else (round(v*SC) if isinstance(v,int) else v*SC)
-RAW=('armk','armw','hang','bend','colors','dab','head_','leg','bx','fx','hx','far','blade','sway','elb','feet','hips','outw','inw','lift','flow','cloak','trim','iris','holes','long','tidy','navy','glove','palm','palmS','cross','sit','apart')
+RAW=('pale','armk','armw','hang','bend','colors','dab','head_','leg','bx','fx','hx','far','blade','sway','elb','feet','hips','outw','inw','lift','flow','cloak','trim','iris','holes','long','mane','lap','tidy','navy','glove','palm','palmS','cross','sit','apart','nape')
 def person(name,sheet,**kw):
     P=scale(kw); P.update(name=name,src=f'st/{sheet}.png',out=name+'.png',head=1,leg=1,blade=1); P.setdefault('armk',.85); P.setdefault('armw',1); return P
 SASH=[(160,418),(190,418),(194,540),(170,540),(150,528),(154,480)]
@@ -513,14 +538,21 @@ PA=person('patia','patiaMN_2701_.4',snap=LIGHT,calm=CALMFACE,cross=PAX,apart=.72
     arms=[[(70,345),(163,345),(163,375),(158,395),(148,420),(138,445),(137,490),(137,530),(70,530)],[(350,345),(257,345),(257,375),(262,395),(272,420),(282,445),(283,490),(283,530),(350,530)]],sho=((148,358),(272,358)),over=[(120,264),(300,264),(300,352),(285,354),(262,352),(250,360),(170,360),(158,354),(135,354),(120,350)]),
   back=dict(x=(860,1155),mid=1008,hip=455,hem=494,foot=683,hipx=(972,1044),head=[(890,20),(1130,20),(1130,292),(1080,290),(1060,285),(1030,292),(1012,305),(1002,305),(985,294),(965,285),(940,290),(890,292)],neck=(1008,285),
     arms=[[(860,345),(959,345),(959,375),(954,395),(944,420),(934,445),(932,490),(932,530),(860,530)],[(1156,345),(1057,345),(1057,375),(1062,395),(1072,420),(1080,445),(1081,490),(1081,530),(1156,530)]],sho=((944,358),(1072,358)),over=[(915,270),(1100,270),(1100,352),(1080,355),(1050,360),(965,360),(940,355),(915,352)]))
-JI=person('jis','jisN_2602_.72',armk=.79,hang=[(0,[(60,300),(128,300),(140,330),(143,365),(135,385),(125,420),(124,560),(60,560)],(125,315),(98,488)),(2,[(1160,300),(1088,300),(1076,330),(1074,365),(1082,385),(1093,420),(1094,560),(1160,560)],(1092,315),(1120,490))],bend=[(0,290,1,290,475),(2,925,-1,290,475)],outw=(0,-.10),
+LEGS=(590,545),(650,545)
+UI=lambda b0,b1,hem,**k:dict(zone=[(598,290),(662,290),(664,400),(660,455),(652,480),(644,532),(584,532),(582,478),(592,458),(598,440)],band=[(290,b0,(590,385),(664,345),640),(b0,b1,(580,(b0+b1)/2+4),(580,(b0+b1)/2+4),0),(b1,hem,(562,478),(665,485),628),(hem,513,k.get('trim',(562,478)),(665,485) if 'trim' not in k else k['trim'],628),(513,600,*LEGS,628)],line=(b0,b1,512))      # 宜安、民兵、捷萊特：同一種剪裁
+UJ=dict(zone=[(598,290),(658,290),(658,420),(652,470),(648,500),(642,554),(586,554),(586,498),(590,458),(598,440)],band=[(290,430,(588,345),(658,385),640),(430,449,(651,440),(651,440),0),(449,521,(575,492),(662,490),626),(521,600,(590,565),(632,565),616)],line=(430,449,520))
+UD=dict(zone=[(588,290),(672,290),(672,372),(660,440),(652,520),(646,550),(586,550),(592,500),(594,440),(590,380)],band=[(290,394,(196,196,192),(150,148,140),618),(394,437,(575,425),(592,425),606),(437,461,(590,444),(645,450),630),(461,513,(561,498),(651,495),618),(513,517,(560,515),(560,515),0),(517,522,(553,480),(651,495),618),(522,600,(590,533),(150,148,144),616)],line=(394,437,461,521))
+UB=dict(zone=[(588,290),(668,290),(668,420),(652,440),(646,520),(640,552),(580,552),(580,496),(592,470),(590,430),(588,380)],band=[(290,399,(565,360),(658,380),640),(399,434,(575,415),(128,42,36),630),(434,479,(590,455),(650,460),630),(479,511,(573,490),(655,495),628),(511,516,(560,513),(655,513),628),(516,521,(560,518),(560,518),0),(521,600,(620,552),(620,552),0)],line=(399,434,479,520))
+UK=dict(zone=[(590,290),(646,290),(648,420),(654,440),(654,460),(646,520),(640,552),(582,552),(582,460),(592,420)],band=[(290,391,(566,345),(566,345),0),(391,428,(178,28,30),(112,16,20),630),(428,459,(573,445),(573,445),0),(459,510,(178,28,30),(112,16,20),622),(510,515,(560,513),(560,513),0),(515,521,(178,28,30),(112,16,20),622),(521,600,(592,540),(592,540),0)],line=(391,428,459,520))
+UN=dict(zone=[(594,300),(646,318),(652,440),(650,520),(644,534),(588,534),(586,500),(596,440)],band=[(290,430,(246,246,250),(192,192,208),624),(430,455,(580,440),(206,150,36),624),(455,512,(560,490),(186,186,204),624),(512,516,(560,514),(206,150,36),624),(516,521,(560,519),(186,186,204),624),(521,600,(585,545),(585,545),0)],line=(430,455,520))
+JI=person('jis','jisN_2602_.72',sit=1,pale=44,dab=[(989,483,1040,509,(196,148,86))],under=UJ,snap=SNAP,same=1,calm=[[(158,176),(226,176),(262,190),(262,212),(246,262),(176,262),(160,214)],[(545,186),(556,178),(578,196),(578,218),(548,218)]],palm=(((878,501,926,554),1,('two',.55)),((1088,501,1136,554),-1,('two',.55))),armk=.79,hang=[(0,[(60,300),(128,300),(140,330),(143,365),(135,385),(125,420),(124,560),(60,560)],(125,315),(98,488)),(2,[(1160,300),(1088,300),(1076,330),(1074,365),(1082,385),(1093,420),(1094,560),(1160,560)],(1092,315),(1120,490))],bend=[(0,290,1,290,475),(2,925,-1,290,475)],outw=(0,-.10),
   side=dict(x=(500,730),head=[(490,20),(730,20),(730,270),(650,268),(646,272),(594,287),(590,281),(490,283)],neck=(618,278),hip=(608,470),hem=520,knee=(612,590),foot=685,shoulder=(625,325),elbow=(620,408),hand=500,belt=(645,434,448,653),
     arm=[(594,335),(603,315),(618,306),(640,306),(652,322),(657,345),(654,400),(649,440),(649,500),(640,555),(586,555),(588,500),(589,460),(600,458),(601,420),(598,380),(594,360)]),
   front=dict(x=(60,360),mid=211,hip=470,hem=522,foot=685,hipx=(178,245),head=[(90,20),(335,20),(335,262),(250,262),(232,275),(222,282),(200,282),(190,275),(172,262),(90,262)],neck=(211,280),
     arms=[[(60,290),(120,297),(126,320),(136,345),(147,366),(146,385),(138,420),(134,470),(133,560),(60,560)],[(362,290),(302,297),(296,320),(286,345),(275,366),(276,385),(284,420),(288,470),(288,560),(362,560)]],sho=((118,312),(304,312))),
-  back=dict(x=(860,1155),mid=1008,hip=470,hem=524,foot=685,hipx=(975,1042),head=[(890,20),(1125,20),(1125,274),(890,274)],neck=(1008,274),
+  back=dict(x=(860,1155),mid=1008,hip=470,hem=524,foot=685,hipx=(975,1042),head=[(890,20),(1125,20),(1125,274),(890,274)],neck=(1008,274),nw=17,
     arms=[[(850,290),(922,297),(927,320),(936,345),(946,366),(946,385),(938,420),(930,470),(930,560),(850,560)],[(1166,290),(1094,297),(1089,320),(1080,345),(1070,366),(1070,385),(1078,420),(1086,470),(1086,560),(1166,560)]],sho=((918,312),(1098,312))))
-IA=person('ian','ianN_2601_.72',armk=.84,bend=[(0,130,-1,280,470),(0,290,1,280,470),(2,925,-1,280,446),(2,1090,1,280,460)],outw=(0,-.10),dab=[(203,317,221,337,None),(237,312,259,329,None),(571,311,591,327,None)],
+IA=person('ian','ianN_2601_.72',under=UI(416,436,506,trim=(575,509)),snap=SNAP,same=1,calm=[[(160,166),(200,166),(216,172),(254,168),(254,200),(246,244),(172,244),(160,200)],[(541,178),(548,168),(572,170),(576,200),(570,240),(544,240),(538,212)]],palm=(((877,482,924,531),1,'glove'),((1088,482,1135,531),-1,'glove'),((280,482,338,531),-1,'plug2'),((80,482,128,531),1,'plug2')),armk=.84,bend=[(0,130,-1,280,470),(0,290,1,280,470),(2,925,-1,280,446),(2,1090,1,280,460)],outw=(0,-.10),dab=[(203,317,221,337,None),(237,312,259,329,None),(571,311,591,327,None)],
   side=dict(x=(500,730),head=[(490,20),(730,20),(730,256),(660,257),(640,258),(602,268),(596,262),(490,262)],neck=(622,262),hip=(615,460),hem=513,knee=(620,590),foot=682,shoulder=(627,305),elbow=(626,392),hand=479,belt=(564,416,435,584),
     arm=[(599,330),(604,305),(615,290),(632,287),(648,292),(656,315),(656,390),(652,440),(648,458),(648,480),(640,530),(586,530),(588,480),(590,458),(602,455),(604,420),(602,370)]),
   front=dict(x=(60,360),mid=209,hip=460,hem=515,foot=682,hipx=(175,246),head=[(90,20),(335,20),(335,254),(250,256),(230,256),(219,261),(199,261),(188,256),(170,256),(90,254)],neck=(210,262),
@@ -534,11 +566,11 @@ AL=person('alus','alusF',snap=CALM,palm=(((878,505,926,556),1,'armor'),((1088,50
     seam=[304,401],arm=[(580,318),(584,306),(596,297),(612,290),(621,284),(639,284),(642,291),(654,298),(666,310),(674,325),(678,340),(673,350),(672,357),(664,360),(663,374),(655,375),(655,402),(651,404),(654,412),(656,425),(652,434),(650,450),(647,464),(651,467),(649,477),(643,484),(646,495),(644,503),(642,505),(642,533),(639,548),(634,552),(620,556),(608,554),(602,547),(599,537),(588,537),(588,522),(589,510),(597,502),(594,497),(595,483),(594,475),(593,463),(601,463),(600,435),(602,431),(600,418),(603,404),(606,399),(602,393),(601,374),(594,372),(593,360),(588,356),(582,348),(580,335)]),
   front=dict(x=(60,360),mid=211,hip=470,hem=524,foot=685,hipx=(178,245),head=[(90,20),(335,20),(335,268),(250,268),(232,273),(222,278),(200,278),(190,273),(172,268),(90,268)],neck=(211,276),arms=[AA,mr(AA,211)],sho=((122,305),(300,305))),
   back=dict(x=(860,1155),mid=1008,hip=470,hem=524,foot=685,hipx=(975,1042),head=[(890,20),(1125,20),(1125,272),(890,272)],neck=(1008,272),arms=[[(x+797,y) for x,y in AA],mr([(x+797,y) for x,y in AA],1008)],sho=((920,305),(1096,305))))
-KN=person('knight','knightF',armk=.80,glove=1,outw=(0,-.04),near=4,flow=(4,13),
+KN=person('knight','knightF',under=UN,snap=CALM,armk=.80,glove=1,outw=(0,-.04),near=4,flow=(4,13),
   side=dict(x=(500,745),head=[(490,20),(740,20),(740,282),(706,290),(640,292),(605,284),(598,272),(590,281),(490,281)],neck=(622,285),hip=(608,470),hem=522,knee=(612,590),foot=685,shoulder=(622,335),elbow=(625,432),hand=505,belt=(552,432,460,590),
     arm=[(600,330),(612,312),(630,318),(640,345),(646,380),(646,430),(648,455),(638,500),(637,532),(617,537),(615,546),(603,546),(592,534),(589,502),(592,498),(596,455),(606,430),(604,380),(606,350)],
     over=[(566,300),(600,284),(712,284),(716,360),(734,624),(640,628),(644,500),(650,440),(640,370),(622,325),(600,322),(566,326)],
-    sword=[(614,540),(644,540),(644,626),(664,624),(700,676),(690,690),(676,680),(650,628),(636,590)],swp=(620,540),sil=[(540,250),(645,250),(645,700),(540,700)]),
+    sword=[(614,540),(644,540),(644,626),(664,624),(700,676),(690,690),(676,680),(650,628),(636,590)],scab=([(616,545),(632,533),(697,666),(694,690),(684,688)],(190,42,50),(146,20,38),556),swp=(620,540),sil=[(540,250),(645,250),(645,700),(540,700)]),
   front=dict(x=(60,360),mid=211,hip=470,hem=524,foot=685,hipx=(178,245),head=[(100,20),(320,20),(320,200),(294,290),(250,292),(246,270),(232,277),(190,277),(176,270),(170,292),(128,290),(100,200)],neck=(211,282),
     arms=[[(100,345),(128,330),(146,372),(142,400),(136,435),(138,490),(132,552),(82,552),(82,500),(88,440),(98,380)],[(322,345),(294,330),(276,372),(283,400),(296,435),(298,490),(300,552),(340,552),(340,500),(334,440),(324,380)]],sho=((122,340),(300,340)),
     over=[(120,286),(300,286),(300,330),(255,325),(211,318),(165,325),(120,330)],
@@ -567,7 +599,7 @@ def short(cv,P,i,ox,oy):                                 # 站姿的手也縮短
     return cv
 def stand(P,rows):                                       # 站著那一格：另外畫好的專屬站姿（st/名字S.png）；沒有就用垂手的底圖
     f=SRC+f"st/{P['name']}S.png"
-    if not os.path.exists(f): return rows
+    if not os.path.exists(f) or 'same' in P: return rows      # same：站、走、跑同一個身體，不用另外畫的叉腰站姿
     a,m=load(P,f); o=[]
     for x0,y0,x1,y1 in P.get('off',()): m[y0:y1,x0:x1]=0           # 多畫出來的東西
     for (b,n),mid,ref in zip(views(a,m),P.get('st',scale((210,199,199))),rows):
@@ -577,7 +609,7 @@ def stand(P,rows):                                       # 站著那一格：另
     if 'sash' in P: q,sp=P['sash']; k=P['side']; a,m=load(P); put(r,layer(a,m&poly(a.shape,q)),M(*sp,8,.9,.95,CW/2+k['sash'][0]-k['hip'][0],GY-k['foot']+k['sash'][1]))      # 腰布在他的右腰，朝右站才看得到
     return [o[0],o[1],o[2],r]
 def like(P,name,sheet,**kw):                              # 第一章的新角色（people.py 畫的）：體型跟現成的人一樣，借他的骨架座標
-    q={k:v for k,v in P.items() if k not in ('snap','cross','calm')}; q.update(name=name,src=f'pp/{sheet}.png',out=name+'.png',dab=(),palm=()); q.update(kw); return q
+    q={k:v for k,v in P.items() if k not in ('snap','cross','calm','same')}; q.update(name=name,src=f'pp/{sheet}.png',out=name+'.png',dab=(),palm=()); q.update(kw); return q
 LONG=dict(back=130,side=70)                              # 長髮過肩的人：縮頭時往下多收一段，頭髮才不會在肩膀凸出來
 CL=person('claire','x',snap=GRACE,palm=(((876,500,924,552),1,'glove'),((1092,500,1140,552),-1,'glove')),armk=.80,navy=1,glove=1,tuck=-7,near=0,tidy=1,long=1,holes=500,trim=[[(905,305),(945,305),(945,329),(932,333),(924,343),(920,358),(905,358)],[(1111,305),(1071,305),(1071,329),(1084,333),(1092,343),(1096,358),(1111,358)]],ht=dict(front=130,side=190,back=190),
   side=dict(x=(500,745),sil=[(540,240),(665,240),(664,470),(650,486),(652,700),(566,700),(566,600),(560,470)],head=[(490,20),(745,20),(745,470),(690,470),(664,410),(652,350),(648,284),(640,258),(604,258),(600,296),(584,302),(584,262),(490,262)],neck=(620,264),hip=(612,455),hem=486,knee=(614,570),foot=684,shoulder=(625,322),elbow=(620,400),hand=486,
@@ -587,12 +619,13 @@ CL=person('claire','x',snap=GRACE,palm=(((876,500,924,552),1,'glove'),((1092,500
     arms=[[(60,376),(158,376),(158,392),(146,420),(139,452),(138,482),(122,500),(122,560),(60,560)],[(360,376),(262,376),(262,392),(274,420),(281,452),(282,482),(298,500),(298,560),(360,560)]],sho=((148,345),(272,345))),
   back=dict(x=(860,1155),mid=1008,hip=455,hem=642,foot=684,hipx=(978,1037),head=[(890,20),(1130,20),(1130,300),(1092,300),(1092,456),(926,456),(926,300),(890,300)],neck=(1008,282),
     arms=[[(860,366),(928,366),(944,400),(938,440),(934,484),(918,500),(918,560),(860,560)],[(1156,366),(1088,366),(1072,400),(1078,440),(1082,484),(1098,500),(1098,560),(1156,560)]],sho=((940,335),(1076,335)))); CL['src']='pp/claire.png'
-JE=like(IA,'jel','jel',dark=60,colors=235)      # 顏色留幾個空位給 black()
+JE=like(IA,'jel','jel',snap=SNAP,under=UI(414,436,507),palm=(((877,483,922,531),1,'glove'),((1089,483,1134,531),-1,'glove'),((82,480,126,530),1,'plug2'),((290,480,336,530),-1,'plug2')),dark=60,colors=235)      # 顏色留幾個空位給 black()
 KA=[(60,272),(117,276),(122,300),(126,345),(132,372),(138,420),(133,470),(133,560),(60,560)]; KH=[(90,20),(335,20),(335,262),(301,290),(301,330),(292,410),(263,410),(263,300),(250,268),(232,273),(222,278),(200,278),(190,273),(172,268),(157,300),(157,410),(128,410),(119,330),(119,290),(90,262)]      # 克里斯：長髮和手臂的範圍
-MI,DE=like(IA,'mil','mil_9101'),like(AL,'des','des_7101',ht=LONG); BK,KR=like(AL,'bk','bk_9121',floor=600),like(AL,'kris','kris_9131',ht=LONG,dark=84,cloak=((178,34,46),(120,22,34),(222,196,190)),trim=[[(641,450),(662,452),(700,590),(660,590),(633,529)]],
+MILP=dict(snap=SNAP,under=UI(413,440,506),palm=(((875,483,922,530),1,('two',.60)),((1090,483,1135,530),-1,('two',.60)),((80,480,126,530),1,'plug2'),((290,480,336,530),-1,'plug2'))); MI,DE=like(IA,'mil','mil_9101',**MILP),like(AL,'des','des_7101',ht=LONG,snap=CALM,silver=1,mane=1,lap=1,under=UD,palm=(((878,504,926,551),1,'armor'),((1095,504,1142,551),-1,'armor'),((80,500,126,552),1,'plug2'),((290,500,336,552),-1,'plug2'))); BK,KR=like(AL,'bk','bk_9121',holes=500,lift=8,floor=600,snap=CALM,under=UB,palm=(((877,503,925,553),1,('two',.42)),((1090,503,1138,553),-1,('two',.42)))),like(AL,'kris','kris_9131',snap=CALM,lap=1,lift=6,under=UK,palm=(((879,504,925,555),1,('two',.34)),((1090,504,1137,555),-1,('two',.34))),ht=LONG,dark=84,cloak=((178,34,46),(120,22,34),(222,196,190)),trim=[[(641,450),(662,452),(700,590),(660,590),(633,529)]],
   front={**AL['front'],**scale(dict(head=KH,arms=[KA,mr(KA,211)]))},
-  back={**AL['back'],**scale(dict(head=[(890,20),(1125,20),(1125,262),(1104,300),(1104,440),(913,440),(913,300),(890,262)],arms=[[(850,272),(912,276),(912,560),(850,560)],[(1166,272),(1105,276),(1105,560),(1166,560)]]))})      # cloak：披風（外面、裡面、滾邊）；trim：側面那片衣角切掉，改由披風蓋住；長髮整片算頭髮，跟著頭動、蓋在披風上面      # dark：頭髮很暗，補背後的時候也要算進去
-M2,M3=like(IA,'mil2','mil2'),like(IA,'mil3','mil3')
+  back={**AL['back'],**scale(dict(head=[(890,20),(1125,20),(1125,262),(1104,300),(1104,412),(1093,438),(1082,416),(1073,402),(1060,418),(1046,396),(1031,418),(1017,398),(1004,419),(990,397),(976,418),(961,397),(946,404),(936,416),(926,438),(913,412),(913,300),(890,262)],arms=[[(850,272),(912,276),(912,560),(850,560)],[(1166,272),(1105,276),(1105,560),(1166,560)]]))})      # cloak：披風（外面、裡面、滾邊）；trim：側面那片衣角切掉，改由披風蓋住；長髮整片算頭髮，跟著頭動、蓋在披風上面      # dark：頭髮很暗，補背後的時候也要算進去
+M2,M3=like(IA,'mil2','mil2',**MILP),like(IA,'mil3','mil3',**MILP)
+for P_,n_ in ((JI,4),(IA,3),(MI,3),(M2,3),(M3,3)): P_['nape']=n_   # 正面的脖子縮短幾點（Kenny 2027-01-02）；放在 like() 之後，借骨架的人不會跟著變
 PEOPLE=dict(doulun=DU,patia=PA,jis=JI,ian=IA,alus=AL,knight=KN,mil=MI,mil2=M2,mil3=M3,des=DE,bk=BK,kris=KR,claire=CL,jel=JE)
 def shell(im,i):                                          # 粉紅的陰影收成骨頭色
     a=np.asarray(im).astype(float).copy(); l=a[...,:3].mean(2,keepdims=True); k=(l[...,0]>95); a[k,:3]=(a[...,:3]*.45+l*np.array([1.06,.99,.90])*.55)[k]; d=(l[...,0]<=95)&~((np.arange(a.shape[1])[None]>66)&(np.arange(a.shape[0])[:,None]>24)&bool(i)); a[d,:3]=(a[...,:3]*.25+l*np.array([1.15,.92,.95])*.75)[d]; o=Image.fromarray(a.clip(0,255).astype('uint8'))

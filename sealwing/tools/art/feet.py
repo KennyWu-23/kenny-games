@@ -6,7 +6,7 @@ import numpy as np
 from PIL import Image
 import actors as A
 from scipy import ndimage as ndi
-WHO=dict(doulun=A.DU,patia=A.PA,alus=A.AL,claire=A.CL); K=A.K; out={}; made=[]
+WHO={k:A.PEOPLE[k] for k in ('doulun','patia','alus','claire','jis','ian','knight','mil','mil2','mil3','des','bk','kris','jel')}; K=A.K; out={}; made=[]
 class Log(A.Gait):
     def __init__(g,*a): super().__init__(*a); made.append(g)
 A.Gait=Log
@@ -34,7 +34,8 @@ for n,P in WHO.items():
     rows[3]=[[[-q[0],*q[1:]] for q in r] for r in rows[1]]
     out[n]=[[still(im,r)]+rows[r] for r in range(4)]
 import battle as B
-for n in WHO: out[n+'_b']=[[foot(-f['feet'][0][0]*-1/K-1,0,f['feet'][0][1]/K),foot(f['feet'][1][0]/K-2,0,f['feet'][1][1]/K)] for f in B.frames(n)]
+for n in WHO:
+  if n not in ('jis','ian'): out[n+'_b']=[[foot(-f['feet'][0][0]*-1/K-1,0,f['feet'][0][1]/K),foot(f['feet'][1][0]/K-2,0,f['feet'][1][1]/K)] for f in B.frames(n)]
 flat=lambda v:[x for q in v for x in flat(q)] if isinstance(v,list) else [int(round(v*2))]
 js='// tools/art/feet.py 產的，不要手改：每一格兩隻腳的（左右、往鏡頭、離地），單位是半個像素\nexport const FEET = {\n'+''.join(f"  {n}: {json.dumps(flat(v),separators=(',',':'))},\n" for n,v in out.items())+'};\n'
 open('game/src/feet.js','w',encoding='utf8',newline='\n').write(js); print({k:len(flat(v)) for k,v in out.items()},len(js)); json.dump(out,open(sys.argv[2] if len(sys.argv)>2 else 'reference/sprint02/feet.json','w'))

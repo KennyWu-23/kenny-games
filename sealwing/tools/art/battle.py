@@ -22,7 +22,7 @@ def rig(name,P):
     ar=np.asarray(L['arm']).copy(); yy=np.arange(ar.shape[0])[:,None]; up,lo=ar.copy(),ar.copy(); up[...,3]=np.where(yy<ey+12,ar[...,3],0); lo[...,3]=np.where(yy>ey-14,ar[...,3],0); up,lo=Image.fromarray(up),Image.fromarray(lo); wr=p['hand']; lo,hd=cut(lo,wr,6); wx=np.where(ar[wr,:,3]>0)[0].mean(); ka=P['armk']      # 手臂縮短，跟地圖上的小人一樣
     hx,hy=p['hip']; kx,ky=p['knee']; ft=p['foot']; Ls,hs,bx=P['leg'],P['head'],P.get('bx',1); nx,ny=p['neck']; sx,sy=p['shoulder']; la,lb=(ky-hy)*Ls,(ft-ky)*Ls; wp=WEAPON[name]
     flat='snap' in P                                     # 腳掌自己會轉：前腳踩平、後腳踮腳尖。沒有的話整條小腿連著腳掌一起斜，腳尖會插進地裡
-    if flat: an=ft-34; SH,FT=cut(L['sh'],an,7); qx=np.where(np.asarray(L['sh'])[an-24][:,3]>0)[0].mean(); fx_=np.where(np.asarray(FT)[...,3]>0)[1]; toe,heel,sole,lc=(qx-fx_.min())*.8*bx,(fx_.max()-qx)*.8*bx,(ft-an)*Ls,(an-ky)*Ls
+    if flat: an=ft-34; SH,FT=cut(L['sh'],an,7); SH=A.shin(SH,an) if 'under' in P else SH; qx=np.where(np.asarray(L['sh'])[an-24][:,3]>0)[0].mean(); fx_=np.where(np.asarray(FT)[...,3]>0)[1]; toe,heel,sole,lc=(qx-fx_.min())*.8*bx,(fx_.max()-qx)*.8*bx,(ft-an)*Ls,(an-ky)*Ls
     def ik2(dx,dy): D=min(math.hypot(dx,dy),la+lc-1); th=math.degrees(math.atan2(-dx,dy)); return th+math.degrees(math.acos(np.clip((la*la+D*D-lc*lc)/(2*la*D),-1,1))),th-math.degrees(math.acos(np.clip((lc*lc+D*D-la*la)/(2*lc*D),-1,1)))
     def ik(dx,dy):                                       # 腳放在哪裡 → 大腿、小腿的角度（膝蓋往前彎）
         D=min(math.hypot(dx,dy),la+lb-1); th=math.degrees(math.atan2(-dx,dy)); k=math.degrees(math.acos((la*la+D*D-lb*lb)/(2*la*D))); q=math.degrees(math.acos((lb*lb+D*D-la*la)/(2*lb*D))); return th+k,th-q
@@ -50,6 +50,7 @@ def rig(name,P):
 # 格子：待命 12、跑 12、第一刀 7（起手、舉到底、半路、砍中、過去、收到底、回來）、第二刀 7、被打中、防禦、起手、出手、打贏、倒下＝44 格（data.js 的 F）
 def mix(a,b,t):                                          # 兩個姿勢中間補一格
     f=lambda x,y:None if x is None or y is None else tuple(map(f,x,y)) if isinstance(x,tuple) else x+(y-x)*t; d=dict(lean=0,h=.93,head=0,yaw=0); q={k:f(a.get(k,d.get(k)),b.get(k,d.get(k))) for k in {*a,*b}-{'top'}}; q['top']=bool((a if t<.5 else b).get('top')); return q
+HEFT=dict(alus=1.15,patia=.9,knight=1.05,mil=.9,mil2=.9,mil3=.9,jel=1,des=1.15,bk=1.1,kris=1)      # 出刀多用力（蹲多低、身體衝多前面）
 def frames(name):
     two,pa=name=='doulun',name in ('patia','claire'); F=lambda n,f:dict(near=n,far=f if two else (f[0],f[1],None)); g=lambda u,e,k:(u,e,u+e+k)      # g：上臂、手肘、刀跟前臂夾幾度
     st=dict(feet=((-86,0),(78,0)),h=.86,lean=-5); o=[]; idle=lambda b:dict(st,h=.865+.012*b,**F(g(22+3*b,48,70),g(-34+2*b,52,68)) if two else F(g(26+3*b,54,42 if pa else 70),(8,70,0)))
@@ -59,8 +60,8 @@ def frames(name):
     lung=dict(feet=((-128,0),(112,0)),h=.74)
     def press(d,h,lean,k=1,**kw): q=dict(d); q['h']=q.get('h',.93)+h; q['lean']=q.get('lean',0)+lean; f=q['feet']; q['feet']=((f[0][0]*k,*f[0][1:]),(f[1][0]*k,*f[1][1:])); q.update(kw); return q
     def cut(a,up,hit,end,b):
-        if name in ('patia','alus'):            # 俐落有力，跟多倫同一套：蹲低蓄力 → 舉到底（前腳提起來）→ 身體先衝、手還在後面 → 砍中、壓低 → 停住
-            w=dict(alus=1.15,patia=.9).get(name,1); m=mix(up,hit,.68); arm=mix(up,hit,.22); m['near'],m['far'],m['top']=arm['near'],arm['far'],up.get('top',False); f=up['feet']; e=press(end,-.065*w,-3*w,1.1)
+        if name in HEFT:            # 俐落有力，跟多倫同一套：蹲低蓄力 → 舉到底（前腳提起來）→ 身體先衝、手還在後面 → 砍中、壓低 → 停住
+            w=HEFT[name]; m=mix(up,hit,.68); arm=mix(up,hit,.22); m['near'],m['far'],m['top']=arm['near'],arm['far'],up.get('top',False); f=up['feet']; e=press(end,-.065*w,-3*w,1.1)
             return [press(mix(a,up,.5),-.075*w,2*w),press(up,-.01,5*w,yaw=up.get('yaw',0)-5,feet=((f[0][0]*.9,22,12),f[1])),press(m,-.02,0),press(hit,-.055*w,-4*w,1.1),press(mix(hit,end,.55),-.075*w,-4*w,1.1),e,mix(e,b,.5)]
         return [mix(a,up,.55),up,mix(up,hit,.5),hit,mix(hit,end,.55),end,mix(end,b,.5)]
     up=dict(lean=7,h=.9,yaw=-14,feet=((-60,0),(76,0)),top=True,**F(g(158,16,68),g(-26,40,68))); hit=dict(lung,lean=-17,yaw=16,**F(g(34,8,68) if not pa else g(72,8,22),g(-44,50,68))); end=dict(lung,lean=-21,yaw=20,**F(g(-4,8,68),g(-50,52,70)))   # 第一刀：由上往下
