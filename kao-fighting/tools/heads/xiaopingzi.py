@@ -1,4 +1,4 @@
-# 小瓶子的頭像，七種表情。跑：PYTHONUTF8=1 uv run --no-project --with resvg-py --with pillow python tools/heads/xiaopingzi.py
+# 小瓶子的頭像，八種表情。跑：PYTHONUTF8=1 uv run --no-project --with resvg-py --with pillow python tools/heads/xiaopingzi.py
 # 快 4 歲的小男生：黑色短髮（Kenny 說要短，頭頂和兩側都貼著頭）、瀏海斜斜撥到一邊、圓耳朵露出來、眼睛笑起來彎彎的、露牙大笑。臉的位置跟 juju.py 一樣；小孩的眼睛低一點、臉頰鼓一點、下巴短一點。
 import io, os, resvg_py
 from PIL import Image
@@ -12,7 +12,7 @@ SHINE = ['M150 210 C164 150 212 104 274 86 C240 120 216 156 206 200 C190 192 168
 
 def eye(x, y, w, f):
     s = 1 if x < 330 else -1
-    if f == 'win': return f'<path d="M{x-40*w} {y+18} Q{x} {y-36} {x+40*w} {y+18}" fill="none" stroke="{INK}" stroke-width="15" stroke-linecap="round"/>'
+    if f in ('win', 'sing'): return f'<path d="M{x-40*w} {y+18} Q{x} {y-36} {x+40*w} {y+18}" fill="none" stroke="{INK}" stroke-width="15" stroke-linecap="round"/>'
     if f in ('hurt', 'strain'): return f'<path d="M{x-30*s} {y-26} L{x+28*s} {y+2} L{x-30*s} {y+28}" fill="none" stroke="{INK}" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>'
     if f == 'tease':                                             # 要閉不閉：眼皮垂下來蓋住一大半，眼珠往上飄，兩邊不一樣高
         h, t = (30, 2) if s > 0 else (20, 8); i = f'e{int(x)}'; slit = f'M{x-41*w} {y+t} Q{x} {y+t-7} {x+41*w} {y+t} C{x+38*w} {y+t+h*.9} {x+20*w} {y+t+h} {x} {y+t+h} C{x-20*w} {y+t+h} {x-38*w} {y+t+h*.9} {x-41*w} {y+t} Z'
@@ -26,7 +26,7 @@ def eye(x, y, w, f):
 
 def brows(f):
     d = {'normal': ('M196 306 Q240 284 292 300', 'M384 298 Q428 282 466 304'), 'win': ('M194 292 Q240 262 294 282', 'M382 280 Q430 260 468 290'), 'attack': ('M188 284 Q246 290 304 324', 'M372 324 Q424 288 474 282'), 'focus': ('M190 294 Q244 284 300 308', 'M376 308 Q430 282 472 292'),
-         'hurt': ('M192 316 Q236 302 286 278', 'M390 278 Q434 302 470 314'), 'tease': ('M194 292 Q242 262 294 284', 'M382 296 Q428 282 468 304'), 'strain': ('M188 300 Q246 304 302 330', 'M374 330 Q424 302 474 298')}[f]
+         'hurt': ('M192 316 Q236 302 286 278', 'M390 278 Q434 302 470 314'), 'sing': ('M192 284 Q240 250 294 272', 'M382 270 Q430 248 470 282'), 'tease': ('M194 292 Q242 262 294 284', 'M382 296 Q428 282 468 304'), 'strain': ('M188 300 Q246 304 302 330', 'M374 330 Q424 302 474 298')}[f]
     return ''.join(f'<path d="{p}" fill="none" stroke="{BROW}" stroke-width="15" stroke-linecap="round"/>' for p in d)
 
 def mouth(f):
@@ -35,6 +35,7 @@ def mouth(f):
     if f == 'normal': return op('M276 482 Q346 502 420 473 Q408 540 348 543 Q288 540 276 482 Z', 'M260 464 H430 V504 Q346 520 260 505 Z', 552) + dim
     if f == 'win': return op('M274 476 Q346 497 422 467 Q412 550 348 553 Q282 550 274 476 Z', 'M250 458 H440 V498 Q346 514 260 500 Z', 552) + dim
     if f == 'attack': return op('M300 494 Q350 472 398 488 Q412 544 352 548 Q292 544 300 494 Z', 'M280 468 H420 V500 Q350 507 280 502 Z', 554)
+    if f == 'sing': return op('M292 486 Q350 452 406 480 Q430 558 352 562 Q272 560 292 486 Z', 'M270 440 H430 V482 Q350 476 270 492 Z', 560)
     if f == 'focus': return f'<path d="M302 500 Q352 530 404 484" fill="none" stroke="{INK}" stroke-width="10" stroke-linecap="round"/><path d="M398 478 q12 2 14 12" fill="none" stroke="{SKIN3}" stroke-width="7" stroke-linecap="round"/>'
     if f == 'tease': return f'<path d="M290 486 Q348 506 408 480" fill="none" stroke="{INK}" stroke-width="10" stroke-linecap="round"/><path d="M322 497 Q350 503 380 493 C388 530 378 566 352 568 C326 568 316 532 322 497 Z" fill="#f4848c" stroke="{INK}" stroke-width="8" stroke-linejoin="round"/><path d="M351 506 Q353 526 351 540" fill="none" stroke="#c9505e" stroke-width="6" stroke-linecap="round"/>'
     if f == 'strain': return f'<path d="M322 512 Q338 496 352 510 Q366 496 380 508" fill="none" stroke="{INK}" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>'
@@ -52,7 +53,7 @@ def svg(f):
 {eye(248, 382, 1, f)}{eye(424, 382, .92, f)}{tear}<path d="M334 448 Q346 458 358 447" fill="none" stroke="{SKIN3}" stroke-width="8" stroke-linecap="round"/><g transform="translate(0 -10)">{mouth(f)}</g>{sweat}</svg>'''
 
 if __name__ == '__main__':
-    here = os.path.dirname(os.path.abspath(__file__)); faces = ('normal', 'attack', 'hurt', 'win', 'focus', 'tease', 'strain'); sheet = Image.new('RGB', (1600, 800), '#ffffff')
+    here = os.path.dirname(os.path.abspath(__file__)); faces = ('normal', 'attack', 'hurt', 'win', 'focus', 'tease', 'strain', 'sing'); sheet = Image.new('RGB', (1600, 800), '#ffffff')
     for i, f in enumerate(faces):
         im = Image.open(io.BytesIO(bytes(resvg_py.svg_to_bytes(svg_string=svg(f))))).convert('RGBA'); im.resize((400, 400), Image.LANCZOS).save(os.path.join(here, '../../game/assets/heads', 'xiaopingzi.png' if f == 'normal' else f'xiaopingzi_{f}.png'), optimize=True); b = im.resize((396, 396), Image.LANCZOS); sheet.paste(b, (i % 4 * 400 + 2, i // 4 * 400 + 2), b)
     sheet.save(os.path.join(here, '../shots/xiaopingzi_heads.png'))

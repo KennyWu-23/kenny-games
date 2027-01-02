@@ -8,6 +8,7 @@ const KAO = globalThis.KAO = {
   GRAVITY: 0.9,
   ROUND_SEC: 60, WINS: 2,   // 一回合 60 秒、先贏兩回合
   SUPER: 100,               // 大絕招要多少氣；一般絕招不用氣
+  HOME: { power: 1.1, energy: 20 },   // 主場加成：力氣變幾倍、每回合開場多多少氣（場景的 home 寫是誰的主場）
   ASSETS: 'assets/',        // 設定集在別的資料夾，會改掉這個
   roster: [], stages: [],
 };

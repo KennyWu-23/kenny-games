@@ -21,6 +21,7 @@
   .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:12px; }
   .grid.wide { grid-template-columns:repeat(auto-fill,minmax(360px,1fr)); } .grid.two { grid-template-columns:repeat(auto-fill,minmax(480px,1fr)); }
   .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px 14px; }
+  @media (min-width:860px) { .grid.wide { grid-auto-flow:dense; } .card:has(> canvas.two) { grid-column:span 2; } }
   .card h3 { margin:8px 0 4px; font-size:17px; display:flex; flex-wrap:wrap; align-items:baseline; gap:6px; }
   .card h3 code, .card h3 .key { font:12px Consolas,monospace; color:var(--dim); background:#1a1630; padding:1px 7px; border-radius:4px; } .card h3 .key { color:var(--gold); font-family:inherit; }
   .card canvas { display:block; width:100%; border-radius:8px; background:radial-gradient(ellipse at 50% 85%,#3a3266 0,#231d3e 70%); }
@@ -67,6 +68,7 @@ for (const f of [
   "../game/roster/demo_kid.js",
   "../game/src/draw.js",
   "../game/src/stages.js",
+  "../game/src/places.js",
   "../game/src/hud.js",
   "../game/src/sound.js",
   "../game/src/scenes.js",

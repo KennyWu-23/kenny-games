@@ -4,8 +4,8 @@
 {
   const { clamp, lerp } = KAO;
   KAO.Match = class {
-    constructor(c1, c2, seed = 1) { this.rng = KAO.rng(seed); this.f = [new KAO.Fighter(c1, 0), new KAO.Fighter(c2, 1)]; this.pads = [new KAO.Pad(), new KAO.Pad()]; this.round = 0; this.events = []; this.log = []; this.next(); }
-    next() { this.round++; for (const f of this.f) f.reset(); this.pads.forEach(p => p.clear()); this.shots = []; this.time = KAO.ROUND_SEC * KAO.FPS; this.stop = this.slow = 0; this.phase = 'intro'; this.t = 0; this.result = null; }
+    constructor(c1, c2, seed = 1, home = null) { this.rng = KAO.rng(seed); this.f = [new KAO.Fighter(c1, 0), new KAO.Fighter(c2, 1)]; for (const f of this.f) f.home = f.c.id === home; this.pads = [new KAO.Pad(), new KAO.Pad()]; this.round = 0; this.events = []; this.log = []; this.next(); }
+    next() { this.round++; for (const f of this.f) { f.reset(); if (f.home) f.energy = Math.min(100, f.energy + KAO.HOME.energy); } this.pads.forEach(p => p.clear()); this.shots = []; this.time = KAO.ROUND_SEC * KAO.FPS; this.stop = this.slow = 0; this.phase = 'intro'; this.t = 0; this.result = null; }
     emit(k, f, more) { this.events.push({ k, side: f ? f.side : -1, x: f ? f.x : 0, y: f ? f.y : 0, ...more }); }
     // 對手的攻擊是不是快到了（用來決定按著後要走路還是擋）
     threat(me, opp) {
@@ -69,7 +69,7 @@
         const chip = big ? mv.dmg * 0.1 : 0; o.hp = Math.max(1, o.hp - chip); o.stun = Math.max(8, mv.stun - 6); o.go('guard'); o.vx = dir * mv.push * 0.9; o.energy = Math.min(100, o.energy + 3);
         this.stop = 5; this.emit('guard', o, { x: at.x, y: at.y });
       } else if (mv.freeze) { o.pause = mv.freeze; o.vx = 0; this.emit('pause', o); return; } else {
-        o.pause = 0; o.combo++; const dmg = mv.dmg * f.c.stats.power * Math.max(0.4, 1 - (o.combo - 1) * 0.12);   // 連段越長，每下越不痛
+        o.pause = 0; o.combo++; const dmg = mv.dmg * f.c.stats.power * (f.home ? KAO.HOME.power : 1) * Math.max(0.4, 1 - (o.combo - 1) * 0.12);   // 連段越長，每下越不痛
         o.hp = Math.max(0, o.hp - dmg); f.energy = Math.min(100, f.energy + dmg * [1.3, 1.3, 0.7, 0][mv.rank - 1]); o.energy = Math.min(100, o.energy + dmg * 0.7);
         o.move = null; o.aim = 0; o.gut = mv.low || at.y > o.k.sh.y + 6; o.dir = -dir; const fall = air || mv.down || o.hp <= 0 || o.combo >= 8;
         if (fall) { o.go('knock'); o.vy = -(o.hp <= 0 ? 11 : 8); o.vx = dir * (3 + mv.push * 0.35); o.y = Math.min(o.y, -0.01); o.lag = 0; } else { o.go('hurt'); o.stun = mv.stun; o.vx = dir * mv.push; }

@@ -10,7 +10,7 @@
     M.f.forEach((f, i) => {
       const s = i ? -1 : 1, x0 = i ? KAO.W - 30 : 30, full = 500, rect = (w, y, h, c) => { g.fillStyle = c; g.fillRect(s > 0 ? x0 : x0 - w, y, w, h); }, max = f.c.stats.hp;
       g.fillStyle = '#2a1d24'; g.fillRect((s > 0 ? x0 : x0 - full) - 5, 27, full + 10, 38); rect(full, 32, 28, '#5a3038'); rect(full * f.show / max, 32, 28, '#f6ead0'); rect(full * f.hp / max, 32, 28, f.hp / max > 0.3 ? '#f2b632' : '#e5533d');
-      T(g, f.c.name, x0, 86, 24, { align: i ? 'right' : 'left' });
+      T(g, f.c.name, x0, 86, 24, { align: i ? 'right' : 'left' }); if (f.home) T(g, `★ ${X.home}` + (M.phase === 'intro' ? `　${X.homeUp}` : ''), x0, 117, 19, { align: i ? 'right' : 'left', col: '#ffe15a' });
       for (let n = 0; n < KAO.WINS; n++) { g.beginPath(); g.arc(x0 + s * (full - 14 - n * 30), 86, 10, 0, 7); g.fillStyle = n < f.wins ? '#f2b632' : 'rgba(42,29,36,.6)'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#2a1d24'; g.stroke(); }
       const e = 300, y = KAO.H - 34, ready = f.energy >= KAO.SUPER, ex = s > 0 ? x0 : x0 - e; g.fillStyle = '#2a1d24'; g.fillRect(ex - 4, y - 4, e + 8, 24);
       rect(e, y, 16, '#38324a'); rect(e * f.energy / 100, y, 16, ready ? (M.t % 20 < 10 ? '#fff2a8' : '#ffd23e') : '#5cc8f0');

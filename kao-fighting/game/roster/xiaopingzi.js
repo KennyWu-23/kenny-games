@@ -1,4 +1,4 @@
-// 小瓶子：快 4 歲的小男生，喜歡恐龍和寶可夢，很皮、愛挖鼻屎、不吃青菜、放屁很臭。102 公分、14 公斤；全家最矮、最快、血最少。一招一個題材，不重複。
+// 小瓶子：快 4 歲的小男生，喜歡恐龍、寶可夢、唱歌，很皮、愛挖鼻屎、不吃青菜、放屁很臭。102 公分、14 公斤；全家最矮、最快、血最少。一招一個題材，不重複。
 {
   const INK = '#2a1d24', P = KAO.P, { clamp, lerp } = KAO, rad = Math.PI / 180;
   const ink = (g, lw = 6) => { g.lineWidth = lw; g.strokeStyle = INK; g.lineJoin = g.lineCap = 'round'; g.stroke(); }, fill = (g, c, lw = 6) => { if (lw) ink(g, lw); g.fillStyle = c; g.fill(); };
@@ -18,7 +18,7 @@
   ];
   // 端著一盤青菜，往前一掀
   const plate = (g, { k, t, mv }) => {
-    const a = grip(g, k), up = t >= mv.s, d = k.dir; if (t > mv.s + 12) return; g.translate(d * 10, -3); if (up) g.rotate(-d * (0.9 + (t - mv.s) * 0.03));
+    const a = grip(g, k), up = t >= mv.s, d = k.dir; if (t > mv.s + 12) return; g.translate(d * 9, 1); g.scale(0.78, 0.78); if (up) g.rotate(-d * (0.9 + (t - mv.s) * 0.03));
     if (!up) for (const [i, x, y] of [[1, -12, -16], [2, 13, -15], [0, 0, -18]]) { g.save(); g.translate(x, y + Math.sin(t * 0.9 + i) * 1.5); g.scale(0.62, 0.62); VEG[i](g); g.restore(); }
     path(g, 'M-29 -6 Q0 -1 29 -6 Q22 10 0 10 Q-22 10 -29 -6 Z', '#f6f1e6', 6); g.strokeStyle = '#6aa7d8'; g.lineWidth = 3; g.beginPath(); g.moveTo(-22, 0); g.quadraticCurveTo(0, 5, 22, 0); g.stroke();
   };
@@ -36,6 +36,34 @@
     path(g, 'M-38 44 C-66 30 -70 -14 -52 -40 C-34 -66 6 -72 34 -58 C64 -58 88 -42 88 -24 C88 -12 76 -8 62 -10 C34 -20 0 -20 -14 -6 C-24 8 -22 26 -14 42 C-20 48 -30 48 -38 44 Z', G, 7);
     path(g, 'M-38 44 C-66 30 -70 -14 -52 -40 C-54 -8 -50 20 -24 47 C-30 48 -34 46 -38 44 Z', '#4c9a3c', 0); for (const [x, y] of [[20, -15], [36, -12], [52, -9], [68, -8]]) path(g, `M${x - 7} ${y - 3} L${x + 1} ${y + 12} L${x + 7} ${y - 1} Z`, '#fff', 4);
     oval(g, 26, -44, 11, 12); fill(g, '#fff', 6); oval(g, 30, -43, 5, 7); g.fillStyle = INK; g.fill(); g.lineWidth = 6; g.strokeStyle = INK; g.beginPath(); g.moveTo(12, -60); g.lineTo(36, -53); g.stroke(); oval(g, 74, -38, 3, 4); g.fill();
+  };
+
+  // ---------- 搖滾小歌星：玩具麥克風、從嘴巴傳出去的聲波、一路飛的音符
+  const NOTE = ['#ff7f9a', '#ffc83a', '#5ac8f0', '#8fd46a', '#b58cf0'];
+  const note = (g, c, two) => {   // 一顆音符；two 是兩顆連在一起的。原點是中間
+    g.lineJoin = g.lineCap = 'round'; for (const [w, col] of [[10, INK], [4.5, c]]) { g.strokeStyle = g.fillStyle = col; g.lineWidth = w; const e = (w - 4.5) / 2; for (const x of two ? [-11, 9] : [-3]) { g.beginPath(); g.ellipse(x, 11, 6.5 + e, 5 + e, -0.35, 0, 7); g.fill(); g.beginPath(); g.moveTo(x + 5.5, 10); g.lineTo(x + 5.5, -13); g.stroke(); } g.beginPath(); if (two) { g.lineWidth = w + 2; g.moveTo(-5.5, -13); g.lineTo(14.5, -15); } else { g.moveTo(2.5, -13); g.quadraticCurveTo(5, -6, 12, -3); } g.stroke(); }
+  };
+  const mouthAt = (m, k) => { const a = k.tilt * rad, x = k.dir * 0.12 * m.headR, y = 0.62 * m.headR; return { x: k.head.x + x * Math.cos(a) - y * Math.sin(a), y: k.head.y + x * Math.sin(a) + y * Math.cos(a) }; };
+  // 站著唱：麥克風停在嘴巴前下方（不蓋住張大的嘴），聲波往前一圈一圈傳出去，音符往上飄滿頭頂
+  const AIM = -0.15, sing = (g, { m, k, t, mv }) => {
+    const d = k.dir, M = mouthAt(m, k), h = k.af[2], on = clamp((t - 7) / 5, 0, 1) * clamp((mv.s + mv.a + mv.r - t) / 9, 0, 1);
+    if (on > 0) {
+      g.lineCap = 'round'; for (let i = 0; i < 3; i++) { const q = (t * 0.07 + i / 3) % 1, e = 24 + q * 62, c = d > 0 ? AIM : Math.PI - AIM; g.globalAlpha = on * Math.min(1, (1 - q) * 2.2); for (const [w, col] of [[11, INK], [6, '#fff3b0']]) { g.lineWidth = w; g.strokeStyle = col; g.beginPath(); g.arc(M.x, M.y, e, c - 0.66, c + 0.66); g.stroke(); } }
+      for (let i = 0; i < 6; i++) { const q = (t * 0.042 + i / 6) % 1, a = AIM + [-2.3, -0.45, 0.35, -1.25, -0.85, -1.8][i], e = 44 + q * 70; g.save(); g.globalAlpha = on * Math.min(1, q * 6, (1 - q) * 3); g.translate(M.x + d * Math.cos(a) * e, M.y + Math.sin(a) * e + Math.sin(t * 0.3 + i * 2) * 5); g.rotate(Math.sin(t * 0.25 + i) * 0.25); note(g, NOTE[i % 5], i % 2); g.restore(); }
+      g.globalAlpha = 1;
+    }
+    if (t < 2) return; const tx = M.x + d * m.headR * 0.46, ty = M.y + m.headR * 0.28, a = Math.atan2(ty - h.y, tx - h.x), L = clamp(Math.hypot(tx - h.x, ty - h.y) - 5, 11, 22);
+    g.translate(h.x, h.y); g.rotate(a); g.scale(0.88, 0.88); path(g, `M-12 -4.5 L${L} -6 L${L} 6 L-12 4.5 Z`, '#ffc83a', 6); oval(g, L + 5, 0, 9, 9.5); fill(g, '#c9d2dc', 6); g.strokeStyle = '#8592a3'; g.lineWidth = 1.8; for (const y of [-3.5, 1, 5]) { g.beginPath(); g.moveTo(L - 1, y); g.lineTo(L + 11, y); g.stroke(); } box(g, L - 4, 12);
+  };
+  const box = (g, x, h) => { g.beginPath(); g.roundRect(x, -h / 2 - 1, 4.5, h + 2, 2); fill(g, '#ff7f9a', 3); };
+
+  // ---------- 枕頭大戰：抓著枕頭的一角往下砸，砸下去羽毛亂飛
+  const PILLOW = 0.15, feather = (g, x, y, a, z) => { g.save(); g.translate(x, y); g.rotate(a); g.scale(z, z); path(g, 'M-11 2 C-6 -8 6 -8 13 0 C6 6 -6 7 -11 2 Z', '#fff', 5); g.strokeStyle = '#b9c6d8'; g.lineWidth = 2; g.beginPath(); g.moveTo(-9, 1.5); g.lineTo(7, -0.5); g.stroke(); g.restore(); };
+  const pillow = (g, { k, t, mv }) => {
+    const n = t - mv.s, h = k.af[2], x = h.x, y = h.y, sq = n >= 0 && n < 6 ? 1 - 0.16 * Math.sin(n / 6 * Math.PI) : 1; g.save(); const up = clamp(-n / 3, 0, 1), a0 = grip(g, k), a = k.dir > 0 ? a0 : a0 < 0 ? a0 + Math.PI * 2 : a0, top = k.dir > 0 ? -1.15 : Math.PI + 1.15; g.rotate(lerp(a, top, up) - Math.PI / 2);   // 舉起來的時候枕頭朝上，不擋臉
+    g.scale(k.dir * (2 - sq), sq);
+    path(g, 'M-25 2 C-31 -6 -24 -10 -17 -5 C-6 -1 6 -1 17 -5 C24 -10 31 -6 25 2 C21 14 21 28 25 40 C31 48 24 52 17 47 C6 43 -6 43 -17 47 C-24 52 -31 48 -25 40 C-21 28 -21 14 -25 2 Z', '#fff6dc', 7); g.fillStyle = '#ffd25a'; for (const [u, v, z] of [[-9, 11, 6], [9, 20, 7], [-8, 32, 5.5]]) { g.beginPath(); for (let i = 0; i < 10; i++) { const q = i * Math.PI / 5 - Math.PI / 2, e = i % 2 ? z * 0.45 : z; g.lineTo(u + Math.cos(q) * e, v + Math.sin(q) * e); } g.closePath(); g.fill(); } g.restore();
+    if (n >= 0) for (let i = 0; i < 7; i++) { const q = (n + 2) / 24, v = [-1.35, -1.05, -0.75, -0.3, 0.4, 0.9, 0.05][i], e = 26 + Math.sqrt(q) * (62 + i % 3 * 16); g.globalAlpha = clamp((1 - q) * 2.5, 0, 1); feather(g, x + k.dir * (24 + Math.cos(v) * e), y + 14 + Math.sin(v) * e * 0.8 + q * q * 40, v + n * 0.12 * (i % 2 ? 1 : -1), 0.9 + i % 3 * 0.15); } g.globalAlpha = 1;
   };
 
   // ---------- 浴巾超人：他們家那種連帽浴巾，頭套進去、全身包住，只露出臉和拳頭。cape 是飄在後面的那一片（畫在人後面），wrap 是包在前面的和帽子
@@ -56,10 +84,8 @@
     g.lineJoin = 'round'; g.lineWidth = 7; g.strokeStyle = INK; g.stroke(new Path2D(out)); g.fillStyle = '#8fd3ee'; g.fill(p, 'evenodd'); g.save(); g.clip(p, 'evenodd'); path(g, 'M-60 60 L-60 -60 L-30 -60 C-46 -20 -44 24 -8 60 Z', '#62b2d6', 0); g.restore(); g.lineWidth = 10; g.strokeStyle = INK; g.stroke(new Path2D(hole)); g.lineWidth = 5; g.strokeStyle = '#ffffff'; g.stroke(new Path2D(hole));
   };
 
-  // ---------- 扮鬼臉：旁邊冒出「略略略」的小波浪
-  const blah = (g, { m, k, t, mv }) => { const q = clamp((t - 8) / 6, 0, 1) * clamp((mv.s + mv.a + mv.r - t) / 8, 0, 1); if (q <= 0) return; const d = k.dir, R = m.headR; g.globalAlpha = q; g.translate(k.head.x + d * R * 1.25, k.head.y + R * 0.35); g.scale(d, 1); g.lineCap = 'round'; for (let i = 0; i < 3; i++) { const u = (t * 0.045 + i / 3) % 1, y = (i - 1) * 13; g.globalAlpha = q * (1 - u); for (const [w, c] of [[9, INK], [4.5, '#ff9fb0']]) { g.lineWidth = w; g.strokeStyle = c; g.beginPath(); for (let j = 0; j <= 8; j++) g.lineTo(u * 34 + j * 3, y * (1 + u) + Math.sin(j * 1.5 + t * 0.5) * 3.5); g.stroke(); } } };
 
-  // ---------- 大恐龍（自己設計的，不是別人家的角色）：藍色胖胖的身體、橘色背鰭。原點在腳底，面向右，高約 260；open 嘴巴張多大
+  // ---------- 恐龍玩具（自己設計的，不是別人家的角色）：藍色胖胖的身體、橘色背鰭，勝利時舉高高的玩具。原點在腳底，面向右，高約 260；open 嘴巴張多大
   const dino = (g, open = 0, t = 0) => {
     const B = '#45a6d0', B2 = '#2f86b4', C = '#ffeccb', S = '#ff9a3c'; g.lineJoin = g.lineCap = 'round';
     for (const [x, y, a, z] of [[-6, -240, -0.35, 1], [-34, -206, -0.95, 1.1], [-48, -168, -1.2, 1.2], [-62, -126, -1.15, 1.2], [-88, -84, -0.8, 1], [-122, -66, -0.35, 0.8]]) { g.save(); g.translate(x, y); g.rotate(a); g.scale(z, z); path(g, 'M-17 12 Q-5 -24 0 -24 Q5 -24 17 12 Z', S, 8); g.restore(); }
@@ -74,25 +100,60 @@
     oval(g, 46, -46, 17, 19); fill(g, '#fff', 7); oval(g, 52, -44, 8, 11); g.fillStyle = INK; g.fill(); oval(g, 55, -49, 3, 3.5); g.fillStyle = '#fff'; g.fill(); g.lineWidth = 10; g.strokeStyle = INK; g.beginPath(); g.moveTo(24, -74); g.lineTo(62, -64); g.stroke(); oval(g, 118, -36, 4, 5); g.fillStyle = INK; g.fill(); oval(g, 14, -24, 12, 8); g.fillStyle = 'rgba(255,140,130,.6)'; g.fill(); g.restore();
     const w = Math.sin(t * 0.3) * 4; path(g, `M34 -132 C52 -134 72 -128 84 ${-118 + w} C92 ${-112 + w} 86 ${-100 + w} 76 ${-103 + w} C62 -108 46 -106 34 -108 Z`, B, 7);
   };
-  // 扭蛋：下半顆橘色、上半顆透明，看得到裡面有小恐龍
-  const capsule = g => { g.beginPath(); g.arc(0, 0, 16, 0, 7); fill(g, '#e9f8ff', 6); g.save(); g.translate(-1, 9); g.scale(0.075, 0.075); dino(g); g.restore(); g.beginPath(); g.arc(0, 0, 16, 0.12, Math.PI - 0.12); g.closePath(); fill(g, '#ff9a3c', 3); g.beginPath(); g.arc(0, 0, 11, Math.PI * 1.1, Math.PI * 1.45); g.lineWidth = 3; g.strokeStyle = '#fff'; g.stroke(); };
+  // ---------- 大怪獸（自己設計的，特攝片裡人穿皮套演的那種怪獸）：紫色粗皮、三支角、胸前一片一片的甲、背上黃水晶。原點在腳底，面向右，高約 290；glow 水晶發亮的程度
+  const KB = 'M62 -12 C88 -52 86 -108 66 -148 C54 -186 30 -206 -6 -202 C-46 -198 -62 -164 -66 -122 C-72 -80 -78 -40 -54 -12 C-20 2 34 2 62 -12 Z';
+  const kaiju = (g, open = 0, t = 0, glow = 0) => {
+    const B = '#7a68b4', B2 = '#574790', C = '#f0cf8a', H = '#fff0cf', w = Math.sin(t * 0.3) * 4, claw = (x, y, a, z = 1) => { g.save(); g.translate(x, y); g.rotate(a); g.scale(z, z); path(g, 'M-6 -3 Q6 -9 17 1 Q5 6 -6 5 Z', H, 5); g.restore(); }; g.lineJoin = g.lineCap = 'round';
+    // 尾巴：尾端翹起來，上面有刺
+    for (const [x, y, a] of [[-112, -44, -0.5], [-146, -40, -0.3], [-184, -66, -1.2]]) { g.save(); g.translate(x, y + w * 0.5); g.rotate(a); path(g, 'M-12 8 L0 -22 L12 8 Z', H, 7); g.restore(); }
+    path(g, `M-34 -92 C-74 -74 -98 -36 -146 -38 C-166 -40 -172 -62 -164 ${-84 + w} C-196 ${-76 + w} -208 -24 -176 -8 C-126 14 -62 2 -20 -8 Z`, B2, 9);
+    // 背上的水晶，噴光線之前會亮
+    for (const [x, y, a, z] of [[-34, -214, -0.5, 1], [-60, -178, -0.95, 1.25], [-70, -132, -1.25, 1.3], [-76, -86, -1.3, 1.1]]) { g.save(); g.translate(x, y); g.rotate(a); g.scale(z, z); path(g, 'M-15 12 L-11 -24 L1 -42 L12 -22 L16 12 Z', glow > 0.5 ? '#fff6b0' : '#ffc93a', 7); path(g, 'M-4 10 L-1 -32 L8 -20 L10 10 Z', glow > 0.5 ? '#ffffff' : '#ffe58a', 0); g.restore(); }
+    // 後面的手和腳
+    path(g, 'M50 -138 C78 -140 96 -130 108 -112 C112 -98 98 -90 88 -98 C74 -110 60 -112 48 -110 Z', B2, 8); claw(104, -112, -0.3, 0.9); claw(104, -102, 0.35, 0.9);
+    path(g, 'M20 -50 C22 -20 26 0 38 0 L82 0 Q94 -3 88 -16 C80 -26 70 -28 66 -50 Z', B2, 8); for (const x of [68, 82]) claw(x, -5, 0.15, 0.8);
+    path(g, KB, B, 9); g.save(); g.clip(new Path2D(KB)); path(g, 'M-90 -210 L-44 -196 C-62 -120 -58 -50 -20 4 L-90 10 Z', B2, 0);
+    // 胸前的甲：一片疊一片
+    for (let i = 5; i >= 0; i--) { const y = -158 + i * 27, e = 30 + Math.sin(i / 5 * 2.4 + 0.35) * 20; path(g, `M${46 - e} ${y} Q46 ${y + 20} ${52 + e} ${y} L${52 + e} ${y + 26} Q46 ${y + 46} ${46 - e} ${y + 26} Z`, i % 2 ? '#e4ba6c' : C, 5); }
+    for (const [x, y, e] of [[-32, -128, 9], [-18, -98, 6], [-40, -84, 7], [-24, -56, 8], [-8, -142, 5]]) { oval(g, x, y, e, e * 0.8); g.fillStyle = '#9c8ad2'; g.fill(); } g.restore(); g.lineWidth = 4.5; g.strokeStyle = INK; g.stroke(new Path2D(KB));
+    path(g, 'M-40 -62 C-50 -26 -48 0 -34 0 L16 0 Q30 -3 25 -17 C16 -28 6 -32 6 -58 C0 -78 -32 -80 -40 -62 Z', B, 8); for (const x of [-4, 10, 22]) claw(x, -5, 0.15, 0.9);
+    // 頭：下巴 → 嘴巴裡面 → 後面那支角 → 上半顆頭 → 前面那支角
+    g.save(); g.translate(6, -196); const horn = (x, y, a, c) => { g.save(); g.translate(x, y); g.rotate(a); path(g, 'M-15 10 C-20 -22 -6 -48 26 -58 C14 -40 14 -16 17 8 Z', c, 8); g.lineWidth = 3.5; g.strokeStyle = '#d9b777'; for (const q of [-8, -24]) { g.beginPath(); g.moveTo(-10 - q * 0.08, q); g.quadraticCurveTo(2, q + 6, 12, q - 2); g.stroke(); } g.restore(); };
+    horn(50, -72, 0.2, '#e8cf9c');
+    g.save(); g.rotate(open * 0.5); path(g, 'M-26 -14 C-26 28 18 42 66 36 C98 32 116 20 112 2 L16 -14 Z', B, 9); path(g, 'M8 -6 L106 4 C90 18 48 22 8 8 Z', '#a8323e', 0); oval(g, 58, 9, 30, 7); g.fillStyle = '#f08a8a'; g.fill(); for (const [x, z] of [[64, 0.8], [96, 1.3]]) path(g, `M${x - 8 * z} 4 L${x} ${4 - 16 * z} L${x + 8 * z} 5 Z`, '#fff', 5); g.restore();
+    if (open > 0.1) path(g, `M-4 -10 L112 -8 L${112 * Math.cos(open * 0.5)} ${112 * Math.sin(open * 0.5)} L10 2 Z`, '#8e2733', 0);
+    g.save(); g.rotate(-open * 0.16); path(g, 'M-34 12 C-50 -44 -20 -88 34 -86 C60 -86 78 -76 88 -58 C112 -58 130 -44 128 -20 C126 -4 110 0 92 -3 C58 -9 18 -5 2 12 C-10 24 -30 26 -34 12 Z', B, 9); for (const [x, z] of [[50, 0.8], [70, 0.8], [90, 0.8], [110, 1.3]]) path(g, `M${x - 8 * z} -6 L${x + 1} ${-5 + 15 * z} L${x + 9 * z} -4 Z`, '#fff', 5);
+    path(g, 'M92 -56 C96 -74 106 -86 122 -92 C118 -76 120 -62 124 -48 C114 -56 102 -58 92 -56 Z', H, 7); oval(g, 112, -34, 4, 5); g.fillStyle = INK; g.fill();
+    path(g, 'M30 -52 C44 -60 62 -54 76 -38 C64 -26 38 -26 30 -52 Z', glow > 0.5 ? '#fffbd0' : '#ffe04a', 7); oval(g, 56, -41, 5.5, 8); g.fillStyle = '#c8321e'; g.fill(); g.lineWidth = 11; g.strokeStyle = INK; g.beginPath(); g.moveTo(22, -66); g.lineTo(78, -46); g.stroke();
+    for (const [x, y, e] of [[-14, -18, 7], [0, -2, 5], [-20, -40, 5]]) { oval(g, x, y, e, e * 0.8); g.fillStyle = '#9c8ad2'; g.fill(); } horn(2, -72, -0.28, H); g.restore(); g.restore();
+    // 前面的手：肩膀上有刺
+    path(g, `M-4 -158 C26 -166 52 -148 76 ${-132 + w} C90 ${-122 + w} 86 ${-104 + w} 70 ${-106 + w} C46 -110 20 -114 -6 -122 Z`, B, 8); for (const [y, a] of [[-130, -0.35], [-120, 0.1], [-109, 0.55]]) claw(78, y + w, a); for (const [x, y, a] of [[2, -158, -0.15], [24, -154, 0.25]]) { g.save(); g.translate(x, y); g.rotate(a); path(g, 'M-9 6 L0 -18 L9 6 Z', H, 6); g.restore(); }
+  };
+  // 扭蛋：下半顆紫色、上半顆透明，看得到裡面有小怪獸
+  const capsule = g => { g.beginPath(); g.arc(0, 0, 16, 0, 7); fill(g, '#e9f8ff', 6); g.save(); g.translate(-1, 9); g.scale(0.068, 0.068); kaiju(g); g.restore(); g.beginPath(); g.arc(0, 0, 16, 0.12, Math.PI - 0.12); g.closePath(); fill(g, '#8a6ad8', 3); g.beginPath(); g.arc(0, 0, 11, Math.PI * 1.1, Math.PI * 1.45); g.lineWidth = 3; g.strokeStyle = '#fff'; g.stroke(); };
   const holdCapsule = (g, { k, t, mv }) => { if (t >= mv.s) return; grip(g, k); g.translate(0, -16); capsule(g); };
-  // 召喚：扭蛋往後飛 → 一閃 → 恐龍從後面站起來 → 吸氣 → 噴火。s 的原點是恐龍的嘴巴
+  // 召喚：扭蛋往後飛 → 一閃 → 怪獸從後面站起來 → 背上的水晶亮起來 → 噴光線。s 的原點是怪獸的嘴巴
   const MOUTH = [78, -156], LEAD = 34, LIFE = 84;
   const rise = (g, s) => {
     const d = s.dir, t = s.t, y0 = -s.y; if (t < 10) { const q = t / 10; g.translate(d * (-106 - 20 * q), y0 - 62 - Math.sin(q * 3.1) * 110 + q * 46); g.rotate(-t * 0.5 * d); capsule(g); return; }
     const up = clamp((t - 11) / 8, 0, 1), end = clamp((LIFE - t) / 8, 0, 1), z = (0.3 + 0.7 * up + Math.sin(up * 3.14) * 0.14) * (0.4 + 0.6 * end), open = t < LEAD - 8 ? 0 : t < LEAD ? 0.25 : t < LIFE - 8 ? 1 : 0.2, back = t > LEAD - 10 && t < LEAD ? -0.09 * (1 - (LEAD - t) / 10) : t >= LEAD ? 0.03 + Math.sin(t * 1.3) * 0.008 : 0;
-    g.translate(-d * 126, y0); g.scale(d, 1); if (t < 24) { g.save(); g.globalAlpha = 1 - (t - 10) / 14; g.translate(0, -110); g.beginPath(); for (let i = 0; i < 24; i++) { const a = i * Math.PI / 12, q = (i % 2 ? 90 : 190) * (0.6 + (t - 10) * 0.05); g.lineTo(Math.cos(a) * q, Math.sin(a) * q); } g.closePath(); g.fillStyle = '#fff8d0'; g.fill(); g.restore(); }
-    g.globalAlpha = end; g.rotate(back); g.scale(z, z); dino(g, open, t);
+    g.translate(-d * 108, y0); g.scale(d, 1); if (t < 24) { g.save(); g.globalAlpha = 1 - (t - 10) / 14; g.translate(0, -110); g.beginPath(); for (let i = 0; i < 24; i++) { const a = i * Math.PI / 12, q = (i % 2 ? 90 : 190) * (0.6 + (t - 10) * 0.05); g.lineTo(Math.cos(a) * q, Math.sin(a) * q); } g.closePath(); g.fillStyle = '#fff8d0'; g.fill(); g.restore(); }
+    g.globalAlpha = end; g.rotate(back); g.scale(z, z); kaiju(g, open, t, t > LEAD - 12 && t < LEAD ? (t >> 1) % 2 : t >= LEAD && t < LIFE - 8 ? 1 : 0);
   };
-  const fire = (g, s) => {
-    const w = s.mv.shot, n = s.t - LEAD; if (n < 0) return; const k = clamp(n / 10, 0, 1) * 1, off = clamp((LIFE - 4 - s.t) / 8, 0, 1); if (off <= 0) return; const L = Math.hypot(...w.beam) * k + 16, N = 26; g.rotate(Math.atan2(w.beam[1], w.beam[0] * s.dir)); g.translate(-16, 0); g.lineJoin = 'round';
-    const flame = (a, len, c) => { const e = L * len; g.beginPath(); for (const side of [-1, 1]) for (let j = 0; j <= N; j++) { const i = side < 0 ? j : N - j, u = i / N, x = e * u, h = (10 + 46 * Math.sqrt(u) * (u > 0.86 ? Math.sqrt(Math.max(0, 1 - ((u - 0.86) / 0.14) ** 2)) : 1)) * (1 + 0.16 * Math.sin(u * 17 - s.t * 1.1 + side)); g.lineTo(x, side * h * a * off); } g.closePath(); g.fillStyle = c; g.fill(); };
-    flame(1.14, 1.012, INK); flame(1, 1, '#ff6a2a'); flame(0.68, 0.95, '#ffae34'); flame(0.36, 0.86, '#fff2b0');
-    for (let i = 0; i < 7; i++) { const u = (s.t * 0.045 + i / 7) % 1, x = L * (0.25 + u * 0.8), y = Math.sin(i * 2.4) * (30 + u * 40); oval(g, x, y, 8 * (1 - u) + 2, 7 * (1 - u) + 2); g.globalAlpha = off * (1 - u); fill(g, i % 2 ? '#ffae34' : '#ff6a2a', 4); } g.globalAlpha = 1;
+  // 破壞光線：中間白、外面紫，邊緣跳動，旁邊竄出閃電，末端炸開
+  const ray = (g, s) => {
+    const w = s.mv.shot, n = s.t - LEAD, hot = clamp((s.t - LEAD + 8) / 8, 0, 1), off = clamp((LIFE - 4 - s.t) / 8, 0, 1); if (hot <= 0 || off <= 0) return;
+    if (n < 0) { g.translate(-s.dir * 6, -12); for (const [z, c] of [[1.35, 'rgba(160,120,255,.45)'], [1, '#b894ff'], [0.55, '#fff']]) { oval(g, 0, 0, 26 * hot * z, 26 * hot * z); g.fillStyle = c; g.fill(); } return; }
+    const L = Math.hypot(...w.beam) * clamp(n / 7, 0, 1) + 10, T = s.t >> 1, rnd = i => { const q = Math.sin(i * 127.1 + T * 311.7) * 43758.5; return q - Math.floor(q); }, N = 22; g.rotate(Math.atan2(w.beam[1], w.beam[0] * s.dir)); g.lineJoin = g.lineCap = 'round';
+    // 一條光：邊緣一直跳動；末端炸開成一團尖尖的光
+    const bar = (h, c, e) => { g.fillStyle = c; g.beginPath(); for (const v of [-1, 1]) for (let q = 0; q <= N; q++) { const i = v < 0 ? q : N - q, u = i / N; g.lineTo(u * L, v * off * (h * (0.62 + 0.38 * Math.min(1, u * 3)) + e + (i % 2 ? 1 : -1) * (1.5 + h * 0.13 * rnd(i + v * 40)))); } g.closePath(); g.fill(); };
+    const burst = (z, c, e) => { g.fillStyle = c; g.beginPath(); for (let i = 0; i < 22; i++) { const a = i * Math.PI / 11, q = ((i % 2 ? 0.6 : 0.95 + 0.4 * rnd(i >> 1)) * z + e) * off; g.lineTo(L + Math.cos(a) * q, Math.sin(a) * q); } g.closePath(); g.fill(); }, muzzle = (z, c) => { oval(g, 0, 0, z * off, z * off); g.fillStyle = c; g.fill(); };
+    for (const [h, z, b, c, e] of [[32, 62, 34, INK, 5], [32, 62, 34, '#6f3fe0', 0], [22, 44, 26, '#b48cff', 0], [12, 28, 17, '#ffffff', 0]]) { bar(h, c, e); burst(z, c, e * 1.4); muzzle(b + e, c); }
+    // 閃電：從光裡面竄出來的短短鋸齒
+    for (let i = 0; i < 6; i++) { const v = i % 2 ? 1 : -1, x = (0.1 + 0.14 * i + 0.06 * rnd(i + 9)) * L, y = v * 24 * off, pts = [[0, 0], [16, v * 20], [22, v * 9], [44, v * (26 + 16 * rnd(i + 3))]]; for (const [q, c] of [[11, INK], [5, '#ffe65a']]) { g.lineWidth = q; g.strokeStyle = c; g.globalAlpha = off; g.beginPath(); for (const [a, b] of pts) g.lineTo(x + a, y + b); g.stroke(); } } g.globalAlpha = 1;
   };
   // 勝利：把恐龍玩具舉高高
-  const toy = (g, { m, k, t }) => { const h = k.af[2]; g.translate(h.x + k.dir * 2, h.y - 2 - Math.abs(Math.sin(t * 0.13)) * 3); g.rotate(Math.sin(t * 0.13) * 0.1); g.scale(k.dir * 0.23, 0.23); dino(g, 0.5 + 0.5 * Math.sin(t * 0.26), t); };
+  const toy = (g, { m, k, t }) => { const h = k.af[2]; g.translate(h.x + k.dir * 7, h.y - 2 - Math.abs(Math.sin(t * 0.13)) * 3); g.rotate(Math.sin(t * 0.13) * 0.1); g.scale(k.dir * 0.18, 0.18); dino(g, 0.5 + 0.5 * Math.sin(t * 0.26), t); };
 
   // ---------- 臭屁雲：一整朵連在一起的雲，慢慢變大、往前飄、留在原地
   const PUFF = [[-0.62, 0.3, 0.42], [-0.5, -0.28, 0.46], [0, -0.52, 0.5], [0.52, -0.26, 0.47], [0.64, 0.28, 0.42], [0.1, 0.42, 0.5], [0, 0, 0.62]];
@@ -108,60 +169,60 @@
   KAO.addFighter({
     id: 'xiaopingzi', name: '小瓶子', title: '快要四歲，天不怕地不怕，只怕青菜',
     about: {
-      dl: [['年紀', '快 4 歲'], ['家庭', 'juju 和安妮的小孩'], ['興趣', '恐龍、寶可夢'], ['個性', '很皮，愛挖鼻屎，不吃青菜，放屁很臭'], ['身材', '102 公分、14 公斤，偏瘦'], ['類型', '搗蛋型：最矮、最快、跳最高，血最少']],
+      dl: [['年紀', '快 4 歲'], ['家庭', 'juju 和安妮的小孩'], ['興趣', '恐龍、寶可夢、唱歌'], ['個性', '很皮，愛挖鼻屎，不吃青菜，放屁很臭'], ['身材', '102 公分、14 公斤，偏瘦'], ['類型', '搗蛋型：最矮、最快、跳最高，血最少']],
       list: [
         '外觀：黑色的短短頭髮、兩側推短、瀏海斜斜撥到一邊，圓圓的耳朵，露牙大笑；胸前有恐龍圖案的白 T 恤、淺藍寬牛仔褲、白鞋。',
         '動作：開場在挖鼻屎；贏了把恐龍玩具舉高高。',
-        '招式一招一個題材：挖鼻屎（彈鼻屎）、不吃青菜（我不吃青菜）、恐龍（暴龍衝撞）、很皮（浴巾超人、扮鬼臉、起床囉）、召喚寵物出來打（大恐龍噴火）、放屁（超級臭屁）。',
-        '打法：手短，站著互打會吃虧，要一直跑、一直丟。遠的時候彈鼻屎，對手跳就丟青菜（三種菜飛的高低不一樣）；對手倒在地上就扮鬼臉存氣；對手跳過來就用浴巾超人；在牆邊放一朵臭屁，對手走不過來。',
+        '招式一招一個題材：挖鼻屎（彈鼻屎）、不吃青菜（我不吃青菜）、恐龍（暴龍衝撞）、唱歌（搖滾小歌星）、很皮（浴巾超人、枕頭大戰）、召喚寵物（出來吧，大怪獸）、放屁（超級臭屁）。',
+        '打法：手短，站著互打會吃虧，要一直跑、一直丟。遠的時候彈鼻屎，對手跳就丟青菜（三種菜飛的高低不一樣）；中距離用暴龍衝撞；對手倒在地上就唱歌存氣；對手跳過來就用浴巾超人；在牆邊放一朵臭屁，對手走不過來。',
       ],
     },
-    body: { cm: 102, head: 1.05, build: 0.9, belly: 0, arms: 1.06, legs: 1.02 },
-    head: { img: Object.fromEntries(['normal', 'attack', 'hurt', 'win', 'focus', 'tease', 'strain'].map(f => [f, f === 'normal' ? 'xiaopingzi.png' : `xiaopingzi_${f}.png`])), skin: '#ffdcb8', hair: '#2a2328' },
+    body: { cm: 102, head: 1.08, build: 0.9, belly: 0, arms: 1.06, legs: 1 },
+    head: { img: Object.fromEntries(['normal', 'attack', 'hurt', 'win', 'focus', 'tease', 'strain', 'sing'].map(f => [f, f === 'normal' ? 'xiaopingzi.png' : `xiaopingzi_${f}.png`])), skin: '#ffdcb8', hair: '#2a2328' },
     outfit: { top: '#fbfbf8', bottom: '#9dbfd8', shoes: '#f8f5ee', sleeve: 'short', pants: 'long', collar: 'round', print: '#3d9fd0' },
     alt: { top: '#ffe08a', bottom: '#6f8a5a', shoes: '#e8664e', print: '#4f9a4a' },
-    // 胸前的恐龍圖案：藍色小暴龍，跟他叫出來的那隻是同一隻
+    // 胸前的恐龍圖案：藍色小暴龍，跟勝利時舉的玩具是同一隻
     drawBody(g, m, o) {
       const q = m.half / 12; g.save(); g.translate(m.half * 0.14, -m.torso * 0.4); g.scale(q * 0.8, q * 0.8); for (const d of ['M-3.4 -7 L-5.6 -11.6 L0 -10 Z', 'M-5.4 -1.4 L-9 -5 L-3.6 -6.4 Z', 'M-8.6 3.6 L-11.6 -0.6 L-5.8 -1 Z']) path(g, d, '#ff9a3c', 1.6);
       path(g, 'M-12.6 3 C-10 6.4 -7 5.6 -5.6 2.4 C-5.4 -2 -3.6 -5 -1.4 -6.6 C-2.6 -12.6 3 -15 7.4 -13.2 C12 -13 13.6 -9.6 12.6 -7.6 C11 -6 8.4 -6.2 6.4 -5.6 C7.4 -3 7 0.4 5.6 3.4 L6.4 9.4 L2.4 9.4 L1.8 6.2 L-0.8 6.2 L-1.2 9.4 L-5.2 9.4 L-5.4 7 C-9.6 10 -14 8 -12.6 3 Z', o.print, 1.8);
       g.beginPath(); g.moveTo(6, -2.4); g.lineTo(9.2, -1.6); g.lineWidth = 2.6; g.strokeStyle = o.print; g.stroke(); oval(g, 4.6, -10, 2.1, 2.3); g.fillStyle = '#fff'; g.fill(); oval(g, 5.3, -9.8, 1.1, 1.4); g.fillStyle = INK; g.fill(); oval(g, 3, 1.6, 2, 3.6); g.fillStyle = '#ffeccb'; g.fill(); g.restore();
     },
     poses: {
-      intro: P(-2, 2, [50, 174], [-10, 60], 0.95, 0, [-0.3], [0.3]),
-      win: P(-6, -6, [110, 138], [-34, 40], 0.96, 0, [-0.3], [0.34], { sa: 1.34 }),
-      pick0: P(-4, 4, [51, 174], [-14, 66], 0.88, -0.1, [-0.36], [0.36]),
+      intro: P(-2, -2, [16, 160], [-10, 60], 0.95, 0, [-0.3], [0.3]),
+      win: P(-8, -8, [98, 128], [-34, 40], 0.96, 0, [-0.3], [0.34], { sa: 1.25 }),
+      pick0: P(-4, 0, [17, 160], [-14, 66], 0.88, -0.1, [-0.36], [0.36]),
       pick1: P(12, -8, [78, 90], [-48, 20], 0.84, 0.2, [-0.5], [0.5], { go: 4, sa: 1.14, tf: -14 }),
-      plate0: P(-8, 6, [0, 74], [14, 80], 0.82, -0.14, [-0.42], [0.38]),
+      plate0: P(-10, 0, [-4, 62], [10, 68], 0.82, -0.14, [-0.42], [0.38]),
       plate1: P(10, -8, [104, 124], [100, 124], 0.94, 0.16, [-0.46], [0.46], { go: 4, sa: 1.1, tf: -18 }),
       rex0: P(14, -4, [20, 120], [30, 124], 0.66, -0.14, [-0.44], [0.42]),
       rex1: P(26, -12, [52, 104], [62, 110], 0.84, 0.2, [-0.74, 0.18], [0.5, 0.05], { go: 8, tf: -46 }),
+      mic0: P(8, 6, [50, 112], [-50, 10], 0.84, 0.04, [-0.4], [0.4]),
+      mic1: P(-16, -8, [54, 110], [142, 160], 0.94, -0.1, [-0.5], [0.46], { tb: 12 }),
+      pillow0: P(-16, 2, [122, 148], [116, 142], 0.95, 0, [-0.3, 0.34], [0.3, 0.56], { sa: 1.12, tf: -22 }),
+      pillow1: P(26, -12, [60, 72], [52, 66], 0.95, 0, [-0.5, 0.34], [0.22, 0.5], { sa: 1.1, tf: -36, tb: -16 }),
       super0: P(20, -6, [-40, 20], [20, 84], 0.52, 0, [-0.16], [0.46]),
       super1: P(16, -20, [116, 128], [-50, -8], 0.99, 0, [-0.34, 0.06], [-0.08, 0.3], { go: 18, sa: 1.3, tf: -46, tb: -50 }),
-      tease0: P(-10, 8, [-50, 40], [30, 140], 0.84, -0.14, [-0.38], [0.36]),
-      tease1: P(20, -2, [-64, 30], [30, 146], 0.86, 0.22, [-0.48], [0.46], { go: 5, tf: -20 }),
       call0: P(-12, 6, [-96, -40], [30, 96], 0.82, -0.14, [-0.42], [0.38]),
       call1: P(8, -6, [84, 92], [-44, 30], 0.86, 0.16, [-0.5], [0.48], { go: 4, sa: 1.16 }),
       butt0: P(44, -34, [30, 86], [36, 90], 0.72, -0.12, [-0.3], [0.38]),
       butt1: P(56, -42, [24, 70], [30, 74], 0.84, -0.16, [-0.34], [0.36]),
-      flop0: P(-10, 4, [-116, -70], [96, 130], 0.9, 0, [-0.2, 0.3], [0.3, 0.5]),
-      flop1: P(6, -28, [112, 126], [96, 116], 0.97, 0, [-0.3, 0.1], [0.3, 0.2], { rot: 74, sa: 1.1, tf: -30, tb: -30 }),
     },
     stats: { hp: 92, power: 1, speed: 1.16, jump: 1.14 },
     introProp: { point: true }, winProp: { prop: toy },
-    moves: { apunch: { name: '起床囉', desc: '整個人跳起來壓上去，就是早上叫爸爸起床的那一招；對手要站著擋', s: 7, a: 12, dmg: 9, face: 'win', pose: ['flop0', 'flop1'], shape: f => ({ a: f.k.hip, b: f.k.head, r: f.m.headR * 0.72 }) } },
+    moves: { apunch: { name: '枕頭大戰', desc: '跳起來雙手舉起枕頭往下砸，羽毛飛滿天，還對你做鬼臉；對手要站著擋', sfx: 'pillow', s: 7, a: 9, dmg: 6.5, face: t => t < 7 ? 'win' : 'tease', pose: ['pillow0', 'pillow1'], prop: pillow, reach: PILLOW } },
     skills: {
       '236P': KAO.special('shot', { name: '彈鼻屎', desc: '挖一挖，搓成一顆，用手指彈出去，直直飛；很小顆，出得快', say: '請你吃鼻屎！', sfx: 'flick', face: t => t < 13 ? 'focus' : 'win', s: 14, r: 20, dmg: 8, pose: ['pick0', 'pick1'], prop: pick, point: true, shot: { r: 15, speed: 10, draw: flySnot } }),
-      '214P': KAO.special('shot', { name: '我不吃青菜', desc: '把整盤青菜掀出去，花椰菜、紅蘿蔔、青椒一起飛，有高有低，跳起來也可能被打到', say: '我不要吃青菜！', sfx: 'toss', s: 15, r: 22, dmg: 4.5, stun: 18, push: 5, pose: ['plate0', 'plate1'], prop: plate, shot: { r: 17, g: 0.5, hops: 0, hop: 0, from: [26, -78], fan: [[8.2, 8.6], [5.6, 6.4], [9.2, 2.4]], hits: 1, draw: flyVeg } }),
+      '214P': KAO.special('shot', { name: '我不吃青菜', desc: '把整盤青菜掀出去，花椰菜、紅蘿蔔、青椒一起飛，有高有低，跳起來也可能被打到', say: '我不要吃青菜！', sfx: 'toss', s: 15, r: 22, dmg: 4.5, stun: 18, push: 5, pose: ['plate0', 'plate1'], prop: plate, shot: { r: 17, g: 0.5, hops: 0, hop: 0, from: [24, -68], fan: [[8.2, 8.6], [5.6, 6.4], [9.2, 2.4]], hits: 1, draw: flyVeg } }),
       '236K': KAO.special('dash', {
         name: '暴龍衝撞', desc: '戴上恐龍頭套，一路咬過去；打中會倒地', say: '吼——！', sfx: 'roar', pose: ['rex0', 'rex1'], prop: hood, s: 12, a: 17, r: 18, dmg: 12, vx: 13,
         shape: f => ({ a: f.k.head, b: { x: f.k.head.x + f.dir * f.m.headR * 1.1, y: f.k.head.y + 14 }, r: f.m.headR * 0.62 }),
       }),
       '623P': KAO.special('rise', { name: '浴巾超人', desc: '洗完澡，水藍色的連帽浴巾從頭套進去、全身包起來，舉起拳頭往上飛；對付跳過來的人，剛出招時打不到', say: '我是超人！', sfx: 'fly', pose: ['super0', 'super1'], prop: cape, under: true, over: wrap, wear: '#8fd3ee', limb: 'af', body: false, s: 7, r: 20, dmg: 12, vx: 6, vy: 14.5, lag: 24, shape: f => ({ a: f.k.hip, b: f.k.af[2], r: 25 }) }),
-      // 扮鬼臉：做完才加氣，中間被打就沒了
-      '214K': { rank: 3, name: '扮鬼臉', desc: '眼睛要閉不閉、吐舌頭，臉湊過去給你看，做完氣加 15；做到一半被打就沒有，要離遠一點，或趁對手倒在地上的時候用', say: '略略略～', sfx: 'taunt', use: 'taunt', s: 26, a: 4, r: 24, dmg: 0, stun: 0, push: 0, level: 'mid', face: 'tease', pose: ['tease0', 'tease1'], prop: blah, demo: { gap: 200 }, onFrame(f, o, M) { if (f.t === 26) { f.energy = Math.min(100, f.energy + 15); M.emit('taunt', f, { n: 15 }); } } },
+      // 唱歌：唱到高音才加氣，中間被打就沒了
+      '214K': { rank: 3, name: '搖滾小歌星', desc: '拿起麥克風大聲唱歌，唱到高音氣加 15；唱到一半被打就沒有，要離遠一點，或趁對手倒在地上的時候用', say: '啦～啦啦啦～！', sfx: 'sing', use: 'taunt', s: 26, a: 4, r: 24, dmg: 0, stun: 0, push: 0, level: 'mid', face: 'sing', pose: ['mic0', 'mic1'], prop: sing, demo: { gap: 200 }, onFrame(f, o, M) { if (f.t === 26) { f.energy = Math.min(100, f.energy + 15); M.emit('taunt', f, { n: 15 }); } } },
       '236236P': KAO.special('superShot', {
-        name: '出來吧，大恐龍', desc: '丟出扭蛋，叫出一隻大恐龍站在背後，往前噴一大片火，連燒五下，最後一下倒地；要擋，或繞到他背後', say: '出來吧，大恐龍！', sayUp: 150, sfx: 'capsule', face: 'focus', pose: ['call0', 'call1'], prop: holdCapsule, point: true, s: 14, a: 2, r: 74, dmg: 8, push: 6, inv: 50, demo: { gap: 170, mid: 30, zoom: 0.5, len: 160 },
-        shot: { from: MOUTH, speed: 0, beam: [500, 88], lead: LEAD, life: LIFE, gap: 7, r: 42, hits: 5, draw: fire, behind: rise }, onFrame(f, o, M) { if (f.t === 14 + LEAD - 4) M.emit('roar', f); },
+        name: '出來吧，大怪獸', desc: '丟出扭蛋，叫出一隻三支角的大怪獸站在背後，水晶一亮，往前噴出破壞光線，連打五下，最後一下倒地；要擋，或繞到他背後', say: '出來吧，大怪獸！', sayUp: 150, sfx: 'capsule', face: 'focus', pose: ['call0', 'call1'], prop: holdCapsule, point: true, s: 14, a: 2, r: 74, dmg: 8, push: 6, inv: 50, demo: { gap: 170, mid: 30, zoom: 0.5, len: 160 },
+        shot: { from: MOUTH, speed: 0, beam: [500, 88], lead: LEAD, life: LIFE, gap: 7, r: 42, hits: 5, draw: ray, behind: rise }, onFrame(f, o, M) { if (f.t === 14 + LEAD - 4) M.emit('kaiju', f); },
       }),
       '236236K': KAO.special('superShot', {
         name: '超級臭屁', desc: '轉過去，用屁股對著對手，憋到臉紅，放出一大朵臭屁；會留在原地兩秒多，慢慢往前飄，碰到就一直扣血', say: '我忍不住了……', spin: true, face: t => t < 25 ? 'strain' : 'win', pose: ['butt0', 'butt1'], prop: poot, s: 26, a: 2, r: 34, dmg: 8, stun: 26, push: 2.5, inv: 34, demo: { gap: 50, mid: 40, len: 200 },

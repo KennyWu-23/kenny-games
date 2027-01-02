@@ -13,6 +13,9 @@ for (const c of R) {
   for (const f of Object.values(c.head.img || {})) if (!fs.existsSync(path.join(game, 'assets/heads', f))) fail(c.name, '的頭像不存在', f);
   for (const k of ['skin', 'hair']) if (!/^#[0-9a-f]{6}$/i.test(c.head[k])) fail(c.name, '的', k, '要寫成 #rrggbb'); for (const o of [c.outfit, c.alt]) for (const k of ['top', 'bottom', 'shoes']) if (!/^#[0-9a-f]{6}$/i.test(o[k])) fail(c.name, '的', k, '要寫成 #rrggbb');
 }
+for (const s of KAO.stages) if (s.home && !KAO.fighter(s.home)) fail('場景', s.name, '的主場寫錯人', s.home);
+{ const go = home => { const M = new KAO.Match(R[0], R[1], 7, home), [x, y] = M.f, e = [x.energy, y.energy]; M.phase = 'fight'; M.t = 0; x.x = 1000 - x.m.push; y.x = 1000 + y.m.push; x.bones(); y.bones(); for (let i = 0; i < 40; i++) M.step(i ? {} : { punch: true }, {}); return { e, dmg: y.c.stats.hp - y.hp }; }, a = go(null), b = go(R[0].id);
+  if (!(a.dmg > 0) || Math.abs(b.dmg / a.dmg - KAO.HOME.power) > 1e-6) fail('主場的力氣加成不對', a.dmg, b.dmg); if (b.e[0] - a.e[0] !== KAO.HOME.energy || b.e[1] !== a.e[1]) fail('主場的氣不對', a.e, b.e); }
 done(`人物 ${R.length} 個、場景 ${KAO.stages.length} 個`);
 for (const [n, page, to] of [['設定集', '../docs/game_guide.html', '../game/'], ['動作檢查頁', '../tools/motion/index.html', '../../game/']]) { const t = fs.readFileSync(path.join(game, page), 'utf8'); for (const f of files) if (f !== 'src/main.js' && !t.includes(`"${to}${f}"`)) fail(n + '沒有載入', f); }
 // 按鍵不可以撞在一起

@@ -19,25 +19,42 @@
   };
 
   KAO.Select = class {
-    constructor(cpu) { this.cpu = this.solo = cpu; const n = KAO.roster.length; this.cur = [0, Math.min(1, n - 1)]; this.ok = [false, false]; this.lv = 1; this.wait = 0; this.t = 0; }
+    constructor(cpu) { this.cpu = this.solo = cpu; const n = KAO.roster.length; this.cur = [0, Math.min(1, n - 1)]; this.ok = [false, false]; this.lv = 1; this.wait = 0; this.t = 0; this.at = -1; }   // at：選到第幾個場景，-1 還沒輪到、0 隨機
     step(ps, app) {
       this.t++; const n = KAO.roster.length, cols = Math.min(6, n);
       // 對電腦時，1P 先選自己、再替電腦選，最後選難度
       const turns = this.cpu ? [[this.ok[0] ? 1 : 0, ps[0]]] : [[0, ps[0]], [1, ps[1]]];
       if (app.keyboard.tapped('Escape')) return app.go(new KAO.Title());
+      if (this.at >= 0) {                                     // 人選好了，選場景；兩個人都可以按
+        const d = (any(ps, 'right') ? 1 : 0) - (any(ps, 'left') ? 1 : 0), m = KAO.stages.length + 1; if (d) { this.at = (this.at + d + m) % m; S.play('move'); }
+        if (any(ps, 'kick')) { this.at = -1; this.ok[1] = false; if (!this.cpu) this.ok[0] = false; this.wait = 0; } else if (ps.some(yes)) this.begin(app); return;
+      }
       for (const [i, p] of turns) {
         if (p.take('kick')) { const j = this.cpu && i && !this.ok[1] ? 0 : i; if (this.ok[j]) this.ok[j] = false; else if (!j) return app.go(new KAO.Title()); continue; }
-        if (this.cpu && this.ok[1]) { const d = (p.take('right') ? 1 : 0) - (p.take('left') ? 1 : 0); if (d) { this.lv = KAO.clamp(this.lv + d, 0, 2); S.play('move'); } if (yes(p)) return this.begin(app); continue; }
+        if (this.cpu && this.ok[1]) { const d = (p.take('right') ? 1 : 0) - (p.take('left') ? 1 : 0); if (d) { this.lv = KAO.clamp(this.lv + d, 0, 2); S.play('move'); } if (yes(p)) return this.places(ps); continue; }
         if (this.ok[i]) continue;
         const d = (p.take('right') ? 1 : 0) - (p.take('left') ? 1 : 0) + (p.take('down') ? cols : 0) - (p.take('up') ? cols : 0);
         if (d && this.cur[i] + d >= 0 && this.cur[i] + d < n) { this.cur[i] += d; S.play('move'); }
         if (yes(p)) { this.ok[i] = true; S.play('ok'); }
       }
-      if (!this.cpu && this.ok[0] && this.ok[1] && ++this.wait > 35) this.begin(app);
+      if (!this.cpu && this.ok[0] && this.ok[1] && ++this.wait > 35) this.places(ps);
       if (!this.ok[0] || !this.ok[1]) this.wait = 0;
     }
-    begin(app) { S.play('fight'); app.go(new KAO.Fight({ p: this.cur.map(i => KAO.roster[i]), cpu: this.cpu ? [null, this.lv] : [null, null] })); }
+    places(ps) { S.play('ok'); this.at = 0; ps.forEach(p => p.clear()); }
+    begin(app) { S.play('fight'); app.go(new KAO.Fight({ p: this.cur.map(i => KAO.roster[i]), cpu: this.cpu ? [null, this.lv] : [null, null], stage: KAO.stages[this.at - 1]?.id })); }
+    // 選場景：中間一張大圖、左右看得到前後的場景，下面寫是誰的主場
+    drawPlaces(g) {
+      bg(g, '#3b3566', '#8a4a6a'); T(g, X.place, W / 2, 62, 46, { col: '#ffe15a' }); const L = [null, ...KAO.stages], n = L.length;
+      for (const o of [-1, 1, 0]) {
+        const s = L[(this.at + o + n) % n], z = o ? 0.26 : 0.5, w = W * z, h = H * z, x = W / 2 + o * 470, y = 290; g.save(); g.beginPath(); g.roundRect(x - w / 2, y - h / 2, w, h, 16); g.fillStyle = '#2a2444'; g.fill(); g.lineWidth = o ? 6 : 9; g.strokeStyle = o ? '#f6ead0' : '#ffe15a'; g.stroke(); g.clip();
+        if (s) { g.translate(x - w / 2, y - h / 2); g.scale(z, z); g.translate(W / 2, KAO.GROUND); g.translate(-KAO.STAGE / 2, 0); s.draw(g, { x: KAO.STAGE / 2, z: 1 }, this.t); } else T(g, '？', x, y, o ? 110 : 200, { col: '#ffe15a' }); g.restore(); if (o) { g.fillStyle = 'rgba(30,18,40,.45)'; g.beginPath(); g.roundRect(x - w / 2, y - h / 2, w, h, 16); g.fill(); }
+      }
+      const s = L[this.at], c = s?.home && KAO.fighter(s.home), on = c && this.cur.some(i => KAO.roster[i] === c); T(g, `◀　${s ? s.name : X.anyPlace}　▶`, W / 2, 524, 44);
+      if (c) { g.save(); g.translate(W / 2 - 300, 596); KAO.drawHead(g, c, 34, on ? 'win' : 'normal'); g.restore(); T(g, `${X.homeOf(c.name)}：${X.homeUp}`, W / 2 - 250, 596, 25, { align: 'left', col: on ? '#ffe15a' : '#fff' }); } else if (s) T(g, X.noHome, W / 2, 596, 25);
+      T(g, X.placeHint, W / 2, 680, 20);
+    }
     draw(g) {
+      if (this.at >= 0) return this.drawPlaces(g);
       bg(g, '#3b3566', '#8a4a6a'); T(g, X.pick, W / 2, 52, 44, { col: '#ffe15a' });
       const R = KAO.roster, n = R.length, cols = Math.min(6, n), cw = 150, ch = 160, x0 = W / 2 - cols * cw / 2;
       R.forEach((c, i) => {
@@ -57,8 +74,9 @@
 
   KAO.Fight = class {
     constructor(o) {
-      this.o = o; this.solo = o.cpu[0] == null && o.cpu[1] != null; this.M = new KAO.Match(...o.p, o.seed ?? (Math.random() * 1e9 | 0)); this.ai = o.cpu.map((l, i) => l == null ? null : new KAO.Ai(i, l));
-      this.stage = KAO.stages.find(s => s.id === o.stage) || KAO.stages[Math.random() * KAO.stages.length | 0]; this.fx = new KAO.Fx(); this.cam = { x: KAO.STAGE / 2, z: 1.3 };
+      this.o = o; this.solo = o.cpu[0] == null && o.cpu[1] != null; this.stage = o.plain ? null : KAO.stages.find(s => s.id === o.stage) || KAO.stages[Math.random() * KAO.stages.length | 0];   // plain：沒有背景也沒有主場，招式示範用
+      this.M = new KAO.Match(...o.p, o.seed ?? (Math.random() * 1e9 | 0), this.stage?.home); this.ai = o.cpu.map((l, i) => l == null ? null : new KAO.Ai(i, l));
+      this.fx = new KAO.Fx(); this.cam = { x: KAO.STAGE / 2, z: 1.3 };
       this.ui = { nope: [0, 0], say: [{ t: 0 }, { t: 0 }], combo: [{ n: 0, t: 0 }, { n: 0, t: 0 }], big: { s: '', t: 0, n: 1 } }; this.pause = false; this.at = 0; this.end = 0;
     }
     step(ps, app) {
@@ -82,12 +100,12 @@
         if (e.mv?.say) this.ui.say[e.side] = { s: e.mv.say, t: 55, up: e.mv.sayUp || 0 };
         if (e.k === 'undo') { fx.add('undo', e.from, -90); fx.add('undo', e.x, -90); }
         else if (e.k === 'fart') this.ui.say[e.side].t = Math.min(this.ui.say[e.side].t, 6);   // 換「噗——！」出場
-        else if (e.k === 'taunt') fx.add('text', e.x, e.y - 150, { s: X.gain(e.n) });
+        else if (e.k === 'taunt') fx.add('text', e.x, e.y - M.f[e.side].m.H - 86, { s: X.gain(e.n) })   /* 在對話框上面 */;
         else if (e.k === 'hit') { fx.add('hit', e.x, e.y, { big: e.big }); fx.shake = e.big ? 11 : 4; this.ui.combo[e.by] = { n: e.combo, t: 60 }; }
         else if (e.k === 'guard') fx.add('guard', e.x, e.y); else if (e.k === 'land' || e.k === 'fall' || e.k === 'jump') fx.add('dust', e.x, 0);
         else if (e.k === 'nope') this.ui.nope[e.side] = 40; else if (e.k === 'super') { fx.shake = 8; fx.add('guard', e.x, e.y - 100); }
         else if (e.k === 'round') this.big(X.round(M.round), 70); else if (e.k === 'fight') this.big(X.fight, 45); else if (e.k === 'ko') this.big(X.ko, 110); else if (e.k === 'time') this.big(X.time, 110);
-        if (!this.mute) S.play(e.k === 'cast' && e.mv?.sfx || e.k, e.big);
+        if (!this.mute) S.play((e.k === 'cast' || e.k === 'swing') && e.mv?.sfx || e.k, e.big);
       }
     }
     // 場地和人，不含血條；hide＝不畫哪一個人

@@ -4,12 +4,12 @@
   const { sin, cos, clamp } = KAO;
   // body：cm 身高、head 頭的大小、build 胖瘦、belly 肚子、arms／legs 手腳長短（後面五個 1＝一般，肚子 0＝沒有）。比例怎麼來的見 docs/character-art.md
   KAO.metrics = b => {
-    const H = 214 + (b.cm - 165);                       // 高矮差距比真人收斂一點，大人小孩才打得起來
+    const H = 214 + (b.cm - 165) - Math.max(0, 150 - b.cm) * 0.4;   // 大人之間的差距比真人收斂一點；小孩照真的比例縮小（102 公分大約是 165 公分的六成），不然幼稚園的會像小學生
     const headH = H * 0.56 * b.head, rest = H * 1.06 - headH, foot = H * 0.05, leg = rest * 0.56 * b.legs, w = Math.sqrt(b.build);
     return {
       H, headR: headH / 2, neck: -H * 0.02, foot, torso: rest - leg, thigh: (leg - foot) * 0.5, shin: (leg - foot) * 0.5, upper: rest * 0.22 * b.arms, fore: rest * 0.215 * b.arms,
       // 出招時手腳拉長的倍率：矮的、有肚子的拉多一點，不然手短的一定吃虧
-      boost: clamp(2 + (229 - H) / 32 + b.belly * 0.6, 1.6, 3.8),
+      boost: clamp(2 + (229 - H) / 32 + b.belly * 0.6, 1.6, 5.2),
       half: H * 0.09 * b.build, belly: H * 0.07 * b.belly, limb: H * 0.072 * w, hand: H * 0.05 * w, shoe: H * 0.15,
       push: H * 0.255 * b.head + H * 0.03 * b.belly,    // 兩個人不能靠得比這個更近：頭最寬，兩顆頭不疊在一起
     };

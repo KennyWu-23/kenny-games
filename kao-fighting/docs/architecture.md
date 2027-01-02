@@ -28,7 +28,8 @@ kao-fighting/
       match.js          一場對打：回合、命中、防禦、飛行道具、時間
       ai.js             電腦對手
       draw.js           畫人物
-      stages.js         場景
+      stages.js         場景（客廳、夜市）
+      places.js         每個人的主場：遊樂園、動物園、籃球場
       hud.js            血條、大字、火花
       sound.js          音效
       scenes.js         標題、選角、對打、結果
@@ -56,7 +57,7 @@ kao-fighting/
 
 三個讓大人小孩打得起來的處理：
 
-- **高矮差距收斂**：差 10 公分，畫面上只差 4% 左右
+- **高矮差距收斂**：大人之間差 10 公分，畫面上只差 4% 左右；150 公分以下的小孩照真的比例縮小
 - **自動瞄準**：出拳、踢腿會朝對手的胸口抬高或壓低，有上限，跳太高一樣打不到
 - **手短的出招會多拉長一點**（`boost`）
 
@@ -75,11 +76,11 @@ kao-fighting/
 | 新的絕招類型 | `moves.js` 的 `SPECIALS`；只用數字寫不出來的，加 `onFrame(自己, 對手, 對戰)`，出招時每格會呼叫 |
 | 飛出去再飛回來、從背後衝出來 | 招式的 `shot` 加 `turn`、`back`，看安妮的游泳圈、活動開跑 |
 | 定住對手、往身體兩邊打、騎在東西上 | 招式加 `freeze`、`around`、`lift`，看安妮的暫停、追劇淚崩、趕飛機 |
-| 一次丟好幾個、留在原地的雲、噴一長條火、畫在人背後的東西 | 招式的 `shot` 加 `fan`、`life`＋`grow`、`beam`＋`lead`、`behind`，看小瓶子的我不吃青菜、超級臭屁、大恐龍 |
-| 轉身背對對手、每一格換表情、做完加氣 | 招式加 `spin`、`face` 寫成函式、`onFrame`，看小瓶子的超級臭屁、彈鼻屎、扮鬼臉；開場手上的東西寫 `introProp`；整件套在身上的用 `over`，看浴巾超人 |
+| 一次丟好幾個、留在原地的雲、噴一長條火、畫在人背後的東西 | 招式的 `shot` 加 `fan`、`life`＋`grow`、`beam`＋`lead`、`behind`，看小瓶子的我不吃青菜、超級臭屁、大怪獸 |
+| 轉身背對對手、每一格換表情、做完加氣 | 招式加 `spin`、`face` 寫成函式、`onFrame`，看小瓶子的超級臭屁、彈鼻屎、搖滾小歌星；開場手上的東西寫 `introProp`；整件套在身上的用 `over`，看浴巾超人 |
 | 拋到對手頭上再砸下來 | 招式的 `shot` 加 `lob`、`over`、`peak`、`r0`、`at`，看 juju 的壓哨三分 |
 | 新姿勢 | `poses.js`；手肘、膝蓋反折 `check.mjs` 會擋下來 |
-| 新場景 | `stages.js` 的 `KAO.addStage` |
+| 新場景 | `KAO.addStage`，寫在 `stages.js` 或 `places.js`；寫 `home: '人物 id'` 就是那個人的主場，加多少在 `core.js` 的 `KAO.HOME` |
 | 改按鍵 | `input.js` 的 `KAO.KEYS`，畫面上的說明在 `scenes.js` 的 `drawKeys` |
 | 整體節奏 | `core.js` 的常數、`moves.js` 的格數 |
 

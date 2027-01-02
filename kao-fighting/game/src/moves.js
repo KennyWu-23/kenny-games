@@ -19,7 +19,7 @@ KAO.MOVES = {
 // shot.lob 拋到對手頭上再砸下來（看 juju 的壓哨三分）：飛幾格、over 籃框比頭高多少、peak 拋多高、r0→r 從多大變多大；shot.at 出手比 s 晚幾格、
 // shot.turn 每格減速多少，飛出去再飛回來（看安妮的游泳圈）；shot.back 從背後多遠的地方衝出來；
 // shot.fan 一次丟好幾個 [[往前, 往上],…]、shot.from 從身體的哪裡出來、shot.life 留在場上幾格、shot.gap 隔幾格再打一下、shot.r0＋grow 慢慢變大、
-// shot.beam 噴出去的一長條（要寫 lead 幾格後才噴）、shot.behind(g, 子彈) 畫在人後面的東西（看小瓶子的大恐龍、臭屁）；spin 轉身背對對手、face 也可以寫成函式（第幾格用什麼表情）、
+// shot.beam 噴出去的一長條（要寫 lead 幾格後才噴）、shot.behind(g, 子彈) 畫在人後面的東西（看小瓶子的大怪獸、臭屁）；spin 轉身背對對手、face 也可以寫成函式（第幾格用什麼表情）、
 // around 往身體兩邊打、freeze 打中不扣血而是定住幾格、range 打多遠（給電腦判斷要不要擋）、lift 騎在東西上離地多高、under 道具畫在人的後面、over(g, …) 再加一層畫在身體和頭前面、wear 套上去以後袖子變什麼顏色、sfx 出招的聲音、
 // use: 'undo'、'freeze'、'taunt' 給電腦看的用途；sayUp 喊的話再往上多少（不要擋到畫面）、demo 設定集示範時兩個人站多遠等等。
 KAO.SPECIALS = {
