@@ -17,12 +17,12 @@
       const h = f.k.af[2], w = mv.shot;
       // 拋到對手頭上的籃框、再掉下來砸人。aim 是籃框在哪裡，會跟著對手，快進框時才停住
       if (w.lob) { const x = h.x, y = h.y - w.r0; this.shots.push({ side: f.side, mv, x, y, px: x, py: y, x0: x, y0: y, aim: o.x, rim: -o.m.H - w.over, vx: f.dir, vy: 0, r: w.r0, left: 1, wait: 0, t: 0 }); return; }
-      // sky：從天上掉下來的。預測對手等一下會在哪裡（foresee），或每一下出來時對準對手（看 toss）
+      // sky：從天上掉下來的。預測對手等一下會在哪裡（foresee），落點 lead 格前就先亮出來
       if (w.foresee) { const q = this.foresee(o, w.lead + w.sky), x = clamp(q.x, f.x - w.range, f.x + w.range); this.emit('say', f, { s: q.s }); this.shots.push({ side: f.side, dir: f.dir, mv, x, y: -w.top, px: x, py: -w.top, cx: h.x, cy: h.y, r: w.r, vx: 0, vy: 0, left: 1, wait: 0, t: 0 }); return; }
       // fan：一次丟好幾個，每個自己的速度和高度；from：從身體的哪裡出來（往前多少、離地多高），不是從手上
       for (const [i, [speed, up, more]] of (w.fan || [[w.speed, w.up || 0]]).entries()) {
       const x = w.back ? clamp(f.x - f.dir * w.back, -100, KAO.STAGE + 100) : w.from ? f.x + f.dir * w.from[0] : h.x + f.dir * w.r, y = w.from ? w.from[1] : w.y ?? h.y;   // back：從背後衝出來的
-      this.shots.push({ side: f.side, dir: f.dir, mv, i, x, y, px: w.back ? x : f.x, py: y, vx: speed * f.dir, vy: -up, hops: 0, r: w.r0 || w.r, left: mv.shot.hits, wait: 0, t: -i * (w.each || 0) - (w.after || 0), x0: f.x, ...more }); if (!i && !w.after) this.toss(this.shots.at(-1));   // each：一個接一個，隔幾格才出來；after：全部先等幾格（倒數）；more：這一個自己的大小、能不能打倒（down）
+      this.shots.push({ side: f.side, dir: f.dir, mv, i, x, y, px: w.back ? x : f.x, py: y, vx: speed * f.dir, vy: -up, hops: 0, r: w.r0 || w.r, left: mv.shot.hits, wait: 0, t: -i * (w.each || 0), x0: f.x, ...more }); if (!i) this.toss(this.shots.at(-1));   // each：一個接一個，隔幾格才出來；more：這一個自己的大小、能不能打倒（down）
       }
     }
     // 這個飛行道具現在打得到的範圍。beam：從嘴巴噴出去的一長條 [多長, 往下多少]，慢慢變長
@@ -40,7 +40,7 @@
       } else { s.vy += 0.9; s.y += s.vy; if (s.y > -s.r) { s.y = -s.r; this.bounce(s); this.emit('hop', this.f[s.side], { x: s.x }); } }
     }
     // aimed：出來的那一刻對準對手站的地方，這麼多格之後落在那裡（對手一直動就躲得掉）
-    toss(s) { const w = s.mv.shot, o = this.f[1 - s.side]; if (w.sky) { s.x = s.px = clamp(o.x, s.x0 - w.range, s.x0 + w.range); s.y = s.py = -w.h; s.vx = 0; return; } if (w.aimed) s.vx = clamp((this.f[1 - s.side].x - s.x) / w.aimed, -14, 14) || s.dir * 0.1; }
+    toss(s) { const w = s.mv.shot; if (w.aimed) s.vx = clamp((this.f[1 - s.side].x - s.x) / w.aimed, -14, 14) || s.dir * 0.1; }
     // 神諭：照對手現在在做的事，推算 n 格以後會走到哪裡
     foresee(o, n) {
       const side = o.vx * o.dir, free = o.free || o.state === 'jump'; let x = o.x, s = '會站著發呆！';
@@ -109,14 +109,14 @@
     }
     flying(live) {
       for (const s of this.shots) {
-        const w = s.mv.shot; if (s.hold > 0) { s.hold--; continue; } if (s.t < 0) { if (++s.t === 0) { this.emit(w.pop || 'cast', this.f[s.side]); this.toss(s); } continue; } if (w.lob) this.lob(s); else { if (s.t++) { s.px = s.x; s.py = s.y; } s.x += s.vx; }
+        const w = s.mv.shot; if (s.hold > 0) { s.hold--; continue; } if (s.t < 0) { if (++s.t === 0) { this.emit('cast', this.f[s.side]); this.toss(s); } continue; } if (w.lob) this.lob(s); else { if (s.t++) { s.px = s.x; s.py = s.y; } s.x += s.vx; }
         if (w.turn) { s.vx -= s.dir * w.turn; if (s.vx * s.dir < 0 && (s.x - this.f[s.side].x) * s.dir < 10) s.left = s.out = 0; }   // 會飛回來的，回到手上就收起來
         if (w.g) { s.y += s.vy; s.vy += w.g; if (s.y > -s.r && s.vy > 0) { s.y = -s.r; s.vy = -w.hop; if (++s.hops > w.hops) s.left = 0; else this.emit(w.boing || 'hop', this.f[s.side], { x: s.x }); } }   // 會彈的
         if (w.sky) { const n = s.t - w.lead; if (w.top) s.y = -lerp(w.top, s.r, clamp(n / w.sky, 0, 1)); if (n === (w.top ? w.sky : 0)) this.emit(w.land, this.f[s.side], { x: s.x }); if (n > w.sky + 2) s.left = 0; }   // lead 幾格後才掉，掉 sky 格到地上
         if (w.life) { s.out = w.life - s.t; if (s.out <= 0) s.left = 0; }   // 會留在場上一陣子的：打完次數還看得到，時間到才消失
         if (w.grow) s.r = lerp(w.r0, w.r, Math.min(1, s.t / w.grow));
         if (s.wait > 0) s.wait--; const o = this.f[1 - s.side], f = this.f[s.side];
-        if (!w.lob && !w.sky) for (const q of this.shots) if (q !== s && !q.mv.shot.lob && !q.mv.shot.sky && q.side !== s.side && s.left > 0 && q.left > 0 && !(s.t < w.lead) && !(q.t < q.mv.shot.lead) && (w.beam || q.mv.shot.beam ? KAO.touch(this.span(s), this.span(q)) : Math.hypot(q.x - s.x, q.y - s.y) < q.r + s.r)) { const n = Math.min(s.left, q.left); s.left -= n; q.left -= n; this.emit('guard', f, { x: (s.x + q.x) / 2, y: s.y }); }
+        if (!w.lob && !w.sky) for (const q of this.shots) if (q !== s && q.t >= 0 && !q.mv.shot.lob && !q.mv.shot.sky && q.side !== s.side && s.left > 0 && q.left > 0 && !(s.t < w.lead) && !(q.t < q.mv.shot.lead) && (w.beam || q.mv.shot.beam ? KAO.touch(this.span(s), this.span(q)) : Math.hypot(q.x - s.x, q.y - s.y) < q.r + s.r)) { const n = Math.min(s.left, q.left); s.left -= n; q.left -= n; this.emit('guard', f, { x: (s.x + q.x) / 2, y: s.y }); }
         if (live && this.phase === 'fight' && s.left > 0 && !s.wait && !(s.t < w.lob) && !(s.t < w.lead) && o.inv <= 0 && o.state !== 'down') {
           // 連續打好幾下的飛行道具，最後一下才把人打倒
           const last = s.left === 1, mv = { ...s.mv, down: (s.mv.down || s.down) && last }, seg = this.span(s);

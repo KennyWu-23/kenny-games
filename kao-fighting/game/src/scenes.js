@@ -100,7 +100,7 @@
         if (e.mv?.say) this.ui.say[e.side] = { s: e.mv.say, t: 55, up: e.mv.sayUp || 0 };
         if (e.k === 'say') this.ui.say[e.side] = { s: e.s, t: 60, up: 0 };
         else if (e.k === 'radar') { fx.add('radar', e.x, e.y - 100); fx.add('text', e.x, e.y - M.f[e.side].m.H - 30, { s: X.radar }); }
-        else if (e.k === 'stone') fx.add('dust', e.x, e.y); else if (e.k === 'slab' || e.k === 'thunder') { fx.add('dust', e.x, 0); fx.shake = Math.max(fx.shake, 6); }
+        else if (e.k === 'stone') fx.add('dust', e.x, e.y); else if (e.k === 'slab') { fx.add('dust', e.x, 0); fx.shake = Math.max(fx.shake, 6); }
         else if (e.k === 'undo') { fx.add('undo', e.from, -90); fx.add('undo', e.x, -90); }
         else if (e.k === 'fart') this.ui.say[e.side].t = Math.min(this.ui.say[e.side].t, 6);   // 換「噗——！」出場
         else if (e.k === 'taunt') fx.add('text', e.x, e.y - M.f[e.side].m.H - 86, { s: X.gain(e.n) })   /* 在對話框上面 */;

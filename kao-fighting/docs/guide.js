@@ -62,11 +62,11 @@
   };
   const moveCard = (c, id, key, foe, more) => {
     const mv = c.moves[id], n = hitsOf(mv), tags = [], many = mv.shot?.fan?.length;
-    if (many) tags.push($('span', { class: 'tag' }, `傷害 ${mv.dmg} × ${many} ${mv.shot.sky ? '下' : '個'}`), $('span', { class: 'tag' }, LEVEL[mv.level][0])); else if (mv.dmg) { tags.push($('span', { class: 'tag' }, n > 1 ? `傷害 ${mv.dmg} × ${n} 下` : `傷害 ${mv.dmg}`)); tags.push($('span', { class: 'tag ' + LEVEL[mv.level][1] }, LEVEL[mv.level][0])); }
+    if (many) tags.push($('span', { class: 'tag' }, `傷害 ${mv.dmg} × ${many} 個`), $('span', { class: 'tag' }, LEVEL[mv.level][0])); else if (mv.dmg) { tags.push($('span', { class: 'tag' }, n > 1 ? `傷害 ${mv.dmg} × ${n} 下` : `傷害 ${mv.dmg}`)); tags.push($('span', { class: 'tag ' + LEVEL[mv.level][1] }, LEVEL[mv.level][0])); }
     if (mv.freeze) tags.push($('span', { class: 'tag' }, `定住 ${sec(mv.freeze)}`), $('span', { class: 'tag' }, LEVEL[mv.level][0]));
-    if (mv.hold) tags.push($('span', { class: 'tag' }, `時間停 ${sec(mv.hold)}`), $('span', { class: 'tag high' }, '擋不住')); if (mv.around) tags.push($('span', { class: 'tag' }, '前後都打得到')); if (id === '236236P' && mv.shot?.sky) tags.push($('span', { class: 'tag' }, `攻擊力＋${Math.round((KAO.BOOST - 1) * 100)}%，6 秒`));
+    if (mv.hold) tags.push($('span', { class: 'tag' }, `時間停 ${sec(mv.hold)}`), $('span', { class: 'tag high' }, '擋不住')); if (mv.around) tags.push($('span', { class: 'tag' }, '前後都打得到')); if (mv.boost) tags.push($('span', { class: 'tag' }, `攻擊力＋${Math.round((KAO.BOOST - 1) * 100)}%，${sec(mv.boost)}`));
     if (mv.hush) tags.push($('span', { class: 'tag' }, `對手 ${sec(mv.hush)}放不出絕招`), $('span', { class: 'tag' }, LEVEL[mv.level][0]));
-    tags.push($('span', { class: 'tag' }, mv.shot?.lob ? `按下後 ${sec(mv.s + mv.shot.at + mv.shot.lob)}砸下來` : `按下後 ${sec(mv.s + (mv.shot?.lead || 0) + (mv.shot?.after || 0))}${mv.dmg ? '打出去' : '生效'}`)); if (mv.down) tags.push($('span', { class: 'tag down' }, '打中倒地')); if (KAO.cost(mv)) tags.push($('span', { class: 'tag' }, `用 ${KAO.cost(mv)} 氣`));
+    tags.push($('span', { class: 'tag' }, mv.shot?.lob ? `按下後 ${sec(mv.s + mv.shot.at + mv.shot.lob)}砸下來` : `按下後 ${sec(mv.s + (mv.shot?.lead || 0))}${mv.dmg ? '打出去' : '生效'}`)); if (mv.down) tags.push($('span', { class: 'tag down' }, '打中倒地')); if (KAO.cost(mv)) tags.push($('span', { class: 'tag' }, `用 ${KAO.cost(mv)} 氣`));
     const say = mv.say ? $('p', {}, `喊：「${mv.say}」`) : '';
     return $('div', { class: 'card inner' }, play(c, id, foe, more), $('h3', {}, mv.name, mv.en ? $('small', { style: 'margin-left:8px;opacity:.7' }, mv.en) : '', $('span', { class: 'key' }, key)), $('p', {}, mv.desc || ''), say, $('div', {}, ...tags));
   };

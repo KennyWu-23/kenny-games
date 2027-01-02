@@ -106,16 +106,15 @@ for (const a of R.filter(c => c.radar)) for (const b of R) {
   { const e = run(set(4, false), 30, null, punch); say(!dodge(e) && hit(e), '還沒充飽就閃了'); } { const e = run(set(4), 30, () => ({ left: true }), punch); say(!dodge(e) && !hit(e), '有擋的時候不該用掉雷達'); }
   for (const id of ['236236P', '236236K']) if (b.moves[id]) say(hit(run(set(20), 200, null, KAO.typing(id, 18, -1))), `閃掉了大絕招 ${b.moves[id].name}`);
 }
-// 從天上掉下來的：站著不動、一直走都打得到神諭；預知後馬上改走另一邊就躲掉。雷電一直走就躲得掉、擋得住、太遠打不到
+// 從天上掉下來的：站著不動、一直走都打得到神諭；預知後馬上改走另一邊就躲掉、擋得住
 for (const a of R) for (const b of R) for (const [id] of skills(a).filter(([id]) => a.moves[id].shot?.sky)) {
-  const mv = a.moves[id], w = mv.shot, at = typed(id), say = (ok, t) => ok || fail(`${a.name} ${mv.name} 對 ${b.name}：${t}`), N = 30 + mv.s + (w.after || 0) + (w.fan?.length || 0) * (w.each || 0) + w.lead + w.life, hits = (g, f2) => { const M = arena(a, b, g); M.f[0].x = 700; M.f[1].x = 700 + a.stats.hp * 0 + M.f[0].m.push + M.f[1].m.push + g; M.f.forEach(f => f.bones()); const e = run(M, N, at, f2); say(!M.shots.length, '沒有收掉'); return e; }, n = e => e.filter(v => v.k === 'hit').length;
+  const mv = a.moves[id], w = mv.shot, at = typed(id), say = (ok, t) => ok || fail(`${a.name} ${mv.name} 對 ${b.name}：${t}`), N = 30 + mv.s + (w.fan?.length || 0) * (w.each || 0) + w.lead + w.life, hits = (g, f2) => { const M = arena(a, b, g); M.f[0].x = 700; M.f[1].x = 700 + a.stats.hp * 0 + M.f[0].m.push + M.f[1].m.push + g; M.f.forEach(f => f.bones()); const e = run(M, N, at, f2); say(!M.shots.length, '沒有收掉'); return e; }, n = e => e.filter(v => v.k === 'hit').length;
   const still = i => i < 16 ? {} : { right: true, down: true };
   for (const g of [4, 150, 300]) say(n(hits(g)) === (w.fan?.length || 1), `距離 ${g} 站著不動只打到 ${n(hits(g))} 下`);
   { const r = run((() => { const M = arena(a, b, 200); M.f[1].x = KAO.STAGE - 62; M.f[0].x = M.f[1].x - 320; return M; })(), N, at, still); say(!n(r) && r.some(v => v.k === 'guard'), '擋不住'); }
   if (w.foresee) { say(n(hits(360, () => ({ left: true }))) === 1, '往前走沒有預測到'); say(hits(120, () => ({ right: true })).some(v => v.k === 'hit' || v.k === 'guard'), '往後退沒有預測到（後退快被打到時會自動擋）'); say(!n(hits(300, i => ({ [i < 18 + mv.s ? 'right' : 'left']: true }))), '臨時改方向應該躲得掉'); }
-  else { say(n(hits(60, () => ({ right: true }))) <= 1, '一直往外走應該躲得掉大部分'); say(!n(hits(w.range + 260)), '太遠還打得到'); }
 }
-{ const a = R.find(c => c.moves['236236P']?.shot?.sky); if (a) { const go = boost => { const M = arena(a, R[0]); M.f[0].boost = boost; run(M, 30, tap({ punch: true })); return R[0].stats.hp - M.f[1].hp; }; if (Math.abs(go(300) / go(0) - KAO.BOOST) > 1e-6) fail('攻擊力提升不對'); } }
+{ const a = R[0]; { const go = boost => { const M = arena(a, R[0]); M.f[0].boost = boost; run(M, 30, tap({ punch: true })); return R[0].stats.hp - M.f[1].hp; }; if (Math.abs(go(300) / go(0) - KAO.BOOST) > 1e-6) fail('攻擊力提升不對'); } }
 // 噓：不扣血、愣一下；時間內按絕招只會出拳腳、拳腳照樣能打，時間到就恢復；擋得住；電腦被噓了不會一直空按
 for (const a of R) for (const b of R) for (const [id] of skills(a).filter(([id]) => a.moves[id].hush)) {
   const mv = a.moves[id], at = typed(id), say = (ok, t) => ok || fail(`${a.name} ${mv.name} 對 ${b.name}：${t}`);
