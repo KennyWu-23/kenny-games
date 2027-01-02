@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { FEET } from './feet.js';
 
-const EVEN = ['doulun', 'patia', 'alus', 'claire', 'jis', 'ian', 'knight', 'mil', 'mil2', 'mil3', 'des', 'bk', 'kris', 'jel'];      // 跑步跟站著一樣高的人：起步時不用把正面、背面拉高來遮（actor.js 的 tilt）
+const EVEN = ['doulun', 'patia', 'alus', 'claire', 'jis', 'ian', 'knight', 'mil', 'mil2', 'mil3', 'des', 'bk', 'kris', 'jel', 'begg', 'fion'];      // 跑步跟站著一樣高的人：起步時不用把正面、背面拉高來遮（actor.js 的 tilt）
 export const shoes = pics => { for (const k in FEET) { const i = pics[k.replace('_b', 'B')]; if (i) i.feet = FEET[k], i.even = EVEN.includes(k); } };      // 把腳步資料掛到圖上
 const PX = 1 / 102 / 2, DEEP = 1 / Math.sin(.60);                  // 半個像素多寬；畫面上往下一像素＝地面上往前多少（鏡頭從上往下看）
 
@@ -36,7 +36,7 @@ function glow(scene, x, y, z, out) {
 const MASK = THREE.ShaderChunk.shadowmask_pars_fragment.replace(/#if NUM_POINT_LIGHT_SHADOWS > 0[\s\S]*?#pragma unroll_loop_end\s*#endif/, '');      // 只看太陽和聚光燈有沒有被擋住：屋裡一盞遠遠的燈被桌子擋到，不能算站在陰影裡
 const NX = 2, NY = 16;
 export function figure(tex, w, h, foot) {                          // w×h：紙片多大；foot：腳底在這一格的幾成高
-  const U = { face: { value: tex }, dark: { value: 0 } }, mat = new THREE.ShadowMaterial({ color: 0x0c0a20, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  const U = { face: { value: tex }, dark: { value: 0 } }, mat = new THREE.ShadowMaterial({ color: 0x0c0a20, side: THREE.DoubleSide, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   mat.onBeforeCompile = o => { Object.assign(o.uniforms, U, { at: { value: tex.offset }, one: { value: tex.repeat } }); o.vertexShader = 'varying vec2 vC;\n' + o.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvC = uv;');
     o.fragmentShader = `uniform sampler2D face; uniform vec2 at, one; uniform float dark; varying vec2 vC; float body(vec2 c) { c = clamp(c, vec2(.005), vec2(.995)); return textureLod(face, at + c * one, 0.).a; }\n` + o.fragmentShader.replace('#include <shadowmask_pars_fragment>', MASK).replace('gl_FragColor = vec4( color, opacity * ( 1.0 - getShadowMask() ) );', `float k = clamp((vC.y - ${foot.toFixed(3)}) / .9, 0., 1.), c = 0.; vec2 e = (1.5 + 8. * k) / vec2(textureSize(face, 0)) / one;
 for (int i = 0; i < 16; i++) { float r = sqrt((float(i) + .5) / 16.), t = float(i) * 2.39996; c += body(vC + vec2(cos(t), sin(t)) * r * e); }

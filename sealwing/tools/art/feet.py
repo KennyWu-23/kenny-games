@@ -36,6 +36,32 @@ for n,P in WHO.items():
 import battle as B
 for n in WHO:
   if n not in ('jis','ian'): out[n+'_b']=[[foot(-f['feet'][0][0]*-1/K-1,0,f['feet'][0][1]/K),foot(f['feet'][1][0]/K-2,0,f['feet'][1][1]/K)] for f in B.frames(n)]
+# 長袍兩人（robe.py）、白髮女子（lady.py）：走路公式跟主角不同，照那兩支程式的式子算；站著的位置從圖上量
+def glide(t): q=t%1; return (1-2*q/.6,0) if q<.6 else (-math.cos((q-.6)/.4*math.pi),math.sin((q-.6)/.4*math.pi))      # 往前多少、抬多高
+S1=A.SC/K
+def strides(im,R,runs,lady):                             # R：朝左那一面的步幅、抬腳；回傳四列
+    O=[]
+    for r in range(3):
+        b=still(im,r); mid=(b[0][0]+b[1][0])/2; row=[b]
+        for run in range(1+runs):
+            m=1.5 if run else 1
+            for i in range(A.N):
+                two=[]
+                for j in (0,1):
+                    go,up=glide(i/A.N+(.5 if (j==0)!=(lady and r!=1) else 0)); two.append(foot(mid-R[0]*m*go*S1,0,(R[1]+(8 if run else 0))*up*S1) if r==1 else foot(b[j][0],(7 if r==0 else -5 if lady else -4)*go*m*S1,(8 if lady else 9)*up*m*S1))
+                row.append(two)
+        if lady: row.append(b)
+        O.append(row)
+    return O+[[[[-q[0],*q[1:]] for q in c] for c in O[1]]]
+import robe
+for n in ('begg','fion'):
+    im=Image.open(f'game/assets/hd/{n}.webp').convert('RGBA'); out[n]=strides(im,(30,8),1,False); b=out[n][1][0]; L=[]
+    for f in robe.poses():
+        m,t=f.get('t',('idle',0)); x=f.get('shift',0)/K
+        if m=='run': g=[glide(t+h) for h in (.5,0)]; mid=(b[0][0]+b[1][0])/2; L.append([foot(x+mid-45*go*S1,0,16*up*S1) for go,up in g])
+        else: L.append([foot(x+q[0],0,0) for q in b])
+    out[n+'_b']=L
+out['lady']=strides(Image.open('game/assets/hd/lady.webp').convert('RGBA'),(34,9),0,True)
 flat=lambda v:[x for q in v for x in flat(q)] if isinstance(v,list) else [int(round(v*2))]
 js='// tools/art/feet.py 產的，不要手改：每一格兩隻腳的（左右、往鏡頭、離地），單位是半個像素\nexport const FEET = {\n'+''.join(f"  {n}: {json.dumps(flat(v),separators=(',',':'))},\n" for n,v in out.items())+'};\n'
 open('game/src/feet.js','w',encoding='utf8',newline='\n').write(js); print({k:len(flat(v)) for k,v in out.items()},len(js)); json.dump(out,open(sys.argv[2] if len(sys.argv)>2 else 'reference/sprint02/feet.json','w'))

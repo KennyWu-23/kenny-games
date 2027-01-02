@@ -1,7 +1,7 @@
 # 白髮女子：長髮和長裙都到腳踝，走路時看不到腿，不能用 actors.py 那套拆關節的做法，另外做。
 # 三面圖的草稿：頭用派蒂亞的底圖換髮色（比例才會跟大家一樣），長髮、白裙、光腳用畫的，再交給 pose_job.py 圖生圖畫細
 # 用法（都在 sealwing/ 底下跑，前面加 uv run --no-project --with pillow --with numpy --with scipy）：
-#   python tools/art/lady.py          → game/assets/lady.png（0 站、1～24 走、25 吸氣；四列＝正面、朝左、背面、朝右）、lady_pose.png（朝左伸手拉人、背對鏡頭舉手指路，各兩格）
+#   python tools/art/lady.py          → game/assets/hd/lady.webp（0 站、1～24 走、25 吸氣；四列＝正面、朝左、背面、朝右）、lady_pose.webp（朝左伸手拉人、背對鏡頭舉手指路，各兩格）
 #   python tools/art/lady.py rough   → ai-draw/sw/st/rough_ladyN.png（垂手）、rough_ladyP.png（側面伸手拉人、背面舉手指路）
 import math, os, sys; sys.path.insert(0,"tools/art")
 import numpy as np
@@ -52,34 +52,56 @@ def sheet(f):
     x=558 if f==SRC else 556; d.polygon([(x,201),(x+9,201),(x+8,212),(x+4,217),(x+1,212)],fill=(98,74,166)); a,m=key(im); l,n=ndi.label(m); z=ndi.sum(m,l,range(1,n+1)); m=np.isin(l,1+np.where(z>400)[0]); from actors import smallhead
     for c,x0,x1,T in ((211,100,322,120),(604,500 if f==SRC else 440,790,120),(1010,830,1122,160)): a,m=smallhead(a,m,c,262,.84,T,x0,x1)      # 頭縮小，跟大家同一個比例；長髮慢慢變寬
     return a,m
+def feet(a,m):                                           # 腳單獨一層：只留皮膚和鞋底的線，腳踝往上多畫一截藏在裙子裡，往前踩的時候才不會跟裙襬斷開
+    from scipy import ndimage as ndi
+    b=a.copy(); Y=np.arange(m.shape[0])[:,None]; sk=m&(Y>HEM-6)&(a[...,0]>a[...,2]+18)&(a[...,0]>110); l,n=ndi.label(ndi.binary_opening(sk,iterations=1)); z=ndi.sum(sk,l,range(1,n+1)) if n else []; f=np.isin(l,1+np.where(np.array(z)>120)[0]); f=ndi.binary_dilation(f,iterations=3)&m&(Y>HEM-2)&~((a.min(2)>190)&(a[...,0]<a[...,2]+18)); l,n=ndi.label(f)
+    for i in range(1,n+1):
+        q=l==i; xs=np.where(q.any(0))[0]; w=len(xs); side=480<xs[0]<800; u=xs[int(w*(.50 if side else .22)):int(w*(.92 if side else .78))]
+        for x in u: y=np.where(q[:,x])[0][0]; e=x in (u[0],u[1],u[-2],u[-1]); b[y-34:y+5,x]=(146,100,96) if e else (214,172,150); f[y-34:y+5,x]=True
+    return b,f
+AR={}
+def limb(a,m):                                           # 側面那隻手（短袖以下）的範圍，和把手拿掉、衣服補好的圖
+    if id(a) not in AR:
+        import armswing as SW; from actors import poly; from scipy import ndimage as ndi
+        M=m&poly(m.shape,[(609,363),(638,363),(637,405),(633,430),(632,448),(626,460),(632,475),(634,488),(629,501),(606,503),(601,496),(595,491),(595,474),(601,462),(605,440),(607,400)]); hole=ndi.binary_dilation(M,iterations=2)&m; hole[:363]=False; AR[id(a)]=(M,SW.under(a.astype(float),hole,m&~hole&(a.sum(2)>250)))
+    return AR[id(a)]
+FE={}
+def feet_(a,m): FE.setdefault(id(a),feet(a,m)); return FE[id(a)]
 def bake(a,m,c,x0,x1,kind,t,raw=False):                                    # 一格：t＝None 站著、'in' 吸氣、0～1 走到哪裡
-    from actors import FH,FW,K,GY,SC,shrink
+    from actors import FH,FW,K,GY,SC,D,BOB,shrink
     H,W=FH*K,FW*K; Y,X=np.mgrid[0:H,0:W].astype(float); sx=(X-W/2)/(SC*SX)+c; sy=(Y-GY)/(SC*SY)+686; w=0 if t in (None,'in') else 1; p=2*math.pi*(t if w else 0); out=np.zeros((H,W,3)); al=np.zeros((H,W))
-    def draw(qx,qy,lo,hi,dim=1):                                 # 後畫的蓋在上面
+    fa,fm=feet_(a,m)
+    def draw(qx,qy,lo,hi,dim=1,a=a,m=m):                                 # 後畫的蓋在上面
         ix=np.rint(qx).astype(int); iy=np.rint(qy).astype(int); ok=(ix>=x0)&(ix<x1)&(iy>=lo)&(iy<hi)&(ix<a.shape[1])&(iy<a.shape[0]); v=np.zeros((H,W),bool); v[ok]=m[iy[ok],ix[ok]]; out[v]=a[iy[v],ix[v]]*dim; al[v]=1
     foot=[((x0,c),0),((c,x1),math.pi)] if kind!='side' else [((x0,x1),math.pi),((x0,x1),0)]
     for i,((f0,f1),h) in enumerate(foot):                        # 腳在裙子後面：踩地時往後滑、抬起時往前跨
         q=((p+h)/(2*math.pi))%1; st=q<.6; go=(1-2*q/.6) if st else -math.cos((q-.6)/.4*math.pi); up=0 if st else math.sin((q-.6)/.4*math.pi)
         if kind=='side': dx,dy=-34*go*w,-9*up*w
         else: dx,dy=0,((7*go if kind=='front' else -5*go)-8*up)*w
-        draw(np.where((sx-dx>=f0)&(sx-dx<f1),sx-dx,-9),sy-dy,HEM+(6 if kind=='back' else 2),700,.8 if kind=='side' and i==0 else 1)
-    bob=2.2*abs(math.sin(p)) if w else (1.6 if t=='in' else 0); by=sy+bob*np.clip((HEM-sy)/(HEM-BELT),0,1); k=np.clip((by-230)/(HEM-230),0,1.05); far=np.clip(np.abs(sx-c)/80,0,1.3)
+        draw(np.where((sx-dx>=f0)&(sx-dx<f1),sx-dx,-9),sy-dy,HEM-40,700,.8 if kind=='side' and i==0 else 1,fa,fm)
+    bob=2.6*float(BOB((p/(2*math.pi)*8)%4)) if w else (1.6 if t=='in' else 0); by=sy+bob*np.clip((HEM-sy)/(HEM-BELT),0,1); k=np.clip((by-230)/(HEM-230),0,1.05); far=np.clip(np.abs(sx-c)/80,0,1.3)
     if kind=='side':                                             # 裙襬跟著腳一開一合；背後的長髮慢半拍往後飄
         back=np.clip((sx-(c+4))/70,0,1.2); d=w*k**1.7*(7*np.sin(p*2-k*1.4)*(1-back)+back*(9+6*np.sin(p*2-k*2.6-.7)))
     else: d=w*k**1.6*(6.5*np.sin(p-k*1.5)+far*np.sign(sx-c)*(2+3*np.sin(p*2-k*1.8)))
     if t=='in': d=k*far*np.sign(sx-c)*1.5
-    draw(sx-d,by,0,HEM+(3 if kind=='front' else 8))
+    ay=w*np.clip((by-325)/110,0,1)*np.clip((540-by)/40,0,1)      # 手：側面前後擺、正面一高一低
+    if kind=='front': by=by+8*math.cos(p)*np.sign(sx-c)*np.clip((np.abs(sx-c)-46)/16,0,1)*ay
+    arm=limb(a,m) if kind=='side' and w else None
+    if arm:                                                      # 側面：手是獨立的一層，兩隻手一前一後（armswing.py，跟村民同一套）
+        import armswing as SW; M,a0=arm; g=SW.ease(math.cos(p)); hand=lambda g,dx,dim:draw(*SW.bend(sx-dx,by,619,364,502,398,*SW.pose(g,'sleeve')),0,700,dim,a,M); hand(-g,-6,.8)
+    draw(sx-d,by,0,HEM+(3 if kind=='front' else 8),1,a0 if arm else a)
+    if arm: hand(g,0,1)
     if kind=='back': q=np.clip(np.abs(sx-1010)/96,0,1); f=1-.24*q**2.2-.10*np.clip((sy-300)/380,0,1); g=(sx>916)&(sx<1104); out[g]*=np.where(out.min(2)>120,f,1)[g][:,None]      # 背後的長髮：兩邊和下面暗一點，才有圓的感覺
-    return np.dstack([out,al*255]) if raw else shrink(np.dstack([out,al*255]))
+    return np.dstack([out,al*255]) if raw else shrink(np.dstack([out,al*255]),K//D)
 def one(q): f,(kind,v,t,fl)=q; global A_; A_=A_ if A_ and A_[0]==f else (f,*sheet(f)); c,al=bake(A_[1],A_[2],*v,kind,t); return (c[:,::-1],al[:,::-1]) if fl else (c,al)
 A_=None
 def strip(src,cells,path,colors):                                # cells：一列一列的 (哪一面, 位置, 時間, 要不要左右翻)
-    from actors import finish,save,FW,FH
-    n=len(cells[0]); C=np.zeros((FH*len(cells),FW*n,3)); A=np.zeros(C.shape[:2],bool)
-    with Pool(4) as po:
-        for j,(c,al) in enumerate(po.map(one,[(src,q) for row in cells for q in row],4)): r,i=divmod(j,n); at=np.s_[r*FH:(r+1)*FH,i*FW:(i+1)*FW]; C[at]=c; A[at]=al>.5
-    save(finish(C,A,colors),path)
+    import actors as Q; FW,FH=Q.FW*Q.D,Q.FH*Q.D; Q.OUT=os.environ.get('OUT','game/assets/')
+    n=len(cells[0]); C=np.zeros((FH*len(cells),FW*n,3)); A=np.zeros(C.shape[:2])
+    with Pool(8) as po:
+        for j,(c,al) in enumerate(po.map(one,[(src,q) for row in cells for q in row],4)): r,i=divmod(j,n); at=np.s_[r*FH:(r+1)*FH,i*FW:(i+1)*FW]; C[at]=c; A[at]=al
+    Q.hdsave(Q.crisp(C,A),path)
 def build():
-    ts=[None]+[i/N for i in range(N)]+['in']; strip(SRC,[[(kind,VIEW[v],t,fl) for t in ts] for kind,v,fl in (('front',0,0),('side',1,0),('back',2,0),('side',1,1))],'game/assets/lady.png',120)
-    strip(POSE,[[('side',P1,None,0),('side',P1,'in',0),('back',P2,None,0),('back',P2,'in',0)]],'game/assets/lady_pose.png',110)
+    ts=[None]+[i/N for i in range(N)]+['in']; strip(SRC,[[(kind,VIEW[v],t,fl) for t in ts] for kind,v,fl in (('front',0,0),('side',1,0),('back',2,0),('side',1,1))],'lady',120)
+    strip(POSE,[[('side',P1,None,0),('side',P1,'in',0),('back',P2,None,0),('back',P2,'in',0)]],'lady_pose',110)
 if __name__=='__main__': rough() if sys.argv[1:2]==['rough'] else build()

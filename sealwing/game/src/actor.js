@@ -8,7 +8,7 @@ export { GAIT, RUN, STROLL };
 export const APX = 102, MAN = 80 / APX;                            // 小人一個單位幾個像素：約 103 像素高，站起來約畫面高的 13%（跟原作一樣）、門的七成高。數字越大人越小；MAN：影子、對話框的高度、跪下多深都跟著縮（那些數字是照一單位 80 像素寫的）
 export const FW = 96, FH = 152, FOOT = 8;                   // 一格的大小（最下面 FOOT 像素留給往鏡頭跨出來的腳）；圖的排法：列＝正面、朝左、背面、朝右，欄見 data.js 的 STEPS
 export const den = img => img.den ||= (img.src || '').startsWith('data:image/webp') ? 2 : 1;      // 這張圖比座標細幾倍：assets/hd/ 的都是 2 倍（webp），舊的 1 倍
-const share = new Map(), texOf = img => { let b = share.get(img); if (!b) { b = pixTex(img); b.magFilter = b.minFilter = THREE.LinearFilter; b.generateMipmaps = false; share.set(img, b); } const t = b.clone(); t.version = 1; return t; };      // 同一張圖不管用在幾個人身上，顯示卡裡只放一份
+const share = new Map(); export const sheet = img => { let b = share.get(img); if (!b) { b = pixTex(img); b.magFilter = b.minFilter = THREE.LinearFilter; b.generateMipmaps = false; share.set(img, b); } return b; }; const texOf = img => { const t = sheet(img).clone(); t.version = 1; return t; };      // 同一張圖不管用在幾個人身上，顯示卡裡只放一份
 const PLAIN = 8;                                                    // 走路圖裡兩腳剛好並在一起的那一格
 const ROW = { down: 0, left: 1, up: 2, right: 3 };
 const SH = new THREE.Matrix4(); let blobTex;
@@ -55,11 +55,12 @@ if (gone > 0.) { vec2 c = floor(vMapUv * vec2(textureSize(map, 0)) / 2.); float 
     this.mesh.castShadow = !this.shoe; this.mesh.receiveShadow = true; this.shadow = this.shoe ? contact() : blob(sw); if (this.shoe) this.shadow.add(this.cast = figure(this.tex, fw / px, fh / px, 10.5 / fh)); scene.add(this.mesh, this.shadow); this.scene = scene; this.x = x; this.z = z; this.hop = 0;
   }
   get tall() { return this.high; } set tall(v) { this.high = v * MAN; }       // 多高（對話框的尾巴、傷害數字用）
-  cell(c, r) { this.row = r; if (this.hd && STEP.facet) this.cols <= 11 ? this.prof.value.set(.445, .41, .06) : this.prof.value.set(r % 2 ? r === 1 ? .41 : .59 : 0, .535, .10); if (this.shoe) this.sole = (this.cols > 11 ? r * 49 + c % 49 : r * 11 + c) * 6; this.tex.offset.set(c / this.cols, 1 - (r + 1) / this.rows); }
+  cell(c, r) { this.row = r; if (this.hd && STEP.facet) this.cols <= 11 ? this.prof.value.set(.445, .41, .06) : this.prof.value.set(r % 2 ? r === 1 ? .41 : .59 : 0, .535, .10); if (this.shoe) { const n = this.cols === 50 ? 49 : this.cols; this.sole = (r * n + c % n) * 6; }; this.tex.offset.set(c / this.cols, 1 - (r + 1) / this.rows); }
   place() { const y = this.ground(this.x, this.z), k = 1 / (1 + this.hop * .5); this.mesh.position.set(this.x, y - .03 + this.hop - (this.sink || 0), this.z + this.fwd + this.tie); this.shadow.position.set(this.x, y + .035, this.z + .02); if (this.shoe) tread(this.shadow, this.shoe, this.sole, this.cols <= 11 || this.row % 2, this.mesh.scale.x < 0, this.hop), lay(this.cast, this, y); else this.shadow.scale.setScalar(k); }
   enter(map) { map.scene.add(this.mesh, this.shadow); this.ground = map.height; }                 // 換到另一張地圖
   melt(k) { this.gone.value = k; }                                                                 // 0＝完整、1＝全部不見
   show(on) { this.mesh.visible = this.shadow.visible = on; }
+  quit() { leave(this); this.mesh.removeFromParent(); this.shadow.removeFromParent(); this.tex.dispose(); }      // 離開場景，不再回來
 }
 export class Actor extends Sprite {
   constructor(scene, img, x, z, pitch) { super(scene, img, FW, FH, x, z, pitch, .95); this.even = img.even; this.tall = 1.66; this.fwd = FOOT / APX / Math.sin(pitch); this.gait = GAIT.run; this.dir = 'down'; this.phase = 0; this.moving = this.posing = false; this.go = 1; this.breath = Math.random() * 2.6; this.rest = this.cols > REST ? REST : this.cols - 1; this.sync(0); }      // rest：吸氣那一格；白髮女子只會走，圖集沒有跑的那幾欄

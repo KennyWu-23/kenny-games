@@ -153,8 +153,9 @@ SNAP['walk']=dict(curve=CubicSpline([0,.5,1.2,2.1,3,3.6,4],[-.35,-1,-.15,1,.55,-
 def tune(run={},walk={},**kw):                           # 每個人的個性：從 SNAP 改幾個數字。kw：走、跑都改
     def mix(a,b): return {k:mix(v,b[k]) if isinstance(v,dict) and k in b else b.get(k,v) for k,v in {**b,**a}.items()}
     q=mix(mix(SNAP,kw),run); q['walk']=mix(mix(SNAP['walk'],kw),walk); return q
+ARMS=1.35                                                # 走路時手擺的幅度再放大幾倍（只有手；肩膀、身體、頭不跟著變大）。1＝2027-01-02 以前的樣子
 def manner(P,kind,flat=False):                           # 這個人這種步法的參數（沒有 snap 就是舊的動法）；flat：正面、背面
-    q=P.get('snap'); q=q if not q or kind=='run' else q['walk']; return dict(q,**q['flat']) if q and flat else q
+    q=P.get('snap'); q=q if not q or kind=='run' else dict(q['walk'],arm=(q['walk']['arm'][0],q['walk']['arm'][1]*ARMS)); return dict(q,**q['flat']) if q and flat else q
 def swing(t): c=math.cos(2*math.pi*(t+.5)/8); return -c*(1.55-.55*c*c)      # 左手擺到哪裡（-1 最後面、1 最前面）：兩頭停久一點，中間快
 REST_=dict(side=dict(feet=(10,-13),arms=((-3,15,0),(5,16,0))),front=dict(feet=(0,0),arms=((0,7,0),(0,7,0))))      # 站著：兩腳離骨盆多遠（側面一前一後）、兩手的角度
 def crossed(P,a,m,v):                                    # 抱胸的手：從專屬站姿那張圖只取兩隻手，放到跑步用的同一個身體上（站著和跑步才是同一個人）；膚色、皮革的顏色對齊走路圖，白色的護腕改成皮革
@@ -233,7 +234,7 @@ def side(P,a,m):
     def pose(t,far_sword):
         mx=t and t[0]=='stand'; w=0. if mx else 1.; fo=t[1] if mx else 0; t=('run',0) if mx else t      # ('stand',1)＝抱胸站著、('stand',0)＝放下手站著
         cv=Image.new('RGBA',(CW,CH)); move=t is not None; H=(foot-hy)*Ls; cx=CW/2+p.get('cx',0)
-        legs,arms,h,lean=still(G['run'],H-1,REST_['side']) if mx else G[t[0]].pose(t[1]) if move else (((0,0,0),(0,0,0)),((0,0),(4,0)),H,0); hY=GY-h; cx+=lean*.7; sw_=SWAY[t[0]] if move else None; tk=t[1]*8/N if move else 0; sp=manner(P,t[0]) if move else None; sw_=sp['sway'] if sp else sw_; kk=K//2 if sp else K; bb=float(sp['curve'](tk%4))*w if sp else 0; sq=1+sp['sq']*bb if sp else 1; tw=(arms[0][0]-arms[1][0])/80 if move else 0; arms=calm(arms) if move and t[0]=='run' and not sp else arms; pt=-sp['lean']*w*float(sp['curve']((tk-.2)%4)) if sp else sw_['pitch']*math.cos(4*math.pi*(tk-.9)/8) if move else 0; lean+=pt; sx_=-sw_['sho']*K*tw if move else 0      # 往前傾時屁股往後一點，重心才在腳上；踩下去時再多傾一點點；sx_：哪邊的手往前，那邊的肩膀就往前
+        legs,arms,h,lean=still(G['run'],H-1,REST_['side']) if mx else G[t[0]].pose(t[1]) if move else (((0,0,0),(0,0,0)),((0,0),(4,0)),H,0); hY=GY-h; cx+=lean*.7; sw_=SWAY[t[0]] if move else None; tk=t[1]*8/N if move else 0; sp=manner(P,t[0]) if move else None; sw_=sp['sway'] if sp else sw_; kk=K//2 if sp else K; bb=float(sp['curve'](tk%4))*w if sp else 0; sq=1+sp['sq']*bb if sp else 1; tw=(arms[0][0]-arms[1][0])/80/(ARMS if sp and t[0]=='walk' else 1) if move else 0; arms=calm(arms) if move and t[0]=='run' and not sp else arms; pt=-sp['lean']*w*float(sp['curve']((tk-.2)%4)) if sp else sw_['pitch']*math.cos(4*math.pi*(tk-.9)/8) if move else 0; lean+=pt; sx_=-sw_['sho']*K*tw if move else 0      # 往前傾時屁股往後一點，重心才在腳上；踩下去時再多傾一點點；sx_：哪邊的手往前，那邊的肩膀就往前
         B=M(hx,hy,-lean,bx*(1-(sq-1)*.7),sq,cx,hY); B=snap(B,(nx,ny),np.array([CW/2+p.get('cx',0)+nx-hx,GY-H+ny-hy]),kk); at=lambda x,y:(B@np.array([x,y,1]))[:2]
         def drawleg(q,dim,off):
             u,v,f=q; off-=K*sp['hip']*sn(u)*1.4 if sp else 0      # 骨盆跟著腿轉：哪邊的腿在前，那邊的胯就往前
@@ -337,7 +338,7 @@ def front(P,a,m,key_):
         if sp_ and run: q=1+sp_['sq']*bb-.006*sp_['lean']*w_*(1-bb)/2; BOW=tuple(1+(x-1)*w_ for x in sp_.get('bow',{}).get(key_,BOW0)); BOW=(BOW[0]*q,BOW[1]*(1-(q-1)*.5),BOW[2]*(1-(q-1)*.5)); BL={i:bow(x,p,*BOW) for i,x in BSRC.items()}      # 踩下去時上半身壓短、變寬一點，騰空時拉長
         la,lb=(kn-hy)*Ls,(an-kn)*Ls
         sg=lambda i:1 if (i==1) else -1; side_=lambda i:i^(1 if back else 0)      # 背面圖上左邊那隻是他的左手左腳，跟正面相反
-        tw=(ar[side_(1)][0]-ar[side_(0)][0])/80*(1 if run else .8)               # 上身跟著手轉：哪邊的手在前，那邊的肩膀就往前
+        tw=(ar[side_(1)][0]-ar[side_(0)][0])/80*(1 if run else .8/ARMS if sp_ else .8)               # 上身跟著手轉：哪邊的手在前，那邊的肩膀就往前
         ar=calm(ar) if run and not sp_ else ar
         sw_=sp_.get('face',sp_['sway']) if sp_ else SWAY[kind]; tk=t[1]*8/N; wt=-F*weight(kind,tk)*w_; hx_=sw_['hip']*K*wt; B=M(cx0,hy,sw_['roll']*wt,1,1,cx+hx_,hY); BT=(lambda q:bent(p,*BOW,q)) if run else np.array; Nx=(B@np.array([*BT(p['neck']),1]))[0]; cc=-(1-sw_['keep'])*(Nx-(cx+p['neck'][0]-cx0)); TL,OL=(BL[1],BL[6]) if run else (L[1],L[6]); ny_=BT((cx0,p['neck'][1]))[1]; TL,OL=[spine(twist(q,ny_,hy,-F*sw_['yaw']*K*tw),ny_,hy,cc) for q in (TL,OL)]; at=lambda x,y:(B@np.array([*BT((x,y)),1]))[:2]
         sh_y=K*sw_['drop']*tw*F; B2=B.copy(); hw=(p['sho'][1][0]-p['sho'][0][0])/2; B2[1,0]+=sh_y/hw; B2[1,2]-=sh_y/hw*p['neck'][0]     # 肩膀一高一低（斜著推，圖不會糊）

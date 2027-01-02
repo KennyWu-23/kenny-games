@@ -1,29 +1,38 @@
 // 自由走動：地圖和地圖之間怎麼走、站在路邊的居民、按 Z 講話、自動存檔。
 // 每一張可以走進去的地圖在 MAPS 登記一次：標題、音樂、出口（走到哪裡會去哪張地圖、從哪裡冒出來）、住在這裡的人、會追人的怪物
 import * as THREE from 'three';
-import { Sprite, Actor, Still, Stance, Beast, FOOT, APX, MAN, den } from './actor.js'; import { makeGuards } from './guards.js'; import { book } from './book.js'; import { F } from './data.js'; import { slash, emote } from './fx.js';
+import { sheet, Sprite, Actor, Still, Stance, Beast, FOOT, APX, MAN, den } from './actor.js'; import { makeGuards } from './guards.js'; import { book } from './book.js'; import { F } from './data.js'; import { slash, emote } from './fx.js';
 import { fade, look, walk, toast, wait, turn, tween } from './director.js';
 import { playMusic, sfx } from './audio.js';
 import { grow, need, ITEMS, EQUIP, FOES } from './data.js'; import { stage } from './dialog.js';
-import { pixTex, canvas } from './util.js'; import { cloth, PLAID } from './room.js';
+import { pixTex, canvas } from './util.js'; import { cloth, PLAID } from './room.js'; import { breathe } from './life.js';
 
-const PITCH = .60, POSE = ['doulunL', 'priestL', 'monkL', 'abbotL', 'patiaK', 'doulunS', 'abbotK', 'claireF', 'doulunX', 'patiaS', 'alusZ', 'claireZ', 'patiaC', 'hyumiS', 'patiaL', 'claireL', 'beggL', 'patiaG', 'hyumiL', 'obenL', 'claireK']; export const FOLK = {};                  // 居民圖 folk.png：名字 → 第幾個人（people.py 的順序，每人 6 格：正面、側面朝左、背面，各兩格呼吸）
+const PITCH = .60, POSE = ['doulunL', 'priestL', 'monkL', 'abbotL', 'patiaK', 'doulunS', 'abbotK', 'claireF', 'doulunX', 'patiaS', 'alusZ', 'claireZ', 'patiaC', 'hyumiS', 'patiaL', 'claireL', 'beggL', 'patiaG', 'hyumiL', 'obenL', 'claireK']; export const FOLK = {};                  // 居民的名字 → 第幾個人（people.py 的順序）。每人一張圖 assets/folk/名字.webp：三列＝正面、朝左、背面（手上拿東西的多一列朝右），13 格＝站、走 12 格（tools/art/folk.py）
 'priest nun monk abbot raya suesa mage evan smith witch wife maid lida elicia rosa girl man elder keeper painter maris clerk guard boy kid sina aubon oden und1 und2 old buck hyumi clown lina jessica gari serin begg ding granny gyp gypw shaman frans simi tail oben anni isol hasi rio max emil hali joan josen aino rad mayor tomas leiyin dryad teri qilai olive spark clara fion zeal hukma eli elik clem earf arch quen pgown iren jeik digg wido olde'.split(' ').forEach((n, i) => { FOLK[n] = i; });
 const SMALL = ['boy', 'kid', 'hyumi', 'simi', 'tail', 'joan', 'josen', 'aino', 'clara', 'elik'];
 export class Folk extends Sprite {
-  constructor(scene, img, who, x, z, ground) { super(scene, img, 96, 152, x, z, PITCH, .95, ground); this.n = FOLK[who]; this.rows = Math.round(img.height / 152); this.tall = SMALL.includes(who) ? 1.35 : 1.74; this.fwd = FOOT / APX / Math.sin(PITCH); this.dir = 'down'; this.moving = false; this.phase = 0; this.breath = Math.random() * 3; this.sync(0); }
-  idle() { const c = { down: 0, left: 2, right: 2, up: 4 }[this.dir] + (!this.moving && (performance.now() / 1000 + this.breath) % 3 > 1.7 ? 1 : 0), k = this.n * 6 + c; this.cell(k % this.cols, k / this.cols | 0); this.mesh.scale.x = this.dir === 'right' ? -1 : 1; }
+  constructor(scene, pics, who, x, z, ground) { super(scene, pics[who], 96, 152, x, z, PITCH, .95, ground); this.img = pics[who]; this.pace = SMALL.includes(who) ? .50 : .62; this.tall = SMALL.includes(who) ? 1.35 : 1.74; this.fwd = FOOT / APX / Math.sin(PITCH); this.dir = 'down'; this.moving = false; this.phase = 0; this.breath = Math.random() * 3; LIVE.add(this); this.sync(0); }
+  quit() { LIVE.delete(this); super.quit(); }
+  idle() { this.sigh.value = breathe(performance.now() / 1000 + this.breath * 2, this.moving ? this.go : 0); this.cell(this.moving ? 1 + Math.floor(this.phase * 12) % 12 : 0, { down: 0, left: 1, right: this.rows > 3 ? 3 : 1, up: 2 }[this.dir]); this.mesh.scale.x = this.dir === 'right' && this.rows < 4 ? -1 : 1; }      // 手上拿東西的人有第四列（朝右），東西才會一直在同一隻手上；其他人左右翻過來就好
   kneel(on) { this.sink = on ? .46 * MAN : 0; this.tall = on ? 1.3 : 1.74; this.moving = false; this.sync(0); }                       // 長袍的人跪下：身體沉到地面底下一截就像跪著
   face(dx, dz) { if (Math.abs(dx) > Math.abs(dz) * 1.05) this.dir = dx > 0 ? 'right' : 'left'; else if (dz) this.dir = dz > 0 ? 'down' : 'up'; }
-  sync(d) { if (this.moving) { this.phase += d; this.hop = Math.abs(Math.sin(this.phase * 3.6)) * .05; } else this.hop = 0; this.idle(); this.place(); }      // 長袍的人走路看不到腳：輕輕一上一下就好
+  sync(d) { if (this.moving) { this.go = Math.min(1, this.go + d / .4); this.phase = (this.phase + d / this.pace) % 1; } else { this.go = 0; this.phase = .1; } this.idle(); this.place(); }      // 腳步跟著走的距離動
 }
+// 居民的圖很大，顯示卡裡最多放 KEEP 個人：換地圖時把最久沒看到的放掉。warm：黑幕的時候先在背景把圖解開、放進顯示卡，進場才不會頓
+const LIVE = new Set(), HOT = new Map(), KEEP = 32; let here = null, tick = 0;
+export function rest(scene) {
+  for (const a of LIVE) if (a.mesh.parent === here || a.mesh.parent === scene) HOT.set(a.img, ++tick);
+  here = scene; const now = new Set([...LIVE].filter(a => a.mesh.parent === scene).map(a => a.img)), old = [...HOT].sort((a, b) => b[1] - a[1]).slice(KEEP).map(q => q[0]).filter(i => !now.has(i));
+  for (const i of old) { HOT.delete(i); sheet(i).dispose(); } if (old.length) for (const a of LIVE) if (old.includes(a.img)) a.tex.dispose();
+}
+const warm = (renderer, map) => Promise.all([...new Set((map.folk || []).map(a => a.img).filter(i => i && !HOT.has(i)))].map(async i => { const b = await createImageBitmap(await (await fetch(i.src)).blob(), { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }), t = sheet(i); t.image = b; renderer.initTexture(t); t.image = i; b.close(); HOT.set(i, ++tick); }));
 const dirTo = (a, b) => { const x = b.x - a.x, z = b.z - a.z; return Math.abs(x) > Math.abs(z) * 1.05 ? x > 0 ? 'right' : 'left' : z > 0 ? 'down' : 'up'; };
 
 export function makeWorld(g, ch) {
   const MAPS = {}; g.maps = MAPS;
   // 一個站著的人。who：居民的名字，或團員這種有走路圖的（mil、des、bk、kris）；talk(npc)：按 Z 說什麼；wander：會在附近慢慢走動
-  g.npc = (map, who, x, z, dir = 'down', talk, o = {}) => { const m = typeof map === 'string' ? g[map] : map, a = who in FOLK ? new Folk(m.scene, ch.folk, who, x, z, m.height) : new Actor(m.scene, ch[who], x, z, PITCH); if (!(who in FOLK)) a.enter(m); Object.assign(a, { npc: who, x, z, dir, home: [x, z], dir0: dir, talk, map: m, ...o }); a.sync(0); (m.folk ||= []).push(a); return a; };
-  g.leaveNpc = a => { a.mesh.removeFromParent(); a.shadow.removeFromParent(); const f = a.map.folk; f.splice(f.indexOf(a), 1); };
+  g.npc = (map, who, x, z, dir = 'down', talk, o = {}) => { const m = typeof map === 'string' ? g[map] : map, a = who in FOLK ? new Folk(m.scene, ch.people, who, x, z, m.height) : new Actor(m.scene, ch[who], x, z, PITCH); if (!(who in FOLK)) a.enter(m); Object.assign(a, { npc: who, x, z, dir, home: [x, z], dir0: dir, talk, map: m, ...o }); a.sync(0); (m.folk ||= []).push(a); return a; };
+  g.leaveNpc = a => { a.quit(); const f = a.map.folk; f.splice(f.indexOf(a), 1); };
   g.clearFolk = (...ms) => { for (const m of ms) for (const a of [...(g[m]?.folk || [])]) g.leaveNpc(a); };
   // 特殊姿勢的圖（pose.png）：倒在地上、跪著、坐著。allOff：把台上的人全部收起來，換場時用
   g.stills = []; g.still = (map, name, x, z, o = {}) => { const s = new Still(map.scene, ch.pose, 136, POSE.indexOf(name), x, z, PITCH, { tall: .8, sw: name.endsWith('L') ? 1.7 : 1.1, ground: map.height, ...o }); g.stills.push(s); return s; };
@@ -70,10 +79,10 @@ export function makeWorld(g, ch) {
     }
   };
   // 走出一個出口：黑一下，換地圖，從那一頭冒出來，往前走兩步
-  g.go = async (e, hero, mate, quiet) => { if (e.sound) sfx(e.sound); await fade(1, .4, e.white ? '#fff' : ''); if (e.coach) { toast(`馬車搖搖晃晃，走了大半天……`, 2.4); for (let i = 0; i < 4; i++) { sfx('grind'); await wait(.5); } } await g.need(e.to); g.fill(e.to); const M = MAPS[e.to], [x, z] = e.at, d = e.dir || 'down', [dx, dz] = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[d], k = e.step ?? 1.1; g.enter(g[e.to]); if (M.music) playMusic(typeof M.music === 'function' ? M.music(g) : M.music, .7); g.focus(M.focus || 3.2);
+  g.go = async (e, hero, mate, quiet) => { if (e.sound) sfx(e.sound); await fade(1, .4, e.white ? '#fff' : ''); if (e.coach) { toast(`馬車搖搖晃晃，走了大半天……`, 2.4); for (let i = 0; i < 4; i++) { sfx('grind'); await wait(.5); } } await g.need(e.to); g.fill(e.to); await warm(g.renderer, g[e.to]); const M = MAPS[e.to], [x, z] = e.at, d = e.dir || 'down', [dx, dz] = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[d], k = e.step ?? 1.1; g.enter(g[e.to]); if (M.music) playMusic(typeof M.music === 'function' ? M.music(g) : M.music, .7); g.focus(M.focus || 3.2);
     Object.assign(hero, { x: x - dx * k, z: z - dz * k, dir: d }); hero.show(true); const C = [mate].flat().filter(Boolean); C.forEach((a, i) => { Object.assign(a, { x: x - dx * k * (1.8 + i * .5), z: z - dz * k * (1.8 + i * .5), dir: d }); a.show(true); }); look(x, z); g.snap(); fade(0, .55); if (!quiet && M.title && !e.quiet) g.title(M.title); await Promise.all([walk(hero, [x, z], 2.8), ...C.map((a, i) => walk(a, [x - dx * (i > 1 ? 1.5 : .9) + (dz ? [.55, -.55, 0, .6][i] : 0), z - dz * (i > 1 ? 1.5 : .9) + (dx ? [.2, -.25, 0, .3][i] : 0)], 2.8))]); };
   g.sleep = (map, x, z, who, plaid, img) => { const q = sleeper(map, img || ch[who], x, z, who, plaid); (g.beds ||= []).push(q); return q; }; g.wakeAll = () => { for (const q of g.beds || []) q.removeFromParent(); g.beds = []; };
-  g.oldBed = (map, x, z, who = 'elder', q = 'green') => { const [c, k] = canvas(96, 152), n = FOLK[who] * 6, w = Math.round(ch.folk.width / 96); k.drawImage(ch.folk, n % w * 96, (n / w | 0) * 152, 96, 152, 0, 0, 96, 152); return sleeper(map, c, x, z, who, q); };
+  g.oldBed = (map, x, z, who = 'elder', q = 'green') => { const [c, k] = canvas(192, 304); k.drawImage(ch.people[who], 0, 0, 192, 304, 0, 0, 192, 304); c.den = 2; return sleeper(map, c, x, z, who, q); };
   // ── 存檔：每一段開始時自動存一次（隊伍、錢、道具、開過的寶箱、做過的事）
   const KEY = 'sealwing', bot = /Headless/.test(navigator.userAgent) && !localStorage.getItem('sealwing-test');      // 截圖測試不存檔；要測存檔就先寫 sealwing-test
   g.done = {};
