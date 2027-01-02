@@ -56,7 +56,7 @@ const nItem = section('items', (c, code, name) => setPic(c, pic('item_' + code, 
   const a = doc.indexOf('<section id="items"'), b = doc.indexOf('</section>', a), n = doc.slice(a, b).split(/<h3 class="group"/).slice(1).map(p => (p.match(/<article /g) || []).length);
   doc = doc.slice(0, a) + doc.slice(a, b).replace(/<h2>道具<small>[^<]*<\/small>/, `<h2>道具<small>主道具 ${n[0]} 種、寶物 ${n[1]} 種、迷宮裡用的 ${n[2]} 種、回復和消耗品 ${n[3]} 種</small>`) + doc.slice(b);
 }
-{ // 懸賞告示牌、彈弓三種難度：直接照 game.js 的數字
+{ // 懸賞告示牌、射箭三種難度：直接照 game.js 的數字
   const g = fs.readFileSync(path.join(__dirname, '../game/src/game.js'), 'utf8'), arr = n => { const a = g.indexOf('const ' + n + ' = ['), b = g.indexOf('\n  ];', a); return new Function('return ' + g.slice(g.indexOf('[', a), b) + ']')(); };
   const put = (k, h) => { const a = doc.indexOf('<!--' + k + '-->'), b = doc.indexOf('<!--/' + k + '-->'); if (a < 0 || b < a) bad.push('找不到 ' + k); else doc = doc.slice(0, a) + '<!--' + k + '-->' + h + doc.slice(b); };
   const B = arr('QUESTS'), S = arr('SLING'), i = q => q.name.indexOf('的'), tr = c => '\n      <tr>' + c.map(v => '<td>' + v + '</td>').join('') + '</tr>';

@@ -17,8 +17,8 @@ const ACH = [
     boss('ACH_BOSS_07', 'tower', '鼓聲停了', 'The Drumming Stops', '雷鼓獸', 'Thunder Drummer'),
     boss('ACH_BOSS_08', 'bogcave', '百毒不侵', 'Poison? What Poison?', '蟾蜍王', 'Toad King'),
     boss('ACH_BOSS_09', 'gearworks', '拆解完成', 'Some Disassembly Required', '木甲將軍', 'Wooden General'),
-    { id: 'ACH_END_WUKONG', tw: '老孫來也', en: 'Make Way for Wukong', d: '用孫悟空打倒幻天魔君', de: 'Defeat Lord Mirage as Sun Wukong', test: (f, p) => !!f.boss_cloudpalace && p.hero === 0, how: '打倒的當下，看現在是哪位主角', icon: ['heroes', '孫悟空講話時'], hide: 1 },
-    { id: 'ACH_END_DRAGON', tw: '雲開見日', en: 'Clear Skies', d: '用小龍女打倒幻天魔君', de: 'Defeat Lord Mirage as Little Dragon', test: (f, p) => !!f.boss_cloudpalace && p.hero === 1, how: '打倒的當下，看現在是哪位主角', icon: ['heroes', '小龍女講話時'], hide: 1 }
+    { id: 'ACH_END_FEI', tw: '小飛來也', en: 'Make Way for Fei', d: '用袁小飛打倒幻天魔君', de: 'Defeat Lord Mirage as Fei', test: (f, p) => !!f.boss_cloudpalace && p.hero === 0, how: '打倒的當下，看現在是哪位主角', icon: ['heroes', '袁小飛講話時'], hide: 1 },
+    { id: 'ACH_END_YU', tw: '雨過天晴', en: 'After the Rain', d: '用敖小雨打倒幻天魔君', de: 'Defeat Lord Mirage as Yu', test: (f, p) => !!f.boss_cloudpalace && p.hero === 1, how: '打倒的當下，看現在是哪位主角', icon: ['heroes', '敖小雨講話時'], hide: 1 }
   ]],
   ['小鎮和支線', [
     { id: 'ACH_TOWNS', tw: '六鄉走透透', en: 'Six Towns, One Pair of Shoes', d: '走訪全部六座小鎮', de: 'Visit all six towns', test: f => ['hub', 'reedbay', 'drumvil', 'hotspring', 'poplar', 'bellwork'].every(m => f['vis_' + m]), how: '走進第六座小鎮的時候', icon: ['items', '地圖'] },
@@ -44,7 +44,7 @@ const ACH = [
     { id: 'ACH_FISH_1', tw: '願者上鉤', en: 'First Bite', d: '釣到第一尾魚', de: 'Catch your first fish', test: f => Object.keys(f.book || {}).length >= 1, how: '釣起來的當下', icon: ['fish', '小鯽魚'] },
     { id: 'ACH_FISH_ALL', tw: '釣魚大師', en: 'Master Angler', d: '釣魚圖鑑 20 種全部釣到', de: 'Catch all 20 entries in the Fish Log', test: (f, p, G) => Object.keys(G.fish).every(k => (f.book || {})[k]), how: '釣到最後一種的當下', icon: ['items', '金魚鉤'], stat: 'STAT_FISH_KINDS／20' },
     side('ACH_WAGER', 'wager', '三十年的賭約', 'A Thirty-Year Wager', '在釣魚比賽贏過蘆灣村的阿爺', 'Out-fish Grandpa in Reedbay Village', ['fish', '金鬚鯰']),
-    { id: 'ACH_SLING', tw: '神射手', en: 'Sharpshooter', d: '在彈弓屋的「神射手」難度，一局打中三盞燈籠', de: 'Hit all three lanterns on Sharpshooter at the Slingshot House', test: f => !!(f.slingBest && f.slingBest['\u9ad8\u7d1a']), how: '那一局結束的當下', icon: ['npcs', '彈弓屋老闆'] },
+    { id: 'ACH_ARCHERY', tw: '神射手', en: 'Sharpshooter', d: '在射箭館的「神射手」難度，一局射中三盞燈籠', de: 'Hit all three lanterns on Sharpshooter at the Archery Hall', test: f => !!(f.slingBest && f.slingBest['\u9ad8\u7d1a']), how: '那一局結束的當下', icon: ['npcs', '射箭館老闆'] },
     { id: 'ACH_SKATE', tw: '冰上飛', en: 'Ice Legs', d: '滑冰贏小雪球三次', de: 'Beat Snowball at ice skating three times', test: f => (f.skateWin || 0) >= 3, how: '贏第三次的當下', icon: ['npcs', '小雪球'] },
     { id: 'ACH_LAMB', tw: '踩著雲走', en: 'Cloud Walker', d: '跟著小雲羊踩雲，走完三次', de: "Follow Cloud Lamb's trail of clouds three times", test: f => (f.lambWin || 0) >= 3, how: '走完第三次的當下', icon: ['items', '筋斗雲'] },
     side('ACH_BOWLS', 'bowls', '好眼力', 'Eagle Eye', '猜碗猜到碗攤老闆認輸', 'Win the bowl game until the Bowl Vendor gives up', ['npcs', '碗攤老闆'])
@@ -56,8 +56,8 @@ const ACH = [
 ];
 
 const SHORT = {
-  tw: '保佑雲來鎮的鎮雲珠被黑雲奪走，碎成九片。選孫悟空或小龍女，走過十個地區，破解十座迷宮，打倒十隻魔王，把天空要回來。累了就去釣魚、打彈弓，或是幫六座小鎮把花燈重新點亮。一款溫暖又好笑的中國神話像素動作冒險。',
-  en: 'A black cloud has stolen the Cloud Pearl and broken it into nine shards. Play as Sun Wukong or Little Dragon, solve ten dungeons, face ten bosses and win back the sky. Or go fishing, and help six towns relight their lanterns. A warm, funny pixel adventure from Chinese myth.'
+  tw: '保佑雲來鎮的鎮雲珠被黑雲奪走，碎成九片。選袁小飛或敖小雨，走過十個地區，破解十座迷宮，打倒十隻魔王，把天空要回來。累了就去釣魚、射燈籠，或是幫六座小鎮把花燈重新點亮。一款溫暖又好笑的中國神話像素動作冒險。',
+  en: 'A black cloud has stolen the Cloud Pearl and broken it into nine shards. Play as Fei the monkey or Yu the dragon girl, solve ten dungeons, face ten bosses and win back the sky. Or go fishing, and help six towns relight their lanterns. A warm, funny pixel adventure from Chinese myth.'
 };
 
 const ABOUT = {
@@ -68,8 +68,8 @@ const ABOUT = {
 
 [h2]選一位主角[/h2]
 [list]
-[*][b]孫悟空[/b]：揮著金箍棒，衝動、愛逞強，天不怕地不怕。
-[*][b]小龍女[/b]：背著一把長劍，沉穩有禮，話不多，劍很快。
+[*][b]袁小飛[/b]：揮著金箍棒，衝動、愛逞強，天不怕地不怕。
+[*][b]敖小雨[/b]：背著一把長劍，沉穩有禮，話不多，劍很快。
 [/list]
 兩位主角的台詞不一樣，鎮上的人對他們說的話也不一樣。
 
@@ -83,7 +83,7 @@ const ABOUT = {
 [h2]也可以先不要打架[/h2]
 [list]
 [*]在五個地方釣 20 種魚，填滿釣魚圖鑑
-[*]在彈弓屋打燈籠、跟小雪球比滑冰、跟著小雲羊踩雲
+[*]在射箭館射燈籠、跟小雪球比滑冰、跟著小雲羊踩雲
 [*]認識六座小鎮的 63 位居民，幫他們完成 20 個支線任務
 [*]摸摸路邊的狗。貓要摸三次才肯理你
 [/list]
@@ -103,8 +103,8 @@ Then a stranger walked into town.
 
 [h2]Choose your hero[/h2]
 [list]
-[*][b]Sun Wukong[/b] swings a golden staff. He is loud, proud and afraid of nothing.
-[*][b]Little Dragon[/b] carries a long sword. She is calm and polite, and very quick with a blade.
+[*][b]Fei[/b] swings a golden staff. He is loud, proud and afraid of nothing.
+[*][b]Yu[/b] carries a long sword. She is calm and polite, and very quick with a blade.
 [/list]
 Each hero has their own lines, and the townsfolk talk to them differently.
 
@@ -118,7 +118,7 @@ Bait one headfirst into a pillar. Wait for another to get its tail stuck in the 
 [h2]Or skip the fighting for a while[/h2]
 [list]
 [*]Fish in five different places and fill a log of 20 catches
-[*]Shoot lanterns at the Slingshot House, race Snowball on the ice, and follow a lamb across the clouds
+[*]Shoot lanterns at the Archery Hall, race Snowball on the ice, and follow a lamb across the clouds
 [*]Meet 63 townsfolk in six towns and finish 20 side quests
 [*]Pet the dogs. The cats will ignore you the first two times
 [/list]

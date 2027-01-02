@@ -129,7 +129,7 @@
       },
       *decal(S, K) { yield* strew(S, 2401, 80, (x, y, r, c, s) => { if (r < 0.2) { K.pebble(x, y, 5, 3, SANDS); K.pebble(x + 9, y + 3, 3, 2, SANDS); } else if (r < 0.3) K.crack(x, y, 30, s, SANDS[1], SANDS[7]); else if (r < 0.36) for (let j = -4; j < 4; j++) for (let i = -6; i <= 6; i++) if ((i / 6) ** 2 + (j / 5) ** 2 < 1 && j < 2) K.px(x + i, y + j, P.pick(LAPIS, 0.5 - i / 14 - (j === 0 ? 0.3 : 0))); }); }
     },
-    // ───────────── 雷音塔：青灰石板、牆上一條導雷的銅帶 ─────────────
+    // ───────────── 驚雷塔：青灰石板、牆上一條導雷的銅帶 ─────────────
     tower: {
       tex: ['grit'], pal: { stone: SLATE.slice(1, 6), bank: SLATE.slice(1, 6) }, cope: SLATE,
       begin(S) { this.a = S.sm(S.w, S.h, 2, 20, 255); },
@@ -170,7 +170,7 @@
       },
       *decal() {}
     },
-    // ───────────── 彈弓屋、雜貨鋪、客棧：長木地板、深色的樑柱 ─────────────
+    // ───────────── 射箭館、雜貨鋪、客棧：長木地板、深色的樑柱 ─────────────
     shop: {
       tex: ['grit'], pal: { stone: TIMBER.slice(1, 6) }, cope: TIMBER,
       begin(S) { this.a = S.sm(S.w, S.h, 2, 30, 285); },

@@ -1,4 +1,4 @@
-// 第 3 批新妖怪之一：雷電雙童（在雷音塔底下的空房間擺出來一樣一樣試）
+// 第 3 批新妖怪之一：雷電雙童（在驚雷塔底下的空房間擺出來一樣一樣試）
 const p=st.p,RX=40,RY=24,put=(type,x,y,o)=>{const e=D.spawn(Object.assign({type,x:RX+x,y:RY+y},o));e.t=0;st.ents.push(e);return e};
 const at=(x,y,d)=>{p.x=(RX+x)*16+8;p.y=(RY+y)*16+14;p.dir=d;p.atk=0;p.hp=p.maxHp=20;p.inv=0;p.kt=0;p.kvx=p.kvy=0};
 const clear=()=>{st.ents=st.ents.filter(e=>!e.enemy&&!['shot','pick','wave','bomb','block','turret'].includes(e.type));st.toast=null};

@@ -164,7 +164,7 @@
     ['主題：琵琶和低音胡琴', 8, M.ca, { pp: { m: M.A, oct: 0, v: 0.95 }, gh: { m: M.A, oct: -1, v: 0.9 }, rn: { b: 'r.....r...r.....' }, sg: { p: 1.3, lo: -8 }, pc: { k: ['H..h..h.H..h.hh.', 'H..h..h.H.hhH.h.'] }, bl: { a: ['............5...'], lo: 12, v: 0.45 } }]
   ], [['D..d..T.D..d.T..', 'D..d..T.D.TtT.T.']]); }
 
-  // ───────────── 鳴雷山：雄壯；雷音塔 ─────────────
+  // ───────────── 鳴雷山：雄壯；驚雷塔 ─────────────
   { const M = MEL.mountain, bs = { b: ['r...r.r.f...r.o.'] };
   area('mountain', '鳴雷山', { bpm: 110, key: 60 }, { zh: 'zheng', yq: ['yangqin', D], pp: 'pipa', rn: 'ruan', sg: 'sheng', dz: 'dizi', sn: ['suona', { vol: 0.13 }], eh: 'erhu', gh: 'gehu', pc: ['perc', D], fx: ['fx', { vol: 0.2, rev: 0.4 }] }, [
     ['前奏：遠雷', 4, 'I vi IV Vs', { fx: { h: [[0, 0, 'thunder', 0.8]] }, pc: { k: ['D.......D...d.d.', 'D...d...D.d.TtTt'] }, sg: { p: 1.2 }, gh: { b: 'r.......r.......', bow: 7.2 }, zh: { at: 4, g: [-0.5, -8, 24], v: 0.6 } }],
@@ -173,7 +173,7 @@
     ['副歌', 8, M.cb, { eh: { m: M.B, v: 1.05 }, dz: { m: M.B, v: 0.8 }, zh: { a: FLOW, lo: -12, v: 0.48 }, rn: bs, gh: { b: 'r.......r.......', bow: 7.2 }, sg: { p: 1.7 }, pc: [{ k: ['D..t..T.d..t..T.'] }, { h: [[0, 0, 'bo', 0.32], [4, 0, 'bo', 0.3]] }], fx: { h: [[3, 8, 'thunder', 0.6]] } }],
     ['主題：全體', 8, M.ca, { sn: { m: M.A }, dz: { m: M.A, oct: 1, v: 0.85 }, eh: { m: M.A, v: 0.9 }, pp: { a: ['0.2.3.2.4.2.3.2.'], lo: -12, v: 0.52 }, zh: { a: FLOW, lo: -12, v: 0.45 }, rn: bs, sg: { p: 1.7 }, pc: [{ k: ['D.tt.tT.d.tt.tTs', 'D.tt.tT.dTtTtTTT'] }, { h: [[0, 0, 'bo', 0.35]] }] }]
   ]);
-  dun('tower', '雷音塔', { bpm: 92, key: 57 }, { yq: ['yangqin', { rev: 0.5 }], rn: 'ruan', gh: 'gehu', sg: ['sheng', { rev: 0.7 }], dz: ['dizi', { rev: 0.7, vol: 0.16 }], eh: ['erhu', { rev: 0.6 }], bl: ['bell', { rev: 0.8 }], pc: ['perc', { rev: 0.4 }], fx: ['fx', { vol: 0.24, rev: 0.5 }] }, [
+  dun('tower', '驚雷塔', { bpm: 92, key: 57 }, { yq: ['yangqin', { rev: 0.5 }], rn: 'ruan', gh: 'gehu', sg: ['sheng', { rev: 0.7 }], dz: ['dizi', { rev: 0.7, vol: 0.16 }], eh: ['erhu', { rev: 0.6 }], bl: ['bell', { rev: 0.8 }], pc: ['perc', { rev: 0.4 }], fx: ['fx', { vol: 0.24, rev: 0.5 }] }, [
     ['前奏：雷聲', 4, 'vi vi I vi', { fx: { h: [[0, 0, 'thunder', 1], [2, 8, 'thunder', 0.7]] }, pc: { k: ['D...............', 'D.......d.d.t.t.'] }, gh: { b: 'r.......r.......', bow: 7.2 }, bl: { m: "6*16 | 5*16 | 3*16 | 6*16", oct: 1, v: 0.6 } }],
     ['主題：二胡', 8, M.dk, { eh: { m: dark(M.A), oct: 0 }, yq: { a: ['0.3.2.3.0.3.2.3.', '0.3.2.3.0.4.3.2.'], lo: -3, v: 0.48 }, rn: { b: 'r.....r.r.....r.' }, sg: { p: 1.1, lo: -8 }, pc: { k: ['D.....t.d.....t.', 'D.....t.d...t.tt'] } }],
     ['第二段：笛子', 8, 'vi I vi/I I vi/I vi/I I/vi vi', { dz: { m: dark(M.B), oct: 1, v: 0.95 }, yq: { a: ['0.3.4.3.5.3.4.3.'], lo: -3, v: 0.46 }, rn: { b: 'r.....r.f...r...' }, sg: { p: 1.3, lo: -8 }, pc: { k: ['D..t..t.d..t..t.'] }, fx: { h: [[3, 8, 'thunder', 0.7], [7, 8, 'thunder', 0.7]] } }],

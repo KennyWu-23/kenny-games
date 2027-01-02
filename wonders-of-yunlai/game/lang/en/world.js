@@ -769,32 +769,6 @@
 
   const dyed = {}, dyeArt = (kind, k, fn) => dyed[kind + k] || (dyed[kind + k] = fn(G.DYE[k]));
 
-  const lightShot = (C1, C2) => [0, 1].map(f => {
-    const a = new Art(22, 22), c = 10.5;
-    for (let y = 0; y < 22; y++) for (let x = 0; x < 22; x++) {
-      let dx = x + 0.5 - c - 0.5, dy = y + 0.5 - c - 0.5; if (f) { const r = (dx + dy) / Math.SQRT2, s = (dx - dy) / Math.SQRT2; dx = r; dy = s; }
-      const ax = Math.abs(dx), ay = Math.abs(dy), L = f ? 7 : 10.5;
-      const core = 1 - (ax + ay) / 4.6, arm = Math.max(1 - ay / 1.4 - ax / L, 1 - ax / 1.4 - ay / L), k = Math.max(core * 1.5, arm);
-      if (k <= 0.06) continue;
-      a.px(x, y, rgb(k > 0.8 ? '#ffffff' : k > 0.45 ? C1 : C2), Math.round(255 * Math.min(1, k * 1.9)));
-    }
-    return a.canvas();
-  });
-  const LIGHT_SHOT = lightShot('#9af6ff', '#3aa8e8');
-
-  const crescentShot = (C1, C2) => [0, 1, 2, 3].map(dir => {
-    const a = new Art(26, 26);
-    for (let j = 0; j < 26; j++) for (let i = 0; i < 26; i++) {
-      const u = i - 12.5, v = j - 12.5; let p, q;
-      if (dir === 3) { p = u; q = v; } else if (dir === 2) { p = -u; q = v; } else if (dir === 0) { p = v; q = u; } else { p = -v; q = u; }
-      const d1 = Math.hypot(p + 2, q), d2 = Math.hypot(p + 7.5, q * 0.92);
-      if (d1 > 11 || d2 <= 11) continue;
-      a.px(i, j, rgb(d1 > 9.6 ? '#ffffff' : d2 > 12.6 ? C1 : C2));
-    }
-    return a.outline(0.55).canvas();
-  });
-  const CRESCENT_SHOT = crescentShot('#fff6cf', '#ffd23a');
-
 
   const glowArt = (C1, C2) => [0, 1].map(full => [0, 1].map(f => {
     const a = new Art(15, 15), c = 7, W = rgb('#ffffff'), C = rgb(C1), B = rgb(C2);
@@ -1241,18 +1215,17 @@
     return a.outline().canvas();
   }
 
-  function slingRack() {
+  function bowRack() {
     const W = 48, H = 46, a = new HArt(W, H), Wd = PAL.wood, Gd = PAL.gold;
     for (const x of [2, 42]) a.slab(x, 2, 4, 43, PAL.beam, { gx: 0.6 });
     a.slab(5, 4, 38, 26, Wd, { lift: -0.12, noise: 0.05, seed: 9 }); for (const y of [12, 21]) a.rect(5, y, 38, 0.5, Wd[1]);
-    for (const [x, c] of [[13, PAL.trunk], [24, Wd], [35, PAL.trunk]]) {
-      a.rect(x - 0.5, 7, 1, 1, Gd[1]); a.slab(x - 1, 14, 2, 12, c, { gx: 0.6 }); a.line(x, 15, x - 4, 8, c[2]); a.line(x + 0.5, 15, x - 3.5, 8, c[1]);
-      a.line(x, 15, x + 4, 8, c[2]); a.line(x + 0.5, 15, x + 4.5, 8, c[1]); a.line(x - 4, 8.5, x + 4, 8.5, INK[1]); a.slab(x - 1.5, 9, 3, 2, ROPE, {});
+    for (const [x, c] of [[11, PAL.trunk], [23, LAC], [35, PAL.trunk]]) {
+      a.rect(x + 3.5, 14, 2, 1, Gd[1]); for (let y = 6; y <= 28; y += 0.5) { const u = (y - 17) / 11, bx = x + 5.4 * (1 - u * u) - (Math.abs(u) > 0.82 ? (Math.abs(u) - 0.82) * 9 : 0); a.rect(bx, y, 2, 0.5, c[2]); a.rect(bx, y, 0.5, 0.5, c[3]); a.rect(bx + 1.5, y, 0.5, 0.5, c[1]); }
+      a.line(x - 1, 6.5, x - 1, 28, PAL.paper[2]); a.slab(x + 4.5, 15, 3, 4, ROPE, {}); a.rect(x + 4.5, 14.5, 3, 0.5, Gd[2]); a.rect(x + 4.5, 19, 3, 0.5, Gd[2]);
     }
     a.slab(0, 30, W, 4, Wd, { gy: 0.5 }); a.rect(0, 30, W, 0.5, Wd[4]);
-    a.ball(12, 27, 4, 3.6, CLAY, { lift: 0.15 }); a.rect(9, 23, 6, 1.5, CLAY[3]); a.ball(12, 23.5, 2.6, 1, PEB, {});
-    a.ball(25, 27.5, 3.5, 3, STRAW, {}); a.line(22, 25, 28, 25, INK[1]);
-    a.ball(36, 28, 3, 2.4, PEB, {}); a.ball(38.5, 28.5, 2, 1.8, PEB, {});
+    a.slab(7, 25, 16, 5, STRAW, { lift: 0.05 }); for (const y of [25.5, 27, 28.5]) { a.line(22, y, 29, y, Wd[3]); a.rect(29, y - 0.5, 1.5, 1.5, PEB[3]); a.rect(5, y - 0.5, 2.5, 1.5, LAC[3]); }
+    a.ball(37, 27.8, 3.6, 2.4, PEB, {}); a.rect(35, 26.5, 3, 0.5, PEB[3]);
     return a.outline().canvas();
   }
 
@@ -1281,12 +1254,12 @@
     return writeOn(a.canvas(), ['PLAY', '10+'], 14, 13, 7, '#a81e16', 8, true);
   }
 
-  function pelletBarrel() {
-    const a = new HArt(24, 28), r = G.rng(12);
-    a.slab(3, 6, 18, 20, PAL.wood, { gx: 0.55, noise: 0.04, seed: 3 }); for (const x of [8, 12, 16]) a.rect(x, 7, 0.5, 19, PAL.wood[1]);
-    for (const y of [9, 21]) { a.rect(3, y, 18, 1.5, PAL.rock[1]); a.rect(3, y, 18, 0.5, PAL.rock[3]); }
-    a.ball(12, 6, 9, 3, PAL.wood, { lift: -0.2 }); a.ball(12, 6, 7.6, 2.2, PEB, { lift: 0.1 });
-    for (let i = 0; i < 14; i++) a.dot(6 + r() * 12, 4.5 + r() * 3, r() < 0.5 ? PEB[3] : PEB[0]);
+  function arrowBarrel() {
+    const a = new HArt(24, 38), r = G.rng(12), WH = PAL.paper;
+    for (const [x, y, c] of [[4, 6, LAC], [8, 1, WH], [12, 4, LAC], [16, 0, LAC], [19, 5, WH], [6, 9, WH], [14, 8, WH], [10, 8, LAC]]) { a.rect(x + 1, y, 1, 18, PAL.wood[3]); a.slab(x - 0.5, y + 1, 4, 6.5, c, { gx: 0.5, lift: 0.1 }); a.rect(x + 1, y, 1, 8, PAL.wood[4]); a.dot(x - 0.5, y + 1, c[1]); a.dot(x + 3, y + 1, c[1]); }
+    a.ball(12, 16, 9, 2.6, PAL.wood, { lift: -0.2 }); for (const x of [5, 9, 13, 17, 20]) a.rect(x, 13 + r() * 2, 1, 4, PAL.wood[3]);
+    a.slab(3, 17, 18, 19, PAL.wood, { gx: 0.55, noise: 0.04, seed: 3 }); for (const x of [8, 12, 16]) a.rect(x, 18, 0.5, 18, PAL.wood[1]);
+    for (const y of [20, 31]) { a.rect(3, y, 18, 1.5, PAL.rock[1]); a.rect(3, y, 18, 0.5, PAL.rock[3]); }
     return a.outline().canvas();
   }
 
@@ -1488,8 +1461,8 @@
 
   const DECOR = {
     gallery: [gallery, true, 0, -10], runner: [runner, true, 0, 0],
-    railing: [railing, false, 0, -24, null], slingRack: [slingRack, false, 0, -44, null], prizeCab: [prizeCab, false, 0, -54, null],
-    priceBoard: [priceBoard, false, -2, -32, [12, 21, 9, 3]], barrel: [pelletBarrel, false, 0, -26, [12, 21, 10, 3]],
+    railing: [railing, false, 0, -24, null], bowRack: [bowRack, false, 0, -44, null], prizeCab: [prizeCab, false, 0, -54, null],
+    priceBoard: [priceBoard, false, -2, -32, [12, 21, 9, 3]], arrowBarrel: [arrowBarrel, false, 0, -36, [12, 21, 10, 3]],
     bench: [bench, false, 0, -20, [24, 21, 20, 3]], plant: [pottedPlant, false, 0, -36, [12, 21, 9, 3]],
     storeWall: [storeWall, true, 0, -10], storeCounter: [storeCounter, false, 0, -32, null], herbCabinet: [herbCabinet, false, 0, -46, null], sacks: [sacks, false, 0, -28, null],
     clothRack: [clothRack, false, 0, -44, null], jarShelf: [jarShelf, false, 0, -44, null], basketTable: [basketTable, false, 0, -26, [24, 21, 20, 3]], umbrellaJar: [umbrellaJar, false, 0, -38, [12, 21, 8, 3]],
@@ -2457,15 +2430,8 @@
         ctx.strokeStyle = 'rgba(255,210,90,0.55)'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(x - ux * 14, y - uy * 14); ctx.lineTo(x + ux * 4, y + uy * 4); ctx.stroke();
         ctx.strokeStyle = 'rgba(255,255,230,0.95)'; ctx.lineWidth = 2; ctx.stroke(); ctx.restore(); break;
       }
-      if (e.kind === 'crescent' && e.hero === 1) {
-        const dk = G.dyeNow(st), dc = dk ? G.DYE[dk].out : null, im = (dk ? dyeArt('light', dk, D => lightShot(D.light, D.deep)) : LIGHT_SHOT)[Math.floor(e.t * 14) % 2], tx = e.vx * K * 0.022, ty = e.vy * K * 0.022;
-        ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(x, y, 0, x, y, 14); g.addColorStop(0, `rgba(${dc || '120,230,255'},0.55)`); g.addColorStop(1, `rgba(${dc || '60,160,255'},0)`); ctx.fillStyle = g; ctx.fillRect(x - 14, y - 14, 28, 28); ctx.restore();
-        ctx.globalAlpha = 0.22; put(im, 11 + Math.round(tx * 2), 11 + Math.round(ty * 2)); ctx.globalAlpha = 0.45; put(im, 11 + Math.round(tx), 11 + Math.round(ty)); ctx.globalAlpha = 1; put(im, 11, 11); break;
-      }
-      if (e.kind === 'crescent') {
-        const dk = G.dyeNow(st), im = (dk ? dyeArt('shot', dk, D => crescentShot(D.light, D.deep)) : CRESCENT_SHOT)[e.dir], tx = Math.round(e.vx * K * 0.03), ty = Math.round(e.vy * K * 0.03);
-        ctx.globalAlpha = 0.35; put(im, 13 + tx, 13 + ty); ctx.globalAlpha = 1; put(im, 13, 13); break;
-      } if (e.kind === 'gust') { drawGust(e, x, y); break; } if (e.kind === 'leafdart') { ctx.save(); ctx.translate(x, y); ctx.rotate(Math.atan2(e.vy, e.vx)); ctx.drawImage(S.leafdart, -6, -4); ctx.restore(); break; }
+      if (e.kind === 'crescent') { G.powers.shot(ctx, st, e, x, y); break; }
+      if (e.kind === 'gust') { drawGust(e, x, y); break; } if (e.kind === 'leafdart') { ctx.save(); ctx.translate(x, y); ctx.rotate(Math.atan2(e.vy, e.vx)); ctx.drawImage(S.leafdart, -6, -4); ctx.restore(); break; }
       if (e.kind === 'gbolt') { ctx.save(); ctx.translate(x, y); ctx.rotate(Math.atan2(e.vy, e.vx)); ctx.drawImage(S.gbolt, -6, -2); ctx.restore(); break; }
       { const im = e.kind === 'arrow' ? S.arrow[e.vx < 0 ? 0 : 1] : S[e.kind]; put(im, G.iw(im) >> 1, G.ih(im) >> 1); break; }
       case 'boss': if (e.kind === 'demon') { drawDemon(st, e, x, y); break; } if (e.kind === 'mecha') { drawMecha(st, e, x, y); break; } if (e.kind === 'toad') { drawToad(st, e, x, y); break; } if (e.kind === 'drum') { drawDrum(st, e, x, y); break; } if (e.kind === 'queen') { drawQueen(st, e, x, y); break; } if (e.kind === 'general') { drawGeneral(st, e, x, y); break; } if (e.kind === 'wolf') { drawWolf(st, e, x, y); break; } if (e.kind === 'catfish') { drawCatfish(st, e, x, y); break; } if (e.kind === 'crow') drawCrow(st, e, x, y); break;
@@ -2817,6 +2783,7 @@
       ctx.globalAlpha = 1 - k; for (let i = 0; i < 8; i++) { const a = i * 0.785 + k * 2; twinkle(x + Math.cos(a) * r, y + Math.sin(a) * r * 0.62, 2, '#ffffff', 'rgba(255,240,190,0.9)'); } ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = 'source-over'; return;
     }
+    if (e.kind === 'cloudring' || e.kind === 'rainring') { G.powers.burst(ctx, G.st, e, x, y, k); return; }
     if (e.kind === 'flare') {
       const r = 10 + k * 140; ctx.globalCompositeOperation = 'lighter';
       if (k < 0.6) { const g = ctx.createRadialGradient(x, y, 0, x, y, 60); g.addColorStop(0, `rgba(255,250,220,${0.7 * (1 - k / 0.6)})`); g.addColorStop(1, 'rgba(255,220,140,0)'); ctx.fillStyle = g; ctx.fillRect(x - 60, y - 60, 120, 120); }
@@ -2959,7 +2926,7 @@
       const dk = G.dyeNow(st), g = (dk ? dyeArt('glow', dk, D => glowArt(D.light, D.deep)) : GLOW[p.hero])[p.chargeK >= 1 ? 1 : 0][Math.floor(st.t * 20) % 2];
       ctx.drawImage(g, hx + D[0] * (len + 1) - 7, hy + D[1] * (len + 1) - 7);
     };
-    const back = (wA !== null ? show : p.dir) === 1 || F.under; if (back) weapon();
+    const back = (wA !== null ? show : p.dir) === 1 || F.under; if (back && !st.mini) weapon();
 
     const fi = st.fishing, rod = () => {
       const pull = mn === 'reel' ? Math.sin(st.t * 14) * 1.5 + 4 : 0, fx = Math.round(fi.vx * K) - camX, fy = Math.round((fi.vy - fi.vh) * K) - camY, bx = Math.round(hx), by = Math.round(hy);
@@ -2968,8 +2935,9 @@
       line(tx, ty, fx, fy, 'rgba(240,240,240,0.8)'); if (D[1] > 0) grip();
     };
     if (fi && fi.phase !== 'caught' && D[1] < 0) rod();
+    if (st.mini) { const B = G.powers.bow(st.mini.shots > 0 && !st.mini.stones.length ? 1 : 0); ctx.drawImage(B.im, x - B.at[0], y - 31 - B.at[1]); }
     ctx.drawImage(im2, x - ax, y - ay);
-    if (!back) weapon(); glow();
+    if (!back && !st.mini) weapon(); glow();
     if (wA !== null) {
       const dk = G.dyeNow(st), C = dk ? dyeArt('cres' + p.hero, dk, D => crescents(D.light, D.deep, p.hero ? 26 : 29)) : CRESCENT[p.hero], idx = ((Math.round(wA / (Math.PI * 2) * 16) % 16) + 16) % 16, prev = (idx + 1) % 16;
       ctx.globalAlpha = 0.35; ctx.drawImage(C[prev], x - 32, y - 14 - 32); ctx.globalAlpha = 1;

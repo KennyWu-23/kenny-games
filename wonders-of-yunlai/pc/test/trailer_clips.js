@@ -9,7 +9,7 @@ C.scout = `G.noHud = true; await ready(); const c = document.createElement('canv
 const OPEN = `const open = () => { const O = []; for (let y = 6; y < st.mh - 6; y++) for (let x = 10; x < st.mw - 10; x++) { let n = 0; for (let j = -4; j < 5; j++) for (let i = -7; i < 8; i++) n += (D.canStand((x + i) * 16 + 8, (y + j) * 16 + 13) ? 1 : 0) * (!i || !j ? 3 : 1); O.push([n, x, y]); } return O.sort((a, b) => b[0] - a[0])[0]; };
 const ring = (X, Y, M, L) => put(...L.map(([x, y], i) => [M[i % M.length], X + x, Y + y]));
 `;
-// 集氣放出四方月牙／光點，打飛一圈妖怪
+// 集氣放出四朵飛雲／四條水龍，打飛一圈妖怪
 const burst = (map, hero, M, n) => ({ q: `map=${map}&hero=${hero}`, sec: 1.9, code: `${OPEN} stage(${n}, { pbits: 8, money: 132 }); SAFE = 1; const [, X, Y] = open(); at(X, Y, 3); clear(); await W(700); dn('KeyZ'); await until(() => P.chg); await W(1400); clear(); ring(X, Y, ${JSON.stringify(M)}, [[3, 0], [-3.3, 0], [0, -3], [0.2, 3], [5, -2], [-5, -2.4], [-4.6, 2.6], [5, 2.4]]); await W(120); rec(); await W(330); up('KeyZ'); await W(500); P.dir = 3; go4(1, 0); await W(200); go4(0, 0); await tap('KeyZ'); await W(9000);` });
 C.a1 = burst('river', 0, ['crab', 'kappa', 'archer'], 7); C.a2 = burst('valley', 1, ['salamander', 'firebat', 'salamander'], 7);
 // 風火輪衝過去，一路揮棍射出月牙

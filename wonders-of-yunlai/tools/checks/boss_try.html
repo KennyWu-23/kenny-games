@@ -13,7 +13,7 @@ const W=['bomb','bomb','water','fire','lamp','fan','flag','vase','ring','water']
 addEventListener('keydown',e=>{if(e.code==='KeyR')location.reload();if(e.code==='KeyT')location.href=me});
 if(q.get('n')==null&&!q.get('map'))addEventListener('DOMContentLoaded',()=>{const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:999;background:#141020;color:#eee;font:17px/1.5 sans-serif;overflow:auto;padding:24px 0';
  const u=(n,h)=>me+'?map='+M[n]+'&n='+n+'&hero='+h,A='color:#141020;background:#ffe066;padding:4px 14px;border-radius:6px;text-decoration:none;margin-right:8px';
- d.innerHTML='<div style="max-width:820px;margin:auto"><b style="font-size:28px;color:#ffe066">試打十隻魔王</b><p>心數、燈籠、法寶都跟玩到那裡時差不多，另外有紅色和藍色泉水各一瓶。X 用法寶、V 喝紅色、B 喝藍色；R 重來、T 回到這裡。不會動到你的存檔。</p><table style="border-spacing:0 8px">'+N.map((t,n)=>'<tr><td style="padding-right:18px">'+(n+1)+'. '+t+'</td><td style="padding-right:18px;color:#ff9a9a">'+(4+n)+' 顆心</td><td><a style="'+A+'" href="'+u(n,0)+'">孫悟空</a><a style="'+A+'" href="'+u(n,1)+'">小龍女</a></td><td style="color:#9ab">'+TIP[n]+'</td></tr>').join('')+'</table></div>';
+ d.innerHTML='<div style="max-width:820px;margin:auto"><b style="font-size:28px;color:#ffe066">試打十隻魔王</b><p>心數、燈籠、法寶都跟玩到那裡時差不多，另外有紅色和藍色泉水各一瓶。X 用法寶、V 喝紅色、B 喝藍色；R 重來、T 回到這裡。不會動到你的存檔。</p><table style="border-spacing:0 8px">'+N.map((t,n)=>'<tr><td style="padding-right:18px">'+(n+1)+'. '+t+'</td><td style="padding-right:18px;color:#ff9a9a">'+(4+n)+' 顆心</td><td><a style="'+A+'" href="'+u(n,0)+'">袁小飛</a><a style="'+A+'" href="'+u(n,1)+'">小雨</a></td><td style="color:#9ab">'+TIP[n]+'</td></tr>').join('')+'</table></div>';
  document.body.appendChild(d)});
 else if(q.get('n')!=null)addEventListener('load',()=>{const go=()=>{if(!window.G||!G.st||!G.dev||!G.maps)return setTimeout(go,60);const n=+q.get('n'),st=G.st,m=M[n],bd=G.maps[m].ents.find(o=>o.type==='boss'&&!o.guard);
  M.slice(0,n).forEach(k=>st.flags['boss_'+k]=true);if(n>=6)st.flags.windpearl=true;if(n>=7)st.flags.wheel=true;if(n>=8)st.flags.poisonpearl=true;if(n>=9)st.flags.jindou=true;st.flags['ver_'+m]=G.maps[m].ver;
@@ -64,7 +64,7 @@ else addEventListener('load',()=>setTimeout(()=>{const p=G.st.p;p.maxHp=p.hp=12;
 <script src="src/npcs.js"></script><script src="src/npcs2.js"></script><script src="src/npcs3.js"></script><script src="src/npcs4.js"></script><script src="src/npcs5.js"></script>
 <script src="src/beasts.js"></script><script src="src/beasts1.js"></script><script src="src/beasts2.js"></script><script src="src/beasts3.js"></script><script src="src/beasts4.js"></script><script src="src/beasts5.js"></script><script src="src/bosses1.js"></script><script src="src/bosses2.js"></script><script src="src/beastload.js"></script>
 <script src="src/shots.js"></script>
-<script src="src/items.js"></script>
+<script src="src/items.js"></script><script src="src/powers.js"></script>
 <script src="src/props.js"></script>
 <script src="src/maps.js"></script>
 <script src="src/paint.js"></script><script src="src/towns.js"></script><script src="src/towns2.js"></script><script src="src/townfix.js"></script>

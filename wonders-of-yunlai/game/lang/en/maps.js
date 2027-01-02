@@ -345,10 +345,10 @@
 
 
     shop: {
-      name: 'Slingshot House', theme: 'shop', indoor: true, gallery: true,
+      name: 'Archery Hall', theme: 'shop', indoor: true, gallery: true,
 
       build() { return M(20, 12, 'F').frame('W').rect(1, 1, 18, 2, 'W').rect(1, 4, 18, 1, '+').rect(1, 5, 2, 1, '+').rect(17, 5, 2, 1, '+').rect(15, 6, 3, 1, 'c').put(14, 7, '+').put(1, 7, '+').rect(2, 8, 2, 1, '+').put(1, 9, '+').put(18, 9, '+').put(10, 10, '^'); },
-      decor: [['gallery', 1, 1], ['runner', 9, 5], ['railing', 3, 4], ['slingRack', 1, 5], ['prizeCab', 17, 5], ['priceBoard', 14, 7], ['barrel', 1, 7], ['bench', 2, 8], ['plant', 1, 9], ['plant', 18, 9]],
+      decor: [['gallery', 1, 1], ['runner', 9, 5], ['railing', 3, 4], ['bowRack', 1, 5], ['prizeCab', 17, 5], ['priceBoard', 14, 7], ['arrowBarrel', 1, 7], ['bench', 2, 8], ['plant', 1, 9], ['plant', 18, 9]],
       ents: [{ type: 'npc', id: 'owner', spr: 'owner', x: 16, y: 7 }, { type: 'prop', k: 'oldSign', x: 11, y: 2, when: done('oldpal') }],
       exits: [{ x: 10, y: 10, w: 1, h: 1, to: 'hub', tx: 10, ty: 7, dir: 0 }]
     },
