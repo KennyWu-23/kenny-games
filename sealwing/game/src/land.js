@@ -69,7 +69,7 @@ export function steps(st, lo, hi, mat, tint = [1, 1, 1], seed = 5) {            
 
 // ── 水：格子狀的波紋順著 flow 流，亮的地方會閃；fall：瀑布（往下沖的直條）
 const WATER = (fall) => `varying vec2 vU; varying vec3 vP; uniform float time, dark; uniform vec3 deep, light, glint; uniform vec2 flow;
-float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233)))*43758.5453); }
+float h(vec2 p){ vec3 h3 = fract(p.xyx*.1031); h3 += dot(h3, h3.yzx + 33.33); return fract((h3.x + h3.y)*h3.z); }
 float n(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x), mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x), f.y); }
 void main(){ vec2 g = floor((${fall ? 'vU' : 'vP.xz'}) * 26.) / 26.;
  ${fall ? 'float a = n(vec2(g.x*7., g.y*1.1 + time*2.6)), b = n(vec2(g.x*17.+3., g.y*2.0 + time*3.8)); float s = a*.6 + b*.4; vec3 c = mix(deep, light, smoothstep(.25,.7,s)); c = mix(c, glint, smoothstep(.62,.80,s)); c = mix(c, glint, smoothstep(.28,0.,vU.y)*.8);'

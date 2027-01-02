@@ -147,13 +147,13 @@ export function card(tex, w, h, x, z, { y = 0, emissive = 0, tint = 0xffffff, fl
 
 const SHAFT_V = 'varying vec2 vUv; varying vec3 vP; void main(){ vUv = uv; vP = (modelMatrix * vec4(position,1.)).xyz; gl_Position = projectionMatrix * viewMatrix * vec4(vP,1.); }';
 export const SHAFT_F = `varying vec2 vUv; varying vec3 vP; uniform float time, k; uniform vec3 color;
-float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233)))*43758.5453); }
+float h(vec2 p){ vec3 h3 = fract(p.xyx*.1031); h3 += dot(h3, h3.yzx + 33.33); return fract((h3.x + h3.y)*h3.z); }
 float n(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x), mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x), f.y); }
 void main(){ float x = abs(vUv.x-.5)*2.; float s = n(vec2(vUv.x*9.+time*.05, 1.)) * .6 + n(vec2(vUv.x*23.-time*.07, 4.)) * .4;
  float a = (1.-smoothstep(.25,1.,x)) * mix(.35,1.,s) * smoothstep(0.,.07,vUv.y) * (.42+.58*vUv.y); a *= .8 + .2*n(vP.xy*.8+time*.12);
  gl_FragColor = vec4(color * a * k, 1.); }`;
 export const FOG_F = `varying vec2 vUv; varying vec3 vP; uniform float time, k; uniform vec3 color;
-float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233)))*43758.5453); }
+float h(vec2 p){ vec3 h3 = fract(p.xyx*.1031); h3 += dot(h3, h3.yzx + 33.33); return fract((h3.x + h3.y)*h3.z); }
 float n(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x), mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x), f.y); }
 void main(){ vec2 p = vP.xz*.35 + vP.y; float a = n(p+time*vec2(.06,.02))*.6 + n(p*2.3-time*vec2(.05,.04))*.4; vec2 q = abs(vUv-.5)*2.;
  a = smoothstep(.34,.9,a) * (1.-smoothstep(.5,1.,q.x)) * (1.-smoothstep(.3,1.,q.y)); gl_FragColor = vec4(color * a * k, 1.); }`;
@@ -163,7 +163,7 @@ export function flame() {
   const [c] = canvas(8, 8), t = new THREE.PlaneGeometry(.62, 1.05); t.translate(0, .46, 0);
   const m = new THREE.ShaderMaterial({ vertexShader: SHAFT_V, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { time: { value: 0 } },
     fragmentShader: `varying vec2 vUv; varying vec3 vP; uniform float time;
-    float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233)))*43758.5453); }
+    float h(vec2 p){ vec3 h3 = fract(p.xyx*.1031); h3 += dot(h3, h3.yzx + 33.33); return fract((h3.x + h3.y)*h3.z); }
     float n(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x), mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x), f.y); }
     void main(){ vec2 u = floor(vUv*vec2(18.,30.))/vec2(18.,30.); float t = floor(time*12.)/12.; u.x += (n(vec2(u.y*4.-t*3.2, t))-.5)*.42*u.y;
      float w = .40*(1.-u.y)*smoothstep(-.12,.2,u.y)+.03, d = abs(u.x-.5)/w; float v = 1.-d + (n(u*vec2(7.,6.)-vec2(0.,t*5.))-.5)*.8 - u.y*.35;

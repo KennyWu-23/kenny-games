@@ -128,14 +128,15 @@ L = {
  '94': [WIN, *say('你還記得', 'top94', 700)],
  '95': [WIN, *say('古書裡寫到的', 'friend95', 700)],
  '96': [WIN, *say('我想得到的', 'end96', 700)],
- 'x': [WIN, U(PLAY), *visit('blue', -3, 2, 'blue'), *visit('mhall', 0, 3.4, 'mhall')],
+ 'x': [WIN, *play, *visit('blue', -3, 2, 'blue'), *visit('mhall', 0, 3.4, 'mhall')],
 }
 if __name__ == '__main__':
     a = sys.argv[1:]; look = 'look' in a; bad = []
     for k in [x for x in a if x != 'look'] or L:
         S = [J(f"location.hash='#{'39' if k == 'x' else k.rstrip('b')}'"), {'press': 'KeyZ'}, {'press': 'KeyH'}, {'eval': HELP}] + L[k]
         r = subprocess.run([BASH, 'tools/shot.sh', json.dumps(S, ensure_ascii=False), '1600x900'], capture_output=True, text=True, encoding='utf8', errors='ignore')
-        out = [t for t in r.stdout.splitlines() if t.startswith(('ERR', '等不到', 'error', 'warn'))] + ([] if '每秒' in r.stdout else ['沒有跑完：' + (r.stderr or r.stdout)[:600]]); print(k, 'OK' if not out else out, flush=True); bad += out
+        # 'Program Info Log' 是顯示卡第一次編譯時的提醒，不算錯
+        out = [t for t in r.stdout.splitlines() if t.startswith(('ERR', '等不到', 'error', 'warn')) and 'Program Info Log' not in t] + ([] if '每秒' in r.stdout else ['沒有跑完：' + (r.stderr or r.stdout)[:600]]); print(k, 'OK' if not out else out, flush=True); bad += out
         for n in [s['shot'][3:] for s in L[k] if s.get('shot')]:
             if not look and n != 'x' and not out: Image.open(f'tools/shots/gs_{n}.png').convert('RGB').save(f'docs/img/{n}.webp', quality=84, method=6)
     print('有問題的段沒有換圖' if bad else '完成')

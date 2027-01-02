@@ -17,7 +17,7 @@ const brink = tx => { const W = buildWild(tx, {
 }); return W; };
 
 // ── 惡夢：燒起來的村子。黑的地、橘紅的火，天上都是火星
-const FIRE = `varying vec2 u; uniform float t, s; float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233)))*43758.5453); } float n(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x), mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x), f.y); }
+const FIRE = `varying vec2 u; uniform float t, s; float h(vec2 p){ vec3 h3 = fract(p.xyx*.1031); h3 += dot(h3, h3.yzx + 33.33); return fract((h3.x + h3.y)*h3.z); } float n(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x), mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x), f.y); }
 void main(){ vec2 p = floor(u*vec2(72., 54.))/vec2(72., 54.); float w = 1.-pow(abs(p.x*2.-1.), 2.4); float q = n(vec2(p.x*6.+s, p.y*3.4-t*2.6))*.55 + n(vec2(p.x*14.+s*2., p.y*8.-t*4.6))*.30 + n(vec2(p.x*30., p.y*17.-t*7.))*.15; float v = w*1.05 - p.y*1.12 + (q-.5)*1.1;
  vec3 c = v > .74 ? vec3(3.0, 2.5, 1.35) : v > .52 ? vec3(2.7, 1.45, .32) : v > .32 ? vec3(1.9, .58, .10) : v > .16 ? vec3(.75, .13, .04) : vec3(0.); if (c.r == 0.) discard; gl_FragColor = vec4(c*.40, 1.); }`;
 export function blazeWall(scene, x, z, w, h, seed = 1, y = 0) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h).translate(0, h / 2, 0), new THREE.ShaderMaterial({ vertexShader: 'varying vec2 u; void main(){ u = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: FIRE, uniforms: { t: { value: 0 }, s: { value: seed * 7.7 } }, transparent: true, side: THREE.DoubleSide })); m.position.set(x, y - .06, z); scene.add(m); return m; }

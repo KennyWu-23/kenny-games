@@ -3,7 +3,8 @@
 import numpy as np
 from PIL import Image
 from scipy import ndimage as ndi
-SRC='C:/Users/user/ai-draw/sw/'; OUT='game/assets/'
+import os
+SRC='C:/Users/user/ai-draw/sw/'; OUT=os.environ.get('OUT','game/assets/')
 def key(im,tol=70):                       # 去掉純色背景：從四角取背景色，連到邊的和被包住的都去掉
     a=np.asarray(im.convert('RGB')).astype(int); bg=np.median(np.concatenate([a[:12].reshape(-1,3),a[-12:].reshape(-1,3)]),0)
     d=np.abs(a-bg).sum(2); r,g,b=a[...,0],a[...,1],a[...,2]

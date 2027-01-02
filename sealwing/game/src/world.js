@@ -1,14 +1,14 @@
 // 自由走動：地圖和地圖之間怎麼走、站在路邊的居民、按 Z 講話、自動存檔。
 // 每一張可以走進去的地圖在 MAPS 登記一次：標題、音樂、出口（走到哪裡會去哪張地圖、從哪裡冒出來）、住在這裡的人、會追人的怪物
 import * as THREE from 'three';
-import { sheet, Sprite, Actor, Still, Stance, Beast, FOOT, APX, MAN, den } from './actor.js'; import { makeGuards } from './guards.js'; import { book } from './book.js'; import { F } from './data.js'; import { slash, emote } from './fx.js';
+import { sheet, Sprite, Actor, Still, Stance, Beast, FOOT, APX, MAN, den } from './actor.js'; import { makeGuards } from './guards.js'; import { book } from './book.js'; import { CROWD, F } from './data.js'; import { slash, emote } from './fx.js';
 import { fade, look, walk, toast, wait, turn, tween } from './director.js';
 import { playMusic, sfx } from './audio.js';
 import { grow, need, ITEMS, EQUIP, FOES } from './data.js'; import { stage } from './dialog.js';
 import { pixTex, canvas } from './util.js'; import { cloth, PLAID } from './room.js'; import { breathe } from './life.js';
 
 const PITCH = .60, POSE = ['doulunL', 'priestL', 'monkL', 'abbotL', 'patiaK', 'doulunS', 'abbotK', 'claireF', 'doulunX', 'patiaS', 'alusZ', 'claireZ', 'patiaC', 'hyumiS', 'patiaL', 'claireL', 'beggL', 'patiaG', 'hyumiL', 'obenL', 'claireK']; export const FOLK = {};                  // 居民的名字 → 第幾個人（people.py 的順序）。每人一張圖 assets/folk/名字.webp：三列＝正面、朝左、背面（手上拿東西的多一列朝右），13 格＝站、走 12 格（tools/art/folk.py）
-'priest nun monk abbot raya suesa mage evan smith witch wife maid lida elicia rosa girl man elder keeper painter maris clerk guard boy kid sina aubon oden und1 und2 old buck hyumi clown lina jessica gari serin begg ding granny gyp gypw shaman frans simi tail oben anni isol hasi rio max emil hali joan josen aino rad mayor tomas leiyin dryad teri qilai olive spark clara fion zeal hukma eli elik clem earf arch quen pgown iren jeik digg wido olde'.split(' ').forEach((n, i) => { FOLK[n] = i; });
+CROWD.forEach((n, i) => { FOLK[n] = i; });
 const SMALL = ['boy', 'kid', 'hyumi', 'simi', 'tail', 'joan', 'josen', 'aino', 'clara', 'elik'];
 export class Folk extends Sprite {
   constructor(scene, pics, who, x, z, ground) { super(scene, pics[who], 96, 152, x, z, PITCH, .95, ground); this.img = pics[who]; this.pace = SMALL.includes(who) ? .50 : .62; this.tall = SMALL.includes(who) ? 1.35 : 1.74; this.fwd = FOOT / APX / Math.sin(PITCH); this.dir = 'down'; this.moving = false; this.phase = 0; this.breath = Math.random() * 3; LIVE.add(this); this.sync(0); }
@@ -48,7 +48,7 @@ export function makeWorld(g, ch) {
   // 自己一張圖的姿勢（不在 pose.png 裡）：奧本夏瑪舉劍
   g.figure = (map, name, x, z, o = {}) => { const im = ch[name], s = new Still(map.scene, im, im.width / den(im), 0, x, z, PITCH, { tall: 1.7, sw: 1.0, ground: map.height, ...o }); g.stills.push(s); return s; };
   // 小東西（老鼠……）：兩格的小圖在地上跑
-  g.critter = (map, name, x, z, o = {}) => { const im = ch[name], s = new Still(map.scene, im, im.width / den(im) / (o.n || 2), 0, x, z, PITCH, { tall: .4, sw: .4, ground: map.height, ...o }); g.stills.push(s); s.go = async (X, v = 3) => { const x0 = s.x, d = X - x0; s.mesh.scale.x = d < 0 ? -1 : 1; await tween(Math.abs(d) / v, k => { s.cell(k * Math.abs(d) * 6 & 1, 0); s.at(x0 + d * k, s.z); }); s.cell(0, 0); }; return s; };
+  g.critter = (map, name, x, z, o = {}) => { const im = ch[name], s = new Still(map.scene, im, im.width / den(im) / (o.n || 2), 0, x, z, PITCH, { tall: .4, sw: .4, ground: map.height, beast: true, ...o }); g.stills.push(s); s.go = async (X, v = 3) => { const x0 = s.x, d = X - x0; s.mesh.scale.x = d < 0 ? -1 : 1; await tween(Math.abs(d) / v, k => { s.cell(k * Math.abs(d) * 6 & 1, 0); s.at(x0 + d * k, s.z); }); s.cell(0, 0); }; return s; };
   g.draw = (map, L, tx, who = 'knight') => L.map(a => { a.strike?.(false); a.show(false); return g.duel(map, who, a.x, a.z, { flip: a.x < tx }); });      // 一群人一起拔劍（換成戰鬥的樣子），面向 tx
   g.stances = []; g.duel = (map, who, x, z, o) => { const s = new Stance(map, ch[who + 'B'], PITCH, x, z, o); s.F = F; s.cut = async (k = 0, on, o2 = {}) => { const q = k ? F.b : F.a; for (const [i, t] of [[0, .07], [1, .10], [2, .05]]) { s.frame(q + i); await wait(t); } s.frame(q + 3); sfx('slash'); const d = s.mesh.scale.x; slash(map.air, s.x - d * .7, map.height(s.x, s.z) + .78, s.z + .35, { size: 2.2, rot: k ? -.7 : .5, flip: !!k !== d < 0, color: 0xcfe0ff, ...o2 }); on?.(); await wait(.07); for (const [i, t] of [[4, .06], [5, .10], [6, .06]]) { s.frame(q + i); await wait(t); } s.idle(); }; g.stances.push(s); return s; };
   // 愛利思娜的影子：從石像上浮起來、發著白光的女子。grow(0～1) 慢慢出現

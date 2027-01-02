@@ -11,7 +11,7 @@ varying vec2 vUv;
 uniform sampler2D tColor, tDepth;
 uniform vec2 px;
 uniform float near, far, focus, range, maxBlur, on;
-float viewZ(vec2 uv){ float d = texture2D(tDepth, uv).x; return near*far/(far - d*(far-near)); }
+float viewZ(vec2 uv){ float d = textureLod(tDepth, uv, 0.).x; return near*far/(far - d*(far-near)); }
 // 焦點前後 range 內完全清楚，再往外才慢慢糊：角色和腳下的地一定是銳利的
 float coc(float z){ float d = abs(z - focus) - range; return clamp(d / (z < focus ? 4.5 : 6.5), 0., 1.) * maxBlur; }
 void main(){
@@ -22,7 +22,7 @@ void main(){
   for (int i = 0; i < 64; i++) {
     if (r > maxBlur) break;
     vec2 uv = vUv + vec2(cos(a), sin(a)) * px * r;
-    vec3 s = min(texture2D(tColor, uv).rgb, vec3(6.));
+    vec3 s = min(textureLod(tColor, uv, 0.).rgb, vec3(6.));
     float sz = viewZ(uv), sc = coc(sz);
     if (sz > z) sc = clamp(sc, 0., cs * 2.);
     col += mix(col / tot, s, smoothstep(r - .5, r + .5, sc));
@@ -50,7 +50,7 @@ const COMP = /* glsl */`
 varying vec2 vUv;
 uniform sampler2D tColor, tDepth, tAO; uniform vec2 px, pj; uniform float near, far, ao, cloud, time; uniform mat4 inv;
 float vz(vec2 uv){ float d = texture2D(tDepth, uv).x; return near*far/(far - d*(far-near)); }
-float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7)))*43758.5453); }
+/* 亂數不要用 sin：格子角落從兩邊算會差很多，雲影會出現直線 */ float h(vec2 p){ vec3 h3 = fract(p.xyx*.1031); h3 += dot(h3, h3.yzx + 33.33); return fract((h3.x + h3.y)*h3.z); }
 float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(h(i), h(i+vec2(1,0)), f.x), mix(h(i+vec2(0,1)), h(i+vec2(1,1)), f.x), f.y); }
 void main(){
   vec4 c = texture2D(tColor, vUv); float z = vz(vUv);

@@ -57,7 +57,7 @@ export function aura(scene, x, y, z, size = 3.0) {
   const o = { m, t: 0, life: 1e9, want: 0, k: 0, grow(k) { o.want = k; }, out() { o.end = true; }, tick(q, dt) { o.k += (o.want - o.k) * Math.min(1, dt * 2.6); m.material.uniforms.t.value = o.t; m.material.uniforms.k.value = o.k; } }; live.push(o); return o;
 }
 // 爆炸從右上方衝過來：一整片白熱的火，前緣參差不齊
-const BLAST = `varying vec2 u; uniform float t; float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233)))*43758.5453); } float n(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x), mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x), f.y); }
+const BLAST = `varying vec2 u; uniform float t; float h(vec2 p){ vec3 h3 = fract(p.xyx*.1031); h3 += dot(h3, h3.yzx + 33.33); return fract((h3.x + h3.y)*h3.z); } float n(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x), mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x), f.y); }
   void main(){ vec2 p = floor(u*vec2(150., 90.))/vec2(150., 90.); float d = -p.x*.86 - p.y*.5, r = n(p*3.2+vec2(t*9., t*4.))*.5 + n(p*8.+vec2(t*15., 2.))*.3 + n(p*19.+vec2(t*22., 7.))*.2; float v = mix(-1.5, 1.9, t) - d + (r-.5)*1.05;
   vec3 c = v > .62 ? vec3(3.4, 3.1, 2.7) : v > .34 ? vec3(3., 1.9, .75) : v > .14 ? vec3(2.1, .72, .16) : v > .02 ? vec3(.8, .16, .05) : vec3(0.); if (c.r == 0.) discard; gl_FragColor = vec4(c, 1.); }`;
 export function blast(scene, x, y, z, life = 1.1) {
@@ -65,7 +65,7 @@ export function blast(scene, x, y, z, life = 1.1) {
   for (let i = 0; i < 3; i++) burst(scene, x + 7, y + 3.4, z - 1, { n: 70, color: [0x3a2018, 0x1c1010, 0x6a3018, 0xff8a3a], v: 5, up: 5, dx: -16 - i * 4, size: .055 + i * .035, life: 1.6, g: 6, glow: 1, front: 5 });
 }
 // 從天上打下來的火柱：r 多粗。白熱的中心、橘色的邊，底下一圈火環往外擴，把東西炸成碎片往鏡頭這邊飛
-const PILLAR = `varying vec2 u; uniform float t, k; float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233)))*43758.5453); } float n(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x), mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x), f.y); }
+const PILLAR = `varying vec2 u; uniform float t, k; float h(vec2 p){ vec3 h3 = fract(p.xyx*.1031); h3 += dot(h3, h3.yzx + 33.33); return fract((h3.x + h3.y)*h3.z); } float n(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x), mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x), f.y); }
   void main(){ vec2 p = floor(u*vec2(40., 150.))/vec2(40., 150.); float r = n(vec2(p.x*5., p.y*7.+t*16.))*.5 + n(vec2(p.x*13., p.y*18.+t*30.))*.3, w = abs(p.x)*(1.25-.25*k) + (r-.4)*.62; float open = smoothstep(0., .10, t)*k; if (p.y < 1.-t*14.) discard; vec3 c = w < .26*open ? vec3(3.4,3.1,2.6) : w < .46*open ? vec3(3.,1.9,.7) : w < .66*open ? vec3(2.0,.66,.14) : w < .80*open ? vec3(.7,.14,.05) : vec3(0.); if (c.r == 0.) discard; gl_FragColor = vec4(c, 1.); }`;
 export function pillar(scene, x, y, z, { r = 1.7, life = 1.6, bits = 40, wood = true } = {}) {
   const H = 11, m = new THREE.Mesh(new THREE.PlaneGeometry(r * 2, H).translate(0, H / 2, 0), new THREE.ShaderMaterial({ vertexShader: ARC.v, fragmentShader: PILLAR, uniforms: { t: { value: 0 }, k: { value: 1 } }, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending })); m.position.set(x, y - .1, z); m.rotation.x = -.12; m.renderOrder = 6; scene.add(m); live.push({ m, t: 0, life, tick(o) { m.material.uniforms.t.value = o.t; m.material.uniforms.k.value = 1 - Math.max(0, o.t / life - .62) / .38; } });
