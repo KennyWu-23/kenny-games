@@ -126,10 +126,10 @@
   const KV2 = { up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight', esc: 'KeyA' }; // 2026-12-29～30 的預設（只用方向鍵、A 選單）：沒改過的就換成現在的預設，自己改過的留著
   const FIXED = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', Escape: 'esc', Enter: 'esc', NumpadEnter: 'esc', Digit1: 'esc', Numpad1: 'esc' }; // 固定不能改的鍵（改壞了也還有這些可以用）
   const EXTRA = { Space: 'act', KeyJ: 'act', KeyK: 'magic', KeyL: 'fish' }; // 預設的備用鍵；被指定給別的動作就讓出來
-  const CFG = { bgm: 10, sfx: 10, shake: true, autosave: true, fps: 60, kv: 3, keys: Object.assign({}, DEF_KEYS) };
+  const CFG = { bgm: 5, sfx: 5, va: 3, shake: true, autosave: true, fps: 60, kv: 3, keys: Object.assign({}, DEF_KEYS) };
   try {
     const o = JSON.parse(localStorage.getItem('yunlai_cfg') || 'null');
-    if (o) { for (const k of ['bgm', 'sfx', 'lastBgm']) if (typeof o[k] === 'number') CFG[k] = Math.max(0, Math.min(10, Math.round(o[k]))); for (const k of ['shake', 'autosave']) if (typeof o[k] === 'boolean') CFG[k] = o[k]; if (o.fps === 0) CFG.fps = 0; if (o.keys) { for (const [a] of ACTS) if (a in o.keys) CFG.keys[a] = o.keys[a] || null; if (o.kv === 2) for (const a of ['esc', 'up', 'down', 'left', 'right']) if (CFG.keys[a] === KV2[a] && !ACTS.some(([b]) => b !== a && CFG.keys[b] === DEF_KEYS[a])) CFG.keys[a] = DEF_KEYS[a];
+    if (o) { for (const k of ['bgm', 'sfx', 'lastBgm']) if (typeof o[k] === 'number') CFG[k] = o.va === 3 || !(o[k] > 0) ? Math.max(0, Math.min(10, Math.round(o[k]))) : 5; /* va 3：2027-01 整體調小聲、格子重新分配，以前選的格數不能照用，換成預設（關掉的還是關） */ for (const k of ['shake', 'autosave']) if (typeof o[k] === 'boolean') CFG[k] = o[k]; if (o.fps === 0) CFG.fps = 0; if (o.keys) { for (const [a] of ACTS) if (a in o.keys) CFG.keys[a] = o.keys[a] || null; if (o.kv === 2) for (const a of ['esc', 'up', 'down', 'left', 'right']) if (CFG.keys[a] === KV2[a] && !ACTS.some(([b]) => b !== a && CFG.keys[b] === DEF_KEYS[a])) CFG.keys[a] = DEF_KEYS[a];
       for (const [a] of ACTS) if (FIXED[CFG.keys[a]] && FIXED[CFG.keys[a]] !== a) CFG.keys[a] = ACTS.some(([b]) => CFG.keys[b] === DEF_KEYS[a]) ? null : DEF_KEYS[a]; } } // 以前指定的鍵後來變成固定鍵（例如 1）：換回預設，免得沒有鍵可以按
     else if (localStorage.getItem('yunlai_bgm') === '0') CFG.bgm = 0; // 舊版只有音樂開關
   } catch (e) { /* 不能讀設定就用預設值 */ }
@@ -237,14 +237,15 @@
   // ───────────── 音效 ─────────────
   let ac = null;
   G.audio = () => ac; // 背景音樂（music.js）也用同一個 AudioContext
+  const volOf = v => Math.pow(v / 10, 1.5); // 設定的格數（0～10）換成音量：照人耳的感覺分，每一格聽起來差不多大
   // 放音效：名字在 sounds.js；p：音高、v：大小聲（1 是原本的）、wait：幾秒後才放
-  const snd = (n, p, v, wait) => { if (G.sound) G.sound.play(n, CFG.sfx / 10 * (v || 1), p, wait); };
+  const snd = (n, p, v, wait) => { if (G.sound) G.sound.play(n, v || 1, p, wait); };
 
   // ───────────── 天氣：野外偶爾下一陣雨 ─────────────
   // 晴一陣、雨一陣輪流（晴 80～180 秒、雨 50～120 秒，開新遊戲後頭一兩分鐘不下雨），雨慢慢變大、慢慢停
   // 只有這幾張野外地圖會下雨（鳴雷山本來就一直下雷雨；沙漠、雪地、火山、雲海不下雨）；下雨時進迷宮、進屋子就聽不到也看不到
   const RAINY = { hub: 1, reedbay: 1, forest: 1, river: 1, grave: 1, swamp: 1, gearcity: 1 };
-  let rainSnd = null;
+  let rainSnd = null, sfxVol = null;
   // 天氣：開始玩 3～5 分鐘後才可能第一次下雨；晴天 4～8 分鐘、雨 40～90 秒輪流（大約一成五的時間在下雨）
   function updateWeather(dt) {
     const w = st.wx || (st.wx = { on: false, k: 0, t: 180 + Math.random() * 120 });
@@ -252,7 +253,7 @@
     w.k = Math.max(0, Math.min(1, w.k + (w.on ? dt : -dt) / 4));
     st.rain = st.mode === 'play' && RAINY[st.map] ? w.k : 0;
     // 雨聲：一直循環的白噪音，濾成沙沙的雨聲，音量跟著雨的大小和音效音量
-    const v = st.rain * 0.022 * CFG.sfx / 10; // 試玩後調小（原本 0.05）
+    const v = st.rain * 0.0095 * volOf(CFG.sfx); // 試玩後調小（原本 0.05）
     if (!rainSnd && v > 0 && ac) try {
       const b = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
       const src = ac.createBufferSource(), hp = ac.createBiquadFilter(), lp = ac.createBiquadFilter(), g = ac.createGain();
@@ -707,7 +708,7 @@
   // 問問題：choices 是選項（直排，上下選）；沒給就是「是／否」，回呼拿到 true／false，有給就拿到選了第幾個
   function ask(pages, cb, choices, o) { say(pages, cb, Object.assign({ choices: choices || ['是', '否'], yesNo: !choices }, o)); }
   function talkTo(id) { st.talker = id; try { if (!G.quests.talk(id) && !G.folk.talk(id) && TALK[id]) TALK[id](); } finally { st.talker = null; } }
-  G.dev = { damage, say, ask, talkTo, syncEnts, warpTo, canStand: (x, y) => canStand(st.p, x, y), tryInteract, attack, swingAt, hurt, startEnding, useItem, playerDown, pickFish, startFishing, loadMap, enterRoom, roomAt, loadSlot, spawn, lightBrazier }; // 測試用：直接開對話、抽一條魚、換地圖、進房間
+  G.dev = { cfg: CFG, damage, say, ask, talkTo, syncEnts, warpTo, canStand: (x, y) => canStand(st.p, x, y), tryInteract, attack, swingAt, hurt, startEnding, useItem, playerDown, pickFish, startFishing, loadMap, enterRoom, roomAt, loadSlot, spawn, lightBrazier }; // 測試用：直接開對話、抽一條魚、換地圖、進房間
   // 鎮民講話時轉向主角（一次轉四分之一圈），講完過一下再轉回正面；講話時遊戲其他東西是停的，只有正在講話的人繼續動
   const RING = [0, 3, 1, 2]; // 下 → 右 → 上 → 左
   function faceNpcs(dt) {
@@ -4704,7 +4705,7 @@
     if (pressed.up) { c.sel = (c.sel + n - 1) % n; snd('move'); } if (pressed.down) { c.sel = (c.sel + 1) % n; snd('move'); }
     const d = pressed.left ? -1 : pressed.right ? 1 : 0, row = CFG_ROWS[c.sel];
     if (d && row === '音樂音量') { CFG.bgm = Math.max(0, Math.min(10, CFG.bgm + d)); saveCfg(); }
-    if (d && row === '音效音量') { CFG.sfx = Math.max(0, Math.min(10, CFG.sfx + d)); saveCfg(); snd('ok'); } // 調的時候發一聲，聽聽看多大聲
+    if (d && row === '音效音量') { CFG.sfx = Math.max(0, Math.min(10, CFG.sfx + d)); if (G.sound) G.sound.setVol(volOf(sfxVol = CFG.sfx)); saveCfg(); snd('ok'); } // 調的時候發一聲，聽聽看多大聲
     if ((d || pressed.act) && row === '畫面震動') { CFG.shake = !CFG.shake; saveCfg(); snd('move'); if (CFG.shake) st.quake = 0.25; } // 打開時震一下給你看
     if ((d || pressed.act) && row === '自動存檔') { CFG.autosave = !CFG.autosave; saveCfg(); snd('move'); }
     if ((d || pressed.act) && row === '全螢幕') { PC.setFull(!PC.isFull()); snd('move'); }
@@ -4930,10 +4931,11 @@
   // ───────────── 主迴圈 ─────────────
   function update(dt) {
     if (st.mode === 'play') st.flags.playT = (st.flags.playT || 0) + dt; // 遊玩時間（存在進度裡）
+    if (sfxVol !== CFG.sfx && G.sound) G.sound.setVol(volOf(sfxVol = CFG.sfx));
     if (G.music) {
-      if (G.music.vol() !== CFG.bgm / 10) G.music.setVol(CFG.bgm / 10);
+      if (G.music.vol() !== volOf(CFG.bgm)) G.music.setVol(volOf(CFG.bgm));
       G.music.follow(st, dt); // 放哪一首由 music.js 看情況決定
-      if (pressed.bgm && !keyWait) { if (CFG.bgm > 0) { CFG.lastBgm = CFG.bgm; CFG.bgm = 0; } else CFG.bgm = CFG.lastBgm || 10; saveCfg(); toast(CFG.bgm ? '音樂：開' : '音樂：關', 1.2); }
+      if (pressed.bgm && !keyWait) { if (CFG.bgm > 0) { CFG.lastBgm = CFG.bgm; CFG.bgm = 0; } else CFG.bgm = CFG.lastBgm || 5; saveCfg(); toast(CFG.bgm ? '音樂：開' : '音樂：關', 1.2); }
     }
     st.t += dt; updateWeather(dt); if (st.toast) { st.toast.t -= dt; if (st.toast.t <= 0) st.toast = null; } if (st.asNote) { st.asNote.t -= dt; if (st.asNote.t <= 0) st.asNote = null; }
     if (st.banner && !st.dialog && !st.pause) { st.banner.t -= dt; if (st.banner.t <= 0) st.banner = null; } st.quake = Math.max(0, (st.quake || 0) - dt); st.hurtFx = Math.max(0, (st.hurtFx || 0) - dt);

@@ -121,12 +121,12 @@
   const D = core(), { synth, keyOf, impulse, rateOf } = D;
 
   // ───────────── 播放（瀏覽器） ─────────────
-  const VOL = 0.9, AHEAD = 0.5, PHONE = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches, CAP = (PHONE ? 56 : 120) * 1048576; // AHEAD：先排好幾秒的音，畫面卡一下音樂也不會斷；CAP：算好的聲音最多留多少（位元組）
-  let ac = null, out = null, rev = null, vol = 1, P = null, N = null, warmL = []; // P 正在放的，N 準備中的下一首（準備好才把 P 淡出）
+  const VOL = 0.9, MASTER = 0.213, AHEAD = 0.5, PHONE = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches, CAP = (PHONE ? 56 : 120) * 1048576; // AHEAD：先排好幾秒的音，畫面卡一下音樂也不會斷；CAP：算好的聲音最多留多少（位元組）；MASTER：整體大小聲，開到最大約 -29 LUFS、預設 5 格約 -38（Kenny 試聽後選的），改了跑 pc/test/loud.js 量
+  let ac = null, out = null, fin = null, rev = null, vol = 1, P = null, N = null, warmL = []; // P 正在放的，N 準備中的下一首（準備好才把 P 淡出）
   function setup() {
     ac = G.audio && G.audio(); if (!ac || ac.state !== 'running') return false; if (out) return true;
-    const lim = ac.createDynamicsCompressor(); lim.threshold.value = -9; lim.knee.value = 8; lim.ratio.value = 6; lim.attack.value = 0.004; lim.release.value = 0.22; lim.connect(ac.destination);
-    out = ac.createGain(); out.gain.value = VOL * vol; const air = ac.createBiquadFilter(); air.type = 'highshelf'; air.frequency.value = 3200; air.gain.value = 4; out.connect(air); air.connect(lim);
+    const lim = ac.createDynamicsCompressor(); lim.threshold.value = -9; lim.knee.value = 8; lim.ratio.value = 6; lim.attack.value = 0.004; lim.release.value = 0.22; fin = ac.createGain(); fin.gain.value = MASTER * vol; lim.connect(fin); fin.connect(ac.destination); // 音量放在壓縮之後調：放在前面的話，調小會被壓縮補回來，幾乎沒變小聲
+    out = ac.createGain(); out.gain.value = VOL; const air = ac.createBiquadFilter(); air.type = 'highshelf'; air.frequency.value = 3200; air.gain.value = 4; out.connect(air); air.connect(lim);
     rev = ac.createConvolver(); rev.normalize = false; rev.connect(out); const q = [ac.sampleRate, PHONE ? 1.5 : 2.2, 5200]; if (worker()) wk.postMessage(['ir', q]); else setIR(impulse(...q)); return true; // 殘響在背景算，好了再接上
   }
   function setIR([L, Q]) { const b = ac.createBuffer(2, L.length, ac.sampleRate); b.copyToChannel(L, 0); b.copyToChannel(Q, 1); rev.buffer = b; }
@@ -182,5 +182,5 @@
   // 先把等一下可能要用的開頭算好：[[曲名, 狀態, 從第幾小節], …]（魔王戰的發怒、打倒魔王的小曲），要用的時候馬上接得上
   function warm(L) { warmL = L.filter(q => G.scores[q[0]]).map(([n, m, b]) => { const S = G.scores[n]; return [S, modeOf(S, m), (b || 0) * 16, 40]; }); }
   function audition(inst) { if (!setup()) return; const E = G.scores.demo(inst), g = ac.createGain(), s = ac.createGain(); s.gain.value = 0.25; g.gain.value = 0.55; g.connect(out); g.connect(s); s.connect(rev); let t = ac.currentTime + 0.1; for (const e of E) { const b = ac.createBufferSource(), q = ac.createGain(); b.buffer = toBuf(synth(e, ac.sampleRate, 0.15, 0), rateOf(e, ac.sampleRate)); q.gain.value = e.g; b.connect(q); q.connect(g); b.start(t + e.t * 0.15); } }
-  G.orch = { stat, play, stop, setMode, warm, audition, setVol(v) { vol = v; if (out) out.gain.setTargetAtTime(VOL * v, ac.currentTime, 0.05); }, now: () => N ? { name: N.name, mode: N.M.name, want: null, wait: true, bar: 0, bars: N.S.bars } : P && { name: P.name, mode: P.M.name, want: P.want && P.want.name, wait: false, bar: pos() / 16, bars: P.S.bars }, dsp: Object.assign({ modeOf, core }, D) };
+  G.orch = { stat, play, stop, setMode, warm, audition, setVol(v) { vol = v; if (fin) fin.gain.setTargetAtTime(MASTER * v, ac.currentTime, 0.05); }, now: () => N ? { name: N.name, mode: N.M.name, want: null, wait: true, bar: 0, bars: N.S.bars } : P && { name: P.name, mode: P.M.name, want: P.want && P.want.name, wait: false, bar: pos() / 16, bars: P.S.bars }, dsp: Object.assign({ modeOf, core }, D) };
 })();

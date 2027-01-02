@@ -343,7 +343,7 @@
     function make(n, k) { const x = done(S[n](k, rng(n.length * 131 + n.charCodeAt(0) * 17 + k * 977 + 5))), v = LIST[n][1], g = v > 0 ? v : Math.min(0.6, Math.pow(10, v / 20) / loud(x)); for (let i = 0; i < x.length; i++) x[i] *= g; return x; }
     return { SR, LIST, make, loud };
   }
-  const D = G.orch.dsp, C = core(D), bank = {}, last = {}; let bus = null, left = 0;
+  const D = G.orch.dsp, C = core(D), bank = {}, last = {}; let bus = null, fin = null, vol = 1, left = 0; const MASTER = 0.43; // MASTER：整體大小聲，改了跑 pc/test/loud.js 量
   function put(n, k, x) { const b = new AudioBuffer({ length: x.length, sampleRate: C.SR, numberOfChannels: 1 }); b.copyToChannel(x, 0); (bank[n] = bank[n] || [])[k] = b; left--; }
   function load() {
     const Q = []; for (const n in C.LIST) for (let k = 0; k < C.LIST[n][0]; k++) Q.push([n, k]); left = Q.length;
@@ -351,14 +351,16 @@
     try { const w = new Worker(URL.createObjectURL(new Blob(['const D = (' + D.core + ')(), C = (' + core + ')(D); onmessage = m => { for (const [n, k] of m.data) { const x = C.make(n, k); postMessage([n, k, x], [x.buffer]); } close(); };'], { type: 'text/javascript' }))); w.onmessage = m => put(...m.data); w.onerror = e => { e.preventDefault(); slow(); }; w.postMessage(Q); } catch (e) { slow(); }
   }
   const NOISY = 0.03; // 沒有旋律的音效，每次音高差一點點
-  function out(ac) { if (bus) return bus; const lim = ac.createDynamicsCompressor(); lim.threshold.value = -8; lim.knee.value = 6; lim.ratio.value = 8; lim.attack.value = 0.002; lim.release.value = 0.12; lim.connect(ac.destination); return bus = lim; } // 很多聲音疊在一起時壓住，不會破音
+  function out(ac) { if (bus) return bus; const lim = ac.createDynamicsCompressor(); lim.threshold.value = -8; lim.knee.value = 6; lim.ratio.value = 8; lim.attack.value = 0.002; lim.release.value = 0.12; fin = ac.createGain(); fin.gain.value = MASTER * vol; lim.connect(fin); fin.connect(ac.destination); return bus = lim; } // 很多聲音疊在一起時壓住，不會破音；音量在壓縮之後調，調小才會真的變小聲
   G.sound = {
-    // 放一個音效。vol：設定裡的音效音量（0～1）；p：音高（1 是原本的）；wait：幾秒後才放。還沒算好（剛打開遊戲那一兩秒）就不出聲
-    play(n, vol, p, wait) {
-      const L = bank[n], ac = G.audio && G.audio(), Q = C.LIST[n]; if (!L || !ac || !(vol > 0)) return;
+    // 設定裡的音效音量（0～1，0 是關掉）
+    setVol(v) { vol = v; if (fin) fin.gain.setTargetAtTime(MASTER * v, G.audio().currentTime, 0.02); },
+    // 放一個音效。v：這一聲的大小（1 是原本的）；p：音高（1 是原本的）；wait：幾秒後才放。還沒算好（剛打開遊戲那一兩秒）就不出聲
+    play(n, v, p, wait) {
+      const L = bank[n], ac = G.audio && G.audio(), Q = C.LIST[n]; if (!L || !ac || !(vol > 0)) return; v = v == null ? 1 : v;
       const t = ac.currentTime + (wait || 0), q = last[n] || (last[n] = { t: -1, k: 0 }); if (Math.abs(t - q.t) < 0.03) return; q.t = t; // 同一瞬間打到好幾隻：只放一次
       const c = L.length > 1 ? (q.k + 1 + Math.floor(Math.random() * (L.length - 1))) % L.length : 0; q.k = c; if (!L[c]) return;
-      const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = L[c]; s.playbackRate.value = (p || 1) * (Q[2] ? 1 : 1 - NOISY + Math.random() * NOISY * 2); g.gain.value = vol * (L.length > 1 ? 0.9 + Math.random() * 0.2 : 1); s.connect(g); g.connect(out(ac)); s.start(t);
+      const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = L[c]; s.playbackRate.value = (p || 1) * (Q[2] ? 1 : 1 - NOISY + Math.random() * NOISY * 2); g.gain.value = v * (L.length > 1 ? 0.9 + Math.random() * 0.2 : 1); s.connect(g); g.connect(out(ac)); s.start(t);
     },
         ready: () => left === 0, core: C
   };
