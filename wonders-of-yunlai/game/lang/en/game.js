@@ -285,7 +285,7 @@
   const dun = () => !!(st.map && G.maps[st.map].dungeon);
 
   const MOB_DMG = [1, 2, 2, 3], MOB_HP = [0, 0, 1, 1], MOB_CD = [1, 1, 1 / 0.85, 1 / 0.75];
-  const tier = () => (dun() && G.maps[st.map].tier) || 0, mobHurt = n => Math.max(n, MOB_DMG[tier()]);
+  const tier = () => (dun() && G.maps[st.map].tier) || 0, mobHurt = n => Math.max(n, (dun() && G.maps[st.map].mobDmg) || MOB_DMG[tier()]);
 
 
   function bossHurt(n) {
@@ -898,9 +898,11 @@
     const [miss, k] = tudiMiss(); if (!miss.length) return say(['What a bright sky! I can\'t stop looking at it.', TUDI_BYE]);
     ask(['What a bright sky! I can\'t stop looking at it. Anything you\'d like to know?'], i => { if (i) { st.missI = k + 2; say(['Let me think...', ...miss.map(q => q[2])]); } else say([TUDI_BYE]); }, ['Just saying hello', 'What did I miss?']);
   }
+
+  function praise(g) { const i = BOSSES.findIndex(q => q[0] === g[0]), last = BOSSES.find(q => q[0] === st.flags.lastBoss); return i < 1 || !last || last[0] === BOSSES[i - 1][0] || !g[1][0].includes(BOSSES[i - 1][1]) ? g[1] : [`You even beat the ${last[1]}!`, ...(g[1].length > 1 ? g[1].slice(1) : [])]; }
   function tudiGuide() {
     const f = st.flags, g = GUIDE.find(q => !f[q[0]]); if (!g) return; const fresh = tudiFresh();
-    if (f.tudiSaid !== g[0]) { f.tudiSaid = g[0]; const pearl = g[0] === 'boss_cloudpalace' && shardCount() >= 9 ? ['All nine shards are back! Look, the Cloud Pearl is whole again.', 'Its light points straight up. That\'s where the black cloud comes from!'] : []; return say([...pearl, ...g[1], fresh ? 'Well done out there. I\'ve healed you up. If you lose your way, come back and ask me.' : 'If you lose your way, come back and ask me.'], fresh ? healAll : null); }
+    if (f.tudiSaid !== g[0]) { f.tudiSaid = g[0]; const pearl = g[0] === 'boss_cloudpalace' && shardCount() >= 9 ? ['All nine shards are back! Look, the Cloud Pearl is whole again.', 'Its light points straight up. That\'s where the black cloud comes from!'] : []; return say([...pearl, ...praise(g), fresh ? 'Well done out there. I\'ve healed you up. If you lose your way, come back and ask me.' : 'If you lose your way, come back and ask me.'], fresh ? healAll : null); }
     const [miss, k] = tudiMiss(), opt = [['Just saying hello', null], ['How do I get there?', g[3]]]; if (g[4]) opt.push(['What demon is there?', g[4]]); if (miss.length) opt.push(['What did I miss?', ['Let me think...', ...miss.map(q => q[2])]]);
     if (fresh) healAll();
     ask([...(fresh ? ['Well done out there. I\'ve healed you up.'] : []), g[2] + ' Anything you\'d like to know?'], i => { if (opt[i][0] === 'What did I miss?') st.missI = k + 2; if (opt[i][1]) say(opt[i][1]); else say([TUDI_BYE]); }, opt.map(q => q[0]));
@@ -1702,6 +1704,8 @@
   function leap(p) {
     if (p.leap) return;
     const D = DIRS[p.dir]; let best = 0, any = 0;
+    const foot = tiles[tileAt(Math.floor(p.x / T), Math.floor((p.y - 3) / T))] || {}, no = foot.poison && !st.flags.poisonpearl ? 'You\'re stuck in toxic mud. You can\'t jump!' : foot.belt && foot.belt[0] * D[0] + foot.belt[1] * D[1] < 0 ? st.flags.wheel ? 'The belt is too fast to jump up. Press {dash} and dash up on the Wind-Fire Wheels!' : 'The belt is too fast to jump up... If only you could dash straight through.' : '';
+    if (no) { snd('no'); toast(no, 2); return; }
     for (let d = 4; d <= 56; d += 4) {
       const x = p.x + D[0] * d, y = p.y + D[1] * d, c = tileAt(Math.floor(x / T), Math.floor((y - 4) / T));
       if (!c || (tiles[c].solid && !tiles[c].water)) break;
@@ -2457,7 +2461,7 @@
   }
   function updateToad(e, dt) {
     const p = st.p, dx = p.x - e.x, dy = p.y - e.y, dist = Math.hypot(dx, dy) || 1, b = e.bounds; bossPhase(e); const fast = BOSS_FAST[e.phase - 1];
-    { const was = e.bog; e.bog = toadBog(e); if (was && !e.bog && (e.air || 0) < 5 && ['idle', 'tongue', 'rest'].includes(e.state)) { e.tx = null; e.tlen = 0; toadGo(e, 'rest'); e.restT = 1.4; e.shake = 0.3; snd('croak', 1.4, 0.8); }  if (e.bog === false && was && !e.dryHint && (e.air || 0) < 5) { e.dryHint = true; toast('His skin dried out on the clean ground! Get him!', 2.4); } if (!e.bog && !e.under && (e.air || 0) < 5 && Math.random() < dt * 7) fx_(e.x + (Math.random() - 0.5) * 36, e.y - 18, 'steam'); }
+    { const was = e.bog; e.bog = toadBog(e); if (was && !e.bog && (e.air || 0) < 5 && ['idle', 'tongue', 'rest'].includes(e.state)) { e.tx = null; e.tlen = 0; toadGo(e, 'rest'); e.restT = 1.2; e.shake = 0.3; snd('croak', 1.4, 0.8); }  if (e.bog === false && was && !e.dryHint && (e.air || 0) < 5) { e.dryHint = true; toast('His skin dried out on the clean ground! Get him!', 2.4); } if (!e.bog && !e.under && (e.air || 0) < 5 && Math.random() < dt * 7) fx_(e.x + (Math.random() - 0.5) * 36, e.y - 18, 'steam'); }
     switch (e.state) {
       case 'rise':
         e.air = 140 * Math.max(0, 1 - e.st / e.riseT) ** 2; e.under = e.air > 30;
@@ -2472,11 +2476,11 @@
         break;
       case 'hop': {
         if (!e.fired) { e.fired = 1;
-          const w = !e.bog && Math.random() < 0.4 && st.ents.filter(o => o.type === 'puddle' && !o.dead && Math.hypot(o.x - e.x, o.y - e.y) < 110).sort((m, n) => Math.hypot(m.x - e.x, m.y - e.y) - Math.hypot(n.x - e.x, n.y - e.y))[0], hx = w ? w.x - e.x : dx, hy = w ? w.y - e.y : dy, hd = Math.hypot(hx, hy);
+          const w = !e.bog && Math.random() < 0.5 && st.ents.filter(o => o.type === 'puddle' && !o.dead && Math.hypot(o.x - e.x, o.y - e.y) < 110).sort((m, n) => Math.hypot(m.x - e.x, m.y - e.y) - Math.hypot(n.x - e.x, n.y - e.y))[0], hx = w ? w.x - e.x : dx, hy = w ? w.y - e.y : dy, hd = Math.hypot(hx, hy);
           const a = Math.atan2(hy, hx), d = Math.min(56, w ? hd : Math.max(0, hd - 20)); e.hx0 = e.x; e.hy0 = e.y; e.hx1 = e.x + Math.cos(a) * d; e.hy1 = e.y + Math.sin(a) * d * (w ? 1 : 0.8); if (!toadFree(e, e.hx1, e.hy1)) { let q = null, bd = 1e9; const X = e.x + hx, Y = e.y + hy; for (const m of [1, 0.75, 0.5]) for (const o of [0, 0.4, -0.4, 0.8, -0.8, 1.2, -1.2]) { const x = e.x + Math.cos(a + o) * 56 * m, y = e.y + Math.sin(a + o) * 45 * m, z = Math.hypot(x - X, y - Y); if (z < bd && toadFree(e, x, y)) { bd = z; q = [x, y]; } } [e.hx1, e.hy1] = q || [e.x, e.y]; }  snd('croak', 1.2, 0.5); }
         const k = Math.min(1, e.st / (0.5 * fast)), nx = e.hx0 + (e.hx1 - e.hx0) * k, ny = e.hy0 + (e.hy1 - e.hy0) * k;
         if (toadFree(e, nx, ny)) { e.x = nx; e.y = ny; } e.air = Math.sin(k * Math.PI) * 22;
-        if (k >= 1) { e.air = 0; toadLand(e, false); e.hops++; if (e.hops < e.phase + 1) { e.st = 0; e.fired = 0; } else toadGo(e, 'idle'); }
+        if (k >= 1) { e.air = 0; toadLand(e, false); e.hops++; if (e.hops < e.phase + 1) { e.st = 0; e.fired = 0; } else { if (e.phase >= 2 && !e.bog && Math.random() < 0.5) toadPuddle(e.x, e.y); toadGo(e, 'idle'); } }
         break;
       }
       case 'tongue': {
@@ -3371,7 +3375,7 @@
       snd('great'); updateMechs(); return;
     }
     if (st.dream) { e.dead = true; fx_(e.x, e.y - 20, 'boom'); fx_(e.x, e.y - 10, 'puff'); for (let k = 0; k < 6; k++) fx_(e.x - 20 + k * 8, e.y - 6 - (k % 3) * 8, 'shimmer'); st.dream.won = 1.4; if (G.music) G.music.jingle('victory'); return; }
-    e.dead = true; st.flags['boss_' + st.map] = true; fx_(e.x, e.y - 20, 'boom'); fx_(e.x, e.y - 10, 'puff');
+    e.dead = true; st.flags['boss_' + st.map] = true; st.flags.lastBoss = 'boss_' + st.map; fx_(e.x, e.y - 20, 'boom'); fx_(e.x, e.y - 10, 'puff');
     if (e.kind !== 'demon') { st.flags['peachAt_' + st.map] = [e.x, e.y]; st.ents.push(peachPick(e.x, e.y)); }
     if (e.kind === 'general') relightRoom(e);
     if (G.music) G.music.jingle('victory'); else snd('great');
@@ -3591,7 +3595,7 @@
     else if (p.leap) {
       const L = p.leap; L.t += dt; const k = Math.min(1, L.t / L.dur);
       p.x = L.x0 + (L.x1 - L.x0) * k; p.y = L.y0 + (L.y1 - L.y0) * k; p.air = Math.sin(k * Math.PI) * 14;
-      if (k >= 1) { p.leap = null; p.air = 0; fx_(p.x, p.y - 2, 'puff'); snd('land', 1.4, 0.6); }
+      if (k >= 1) { p.leap = null; p.air = 0; fx_(p.x, p.y - 2, 'puff'); snd('land', 1.4, 0.6); if (!st.flags.poisonpearl && tileAt(Math.floor(p.x / T), Math.floor((p.y - 3) / T)) === 'p') { poisonHit(p); if (p.hp <= 0) return; } }
     }
     else if (p.atk > 0) { swingHit(p); p.atk -= dt; }
     else if (p.whirl > 0) {  }
@@ -3623,7 +3627,7 @@
 
     { const fx = Math.floor(p.x / T), fy = Math.floor((p.y - 3) / T); if (tileAt(fx, fy) === 'r' && !p.leap && !(p.dropY > 0)) { const fl = flowAt(fx, fy); move(p, fl[0] * fl[2] * dt, fl[1] * fl[2] * dt); } }
 
-    { const c = tileAt(Math.floor(p.x / T), Math.floor((p.y - 3) / T)), bl = c && tiles[c].belt; if (bl && !p.leap && !p.dash) move(p, bl[0] * 80 * dt, bl[1] * 80 * dt); if (c === '&' && Math.random() < dt * 6) fx_(p.x + (Math.random() - 0.5) * 12, p.y - 1, 'bubble'); }
+    { const c = tileAt(Math.floor(p.x / T), Math.floor((p.y - 3) / T)), bl = c && tiles[c].belt; if (bl && !p.leap && !p.dash) { const v = (down.up && bl[1] > 0) || (down.down && bl[1] < 0) || (down.left && bl[0] > 0) || (down.right && bl[0] < 0) ? Math.max(80, hs.speed + 8) : 80; move(p, bl[0] * v * dt, bl[1] * v * dt); }  if (c === '&' && Math.random() < dt * 6) fx_(p.x + (Math.random() - 0.5) * 12, p.y - 1, 'bubble'); }
 
 
     if (!p.leap && !p.dash) {
@@ -3636,6 +3640,7 @@
       else if (G.foes.hole(p.x, p.y - 3)) { const o = G.foes.hole(p.x, p.y - 3); fallSky(p); p.hole.cx = o.x; p.hole.cy = o.y; }
       else { if (firm(Math.floor(p.x / T), Math.floor((p.y - 3) / T))) p.safe = [p.x, p.y]; p.sinkT = Math.max(0, (p.sinkT || 0) - dt); p.psnT = 0; p.psnTick = 0; }
     }
+    if (st.map === 'swamp' && !st.flags.swampWarn && !st.flags.wheel && !st.flags.boss_bogcave && !p.leap) { st.flags.swampWarn = true; say([byHero('＠Ugh, what a stink... This bog looks nasty. I bet the monsters in here are a lot meaner than before.', '＠The poison is thick here. The monsters inside must be far fiercer than before.'), byHero('＠I could still push through. But first, fill up every gourd bottle!', '＠Going in now is too risky. If I must, I should fill my gourd bottles first.')]); return; }
 
     { const sg = G.maps[st.map].sentry, tx = Math.floor(p.x / T), ty = Math.floor((p.y - 3) / T);
       if (sg && !(p.blow > 0)) {

@@ -675,7 +675,7 @@
       // 2026-12-25 重新規劃：一圈繞著中央魔王池的環形水道。一進門正對著魔王大門，但大門鎖著；
       // 水一直順時針流（入口 → 西南 → 西 → 西北 → 北 → 東北 → 東），有兩段急到逆著走不過去：河童房往北（上去就回不來）、水車房往南（下不去）。
       // 繞大半圈拿到水龍珠，打對岸的水車讓整圈水流倒轉，才下得去、回得來。螃蟹房也有一座水車，倒轉之後還能再轉回來，不會卡死
-      name: '河底水府', indoor: true, dungeon: true, tier: 0, bossHp: 20, theme: 'water', flow: [1, 0], ver: 2, spring: [1, 2, 14, 9],
+      name: '河底水府', indoor: true, dungeon: true, tier: 0, bossHp: 28, theme: 'water', flow: [1, 0], ver: 2, spring: [1, 2, 14, 9],
       wheelOn: '水車換了個方向轉——整圈水流倒過來了！往南的急流變成往下沖。', wheelOff: '水車又轉回原本的方向，整圈水流也跟著轉回來了。',
       build() {
         const m = Dungeon(3, 3);
@@ -865,7 +865,7 @@
     //   (0,2) E 燭台房     (1,2) F 寶物房（火葫蘆）  (2,2) G 木柵後的岩洞（小鑰匙②、羅盤）
     //   (0,3) A 山腳入口   (1,3) B 熔岩潮走廊        (2,3) C 爆竹房（小鑰匙①）  (3,3) D 熔岩池（地圖，用水龍珠）
     lavacave: {
-      name: '熔岩窟', indoor: true, dungeon: true, tier: 1, bossHp: 48, theme: 'lava', lava: true, cool: true, ver: 2, spring: [1, 1, 16, 9],
+      name: '熔岩窟', indoor: true, dungeon: true, tier: 1, bossHp: 40, theme: 'lava', lava: true, cool: true, ver: 2, spring: [1, 1, 16, 9],
       // 熔岩潮的節奏：[一輪幾秒, 漲潮幾秒, 'x' 從西往東一波波推過去／'y' 從北邊的火山口往下漫, 預兆幾秒]
       tide: { '1,3': [5.2, 2, 'x', 1], '1,1': [4, 1.6, 'y', 0.8] },
       build() {
@@ -1061,7 +1061,7 @@
     //                    (2,3) B 鏡冰滑道（小鑰匙①）
     //                    (2,4) A 入口                                  地下一層 (5,4) J 霜狼
     icepalace: {
-      name: '冰晶宮', indoor: true, dungeon: true, tier: 1, bossHp: 32, theme: 'ice', ver: 2, spring: [2, 2, 17, 9], freezeFlow: true,
+      name: '冰晶宮', indoor: true, dungeon: true, tier: 1, bossHp: 42, theme: 'ice', ver: 2, spring: [2, 2, 17, 9], freezeFlow: true,
       floors: [{ name: '地面層', tag: '上', x: 0, y: 0, w: 5, h: 5 }, { name: '地下一層', tag: '下', x: 5, y: 4, w: 1, h: 1 }],
       stairs: [[49, 29, 110, 58, 2]],                 // 圓廳中間的冰階（兩格寬：第 5 個數字是前一頭幾格寬）（三座冰晶都亮才露出來）↔ 霜狼的房間
       stands: [[45, 30], [47, 27], [54, 30]],         // 圓廳的三座冰晶台（西、北、東）：跟著冰晶亮，自己打不亮
@@ -1247,7 +1247,7 @@
     //   下層（墓室）  (0,2) G 骸骨房（樓梯回入口）  (1,2) H 寶物房（長明燈）  (2,2) I 落坑房
     //                 (0,3) J 黑暗迷宮（小鑰匙②、羅盤）  (1,3) K 陰氣墓室（大鑰匙）  (2,3) L 陷阱房（樓梯回大廳）
     tomb: {
-      name: '古墓', indoor: true, dungeon: true, tier: 1, bossHp: 44, bossDmg: 3, theme: 'tomb', dark: 0.9, ver: 2, spring: [1, 1, 10, 3],
+      name: '古墓', indoor: true, dungeon: true, tier: 1, bossHp: 56, bossDmg: 3, theme: 'tomb', dark: 0.9, ver: 2, spring: [1, 1, 10, 3],
       floors: [{ name: '上層（墓道）', tag: '上', x: 0, y: 0, w: 3, h: 2, dark: 0.82 }, { name: '下層（墓室）', tag: '下', x: 0, y: 2, w: 3, h: 2, dark: 0.96 }],
       stairs: [[15, 9, 15, 33], [30, 21, 50, 45], [57, 3, 57, 27]],   // 入口 ↔ 骸骨房、墓室大廳 ↔ 陷阱房、陪葬坑 ↔ 落坑房
       holes: [[24, 17, 2, 2, '0,3'], [35, 17, 2, 2, '2,3']], // 大廳西邊的洞掉到黑暗迷宮、東邊的洞掉到陷阱房（陪葬坑的大洞照預設掉到正下方的落坑房）
@@ -1715,7 +1715,7 @@
     //   2F  (3,2) D 雷樁房（窗外打雷）  (4,2) E 樓梯間（地圖）  /  (4,3) F 塌樓板（掉下去回 1F）
     //   1F  (0,4) A 守衛房（小鑰匙①）  (1,4) B 塔門  (2,4) C 升降台下端（靈泉）
     tower: {
-      name: '驚雷塔', indoor: true, dungeon: true, tier: 2, bossHp: 56, bossDmg: 3, theme: 'tower', ver: 2, spring: [2, 4, 6, 4],
+      name: '驚雷塔', indoor: true, dungeon: true, tier: 2, bossHp: 68, bossDmg: 3, theme: 'tower', ver: 2, spring: [2, 4, 6, 4],
       floors: [{ name: '五樓塔頂', tag: '五樓', x: 3, y: 0, w: 2, h: 1 }, { name: '四樓', tag: '四樓', x: 0, y: 0, w: 2, h: 2 }, { name: '三樓', tag: '三樓', x: 5, y: 0, w: 1, h: 3 },
         { name: '二樓', tag: '二樓', x: 3, y: 2, w: 2, h: 2 }, { name: '一樓', tag: '一樓', x: 0, y: 4, w: 3, h: 1 }],
       stairs: [[4, 57, 69, 31], [94, 45, 105, 9], [110, 33, 8, 9], [36, 9, 65, 9]],   // 1F 守衛房 ↔ 2F 雷樁房、2F 塌樓板 ↔ 3F 雷鳥房、3F 大窗台 ↔ 4F 雷門、4F 大鑰匙房 ↔ 5F 塔頂前廳
@@ -1940,7 +1940,7 @@
         return m;
       },
       ents: [
-        { type: 'sign', x: 6, y: 12, text: ['【幽影沼澤】', '終年起霧，到處是毒沼。泡久了，會被毒氣嗆得退回岸上。'] },
+        { type: 'sign', x: 6, y: 12, text: ['【幽影沼澤】', '終年起霧，到處是毒沼。毒泥會黏腳，踩進去就跳不起來；泡久了，會被毒氣嗆得退回岸上。'] },
         ...SWAMP_FOES.map(([type, x, y]) => ({ type, x, y })),
         { type: 'qpick', k: 'qshroom', id: 'g_shroom', x: 16, y: 25, q: 'herbs', when: on('herbs') },                                  // 毒菇：長在兩道毒沼中間的島上
         { type: 'chest', id: 'c_swamp_gold', item: 'money', amount: 100, x: 26, y: 21 },
@@ -2111,7 +2111,7 @@
       const STAGE = { 1: [], 2: [], 3: [] }; // 每一截要退掉的毒水溝（全地圖座標）
       for (const [k, rows] of Object.entries(ROOMS)) { const [rx, ry] = k.split(',').map(Number); rows.forEach((row, j) => [...row].forEach((c, i) => { if (STAGE[c]) STAGE[c].push([rx * RW + i + 1, ry * RH + j + 2, 'k']); })); }
       return {
-        name: '毒瘴洞', indoor: true, dungeon: true, tier: 2, bossHp: 54, bossDmg: 3, theme: 'bog', ver: 2, spring: [2, 1, 5, 4], freezeDeep: ['1,4'],   // 寒冰珠只凍得住源頭③那間的毒水溝（別的毒水溝要淨化毒泉才退，不然沒拿淨瓶就凍出路溜進西支流，小鑰匙會用錯門）
+        name: '毒瘴洞', indoor: true, dungeon: true, tier: 2, mobDmg: 3, bossHp: 72, bossDmg: 3, theme: 'bog', ver: 2, waveMsg: ['毒泥咕嚕咕嚕地翻滾，又有妖怪爬出來了！', '毒泥咕嚕咕嚕地翻滾，最後一批妖怪爬出來了！'], spring: [2, 1, 5, 4], freezeDeep: ['1,4'],   // 寒冰珠只凍得住源頭③那間的毒水溝（別的毒水溝要淨化毒泉才退，不然沒拿淨瓶就凍出路溜進西支流，小鑰匙會用錯門）
         build() {
           const m = Dungeon(5, 5);
           for (const [k, rows] of Object.entries(ROOMS)) { const [rx, ry] = k.split(',').map(Number); m.room(rx, ry); rows.forEach((row, j) => [...row].forEach((c, i) => { if (c !== '.') m.at(rx, ry, i + 1, j + 2, STAGE[c] ? '&' : c); })); }
@@ -2144,9 +2144,11 @@
           R(4, 2, 16, 9, { type: 'chest', id: 'c_bog_k1', item: 'key', clear: true }),
           // J 寶物房：清房拿淨瓶
           R(4, 3, 4, 6, { type: 'frog' }), R(4, 3, 15, 6, { type: 'frog' }), R(4, 3, 14, 3, { type: 'mud' }), R(4, 3, 10, 8, { type: 'webspider' }),
+          R(4, 3, 6, 4, { type: 'frog', wave: 2 }), R(4, 3, 13, 8, { type: 'mud', wave: 2 }), R(4, 3, 9, 6, { type: 'leech', wave: 2 }),
           R(4, 3, 10, 4, { type: 'chest', id: 'c_bog_vase', item: 'vase', clear: true }),
           // M 蛙巢：清房拿一箱銀兩
           R(4, 4, 5, 6, { type: 'frog' }), R(4, 4, 14, 6, { type: 'frog' }), R(4, 4, 5, 9, { type: 'frog' }), R(4, 4, 14, 9, { type: 'frog' }), R(4, 4, 5, 7, { type: 'leech' }),
+          R(4, 4, 10, 4, { type: 'mud', wave: 2 }), R(4, 4, 7, 5, { type: 'frog', wave: 2 }), R(4, 4, 9, 7, { type: 'frog', wave: 2 }),
           R(4, 4, 10, 9, { type: 'chest', id: 'c_bog_gold', item: 'money', amount: 100, clear: true }),
           // F 毒泉源頭②
           R(1, 2, 15, 4, { type: 'frog' }), R(1, 2, 14, 9, { type: 'shroom' }),
@@ -2157,6 +2159,7 @@
           R(0, 3, 10, 8, { type: 'chest', id: 'c_bog_k2', item: 'key', pure: true }),
           // K 西支流底：清房拿大鑰匙
           R(0, 4, 9, 9, { type: 'webspider' }), R(0, 4, 15, 4, { type: 'frog' }), R(0, 4, 9, 7, { type: 'mud' }), R(0, 4, 14, 9, { type: 'shroom' }), R(0, 4, 6, 5, { type: 'leech' }),
+          R(0, 4, 4, 4, { type: 'frog', wave: 2 }), R(0, 4, 16, 8, { type: 'frog', wave: 2 }), R(0, 4, 9, 4, { type: 'mud', wave: 2 }),
           R(0, 4, 10, 8, { type: 'chest', id: 'c_bog_bk', item: 'bigkey', clear: true }),
           // N 毒泉源頭③
           // X 毒心：蟾蜍王；打倒後掉蟠桃，出現寶箱（避毒珠）。四個藍罐可以補法力

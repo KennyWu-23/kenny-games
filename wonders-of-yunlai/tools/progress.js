@@ -45,6 +45,7 @@
       case 'A': return has('fan');
       case '%': return has('ring');
       case 'a': return has('vase');
+      case 'p': return m !== 'swamp' || has('poisonpearl') || has('wheel') || has('cloud'); // 沼澤的毒沼帶：飛雲履硬闖會扣血，但過得去
       case '~': return has('ice');
       case 'l': return !!(d.cool && has('water'));
       case '&': return has('poisonpearl') || (has('ice') && (d.freezeDeep === true || (Array.isArray(d.freezeDeep) && d.freezeDeep.includes(Math.floor(x / RW) + ',' + Math.floor(y / RH)))));

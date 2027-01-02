@@ -65,7 +65,7 @@ const nItem = section('items', (c, code, name) => setPic(c, pic('item_' + code, 
   put('SLING', '<table class="t q" style="margin-top:12px"><thead><tr><th>難度</th><th>玩一局</th><th>彈丸</th><th>每盞</th><th>三盞全中</th><th>特色</th></tr></thead><tbody>' + S.map((L, k) => tr([L.name, L.cost + ' 兩', L.shots + ' 顆', L.pay + ' 兩', '再加 ' + L.bonus + ' 兩（淨賺 ' + (L.pay * 3 + L.bonus - L.cost) + ' 兩）', how[k]])).join('') + '\n    </tbody></table>');
 }
 const ver = /const VERSION = '([\d.]+)'/.exec(fs.readFileSync(path.join(__dirname, '../game/src/game.js'), 'utf8'))[1];
-doc = doc.replace(/<p class="sub">[\s\S]*?<\/p>/, () => `<p class="sub">主角 2 位、鎮上人物 ${nNpc} 位、鎮上的動物 ${nPet} 種、六座小鎮和支線任務、其他角色 2 個、妖怪 ${nMob} 種（圖鑑收 ${D.bestiary} 種，另外 ${nMob - D.bestiary} 種是召喚或分裂出來的）、地形 43 種、十座迷宮（配置圖和流程）、魔王 10 隻，釣魚圖鑑的 ${nFish} 種魚，道具 ${nItem} 種（怎麼拿、有什麼用），音樂 40 首（可以直接試聽），以及遊戲裡的全部文案（可以搜尋）。圖片都是直接從遊戲的繪圖程式匯出的（${ver} 版，跟遊戲裡一樣打過光），放大顯示；會動的就是遊戲裡的動作。</p>`);
+doc = doc.replace(/<p class="sub">[\s\S]*?<\/p>/, () => `<p class="sub">圖和數字都從遊戲程式匯出（${ver} 版），會動的就是遊戲裡的動作。</p>`);
 // 樣式（第一次才加）
 if (!doc.includes('.an {')) doc = doc.replace('  .walk {', `  .an { display:block; width:var(--w); height:var(--h); overflow:hidden; margin:auto; flex:none; } .pic .an { margin:0; }
   .an img { width:calc(var(--w) * var(--n)); height:var(--h); max-width:none; animation:an var(--d) steps(var(--n)) infinite; } @keyframes an { to { transform:translateX(-100%); } }

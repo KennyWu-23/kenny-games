@@ -1,0 +1,16 @@
+// 在設定集頁面裡跑（guide.sh）：每一節、每個分組都打開看有沒有內容；以前的網址跳不跳得到；頁內連結；搜尋
+(async () => {
+  const W = ms => new Promise(r => setTimeout(r, ms)), $$ = (s, r) => [...(r || document).querySelectorAll(s)], out = [], bad = (n, ok, m) => { if (!ok) out.push('NG ' + n + (m ? '：' + m : '')); return ok; }, seen = e => !!e && e.getClientRects().length > 0, go = async h => { location.hash = h; await W(70); };
+  let n = 0; for (const s of $$('main > section')) { await go(s.id); bad('一次只顯示一節 ' + s.id, $$('main > section').filter(seen).length === 1 && seen(s)); bad('選單有標出來 ' + s.id, $$('#side a[aria-current]').length === 1); const B = $$('.chips button', s);
+    for (const b of B) { b.click(); n++; await W(55); bad(s.id + ' ' + b.textContent, $$('article, tr, details, p', s).some(seen)); } if (B.length) { bad(s.id + ' 全部', $$('article', s).every(a => a.closest('details') || seen(a))); } bad('橫向沒有超出 ' + s.id, document.documentElement.scrollWidth <= innerWidth, document.documentElement.scrollWidth + '>' + innerWidth); }
+  out.push('節 ' + $$('main > section').length + '、分組 ' + n);
+  const OLD = 'play heroes npcs towns quests bounty sling others enemies r-迷霧竹林 r-赤沙河 r-赤焰谷 r-寒霜嶺 r-荒墳坡 r-蜃氣沙漠 r-鳴雷山 r-幽影沼澤 r-千機城 r-雲海天路 r-魔王召喚／分裂出來的 terrain dungeons bosses fish music sounds items i-main i-treasure i-dungeon i-consume i-late i-peach script langs steam steam-text steam-ach steam-todo steam-info steam-pics steam-survey steam-s1 steam-s10 secret dev dev-plan dev-code dev-tools dev-plan-4 dev-pc play-keys play-rules play-towns play-areas n-雲來鎮 d-cellar d-cloudpalace'.split(' '), MAP = { 'play-keys': 'play', 'play-rules': 'rules', 'play-towns': 'towns', 'play-areas': 'areas' };
+  for (const h of new Set(OLD.concat($$('a[href^="#"]').map(a => decodeURIComponent(a.hash.slice(1)))))) { await go(h); const e = document.getElementById(MAP[h] || h); bad('跳到 #' + h, seen(e), e ? '看不到' : '沒有這個'); if (e && e.tagName === 'DETAILS') bad('打開 #' + h, e.open); }
+  const ids = $$('[id]').map(e => e.id), dup = ids.filter((x, i) => ids.indexOf(x) !== i); bad('名字沒有重複', !dup.length, dup.join());
+  const q = document.getElementById('find'), find = s => { q.value = s; q.dispatchEvent(new Event('input')); return $$('#hits a'); };
+  for (const s of ['照妖鏡', '蟾蜍王', '毒沼', '葫蘆瓶', '沙狐賊', '470', 'char_docs', '笛子']) { const t0 = performance.now(), L = find(s), t = performance.now() - t0; bad('搜尋 ' + s, L.length > 1, L.length + ' 筆'); bad('搜尋太慢 ' + s, t < 400, Math.round(t) + ' 毫秒'); if (L.length > 1) { L[0].click(); await W(150); bad('搜尋點下去會跳到 ' + s, $$('.flash').some(f => seen(f) && f.textContent.includes(s))); } }
+  bad('找不到的字', find('啊啊啊').length === 1); find('花燈').pop().click(); await W(100); bad('帶去全部文案找', seen(document.getElementById('gt')) && /找到/.test(document.getElementById('gtout').textContent));
+  await go('home'); bad('總表十列', $$('#stages tbody tr').length === 10 && $$('#stages td').every(c => c.textContent)); bad('圖都在', true);
+  const broken = []; await Promise.all([...new Set($$('main img').map(i => i.getAttribute('src')))].map(u => new Promise(r => { const i = new Image(); i.onload = r; i.onerror = () => { broken.push(u); r(); }; i.src = u; }))); bad('圖都讀得到', !broken.length, broken.slice(0, 5).join());
+  return out.concat(out.some(x => /^NG/.test(x)) ? 'NG' : 'OK 設定集都打得開').join('\n');
+})()

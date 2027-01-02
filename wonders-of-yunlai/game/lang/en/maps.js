@@ -675,7 +675,7 @@
 
 
 
-      name: 'Sunken Palace', indoor: true, dungeon: true, tier: 0, bossHp: 20, theme: 'water', flow: [1, 0], ver: 2, spring: [1, 2, 14, 9],
+      name: 'Sunken Palace', indoor: true, dungeon: true, tier: 0, bossHp: 28, theme: 'water', flow: [1, 0], ver: 2, spring: [1, 2, 14, 9],
       wheelOn: 'The water wheel changed direction, and the whole current reversed! The south stream now flows down.', wheelOff: 'The water wheel turned back, and the current went back with it.',
       build() {
         const m = Dungeon(3, 3);
@@ -865,7 +865,7 @@
 
 
     lavacave: {
-      name: 'Lava Cavern', indoor: true, dungeon: true, tier: 1, bossHp: 48, theme: 'lava', lava: true, cool: true, ver: 2, spring: [1, 1, 16, 9],
+      name: 'Lava Cavern', indoor: true, dungeon: true, tier: 1, bossHp: 40, theme: 'lava', lava: true, cool: true, ver: 2, spring: [1, 1, 16, 9],
 
       tide: { '1,3': [5.2, 2, 'x', 1], '1,1': [4, 1.6, 'y', 0.8] },
       build() {
@@ -1061,7 +1061,7 @@
 
 
     icepalace: {
-      name: 'Crystal Palace', indoor: true, dungeon: true, tier: 1, bossHp: 32, theme: 'ice', ver: 2, spring: [2, 2, 17, 9], freezeFlow: true,
+      name: 'Crystal Palace', indoor: true, dungeon: true, tier: 1, bossHp: 42, theme: 'ice', ver: 2, spring: [2, 2, 17, 9], freezeFlow: true,
       floors: [{ name: 'Ground Floor', tag: 'Up', x: 0, y: 0, w: 5, h: 5 }, { name: 'Basement', tag: 'Low', x: 5, y: 4, w: 1, h: 1 }],
       stairs: [[49, 29, 110, 58, 2]],
       stands: [[45, 30], [47, 27], [54, 30]],
@@ -1247,7 +1247,7 @@
 
 
     tomb: {
-      name: 'Ancient Tomb', indoor: true, dungeon: true, tier: 1, bossHp: 44, bossDmg: 3, theme: 'tomb', dark: 0.9, ver: 2, spring: [1, 1, 10, 3],
+      name: 'Ancient Tomb', indoor: true, dungeon: true, tier: 1, bossHp: 56, bossDmg: 3, theme: 'tomb', dark: 0.9, ver: 2, spring: [1, 1, 10, 3],
       floors: [{ name: 'Upper Level (Passage)', tag: 'Up', x: 0, y: 0, w: 3, h: 2, dark: 0.82 }, { name: 'Lower Level (Crypt)', tag: 'Low', x: 0, y: 2, w: 3, h: 2, dark: 0.96 }],
       stairs: [[15, 9, 15, 33], [30, 21, 50, 45], [57, 3, 57, 27]],
       holes: [[24, 17, 2, 2, '0,3'], [35, 17, 2, 2, '2,3']],
@@ -1715,7 +1715,7 @@
 
 
     tower: {
-      name: 'Thunder Tower', indoor: true, dungeon: true, tier: 2, bossHp: 56, bossDmg: 3, theme: 'tower', ver: 2, spring: [2, 4, 6, 4],
+      name: 'Thunder Tower', indoor: true, dungeon: true, tier: 2, bossHp: 68, bossDmg: 3, theme: 'tower', ver: 2, spring: [2, 4, 6, 4],
       floors: [{ name: 'Tower Top', tag: '5F', x: 3, y: 0, w: 2, h: 1 }, { name: '4F', tag: '4F', x: 0, y: 0, w: 2, h: 2 }, { name: '3F', tag: '3F', x: 5, y: 0, w: 1, h: 3 },
         { name: '2F', tag: '2F', x: 3, y: 2, w: 2, h: 2 }, { name: '1F', tag: '1F', x: 0, y: 4, w: 3, h: 1 }],
       stairs: [[4, 57, 69, 31], [94, 45, 105, 9], [110, 33, 8, 9], [36, 9, 65, 9]],
@@ -1940,7 +1940,7 @@
         return m;
       },
       ents: [
-        { type: 'sign', x: 6, y: 12, text: ['[Shadow Swamp]', 'Endless fog and poison bogs. Stay in too long and the fumes will drive you back to shore.'] },
+        { type: 'sign', x: 6, y: 12, text: ['[Shadow Swamp]', 'Endless fog and poison bogs. Toxic mud grips your feet, so no jumping. Stay in too long and the fumes drive you back.'] },
         ...SWAMP_FOES.map(([type, x, y]) => ({ type, x, y })),
         { type: 'qpick', k: 'qshroom', id: 'g_shroom', x: 16, y: 25, q: 'herbs', when: on('herbs') },
         { type: 'chest', id: 'c_swamp_gold', item: 'money', amount: 100, x: 26, y: 21 },
@@ -2111,7 +2111,7 @@
       const STAGE = { 1: [], 2: [], 3: [] };
       for (const [k, rows] of Object.entries(ROOMS)) { const [rx, ry] = k.split(',').map(Number); rows.forEach((row, j) => [...row].forEach((c, i) => { if (STAGE[c]) STAGE[c].push([rx * RW + i + 1, ry * RH + j + 2, 'k']); })); }
       return {
-        name: 'Miasma Cave', indoor: true, dungeon: true, tier: 2, bossHp: 54, bossDmg: 3, theme: 'bog', ver: 2, spring: [2, 1, 5, 4], freezeDeep: ['1,4'],
+        name: 'Miasma Cave', indoor: true, dungeon: true, tier: 2, mobDmg: 3, bossHp: 72, bossDmg: 3, theme: 'bog', ver: 2, waveMsg: ['The toxic mud bubbles and churns. More monsters crawl out!', 'The toxic mud bubbles and churns. The last of the monsters crawl out!'], spring: [2, 1, 5, 4], freezeDeep: ['1,4'],
         build() {
           const m = Dungeon(5, 5);
           for (const [k, rows] of Object.entries(ROOMS)) { const [rx, ry] = k.split(',').map(Number); m.room(rx, ry); rows.forEach((row, j) => [...row].forEach((c, i) => { if (c !== '.') m.at(rx, ry, i + 1, j + 2, STAGE[c] ? '&' : c); })); }
@@ -2144,9 +2144,11 @@
           R(4, 2, 16, 9, { type: 'chest', id: 'c_bog_k1', item: 'key', clear: true }),
 
           R(4, 3, 4, 6, { type: 'frog' }), R(4, 3, 15, 6, { type: 'frog' }), R(4, 3, 14, 3, { type: 'mud' }), R(4, 3, 10, 8, { type: 'webspider' }),
+          R(4, 3, 6, 4, { type: 'frog', wave: 2 }), R(4, 3, 13, 8, { type: 'mud', wave: 2 }), R(4, 3, 9, 6, { type: 'leech', wave: 2 }),
           R(4, 3, 10, 4, { type: 'chest', id: 'c_bog_vase', item: 'vase', clear: true }),
 
           R(4, 4, 5, 6, { type: 'frog' }), R(4, 4, 14, 6, { type: 'frog' }), R(4, 4, 5, 9, { type: 'frog' }), R(4, 4, 14, 9, { type: 'frog' }), R(4, 4, 5, 7, { type: 'leech' }),
+          R(4, 4, 10, 4, { type: 'mud', wave: 2 }), R(4, 4, 7, 5, { type: 'frog', wave: 2 }), R(4, 4, 9, 7, { type: 'frog', wave: 2 }),
           R(4, 4, 10, 9, { type: 'chest', id: 'c_bog_gold', item: 'money', amount: 100, clear: true }),
 
           R(1, 2, 15, 4, { type: 'frog' }), R(1, 2, 14, 9, { type: 'shroom' }),
@@ -2157,6 +2159,7 @@
           R(0, 3, 10, 8, { type: 'chest', id: 'c_bog_k2', item: 'key', pure: true }),
 
           R(0, 4, 9, 9, { type: 'webspider' }), R(0, 4, 15, 4, { type: 'frog' }), R(0, 4, 9, 7, { type: 'mud' }), R(0, 4, 14, 9, { type: 'shroom' }), R(0, 4, 6, 5, { type: 'leech' }),
+          R(0, 4, 4, 4, { type: 'frog', wave: 2 }), R(0, 4, 16, 8, { type: 'frog', wave: 2 }), R(0, 4, 9, 4, { type: 'mud', wave: 2 }),
           R(0, 4, 10, 8, { type: 'chest', id: 'c_bog_bk', item: 'bigkey', clear: true }),
 
 

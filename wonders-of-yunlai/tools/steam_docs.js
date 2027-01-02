@@ -15,7 +15,7 @@ const FIX = { lantern: { src: 'img/fix-lights.png', crop: [540, 52, 598, 110], f
 const list = ACH.flatMap(([, L], g) => L.map(a => Object.assign({ id: a.id, g }, find(a.icon), a.iconOpt)));
 fs.mkdirSync(path.join(R, 'steam/icons'), { recursive: true }); const tmp = path.join(R, 'tools/shots/_steam_icons.json'); fs.writeFileSync(tmp, JSON.stringify(list));
 for (const f of fs.readdirSync(path.join(R, 'steam/icons'))) if (/^ACH_.*\.png$/.test(f) && !all.some(a => a.id + '.png' === f)) fs.unlinkSync(path.join(R, 'steam/icons', f)); // 改掉代號的舊圖示
-console.log(execFileSync('uv', ['run', '-q', '--no-project', '--with', 'pillow', 'python', path.join(__dirname, 'steam_icons.py'), tmp], { encoding: 'utf8' }).trim());
+console.log(execFileSync('uv', ['run', '-q', '--no-project', '--with', 'pillow==13.0.0', 'python', path.join(__dirname, 'steam_icons.py'), tmp], { encoding: 'utf8' }).trim());
 
 // ── 成就匯入檔：後台「成就 → Bulk Import/Export」一次拖進去（欄位照 ach_guide 文件；拿到 AppID、填好 pc/steam.json 後重跑，檔名才會對）──
 const UP = path.join(R, 'steam/upload'), ID = require('../pc/steam.json').appId || 'APPID', q = t => '"' + String(t).replace(/"/g, '""') + '"';

@@ -79,137 +79,277 @@
   .cp { background:var(--card); border:1px solid var(--line); border-radius:10px; margin:8px 0; padding:8px 14px; } .cp summary { cursor:pointer; color:var(--gold); } .cp summary small { color:var(--dim); margin-left:10px; } .cp pre { white-space:pre-wrap; overflow-wrap:anywhere; font:14px/1.7 "Noto Sans TC","Microsoft JhengHei",sans-serif; margin:8px 0 4px; } .cp .mb { float:right; margin:6px 0 6px 12px; }
   .md { scroll-margin-top:110px; } .md summary { font-size:16px; padding:2px 0; } .md h4 { margin:18px 0 6px; font-size:15px; color:#d9d2f2; } .md p, .md ul, .md ol { max-width:64em; line-height:1.75; } .md ol { font-size:14px; color:#d6d0ea; margin:6px 0 0; padding-left:24px; } .md li { margin:4px 0; } .md li p { margin:0; } .md b.ok { color:#7fd08a; } .md b.todo { background:var(--gold); color:#241c05; font-size:12px; border-radius:5px; padding:1px 6px; } .md del { color:var(--dim); }
   .md code { background:#17132a; border-radius:4px; padding:1px 5px; font-size:13px; overflow-wrap:anywhere; } .md pre { background:#17132a; border-radius:8px; padding:10px 12px; overflow-x:auto; white-space:pre; } .md pre code { padding:0; background:none; overflow-wrap:normal; } .md .ltab { margin:8px 0; } .md .ltab table { max-width:none; font-size:14px; } .md .ltab th, .md .ltab td { width:auto; vertical-align:top; } .md .ltab th { color:var(--gold); font-weight:normal; } .md .ltab td:first-child { min-width:7em; }
+  /* ── 版面：上面一條（標題、搜尋）、左邊選單、右邊一次一頁 ── */
+  html { scroll-padding-top:76px; } body { font-size:16px; line-height:1.7; }
+  #top { position:sticky; top:0; z-index:8; height:60px; max-width:none; margin:0; padding:0 24px; display:flex; align-items:center; gap:16px; background:#1d1834; border-bottom:1px solid var(--line); }
+  #top .bd img { image-rendering:auto; } #top h1 { margin:0; font-size:18px; letter-spacing:1px; white-space:nowrap; } #top h1 small { font-size:12px; letter-spacing:0; } #top .find { position:relative; flex:1 1 auto; max-width:460px; margin-left:auto; }
+  #find { width:100%; font:inherit; font-size:15px; padding:7px 14px; color:var(--text); background:var(--bg); border:1px solid #57499a; border-radius:8px; } #find:focus-visible, #side a:focus-visible, .chips button:focus-visible, .tiles a:focus-visible, #hits a:focus-visible, #menu:focus-visible { outline:3px solid var(--gold); outline-offset:1px; }
+  #hits { position:absolute; right:0; top:46px; width:min(620px,calc(100vw - 32px)); max-height:min(70vh,640px); overflow-y:auto; background:#1d1834; border:1px solid #57499a; border-radius:10px; padding:6px; box-shadow:0 12px 32px rgba(0,0,0,.5); } #hits[hidden] { display:none; }
+  #hits h4 { margin:8px 10px 2px; font-size:13px; font-weight:normal; color:var(--dim); } #hits a { display:block; padding:6px 10px; border-radius:7px; color:var(--text); text-decoration:none; } #hits a:hover, #hits a:focus { background:#332b5c; } #hits a span { display:block; font-size:13px; line-height:1.5; color:var(--dim); } #hits p { margin:8px 10px; } mark { background:#6b5410; color:#fff3cc; border-radius:2px; }
+  #menu { display:none; font:inherit; font-size:15px; color:var(--text); background:#332b5c; border:1px solid #57499a; border-radius:8px; padding:5px 12px; cursor:pointer; }
+  #body { display:grid; grid-template-columns:216px minmax(0,1fr); max-width:1360px; margin:auto; }
+  #side { position:sticky; top:60px; align-self:start; height:calc(100vh - 60px); overflow-y:auto; z-index:5; background:none; border:0; border-right:1px solid var(--line); backdrop-filter:none; padding:14px 12px 30px; } #side div { display:block; padding:0; margin:0 0 7px; }
+  #side b { display:block; padding:0 12px 4px; font-size:12px; font-weight:normal; color:var(--dim); letter-spacing:1px; } #side a { display:block; padding:2px 12px; line-height:1.6; border-radius:7px; color:var(--text); font-size:15px; } #side a:hover { background:#2a2349; } #side a[aria-current] { background:var(--gold); color:#241c05; font-weight:700; }
+  main { max-width:none; margin:0; padding:0 32px 60px; min-width:0; } .js main > section { display:none; } .js main > section.on { display:block; } .js .grp[hidden], .js .it[hidden] { display:none; }
+  section > h2 { margin:26px 0 16px; font-size:24px; border-bottom:0; padding:0; } section > h2 small { display:block; margin:4px 0 0; line-height:1.6; max-width:60em; } h3.group { font-size:18px; margin:18px 0 12px; } h4.h { margin:22px 0 8px; font-size:16px; color:#d9d2f2; }
+  p, ul, .legend { max-width:62em; } .card p, .card ul { font-size:15px; } main a { color:var(--gold); } .gap { margin-top:16px; } .card .no { margin-right:2px; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; margin:14px 0 16px; } .chips button { font:inherit; font-size:15px; padding:4px 13px; color:var(--text); background:var(--card); border:1px solid var(--line); border-radius:18px; cursor:pointer; } .chips button:hover { background:#332b5c; } .chips button small { color:var(--dim); margin-left:5px; } .chips button[aria-pressed=true] { background:var(--gold); border-color:var(--gold); color:#241c05; font-weight:700; } .chips button[aria-pressed=true] small { color:#5a4710; }
+  /* 短句清單：前面一個粗體標題，後面一句話 */
+  .rl ul, .rl ol { list-style:none; padding:0; margin:4px 0 0; } .rl ol { list-style:decimal; padding-left:22px; font-size:15px; color:#d6d0ea; } .rl li { margin:7px 0; } .rl li > b:first-child { color:#e9d08a; font-weight:700; margin-right:8px; } kbd { font:inherit; font-size:14px; background:#332b5c; border:1px solid #57499a; border-bottom-width:2px; border-radius:5px; padding:1px 7px; white-space:nowrap; }
+  table.t { font-size:15px; } table.t.k td:first-child, .ltab table.t td:first-child, table.two td:first-child { color:var(--text); width:auto; } table.t.k td:first-child { width:15em; } table.t.k td:nth-child(2) { width:10em; color:var(--dim); } .ltab table.t { max-width:none; } .ltab table.t th, .ltab table.t td { width:auto; border-bottom:1px solid var(--line); } .ltab table.t td:first-child { white-space:nowrap; } table.two { border:0; } table.two td:last-child { text-align:right; }
+  /* 首頁 */
+  .hero0 { display:flex; flex-wrap:wrap; align-items:center; gap:10px 36px; margin:22px 0 8px; } .hero0 img { width:360px; max-width:100%; height:auto; } .hero0 div { flex:1 1 380px; } .hero0 p { font-size:16px; } .hero0 .sub { font-size:14px; margin-top:8px; }
+  #stages table { min-width:860px; } #stages td:first-child { color:var(--dim); } #stages td { white-space:nowrap; } #stages td.w { white-space:normal; } .tiles { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:10px; } .tiles a { display:block; padding:10px 14px; background:var(--card); border:1px solid var(--line); border-radius:10px; color:var(--text); text-decoration:none; } .tiles a:hover { background:#332b5c; } .tiles a b { color:var(--gold); } .tiles a span { display:block; font-size:13px; line-height:1.5; color:var(--dim); }
+  /* 地區、迷宮、魔王：一張一張看 */
+  .area .lv { margin:0 0 4px; } .area h4 { margin:14px 0 0; font-size:14px; font-weight:normal; color:var(--dim); } .area .go { display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; padding-top:12px; border-top:1px solid var(--line); } .area .go a { padding:3px 12px; border:1px solid #57499a; border-radius:16px; text-decoration:none; font-size:14px; } .area .go a:hover { background:#332b5c; } .area dl { font-size:15px; }
+  #areas .grid, #dungeons .grid.wide, .js #bosses .blist { display:grid; grid-template-columns:minmax(0,1fr); gap:12px; } #stages th { white-space:nowrap; } details.how { margin:0; font-size:14px; } details.how summary { cursor:pointer; color:var(--gold); } .dun .dmap svg { zoom:1.6; } .dun .dmap { float:left; margin:4px 22px 10px 0; max-width:52%; } .dun dl, .dun p, .dun ol { overflow:hidden; font-size:15px; } .dun ol { padding-left:26px; } .dun ol li { margin:5px 0; } .dun::after, .boss::after { content:''; display:block; clear:both; } .boss .pic { float:left; width:min(44%,360px); height:260px; margin:0 22px 8px 0; } .boss dl, .boss p { overflow:hidden; } .boss h3 { margin-top:2px; }
+  .hero { display:flex; flex-direction:column; } .hero > h3, .hero > dl, .hero > ul { order:-1; }
+  .look { margin-top:6px; font-size:14px; } .look summary { cursor:pointer; color:var(--dim); } .look p { font-size:14px; }
+  .flash { animation:fl 1.6s; } @keyframes fl { 0%,60% { box-shadow:0 0 0 3px var(--gold); } 100% { box-shadow:0 0 0 3px transparent; } } footer { max-width:none; margin:0; padding:18px 32px 40px; border-top:1px solid var(--line); } footer p { max-width:none; }
+  @media (max-width:900px) { #menu { display:block; } #top { padding:0 14px; gap:10px; } #top h1 small { display:none; } #body { display:block; } #side { display:none; position:fixed; left:0; right:0; top:60px; height:auto; max-height:calc(100vh - 60px); background:#1d1834; border-right:0; border-bottom:1px solid var(--line); } #side.open { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); } main, footer { padding-left:16px; padding-right:16px; } .dun .dmap svg { zoom:1; } .dun .dmap, .boss .pic { float:none; width:auto; max-width:none; margin:4px 0 10px; } }
+  @media (max-width:560px) { #top h1 { display:none; } .grid.wide { grid-template-columns:minmax(0,1fr); } table.t.k td:first-child, table.t.k td:nth-child(2) { width:auto; } }
+  @media (prefers-reduced-motion:reduce) { .flash { animation:none; outline:3px solid var(--gold); } }
 </style>
+<script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
-<header>
-  <div class="logo"><img loading="lazy" src="img/logo.png?v=3" width="639" height="247" alt="雲來奇談"><img loading="lazy" src="img/badge.png?v=2" width="256" height="256" alt="雲來奇談的徽章：小飛和小雨坐在筋斗雲上，背後是月亮"></div>
+<header id="top">
+  <button id="menu" type="button">目錄</button>
+  <a href="#home" class="bd"><img src="img/badge.png?v=2" width="44" height="44" alt="回到闖關總表"></a>
   <h1>雲來奇談：遊戲設定集<small id="ver">1.0.0 版</small></h1>
-  <p class="sub">主角 2 位、鎮上人物 63 位、鎮上的動物 15 種、六座小鎮和支線任務、其他角色 2 個、妖怪 56 種（圖鑑收 54 種，另外 2 種是召喚或分裂出來的）、地形 43 種、十座迷宮（配置圖和流程）、魔王 10 隻，釣魚圖鑑的 20 種魚，道具 36 種（怎麼拿、有什麼用），音樂 40 首（可以直接試聽），以及遊戲裡的全部文案（可以搜尋）。圖片都是直接從遊戲的繪圖程式匯出的（1.0.0 版，跟遊戲裡一樣打過光），放大顯示；會動的就是遊戲裡的動作。</p>
+  <div class="find"><input id="find" type="search" placeholder="搜尋道具、妖怪、地點…" aria-label="搜尋設定集" autocomplete="off"><div id="hits" hidden></div></div>
 </header>
-<nav><div>
-  <a href="#play">怎麼玩</a><a href="#heroes">主角</a><a href="#npcs">鎮上人物</a><a href="#towns">六座小鎮</a><a href="#quests">支線</a><a class="r" href="#bounty">懸賞</a><a class="r" href="#sling">射箭館</a><a href="#others">其他角色</a><a href="#enemies">妖怪</a>
-  <a class="r" href="#r-迷霧竹林">迷霧竹林</a><a class="r" href="#r-赤沙河">赤沙河</a><a class="r" href="#r-赤焰谷">赤焰谷</a><a class="r" href="#r-寒霜嶺">寒霜嶺</a><a class="r" href="#r-荒墳坡">荒墳坡</a><a class="r" href="#r-蜃氣沙漠">蜃氣沙漠</a><a class="r" href="#r-鳴雷山">鳴雷山</a><a class="r" href="#r-幽影沼澤">幽影沼澤</a><a class="r" href="#r-千機城">千機城</a><a class="r" href="#r-雲海天路">雲海天路</a><a class="r" href="#r-魔王召喚／分裂出來的">魔王召喚／分裂出來的</a>
-  <a href="#terrain">地形</a><a href="#dungeons">迷宮</a><a href="#bosses">魔王</a><a href="#fish">釣魚圖鑑</a><a href="#music">音樂</a><a href="#sounds">音效</a><a href="#items">道具</a><a class="r" href="#i-main">主道具</a><a class="r" href="#i-treasure">寶物</a><a class="r" href="#i-dungeon">迷宮裡用的</a><a class="r" href="#i-consume">回復和消耗品</a><a class="r" href="#i-late">雜貨鋪的新貨</a><a class="r" href="#i-peach">蟠桃一覽</a><a href="#script">全部文案</a><a href="#langs">語言版本</a><a href="#steam">Steam 上架準備</a><a class="r" href="#steam-text">商店頁文案</a><a class="r" href="#steam-ach">成就</a><a class="r" href="#steam-todo">上架步驟</a><a href="#secret">小秘密</a><a href="#dev">開發資料</a><a class="r" href="#dev-plan">開發計畫</a><a class="r" href="#dev-code">程式和工具</a>
-</div></nav>
+<div id="body">
+<nav id="side" aria-label="目錄">
+  <div><b>開始</b><a href="#home">闖關總表</a><a href="#play">按鍵和設定</a><a href="#rules">規則</a><a href="#areas">地區怎麼走</a></div>
+  <div><b>角色和妖怪</b><a href="#heroes">主角</a><a href="#npcs">鎮上人物</a><a href="#enemies">妖怪</a><a href="#bosses">魔王</a><a href="#others">擋路的守衛</a></div>
+  <div><b>地點</b><a href="#towns">小鎮和店家</a><a href="#dungeons">迷宮</a><a href="#terrain">地形</a></div>
+  <div><b>收集和玩樂</b><a href="#items">道具</a><a href="#quests">支線和小遊戲</a><a href="#fish">釣魚</a><a href="#secret">小秘密</a></div>
+  <div><b>聲音和文字</b><a href="#music">音樂</a><a href="#sounds">音效</a><a href="#script">全部文案</a><a href="#langs">語言版本</a></div>
+  <div><b>製作用</b><a href="#steam">Steam 上架</a><a href="#dev">開發資料</a></div>
+</nav>
+<div>
 <main>
-  <section id="play"><h2>怎麼玩<small>按鍵、規則、小鎮和每個地區怎麼走</small></h2>
-    <details class="cp md" id="play-keys" open><summary>按鍵和設定</summary>
-<p><strong>故事：</strong> 雲來鎮的廣場上供著一顆保佑地方平安的「鎮雲珠」。某天夜裡，天外飄來一團黑雲，雲裡的妖魔奪走了鎮雲珠，珠子碎成九片落到四面八方，撿到碎片的妖怪一個個變得兇暴起來。主角來到雲來鎮，在土地公的指點下，一區一區打倒魔王拿回碎片，最後上天外雲宮找黑雲的源頭算帳。開新遊戲時會先播一段開場演出（Z 跳到下一段，Esc 整段跳過）。前 9 隻魔王各守著一片碎片，打倒後碎片會自己飛回廣場的供台：供台上的珠子分成九瓣，拿回幾片就亮幾瓣（走到供台前按 Z 可以查看），暫停選單的「寶物」也會顯示「鎮雲珠 n／9」；土地公和村民的話會跟著進度改變。</p>
-<p><strong>怎麼玩：</strong> 直接用瀏覽器打開 <code>game/index.html</code>（不需要安裝、架伺服器或連網）。</p>
-<p>下面是預設的按鍵，都可以在「設定 → 改按鍵」裡改（方向鍵、Esc、Enter、1 固定，改了別的鍵也一直能用）。遊戲裡的提示文字會跟著顯示你改過的按鍵。</p>
-<div class="ltab"><table>
-<thead>
-<tr>
-<th>按鍵</th>
-<th>功能</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>方向鍵／WASD</td>
-<td>移動（8 個方向，可以斜走；卡到牆角會自動滑開）</td>
-</tr>
-<tr>
-<td>Z／空白鍵</td>
-<td>攻擊、對話、確定。按住可以集氣（能邊走邊集），集滿後放開使出迴旋斬（打四周，傷害加倍）。小飛把棍子往前拿著、棍尖金光變成光環就是集滿，轉得比較慢但範圍比較大；小雨是手前的青色光點，出招比較快。頭像下面的兩枚紋章是打倒魔王得到的力量（分三個階段）：第 1 階段是火紋（小飛打倒第 3 隻、小雨第 2 隻魔王後），小飛有 7 顆心、小雨有 6 顆心以上時會亮，亮著時揮擊的傷害加倍、迴旋斬變成 1.5 倍（飛雲和水龍也是加倍；道具不算）；再打倒兩隻多一枚雲紋，小飛有 9 顆心、小雨有 8 顆心以上時會亮，亮著時小飛揮棍會往前放出一朵飛雲、小雨揮劍會放出一條水龍，撞牆才消失，飛過草叢會把一整排草都割掉；再打倒兩隻，兩枚紋章都鑲上一圈光，雲紋亮著時集氣放開會往上下左右各放出一道（小飛的「騰雲」、小雨的「喚雨」）。受傷時雲紋先暗、火紋後暗，把血補回來又會亮</td>
-</tr>
-<tr>
-<td>X</td>
-<td>使用畫面右上角框框裡的道具。一開始沒有道具，按 X 沒有作用、也不扣法力；只有會消耗法力的道具才會扣。拿到的道具可以在暫停選單的「道具」裡切換</td>
-</tr>
-<tr>
-<td>C</td>
-<td>風火輪衝刺：打倒雷鼓獸拿到風火輪之後，不用裝備，隨時按 C 往前猛衝一段（還沒拿到時沒有作用）</td>
-</tr>
-<tr>
-<td>V</td>
-<td>喝一瓶裝著紅泉水的葫蘆瓶：體力全部補滿</td>
-</tr>
-<tr>
-<td>B</td>
-<td>喝一瓶裝著藍泉水的葫蘆瓶：法力全部補滿</td>
-</tr>
-<tr>
-<td>F</td>
-<td>釣魚（要先拿到釣竿，面向水邊）</td>
-</tr>
-<tr>
-<td>Esc／Enter／1</td>
-<td>暫停選單（道具、寶物、地圖、妖怪圖鑑、釣魚圖鑑、設定、儲存進度；迷宮裡不能存檔）</td>
-</tr>
-<tr>
-<td>M</td>
-<td>背景音樂開／關（關掉是把音樂音量調到 0，再按一次回到原本的音量）</td>
-</tr>
-</tbody>
-</table></div>
-<p><strong>設定：</strong> 暫停選單和標題畫面都有「設定」：音樂音量、音效音量（各 0～10 格，預設 5 格，0 就是關）、畫面震動開／關（受傷、爆炸、打倒魔王時的震動，怕暈可以關掉）、自動存檔開／關、每秒格數（60／不限，預設 60：省電、不容易發熱；高更新率螢幕選不限會更滑順，遊戲速度一樣）、改按鍵、語言。改按鍵是選一個動作後按想要的新鍵；如果那個鍵原本是別的動作在用，兩個動作的按鍵會互換；最下面有「恢復預設」（只恢復按鍵，不動音量）。設定存在瀏覽器裡，所有存檔共用，下次打開還在。</p>
-<p><strong>語言：</strong> 繁體中文、簡體中文、英文，在「設定 → 語言 Language」選。標題畫面確認後就切換；遊戲中會先問要不要存檔（迷宮裡不能存，會先說清楚），切換後遊戲重新開啟。三種語言共用同一份存檔。第一次來玩的人依瀏覽器的語言自動選；網址加 <code>?lang=tw</code>／<code>cn</code>／<code>en</code> 可以直接指定。</p>
-<p><strong>自動存檔：</strong> 走到別張地圖時（野外、鎮上、走出迷宮）會自動存檔，右下角出現「已自動存檔（進度 N）」；迷宮裡不存。存到這次遊戲用的那一格：讀取的那格，或最後一次手動存的那格（存檔畫面會標「目前這一格」）。新開的遊戲第一次自動存檔時用第一個空的格子；存檔有 10 格，全部都滿了就先不自動存，手動存一次之後就會接著存在那一格。體力耗盡回到標題畫面後，讀取進度就能從最後一次存檔的地方接著玩。不想蓋掉舊進度的話，可以在設定裡關掉。</p>
-<p><strong>手把：</strong> 一般的手把（Xbox、PS 這類標準配置）接上就能用：左類比或十字鍵移動，A 攻擊／確定、B 使用道具（在選單裡是返回）、X 風火輪衝刺、Y 釣魚、LB 喝紅泉水、RB 喝藍泉水、Start 暫停選單。手把的按鍵是固定的，不能改。</p>
-<p><strong>手機／平板：</strong> 用觸控裝置打開網址會自動出現虛擬按鈕：左下角是搖桿（8 個方向），右下角大的 Z 是攻擊／確定（按住集氣）、X 是道具、C 是風火輪衝刺，旁邊的「紅」「藍」「釣」是喝紅泉水、喝藍泉水、釣魚，右上角 ☰ 是暫停選單。直拿手機時遊戲畫面在上、按鈕在下；橫拿時按鈕半透明疊在畫面兩邊。</p>
-<p><strong>暫停選單：</strong> 「寶物」列出所有主道具（拿到的才顯示圖示，還沒拿到的是問號）、重要物品（土地公令牌、蟠桃碎片、定風珠、風火輪、避毒珠、筋斗雲、釣竿、金魚鉤；這一排都不用裝備，拿到就有效果），以及吃過幾顆蟠桃（最多 12 顆）、打倒幾隻魔王、釣魚圖鑑進度。「地圖」在野外顯示世界地圖（去過的區域會亮起來，打倒魔王的迷宮旁有 ★）；在迷宮裡顯示這座迷宮的房間圖（進過的房間會亮起來，也標出門、魔王房和出口），按 ← → 可以在迷宮圖和世界地圖之間切換。「妖怪圖鑑」列出全部 54 種妖怪（依出沒的區域排），打倒過的會顯示樣子、出沒的地方、打倒幾隻和一句弱點提示，還沒打倒過的只看得到黑影。「儲存進度」的存檔畫面每一格都會顯示頭像、體力、目前所在的地區、遊玩時間、鎮雲珠的進度和銀兩。</p>
-</details>
-    <details class="cp md" id="play-rules"><summary>規則<small>地圖、銀兩、迷宮、戰鬥、體力和葫蘆瓶</small></summary>
-<p><strong>地圖和羅盤：</strong> 每座迷宮都藏著這座迷宮專用的「地圖」和「羅盤」。每座迷宮放的房間都不一樣：地圖通常在入口附近或前段的房間，羅盤在比較裡面、要開鎖門或清房才拿得到的房間（有的寶箱要把房裡的妖怪全打倒才會出現）。拿到地圖後，暫停選單的「地圖」會畫出整座迷宮的房間和通道，還沒去過的房間用暗色顯示；拿到羅盤後地圖上會標出魔王房，還有還沒打開的寶箱藏在哪個房間（金色的 ◆）。拿到的地圖和羅盤會顯示在畫面上方的鑰匙旁邊。</p>
-<p><strong>靈泉：</strong> 每座迷宮的入口房、樓梯右上方都有一座冒著光的「靈泉」。面向它按 Z 喝一口，體力和法力就會全部回滿，要喝幾次都可以——在迷宮裡受了重傷，退回入口補滿再出發。</p>
-<p><strong>雲來鎮：</strong> 鎮上東北角的「雜貨鋪」賣紅泉水（80 兩）、藍泉水（50 兩）和一片蟠桃碎片（200 兩，只賣一片），泉水要裝進空的葫蘆瓶（沒有空瓶就買不了）；跟掌櫃說話就會打開清單，上下選、Z 買、Esc 離開。打倒四隻魔王之後，掌櫃會多擺出兩樣東西，都只改樣子、不影響強弱：「刀光染料」（朱砂紅、翠竹綠、紫藤紫、桃花粉、月光白各 300 兩，五彩雲霞 600 兩；揮出去的刀光、飛雲和水龍都會變色，買一次就一直能用、隨時能換回來）和「替雲來鎮添點東西」（廣場種花 60 兩、池塘種荷花 80 兩、大街掛燈籠 120 兩、蓋一座牌坊 200 兩，做好了走出門就看得到，結局的雲來鎮也會有）。西南角的「客棧」可以選「住一晚（10 兩）」：體力法力全部回滿，接著可以記錄進度；或選「只記下進度」：不收錢、不補血，直接打開存檔畫面。廣場上的「懸賞告示牌」每區有一張懸賞（去過那一區才會貼出來），像是「打倒迷霧竹林的地鼠 5 隻」，赤焰谷以後的 8 張都是該區的新妖怪（爆竹鼠、雪獾、紙人、沙狐賊、雷電雙童、結網蛛、拼裝兵、啃雲羊），打夠數量後回到告示牌按 Z 領賞（銀兩，寒霜嶺、蜃氣沙漠、幽影沼澤這三張是葫蘆瓶）；有賞可領時告示牌上會冒出「！」。</p>
-<p><strong>告示牌：</strong> 只寫地名和方向、會受傷的警告，還有少數猜不到的規則，不講解法。不知道下一步去哪裡，就回雲來鎮問土地公：剛打完一隻魔王，他只說下一站在哪裡；再找他一次，可以選要聽「路怎麼走」「那裡有什麼妖怪」還是「我漏掉了什麼」（還沒開過的野外寶箱）。</p>
-<p><strong>淺灘：</strong> 看得到沙底和石頭的水走得過去，深水不行。放在水上的霹靂彈會跟著水慢慢漂走，要炸水邊的石頭，得放在上游。</p>
-<p><strong>對話：</strong> 跟鎮上的人物說話時，對話框左邊會放那個人的頭像、上面掛名字牌（「得到了…」這類旁白不放頭像）。需要做選擇時，選項會排在對話框的右上方，上下選、Z 確定：客棧住一晚或只記下進度、老漁翁收魚賣不賣、射箭館玩不玩、倒下時要從哪裡再來。土地公只在第一次見面、還有每打倒一隻魔王後第一次回去找他的時候，把體力、法力補滿；其他時候他只指路，平常要在鎮上補滿就去客棧（住一晚 10 兩）。每打倒一隻魔王後回去找土地公，身上有空的葫蘆瓶的話，他會送一瓶仙泉，可以選紅泉水（補體力）或藍泉水（補法力）；同一階段只送一次，沒有空瓶就等下次有空瓶再來拿。小飛和小雨的台詞有一部分不一樣：開場、第一次見土地公、打倒每隻魔王後、最後的結局，主角會自己說一句話（放主角的頭像），小飛衝、愛逞強，小雨沉穩有禮；鎮上的人也會叫小飛「小兄弟」、叫小雨「姑娘」。</p>
-<p><strong>銀兩：</strong> 銀兩要省著用。打倒妖怪、打破陶罐都只有 5% 的機會掉錢（每次 5 兩），野外和迷宮裡的銀兩寶箱是 80～150 兩，懸賞的賞金 20～150 兩，開局身上 100 兩。魚可以賣給老漁翁（常見的 3～10 兩，稀有的 18～45 兩；破草鞋、舊駝鈴也能賣 1 兩）；射箭館分三種難度：生手 10 兩（每盞賞 5 兩，全中加 5 兩）、老手 20 兩（每盞 10 兩，全中加 10 兩）、神射手 30 兩（每盞 20 兩，全中加 20 兩），全中分別淨賺 10、20、50 兩，越難賺越多。</p>
-<p><strong>迷宮：</strong> 迷宮由一間間「一個畫面大」的房間組成，走出房門時畫面會滑到隔壁房間；妖怪只在你所在的房間出現，離開再回來會重新出現。</p>
-<ul>
-<li>把房間裡的妖怪全部打倒（清房），有的房間會出現寶箱，關上的鐵柵門也會打開。</li>
-<li>上了鎖的木門要用「小鑰匙」打開（走過去撞門就會開，一把鑰匙開一扇）；迷宮深處的紅色大門要用「大鑰匙」。HUD 會顯示手上的小鑰匙數量。</li>
-<li>藍色的罐子打得破（可能掉錢、回復道具，甚至鑰匙），灰色的罐子打不破。</li>
-<li>打開寶箱時，主角會把拿到的東西舉過頭頂。</li>
-<li>推石墩和踩板：灰色的「石墩」正對著它一直推，就會往前滑一格（推不進牆、水、流沙，也推不出房間）。地上的踩板分兩種：綠色的踩一下就會卡住；紅色的「重踩板」要一直有東西壓著，人一離開，它控制的石閘門就會關上，所以要把石墩推上去壓住。同一組的踩板全部壓住，石閘門就會打開，或是出現寶箱。推錯了就走出房間再回來，石墩會回到原位。</li>
-</ul>
-<p><strong>打擊感：</strong> 打中妖怪的瞬間畫面會停頓幾格（打中魔王、打倒妖怪停久一點，打倒魔王停最久並大震一下）；迴旋斬這類重擊會把妖怪打得比較遠；主角受傷時畫面停一下、輕震，四周泛紅。打中妖怪時冒出一團白煙；打倒妖怪時先亮起一圈光環，再散成四片花瓣飄落。</p>
-<p><strong>揮擊與擋格：</strong> 揮擊時前方會掃出一道半月形的刀光（小飛金色、小雨青色），從身體內側往外側掃過去（兩人都用右手揮：面向下時從畫面右邊揮到左邊，面向上時從左邊揮到右邊，面向左右時從臉旁邊往下揮到前方）。身體分起手、打出去（往前踏一小步、身體壓低）、收勢三格跟著動，武器也跟著刀光一起掃過去，最後回到正前方。揮擊中的武器，以及集氣時伸在前方的武器，擋得下正面飛來的子彈（打散成一團煙），撞上來的妖怪也會被頂回去，擋到時武器上會閃出火花、發出「鏘」一聲；側面和背後來的攻擊擋不住，魔王本身撞過來也擋不住。武器揮到的掉落物（錢、小紅水、大紅水、法力珠、鑰匙等）會飛到身上撿起來，身體碰不到的道具可以用揮擊去撿（集氣迴旋斬也算，飛雲、水龍這類遠距的不算）。</p>
-<p><strong>迷宮難度：</strong> 十座迷宮分成四段，越後面越難。第 1～2 座（竹林地窖、河底水府）是教學段，小妖怪碰到只扣半顆心；第 3～5 座（熔岩窟、冰晶宮、古墓）扣一顆心；第 6～8 座（流沙古城、驚雷塔、毒瘴洞）扣一顆心，妖怪多一點血、出招比較快；第 9～10 座（機關樓、天外雲宮）扣一顆半心，妖怪多一點血、出招更快；機關樓的妖怪血再厚一點，弩手房、寶物房、頂層樓梯口、傀儡房這四間清房要打兩波。魔王越後面越耐打：前面幾隻大約要打半分鐘到一分鐘，後面的一分鐘多，幻天魔君大約兩分鐘。野外的妖怪維持原本的強度，不分區。</p>
-<p><strong>魔王：</strong> 走進魔王房後，畫面上方出現魔王的血條。魔王隨時打得到，但沒找到破綻之前，大多只受三分之一的傷害。前四隻主要靠對的法寶破防；從第 5 隻開始每一隻打法都不一樣，看牠的動作找破綻、利用房間裡的東西，法寶是幫手；拆掉的手、打斷的尾巴、破掉的鼓都不會長回來。起身前地上會出現紅圈（退開！），腳下有金光時法寶暫時沒用；血剩三分之二、三分之一時會發怒，動作更快、招式連得更多。打倒魔王會掉下「蟠桃」（體力上限加一顆心；最終魔王除外），並出現寶箱。越後面的魔王打一下越痛：前四隻扣一顆心，殭屍將軍、雷鼓獸、蟾蜍王一顆半，沙蠍女王、木甲將軍、幻天魔君兩顆，重擊再多半顆。輸給魔王時可以選「重新挑戰」：回到魔王房門口，道具和葫蘆瓶恢復成剛走進魔王房時的樣子，體力和法力補滿。打到一半走出魔王房，魔王的血會回滿，這一場喝掉的葫蘆瓶也會補回來。</p>
-<p><strong>倒下之後：</strong> 在迷宮裡倒下可以選「從迷宮入口再來」，野外是「從這一帶的入口再來」（這次走進這張地圖的地方）：體力和法力補滿，拿到的東西、鑰匙、開過的門、清過的房間都還在，喝掉的泉水不會補回來。也可以選回到標題畫面。</p>
-<p><strong>自動暫停：</strong> 切到別的視窗或分頁，遊戲會自動停在暫停選單，回來按 Esc 接著玩（對話和小遊戲會停在原地）。</p>
-<ul>
-<li>獎勵：青竹妖是蟠桃、土地公令牌；鯰魚大王是蟠桃、伸縮棍；火鴉王是蟠桃、飛雲履；霜狼是蟠桃、照妖鏡；殭屍將軍是蟠桃、隱身衣；沙蠍女王是蟠桃、定風珠；雷鼓獸是蟠桃、風火輪；蟾蜍王是蟠桃、避毒珠；木甲將軍是蟠桃、筋斗雲。</li>
-<li>葫蘆瓶：一開始沒有，全部 4 個都要在冒險中拿到：赤沙河西邊小島的寶箱（用伸縮棍打島上的開關架橋才過得去，大約第 2 座迷宮之後），以及寒霜嶺（雪獾）、蜃氣沙漠（沙狐賊）、幽影沼澤（結網蛛）三張懸賞的獎品，大約是第 4、6、8 座迷宮的時候。拿到時裝滿紅泉水；按 V 喝紅色（體力全部補滿）、按 B 喝藍色（法力全部補滿），喝完變成透明的空瓶（玻璃瓶身看得到後面），到雜貨鋪買泉水裝回去。喝下時狀態列中間的框會閃一下那瓶葫蘆。狀態列銀兩左邊的小葫蘆，看得出每一瓶裝的是紅、藍還是空的。打倒妖怪有 14%、打破陶罐或割草有 10% 會掉「小紅水」（圓肚小玻璃瓶，補半顆心），打倒妖怪有 8%、打破陶罐或割草有 5% 會掉「大紅水」（瘦長的瓶子、瓶頸有金色束帶，補一顆心）。因為葫蘆一喝就補滿、數量又少，要自己決定什麼時候喝：燈籠要血夠多才會亮，太早喝浪費，太晚喝又怕撐不住。</li>
-<li>體力上限：一開始 4 顆心，前 9 隻魔王各掉一顆蟠桃，另外野外藏著 10 片「蟠桃碎片」（赤沙河、赤焰谷、寒霜嶺、荒墳坡、蜃氣沙漠、鳴雷山、幽影沼澤、千機城、雲海天路的寶箱，還有天外雲宮的蟠桃房），雜貨鋪賣 1 片、射箭館老手以上頭一回三盞全中送 1 片，全部 12 片；集滿 4 片合成一顆蟠桃。全部拿齊最多 16 顆心。心超過 8 顆時，狀態列的心排成兩排。</li>
-</ul>
-</details>
-    <details class="cp md" id="play-towns"><summary>小鎮、小遊戲和任務<small>支線、射箭館、釣魚、捷徑、天氣</small></summary>
-<p><strong>各區小遊戲：</strong> 兩個都在真的地圖上、用平常的走路玩，輸了不扣體力、可以一直再玩；各有三級，每一級頭一次贏給 20 兩，記在任務頁。</p>
-<ul>
-<li>滑冰比賽：暖泉村的小雪球會問要不要比，一起到寒霜嶺的冰湖照順序碰七面旗子，先滑完兩圈的贏。冰上轉彎會甩出去，要早一點轉；他輸一次就滑得更快，也會記下你最快的一次。</li>
-<li>踩雲：雲海天路南邊的雲島上有一隻小雲羊，牠踩過的地方會冒出雲，過一下就散掉。跟在牠後面走一圈回到雲島就贏，越後面走得越快、雲散得越快。</li>
-</ul>
-<p><strong>六座小鎮：</strong> 除了中央的雲來鎮，大地圖上還有五座小鎮：蘆灣村（赤沙河一路往南，漁村）、聽雷村（鳴雷山的山口往東，不用走過狂風）、暖泉村（寒霜嶺往南，溫泉）、胡楊驛（蜃氣沙漠的東南，駝隊歇腳的綠洲）、銅鈴坊（千機城往南，工匠的鎮）。每座鎮有三間進得去的房子、自己的居民和曲子。鎮上沒有妖怪。魚湯 5 兩（或一尾魚）、泡澡 8 兩可以補體力；聽雷村的藥鋪也賣泉水。</p>
-<p><strong>鎮上的日常：</strong> 六座鎮一共 63 位居民，還有小攤子和小動物。大家會走動、互相聊天、頭上冒出幾句話，說的話跟著進度改變；擋到路時會停下來請你先過。糖人、烤地瓜、烤餅一份 5 兩，補一顆心。黃狗、貓、山羊、毛驢和睡覺的黑貓可以摸。給雲來鎮的破碗爺 10 兩，他的「碗裡的夢」可以重打打倒過的魔王、記下最快的時間（每隻頭一次 10 兩，之後不用錢；輸贏都不影響進度）。另外還有幾件不會寫進任務頁的小事：假夜明珠、信差的最後一封信、替胡琴的新曲子取名。</p>
-<p><strong>支線「六鄉燈會」：</strong> 六鄉以前每年各帶一盞花燈到雲來鎮過燈會，後來路難走、人也忙，停辦了十幾年。全部 20 個任務都可以不做，進度看暫停選單的「任務」（寫著下一步去哪裡、還缺什麼）。有四個任務（三味藥、落單的狼崽、迷路的駝隊、不轉的走馬燈）要先跟鎮上的人打聽東西在哪裡，問到之後任務頁才會寫出地點；沒問也找得到。</p>
-<ul>
-<li>六盞花燈：每幫一個鎮解決大麻煩，雲來鎮的廣場就多亮一盞，那個鎮也會通「驛站」——在驛站牌子付 10 兩，坐船、搭車直接到其他通了的鎮。</li>
-<li>小任務裡有三種小遊戲和一趟護送：釣魚賽（一炷香比總長度）、記鼓點、猜碗、帶小狼回家；其他是找東西、送信。獎勵是錢（全部加起來 470 兩）、客棧和魚湯不收錢、藥鋪變便宜，還有三個小寶物：「尋寶圖」（野外地圖標出還沒開的寶箱）、「聚寶鈴」（附近的銅錢和紅心自己滾過來）、「兵器淬火」（集氣快 15%，刀光更亮）。</li>
-<li>六盞都點亮、木甲將軍也打倒之後，找土地公辦燈會。辦過燈會再去打幻天魔君，倒下時花燈會把你扶起來一次（每次挑戰一次），結局也會多一段。</li>
-</ul>
-<p><strong>射箭館：</strong> 雲來鎮西北的射箭館是一間小靶場：後牆是紅漆柱子和深藍布幔的靶場布景，三盞燈籠靶掛在銅桿上；紅繩欄杆隔開射擊區，紅地毯從門口鋪到射擊位。左邊有弓架、箭桶和長椅，右邊是老闆的櫃台、擺滿賞品的櫃子和寫著「一局 十兩起」的價目牌。跟老闆說話可以選難度：生手燈籠慢、判定寬、箭 4 支；老手箭 3 支；神射手燈籠又快又忽快忽慢、判定再窄一點（變速是慢慢變的，看準了就打得中）。每盞燈籠只算一次（打中就亮著，再打也不算）；老手以上頭一回三盞全中，老闆送一片蟠桃碎片；老闆也會記得你哪幾種難度全中過。</p>
-<p><strong>雜貨鋪和客棧的擺設：</strong> 雜貨鋪後牆是三層貨架（瓶罐、碗盤、布匹），掌櫃站在長櫃台後面，櫃台上有算盤、秤和糖果罐；左邊是藥材抽屜櫃和米糧麻袋，右邊是布匹架和醬菜罈，中間鋪一塊藍地毯，角落有菜籃桌和插著傘的大瓷缸。客棧後牆掛「客棧」招牌和「客似雲來／賓至如歸」對聯，老闆娘站在櫃台後面；左邊一排酒罈，右邊是通往二樓的樓梯，兩側各一張擺著茶壺的方桌配板凳，中間鋪紅地毯。櫃台擋住去路，但站在櫃台前面面向店員按 Z 就能隔著櫃台說話。</p>
-<p><strong>捷徑和隱藏區：</strong> 野外有幾扇「木閂門」，門閂只在其中一邊，從另一邊撞上去只會看到「門從另一邊閂住了」；繞到有門閂的那一邊拉開之後，門就一直開著，變成一條捷徑：赤沙河河心小島北邊的小木橋（從島上拉開，之後從北岸就能直接走上島）、寒霜嶺山崖東邊的窄縫（從山崖上拉開，之後從東邊入口就能直接上山）。另外有幾處要用後面區域才拿得到的道具才進得去的隱藏區，裡面都有一箱銀子：迷霧竹林東北角被陰氣堵住的竹叢（長明燈）、赤沙河河中間的小沙洲（寒冰珠凍出冰路，或飛雲履跳過去）、荒墳坡南邊入口冒著毒瘴的石圈（淨瓶）、蜃氣沙漠峽谷北邊崖壁裡的藏寶室（乾坤圈卡住刀輪閘）。</p>
-<p><strong>天氣：</strong> 雲來鎮、迷霧竹林、赤沙河、荒墳坡、幽影沼澤、千機城這幾張野外地圖偶爾會下一陣雨（大約晴 4～8 分鐘才下一陣 40～90 秒的雨，雨慢慢變大、慢慢停）：畫面變暗、斜斜的雨絲、地上濺起水花、水面冒出漣漪，還有沙沙的雨聲（跟著音效音量）。進迷宮、進屋子就沒有雨。下雨時魚比較愛咬鉤，稀有的魚也比較常出現。鳴雷山本來就一直下雷雨。開發用 <code>&amp;rain=1</code> 一進遊戲就下雨。</p>
-<p><strong>釣魚：</strong> 雲來鎮池塘邊的老漁翁會送你竹釣竿。面向水邊按 F 拋竿；浮標猛地一沉、頭上冒出「！」時按 Z 拉竿（浮標輕輕抖一下是假動作，太早拉魚會跑）；接著按住 Z 收線，魚掙扎時張力會飆高，要先放開，不然線會斷。全部 20 種魚（含稀有魚和湊數的雜物）：雲來鎮池塘和赤沙河平常各有 4 種，寒霜嶺的寒潭（冰鱒、冰魚、稀有的寒潭鱘）和千機城的水道（鱧魚、黑鰻、稀有的銅機關魚）各 3 種，胡楊驛的月牙湖 4 種（沙鰍、月牙魚、稀有的琉璃鯉，和賣不了錢的舊駝鈴）；蘆灣村釣到的跟赤沙河一樣、暖泉村的小溪跟寒霜嶺一樣、銅鈴坊的水渠跟千機城一樣；池塘的「虹紋魚」只有下雨天才出來；赤沙河的「金鬚鯰」要打倒鯰魚大王之後才會出現，在那之前，在赤沙河釣魚偶爾會被水底的大黑影把魚搶走。魚可以賣給老漁翁換錢，暫停選單的「釣魚圖鑑」（三頁，← → 換頁）會記錄每種魚的最大尺寸。池塘和赤沙河平常就有的 8 種全部釣到後，老漁翁會送「金魚鉤」（更容易上鉤、稀有魚更常出現、線更不容易斷）；20 種全部釣到，老漁翁會封你「釣魚大師」、送 200 兩。在赤沙河、寒霜嶺、千機城釣魚時妖怪照樣會攻擊，被打中就會斷線。</p>
-</details>
-    <details class="cp md" id="play-areas"><summary>十個地區怎麼走</summary>
-<p><strong>迷霧竹林：</strong> 雲來鎮往東就是迷霧竹林，是第一個區域，也是教學區。整片竹林罩著一層淡淡的白霧，遠處看不太清楚，只有主角身邊一圈是清楚的（比幽影沼澤的濃霧淡很多；芭蕉扇一樣吹得散）。霧裡藏著「霧鬼」：平常幾乎看不見，只露出兩點青光，刀棍也打不到；牠會慢慢飄近，靠近時突然現形（一閃一閃是預兆）往前一撲，撲完會愣在原地喘口氣，這時才打得到，接著又隱回霧裡。用芭蕉扇搧、或用照妖鏡、長明燈照，都能把藏著的霧鬼逼出來。竹林裡還有跳跳花、地鼠、跳屍、大黃蜂、鬼魂和弓箭手；草叢底下藏著第 1 座迷宮竹林地窖的入口。草叢走得進去，但會變慢、腳被草葉蓋住（妖怪也一樣）；用武器割掉就恢復，有時候會掉出東西。</p>
-<p><strong>赤焰谷：</strong> 從赤沙河的河心小島往西走就到了。地上到處是熔岩，踩進去會被燙傷（扣一顆心），並被送回剛才站的地方；地上的妖怪不會走進熔岩，但會飛的火蝠和炎靈不怕。谷中間有一條熔岩河擋住去路，要站在河岸用伸縮棍打對岸的機關柱，才會架起一座橋。這區的妖怪有火蜥（在地上亂竄）、火蝠（繞圈飛、會俯衝）、炎靈（穿過石頭飄過來追人）、熔岩怪（一跳一跳，落地時往外噴火球）和爆竹鼠（靠近了就點著背上的爆竹追過來；打一下會點著引線飛出去，炸得到別的妖怪和裂石，水龍珠澆得熄）。</p>
-<p><strong>寒霜嶺：</strong> 赤焰谷的西邊有一道兩格寬的熔岩溝，要穿著飛雲履跳過去才上得了山。這裡滿地積雪，中間是一大片結冰的湖：走上冰面會一直滑，按方向鍵只能慢慢轉向，想停下來要提早放開。北邊山崖的缺口被大冰塊堵住，要用火葫蘆融掉才到得了冰晶宮。西南邊池塘的小島（寶箱）要用寒冰珠把水凍成冰路才走得過去；東南邊那圈石頭有一顆頭上長著葉子，是小狸妖變的，用照妖鏡一照牠就嚇得逃走，裡面有一片蟠桃碎片。這區的妖怪有雪球兵（跟主角站成一直線時丟雪球）、冰蝠（繞圈飛、會俯衝）、雪狼崽（站成一直線時衝過來）、冰晶怪（一跳一跳，落地時往外噴冰碴）和雪獾（推著越滾越大的雪球來輾人；趁小打碎，大的可以打回去輾牠）。雪地的妖怪怕火，被火葫蘆燒到傷害加倍；反過來，赤焰谷的火系妖怪怕冰，寒冰珠一打就傷。</p>
-<p><strong>荒墳坡：</strong> 赤沙河往東的小路被幾顆長著葉子的石頭堵住，那是小狸妖變的，要用照妖鏡照出真面目。荒墳坡是一片夜晚的墳場，畫面很暗，只有主角身邊、點著的燭台和鬼火附近看得清楚。北邊古墓的門被一塊石板封住，用火葫蘆把兩旁的燭台點亮，石板才會移開；不過燭台一點亮，就有一隻霧鬼冒出來把火吞掉、飄進墳地。順著黑暗中的火光追過去打倒牠（撲完喘氣時才打得到，照妖鏡也照得出來；打掉一半會再逃一次），火就會飄回燭台上。左右兩座各有一隻。西南邊的小石室門口有一顆裂石（霹靂彈）；東南邊那圈石頭的入口被一團黑漆漆的陰氣擋住，要用古墓裡拿到的長明燈照散，裡面有一片蟠桃碎片。這區的妖怪有殭屍（搖搖晃晃地走過來、靠近時往前一撲；被打倒後過幾秒會再爬起來，趁牠倒在地上時用火燒掉才不會復活）、燈籠鬼（飄過來、吐出慢慢飄的鬼火）、骷髏弓兵（站成一直線時射箭）、鬼手（從土裡伸出來抓人）和紙人（面對著它就薄得砍不到，轉過身它就靠過來；引到身邊再回頭揮，火一燒就沒了）。殭屍、骷髏和鬼手怕火，被火葫蘆燒到傷害加倍；燈籠鬼怕照妖鏡和長明燈的光。</p>
-<p><strong>蜃氣沙漠：</strong> 雲來鎮往西走就是蜃氣沙漠。進沙漠的峽谷口蹲著兩隻守門石獸，被牠們看見（眼睛發光）就會被一陣狂沙吹回峽谷口，要披上隱身衣才溜得過去（打倒沙蠍女王、拿到定風珠之後就不怕了）。沙漠裡到處是流沙：踩上去走得很慢、會被往中間拉，在深處待太久就會陷下去（扣半顆心，回到剛才站穩的地方）；西北邊被斷石柱圍著的大流沙漩渦，被吞下去就會掉進沉在底下的流沙古城。沙漠中間那片綠洲是海市蜃樓，底下其實是流沙，用照妖鏡一照就現出原形；西南邊被流沙圍住的小島（寶箱）要穿飛雲履跳過去；東北邊的小廟門口被沙堆埋住，要用古城裡拿到的芭蕉扇吹開，裡面有一片蟠桃碎片。南邊的陡沙坡可以滑下去到赤焰谷；第一次滑下去時會把繩子綁在坡頂，以後抓著繩子兩邊都能走。這區的妖怪有沙蟲（在沙底下朝主角鑽過來，只看得到一道沙浪，到了腳下沙浪一抖就竄出來咬人；被芭蕉扇吹出來會頭昏）、沙蠍（大螯擋在前面，正面打不進去，要繞到側面或背後；跟主角站成一直線時舉起尾巴往前一刺；被芭蕉扇吹翻時打哪裡都痛）、禿鷲（繞圈飛、會俯衝）、沙狐賊（不傷人，摸走最多 10 兩就跑，跑一段要停下來喘氣；打倒牠，偷走的錢全部還來，每隻第一次還多掉 10 兩）和蜃影（主角靠近時分出兩個分身繞著主角轉、吐沙彈；分身一打就散，吐的沙彈也是假的；打中真身時它會跟分身換位置；照妖鏡一照，分身全部散掉）。</p>
-<p><strong>鳴雷山：</strong> 迷霧竹林往北走就是鳴雷山。山口終年颳著狂風，一走進去就被一直往回吹，要帶著定風珠才走得上去。山上雷雨不停（畫面會下雨、偏暗）：每隔幾秒就有一道雷往主角腳下打，落點的地上會先亮起一圈閃爍的光，看到了就快躲開（被劈中扣一顆心，打雷時整個畫面一閃）。雷會被附近的「雷樁」吸過去：站在雷樁旁邊，雷就打在雷樁上，雷樁會吸飽雷、發出藍光。北邊的驚雷塔塔門被雷門鎖住，兩旁的兩根雷樁都吸飽雷，雷門就會打開；東北的雷神祠外面三根雷樁也一樣，祠裡有一片蟠桃碎片；西北的山洞被裂石堵住，用霹靂彈炸開，裡面有銀子。這區的妖怪有雷雀（繞圈飛、帶電俯衝）、石像兵（平常是一尊石像，靠近才醒過來，蹲一下再往前一撲；石頭身體刀棍打不動，被雷劈中或被霹靂彈炸過，石殼裂開才打得動）、雷球（彈來彈去，不時停下來往四周放出電花）、雷電雙童（兩個小雷童把人夾在中間，連起一道碰不得的雷光；打倒一個，另一個會跑去救，兩個都倒才算贏；讓雷光碰到雷樁，就會被吸走，兩個一起頭昏）和沙塵旋風。</p>
-<p><strong>幽影沼澤：</strong> 迷霧竹林往東走就是幽影沼澤。這裡終年起霧，只看得清楚主角身邊一小圈；用芭蕉扇搧一下，濃霧會被吹散一陣子。沼澤裡到處是紫綠色的毒沼：泡在裡面會走得很慢、一直扣血，泡久了還會被毒氣嗆得退回岸上。兩道五格寬的毒沼帶擋住往東的路，要踩著風火輪一口氣衝過去（衝的時候不會沾到毒）。東北的毒瘴洞洞口前面也圍著一圈毒沼；西南的毒沼小島上有一箱銀子；東南一圈毒瘴（刀棍揮不散）圍著一個寶箱，要等拿到淨瓶回來才化得掉。這區的妖怪有水蛭精（躲在毒沼裡只冒泡泡，靠近了就探頭彈出來黏在主角背上，一邊吸法力一邊拖慢腳步；集氣迴旋斬或淨瓶甩得掉，沒黏到就攤在岸上，是最好打的時候）、毒蛙（一跳一跳的，鼓起肚子就往主角吐毒液）、泥怪（平常是一灘爛泥打不到，有人靠近才慢慢站起來追人；被打散會分成兩團小泥怪，被淨瓶的淨水淋到就不會分裂）、毒菇（不會動，菌傘一鼓起來〔地上一圈綠色是預兆〕就噴出一圈毒孢子）、結網蛛（在兩棵樹中間拉網，走進去就黏住、牠再爬過來咬；砍斷網牠就摔下來肚子朝天，火葫蘆可以整張燒掉）和鬼魂。</p>
-<p><strong>千機城：</strong> 蜃氣沙漠往西走，有一道從千機城流出來的毒水溝，又深又濃，沒有避毒珠根本走不進去。千機城是一座到處是機關的老城：地上的輸送帶會把人往箭頭的方向送，而且跑得比人還快，逆著走是走不上去的（踩風火輪衝刺、飛雲履跳起來時不會被帶走）；鐵板上的地刺定時冒出來，小洞先發紅光就是預兆。西北的機關樓大門由兩個開關控制：北邊的開關關在一條射擊溝的溝底，人走不過去——踩風火輪衝上輸送帶，盡頭小房間有一把機關弩，把它打得轉向朝下，讓弩箭射開；南邊的開關在池塘小島的牆凹裡，西岸有一塊紅色的重踩板，壓住的時候水裡會升起一座橋，人一離開就沉下去，要把附近那隻木人的發條打得倒轉，趕它走過去踩。兩個都打開，大門才會打開。一進城的東邊大街由「銅哨兵」守著，要趁它敲鑼時從一根煙囪跑到下一根。西南一圈地刺圍著一箱銀子；東北的小院子被「刀輪閘」（一直轉的鋸齒刀輪，刀棍伸進去只會被彈開）擋住，裡面的寶箱要等拿到乾坤圈回來才拿得到。這區的妖怪都是機關做的，可以反過來利用（被乾坤圈打中也會卡住一陣子）：木人跟主角站成一直線時上緊發條〔前方出現紅點〕直直衝過來，衝完會頭昏一下，這時繞到背後打它的發條鑰匙，發條就倒轉，背心變成青色，8 秒內改幫你撞別的機關，再打它一下就換方向走，時間到自己散架；機關弩正對主角時弓弦一拉〔一條紅線〕就射出弩箭，打它一下會轉四分之一圈、馬上往新的方向射一箭，弩箭傷得到別的妖怪、也射得開開關；滾輪沿著一條線來回滾，打它就順著那個方向滾出去，一路輾過別的妖怪，撞到牆才扣血。拼裝兵的頭、身體、腳分開亂跑，過三秒左右湊成一隻，慢慢走過來砸地板放出震波；打散了只要還剩兩塊就會再組起來（少了頭就看不到路、少了腳就走得慢），要趁散開時一塊一塊打掉。銅哨兵站在原地，背對著你敲三下銅鑼再回頭，回頭時眼睛發紅光，看到你移動或揮武器就連射三箭；站著不動、躲在柱子後面、穿隱身衣就沒事，正面打它會被彈開，要趁它敲鑼時打。還有提線木偶：頭頂飄著一塊十字提線板，像照鏡子一樣跟著主角反著走（你往它那邊走它就退，你往左走它就往右）；被打時絲線一拉就躲開，要把它逼到牆邊、牆角才打得到（被寒冰珠凍住也躲不開）；主角站著不動，它才會一跳一跳走過來踢人；用乾坤圈打斷絲線，它就癱在地上任你打，過一陣子才被新的絲線拉起來。</p>
-<p><strong>雲海天路：</strong> 打倒木甲將軍拿到筋斗雲之後，站上雲來鎮北邊的「登雲台」，一個翻身就飛上雲海天路。這裡是一座座浮在雲海上的小島，島和島之間是雲海的缺口：一腳踩空就會掉下去（扣一顆心，回到剛才站的地方）。有些路是一片片「浮雲」，會一陣聚、一陣散，散掉之前會先閃爍，要看準時機走過去；東邊的小島隔著兩格寬的缺口，要用飛雲履跳過去。天外雲宮的大門被石板封住，要用火葫蘆點亮東西兩座小島上的天燈才會移開。東北、西南的小島上各有一個寶箱（要踩浮雲過去）。這區的妖怪有天兵（舉著金盾慢慢逼近，正面打只會被金盾擋開，要繞到側面或背後打；霹靂彈、雷擋不住；站成一直線時收槍往前一刺）、雲獸（飄過來，化成一團雲霧鑽到主角身邊再咬一口；化成雲霧時刀棍打不到，用芭蕉扇一搧就吹散）、啃雲羊（把腳下的雲啃出一個洞、自己越吃越胖，再低頭把人往前撞，踩進洞裡會掉下去；打牠一下就把雲吐回來、洞馬上補好，放著不管過一陣子也會自己長回來）、天狗（取自「天狗吞日」：一發現主角就仰頭長嚎把光吞掉，四周暗下來、只剩主角身邊一小圈看得到；牠變成一團黑影在暗處繞圈，眼睛一紅、壓低身子就撲過來咬一口，黑影刀棍打不到；用長明燈照牠，牠會把光吐成一顆小太陽、昏一下再逃開，這時打得到；過一陣子牠會跑回去把光吞回去）和捧鏡仙童（梳雙髻的小仙童，兩手捧著一面銅鏡；正面打來的飛雲、水龍、火球、冰氣都會原路彈回來打到自己，刀棍、乾坤圈也被擋開；牠一直轉身面向主角，但每 0.6 秒才轉 90 度，背對時要轉兩次，趁轉身的空檔繞到側面或背後打；主角站在鏡子正前方時鏡面一閃，就射出一道光）。</p>
-</details>
+  <section id="home">
+    <div class="hero0"><img loading="lazy" src="img/logo.png?v=3" width="639" height="247" alt="雲來奇談"><div>
+      <p>雲來鎮供著一顆保佑地方平安的「鎮雲珠」。一天夜裡，黑雲裡的妖魔把它奪走，珠子碎成九片，撿到碎片的妖怪一個個變得兇暴。你要一區一區打倒魔王、拿回碎片，最後上天外雲宮，找黑雲的源頭算帳。</p>
+      <p class="sub">圖和數字都從遊戲程式匯出（1.0.0 版），會動的就是遊戲裡的動作。</p></div></div>
+    <h2>闖關總表<small>照順序打最順；點名字看細節</small></h2>
+    <div class="ltab" id="stages"></div>
+    <h2>想找什麼</h2>
+    <div class="tiles" id="tiles"></div>
+  </section>
+  <section id="play"><h2>按鍵和設定<small>第一次玩先看這一頁</small></h2>
+    <table class="t k"><thead><tr><th>鍵盤</th><th>手把</th><th>做什麼</th></tr></thead><tbody>
+      <tr><td><kbd>方向鍵</kbd> <kbd>WASD</kbd></td><td>左類比、十字鍵</td><td>移動，可以斜走</td></tr>
+      <tr><td><kbd>Z</kbd> <kbd>空白鍵</kbd></td><td>A</td><td>攻擊、說話、確定；按住是集氣，放開使出迴旋斬</td></tr>
+      <tr><td><kbd>X</kbd></td><td>B</td><td>用右上角框框裡的道具（手把的 B 在選單裡是返回）</td></tr>
+      <tr><td><kbd>C</kbd></td><td>X</td><td>風火輪衝刺，打倒雷鼓獸之後才有</td></tr>
+      <tr><td><kbd>V</kbd></td><td>LB</td><td>喝紅泉水，體力全部補滿</td></tr>
+      <tr><td><kbd>B</kbd></td><td>RB</td><td>喝藍泉水，法力全部補滿</td></tr>
+      <tr><td><kbd>F</kbd></td><td>Y</td><td>釣魚，要先有釣竿、面向水邊</td></tr>
+      <tr><td><kbd>Esc</kbd> <kbd>Enter</kbd> <kbd>1</kbd></td><td>Start</td><td>暫停選單</td></tr>
+      <tr><td><kbd>M</kbd></td><td>—</td><td>音樂開關</td></tr>
+    </tbody></table>
+    <div class="grid wide gap">
+      <article class="card rl"><h3>設定</h3><ul>
+        <li><b>音量</b>音樂和音效分開，各 0～10 格，預設 5 格。</li>
+        <li><b>畫面震動</b>怕暈可以關掉。</li>
+        <li><b>每秒格數</b>預設 60，省電、不容易發熱；高更新率的螢幕選「不限」會更滑順，遊戲速度一樣。</li>
+        <li><b>改按鍵</b>方向鍵、Esc、Enter、1 固定，手把也不能改，其他都能改。新的鍵如果別的動作在用，兩個會互換。</li>
+        <li><b>其他</b>自動存檔開關、語言。設定所有存檔共用。</li></ul></article>
+      <article class="card rl"><h3>暫停選單</h3><ul>
+        <li><b>道具</b>換 X 鍵要用的道具。</li>
+        <li><b>寶物</b>帶著就有效果的東西、吃過幾顆蟠桃、鎮雲珠拿回幾片。</li>
+        <li><b>地圖</b>野外是世界地圖，打倒魔王的迷宮旁有 ★；迷宮裡是房間圖，按 ← → 切換。</li>
+        <li><b>圖鑑</b>妖怪 54 種，打倒過的才看得到樣子和弱點提示；釣魚 20 種。</li>
+        <li><b>存檔</b>「儲存進度」在野外和小鎮才能用，迷宮裡不能存。</li></ul></article>
+      <article class="card rl"><h3>觸控</h3><ul>
+        <li>用觸控裝置打開會自動出現虛擬按鈕：左下搖桿，右下 Z、X、C，旁邊的「紅」「藍」「釣」是喝泉水和釣魚，右上 ☰ 是選單。</li></ul></article>
+      <article class="card rl"><h3>離開視窗</h3><ul>
+        <li>切到別的視窗或分頁會自動暫停，回來按 Esc 接著玩。對話和小遊戲會停在原地。</li></ul></article>
+    </div>
+  </section>
+  <section id="rules"><h2>規則<small>戰鬥、補血、迷宮、銀兩、探索</small></h2>
+    <h3 class="group" id="rule-fight">戰鬥</h3>
+    <div class="grid wide"><article class="card rl"><h3>攻擊和擋格</h3><ul>
+        <li><b>揮擊</b>往前掃出半月形的刀光。正面飛來的子彈會被打散，撞上來的妖怪會被頂回去。</li>
+        <li><b>擋不住的</b>側面和背後來的攻擊，還有魔王本身。</li>
+        <li><b>集氣</b>按住 Z，可以邊走邊集。集滿放開是迴旋斬，打四周、傷害加倍。集氣時伸在前面的武器也能擋。</li>
+        <li><b>兩位主角</b>小飛集氣慢、範圍大；小雨集氣快、範圍小。</li>
+        <li><b>撿東西</b>揮擊和迴旋斬掃到的錢、紅水、法力珠、鑰匙會飛到身上。飛雲和水龍不算。</li></ul></article>
+      <article class="card rl"><h3>道具和法力</h3><ul>
+        <li><b>X 鍵</b>用右上角框裡的道具，沒有道具時按了沒作用。</li>
+        <li><b>法力</b>只有會耗法力的道具才扣，最多 100。每樣要多少看<a href="#i-main">主道具</a>。</li>
+        <li><b>紋章</b>不會加強道具的傷害。</li></ul></article></div>
+    <h4 class="h">紋章：血夠多，攻擊就變強</h4>
+    <div class="ltab"><table class="t"><thead><tr><th>階段</th><th>小飛</th><th>小雨</th><th>亮著的時候</th></tr></thead><tbody>
+      <tr><td>1. 火紋</td><td>打倒 3 隻魔王，7 顆心以上</td><td>打倒 2 隻魔王，6 顆心以上</td><td>揮擊、飛雲、水龍的傷害加倍，迴旋斬變成 1.5 倍</td></tr>
+      <tr><td>2. 雲紋</td><td>打倒 5 隻魔王，9 顆心以上</td><td>打倒 4 隻魔王，8 顆心以上</td><td>揮擊會往前放出飛雲（小飛）或水龍（小雨），撞牆才消失，一路割草</td></tr>
+      <tr><td>3. 鑲光</td><td>打倒 7 隻魔王</td><td>打倒 6 隻魔王</td><td>雲紋亮著時，集氣放開會往上下左右各放出一道</td></tr>
+    </tbody></table></div>
+    <p class="legend">受傷時雲紋先暗、火紋後暗，把血補回來又會亮。</p>
+    <h3 class="group" id="rule-heal">補血和體力</h3>
+    <div class="ltab"><table class="t"><thead><tr><th>怎麼補</th><th>補多少</th><th>哪裡有</th></tr></thead><tbody>
+      <tr><td>靈泉</td><td>體力、法力全滿</td><td>每座迷宮的入口房，面向它按 Z，不用錢、不限次數</td></tr>
+      <tr><td>紅泉水（V）</td><td>體力全滿</td><td>雲來鎮雜貨鋪、聽雷村藥鋪，80 兩，要有空的葫蘆瓶</td></tr>
+      <tr><td>藍泉水（B）</td><td>法力全滿</td><td>雲來鎮雜貨鋪、聽雷村藥鋪，50 兩，要有空的葫蘆瓶</td></tr>
+      <tr><td>小紅水</td><td>半顆心</td><td>打倒妖怪 14%、打破陶罐或割草 10%</td></tr>
+      <tr><td>大紅水</td><td>一顆心</td><td>打倒妖怪 8%、打破陶罐或割草 5%</td></tr>
+      <tr><td>法力珠</td><td>法力 20</td><td>打倒妖怪 10%、打破陶罐 6%</td></tr>
+      <tr><td>客棧</td><td>體力、法力全滿</td><td>雲來鎮，住一晚 10 兩</td></tr>
+      <tr><td>魚湯</td><td>體力全滿</td><td>蘆灣村，5 兩或一尾魚</td></tr>
+      <tr><td>泡澡</td><td>體力、法力全滿</td><td>暖泉村，8 兩，泉眼融開之後</td></tr>
+      <tr><td>點心</td><td>一顆心</td><td>糖人、烤地瓜、烤餅，5 兩</td></tr>
+      <tr><td>土地公</td><td>體力、法力全滿</td><td>第一次見面，和每打倒一隻魔王後第一次去找他</td></tr>
+    </tbody></table></div>
+    <div class="grid wide gap"><article class="card rl"><h3>葫蘆瓶</h3><ul>
+        <li><b>數量</b>一開始沒有，最多 4 個，位置看<a href="#i-consume">回復和消耗品</a>。</li>
+        <li><b>裝水</b>拿到時裝滿紅泉水，喝完變成空瓶，到雜貨鋪買泉水裝回去。</li>
+        <li><b>免費的一瓶</b>每打倒一隻魔王後去找土地公，身上有空瓶，他會送一瓶紅的或藍的。</li></ul></article>
+      <article class="card rl"><h3>心的上限</h3><ul>
+        <li><b>開局</b>4 顆心。</li>
+        <li><b>魔王</b>前 9 隻各掉一顆蟠桃，一顆加一顆心。</li>
+        <li><b>碎片</b>蟠桃碎片 12 片，4 片合成一顆蟠桃。位置看<a href="#i-peach">蟠桃一覽</a>。</li>
+        <li><b>全部拿齊</b>16 顆心。</li></ul></article></div>
+    <h3 class="group" id="rule-dungeon">迷宮</h3>
+    <div class="grid wide"><article class="card rl"><h3>門和鑰匙</h3><ul>
+        <li><b>小鑰匙</b>走過去撞門就會開，一把開一扇。</li>
+        <li><b>大鑰匙</b>開最深處的紅色大門，門後是魔王。</li>
+        <li><b>清房</b>把房裡的妖怪全部打倒，鐵柵門會打開，有的房間會出現寶箱。妖怪離開再回來會重新出現。</li>
+        <li><b>陶罐</b>藍色的打得破，可能有錢、補血或鑰匙；灰色的刀棍打不破，要用霹靂彈。</li></ul></article>
+      <article class="card rl"><h3>推石墩、踩板</h3><ul>
+        <li><b>石墩</b>正對著一直推，一次滑一格。推不進牆、水、流沙，也推不出房間。</li>
+        <li><b>綠色踩板</b>踩一下就卡住。</li>
+        <li><b>紅色踩板</b>要一直壓著，用石墩壓。</li>
+        <li><b>推錯了</b>走出房間再回來，石墩會回到原位。</li></ul></article>
+      <article class="card rl"><h3>地圖和羅盤</h3><ul>
+        <li><b>地圖</b>畫出整座迷宮，多半在前段的房間。</li>
+        <li><b>羅盤</b>標出魔王房和還沒開的寶箱（金色 ◆），在比較裡面。</li>
+        <li><b>範圍</b>每座迷宮各有一份，只在那一座有用。</li></ul></article></div>
+    <h4 class="h">越後面越難</h4>
+    <div class="ltab"><table class="t"><thead><tr><th>迷宮</th><th>碰到妖怪</th><th>其他</th></tr></thead><tbody>
+      <tr><td>第 1～2 座</td><td>半顆心</td><td>教學段</td></tr>
+      <tr><td>第 3～5 座</td><td>一顆心</td><td></td></tr>
+      <tr><td>第 6～8 座</td><td>一顆心</td><td>妖怪多一點血、出招比較快。毒瘴洞可以提早硬闖，所以碰到扣一顆半心，寶物房、西支流底、蛙巢要打兩波</td></tr>
+      <tr><td>第 9～10 座</td><td>一顆半心</td><td>出招更快。機關樓的妖怪血更厚，弩手房、寶物房、頂層樓梯口、傀儡房要打兩波</td></tr>
+    </tbody></table></div>
+    <p class="legend">野外的妖怪不分區，都維持原本的強度。魔王的共同規則看<a href="#boss-rules">魔王</a>。</p>
+    <h3 class="group" id="rule-down">倒下之後</h3>
+    <div class="grid wide"><article class="card rl"><h3>從哪裡再來</h3><ul>
+        <li><b>迷宮</b>從迷宮入口再來。</li>
+        <li><b>野外</b>從這次走進這張地圖的地方再來。</li>
+        <li><b>都一樣的</b>體力和法力補滿；拿到的東西、鑰匙、開過的門、清過的房間都還在；喝掉的泉水不會補回來。</li></ul></article>
+      <article class="card rl"><h3>輸給魔王</h3><ul>
+        <li><b>重新挑戰</b>回到魔王房門口，體力和法力補滿，道具和葫蘆瓶恢復成走進去時的樣子。</li>
+        <li><b>打到一半走出去</b>魔王的血會回滿，這一場喝掉的也會補回來。</li></ul></article></div>
+    <h3 class="group" id="rule-money">銀兩</h3>
+    <p>銀兩很少，不能靠打怪刷錢。開局有 100 兩。</p>
+    <div class="grid wide"><article class="card"><h3>怎麼賺</h3><table class="t two"><tbody>
+        <tr><td>打倒妖怪、打破陶罐</td><td>5% 的機會掉 5 兩</td></tr>
+        <tr><td>野外和迷宮的寶箱</td><td>80～150 兩</td></tr>
+        <tr><td><a href="#bounty">懸賞告示牌</a></td><td>20～150 兩</td></tr>
+        <tr><td><a href="#quests">支線任務</a></td><td>加起來 470 兩</td></tr>
+        <tr><td><a href="#fish">賣魚</a>給老漁翁</td><td>常見 3～10 兩，稀有 18～45 兩</td></tr>
+        <tr><td><a href="#sling">射箭館</a>三盞全中</td><td>淨賺 10、20、50 兩</td></tr>
+        <tr><td>滑冰、踩雲</td><td>每一級第一次贏 20 兩</td></tr></tbody></table></article>
+      <article class="card"><h3>花在哪裡</h3><table class="t two"><tbody>
+        <tr><td>紅泉水、藍泉水</td><td>80 兩、50 兩</td></tr>
+        <tr><td>蟠桃碎片</td><td>200 兩，只賣一片</td></tr>
+        <tr><td>客棧、驛站</td><td>各 10 兩</td></tr>
+        <tr><td>泡澡、魚湯、點心</td><td>8 兩、5 兩、5 兩</td></tr>
+        <tr><td><a href="#i-late">刀光染料</a></td><td>300 兩，五彩 600 兩</td></tr>
+        <tr><td><a href="#i-late">替雲來鎮添東西</a></td><td>60～200 兩</td></tr>
+        <tr><td>碗裡的夢</td><td>每隻魔王頭一次 10 兩</td></tr></tbody></table></article></div>
+    <h3 class="group" id="rule-explore">探索</h3>
+    <div class="grid wide"><article class="card rl"><h3>不知道去哪裡</h3><ul>
+        <li><b>問土地公</b>剛打完魔王，他會說下一站在哪裡。再找他一次，可以問路怎麼走、那裡有什麼妖怪、漏掉了什麼。</li>
+        <li><b>告示牌</b>只寫地名、方向和警告，不講解法。</li></ul></article>
+      <article class="card rl"><h3>野外的地形</h3><ul>
+        <li><b>草叢</b>走進去會變慢，用武器割掉就好，有時候會掉東西。</li>
+        <li><b>淺灘</b>看得到沙底和石頭的水走得過去，深水不行。</li>
+        <li><b>漂走的霹靂彈</b>放在水上會跟著水漂，要炸水邊的石頭得放在上游。</li>
+        <li><b>長葉子的石頭</b>是小狸妖變的，用照妖鏡一照就跑。</li>
+        <li><b>木閂門</b>門閂只在一邊，繞過去拉開，之後就是捷徑。</li></ul></article>
+      <article class="card rl"><h3>下雨</h3><ul>
+        <li>雲來鎮、迷霧竹林、赤沙河、荒墳坡、幽影沼澤、千機城偶爾會下一陣雨。</li>
+        <li>下雨時魚比較愛咬鉤，稀有的魚也比較常出現。</li></ul></article></div>
+  </section>
+  <section id="areas"><h2>地區怎麼走<small>照闖關的順序排；不知道下一步去哪裡，也可以回雲來鎮問土地公</small></h2>
+    <div class="grid">
+    <article class="card area" id="a-迷霧竹林"><h3>迷霧竹林</h3>
+      <dl><dt>怎麼去</dt><dd>雲來鎮往東</dd><dt>要帶</dt><dd>不用帶東西</dd></dl>
+      <div class="rl"><h4>要小心</h4><ul><li>整片竹林罩著白霧，只有身邊一圈看得清楚。芭蕉扇吹得散。</li><li>霧鬼藏在霧裡，只露出兩點青光。牠撲完喘氣時才打得到；芭蕉扇、照妖鏡、長明燈都能把牠逼出來。</li></ul>
+      <h4>路線和寶箱</h4><ul><li><b>迷宮入口</b>藏在草叢底下，用武器把草割掉。</li>
+        <li><b>隱藏區</b>東北角被陰氣堵住的竹叢，用長明燈照散，裡面有一箱銀子。</li></ul></div></article>
+    <article class="card area" id="a-赤沙河"><h3>赤沙河</h3>
+      <dl><dt>怎麼去</dt><dd>雲來鎮的南門。把土地公令牌給石獅看，牠才讓路</dd><dt>要帶</dt><dd>土地公令牌、霹靂彈</dd></dl>
+      <div class="rl"><h4>要小心</h4><ul><li>河水會推人，急流逆著走不過去。淺灘走得過，深水不行。</li></ul>
+      <h4>路線和寶箱</h4><ul><li><b>迷宮入口</b>河心小島：踩著淺灘過去，用霹靂彈炸開擋住石階的裂石。</li>
+        <li><b>葫蘆瓶</b>西邊小島的寶箱。站在北岸用伸縮棍打島上的開關，架起橋才過得去。</li>
+        <li><b>蟠桃碎片</b>東南角一圈大石頭圍著，北邊那顆裂石用霹靂彈炸開。</li>
+        <li><b>捷徑</b>河心小島北邊的小木橋，從島上拉開門閂，之後從北岸就能直接上島。</li>
+        <li><b>隱藏區</b>河中間的小沙洲，用寒冰珠凍出冰路或穿飛雲履跳過去，有一箱銀子。</li>
+        <li><b>東邊的小路</b>被小狸妖變的石頭堵住，用照妖鏡照跑牠們，就能往荒墳坡。</li></ul></div></article>
+    <article class="card area" id="a-赤焰谷"><h3>赤焰谷</h3>
+      <dl><dt>怎麼去</dt><dd>赤沙河的河心小島往西</dd><dt>要帶</dt><dd>伸縮棍</dd></dl>
+      <div class="rl"><h4>要小心</h4><ul><li>熔岩踩進去扣一顆心，並回到剛才站的地方。</li><li>地上的妖怪不會走進熔岩，會飛的火蝠和炎靈不怕。</li></ul>
+      <h4>路線和寶箱</h4><ul><li><b>過熔岩河</b>站在河岸用伸縮棍打對岸的機關柱，橋才會架起來。</li>
+        <li><b>迷宮入口</b>北邊，一圈大石頭圍著的石階。</li>
+        <li><b>蟠桃碎片</b>西南熔岩湖中間的小島，穿飛雲履跳過去。</li></ul></div></article>
+    <article class="card area" id="a-寒霜嶺"><h3>寒霜嶺</h3>
+      <dl><dt>怎麼去</dt><dd>赤焰谷的西邊，跳過一道兩格寬的熔岩溝</dd><dt>要帶</dt><dd>飛雲履、火葫蘆</dd></dl>
+      <div class="rl"><h4>要小心</h4><ul><li>冰面會一直滑，按方向鍵只能慢慢轉向，想停要提早放開。</li><li>這裡的妖怪怕火，火葫蘆燒到傷害加倍。</li></ul>
+      <h4>路線和寶箱</h4><ul><li><b>迷宮入口</b>北邊山崖的缺口被大冰塊堵住，用火葫蘆融掉。</li>
+        <li><b>西南池塘的小島</b>用寒冰珠把水凍成冰路，過去開寶箱。</li>
+        <li><b>蟠桃碎片</b>東南那圈石頭有一顆長著葉子，用照妖鏡照跑小狸妖。</li>
+        <li><b>捷徑</b>山崖東邊的窄縫，從山崖上拉開門閂，之後從東邊入口就能直接上山。</li></ul></div></article>
+    <article class="card area" id="a-荒墳坡"><h3>荒墳坡</h3>
+      <dl><dt>怎麼去</dt><dd>赤沙河往東，用照妖鏡照跑擋路的小狸妖</dd><dt>要帶</dt><dd>照妖鏡、火葫蘆</dd></dl>
+      <div class="rl"><h4>要小心</h4><ul><li>一片漆黑，只有身邊、燭台和鬼火附近看得清楚。</li><li>殭屍、骷髏、鬼手怕火；燈籠鬼怕照妖鏡和長明燈。</li></ul>
+      <h4>路線和寶箱</h4><ul><li><b>迷宮入口</b>北邊。用火葫蘆點亮兩旁的燭台，石板才會移開。</li>
+        <li><b>被吞掉的火</b>燭台一點亮，就有霧鬼把火吞走。順著火光追過去打倒牠，火才會飄回來。打掉一半牠會再逃一次，左右兩座各有一隻。</li>
+        <li><b>小石室</b>西南邊，門口的裂石用霹靂彈炸開。</li>
+        <li><b>蟠桃碎片</b>東南那圈石頭，入口的陰氣用長明燈照散。</li>
+        <li><b>隱藏區</b>南邊入口冒著毒瘴的石圈，用淨瓶化掉，有一箱銀子。</li></ul></div></article>
+    <article class="card area" id="a-蜃氣沙漠"><h3>蜃氣沙漠</h3>
+      <dl><dt>怎麼去</dt><dd>雲來鎮往西</dd><dt>要帶</dt><dd>隱身衣</dd></dl>
+      <div class="rl"><h4>要小心</h4><ul><li>峽谷口的守門石獸看見人就噴狂沙。披上隱身衣才過得去，拿到定風珠之後就不怕了。</li><li>流沙會把人往中間拉，陷下去扣半顆心。</li></ul>
+      <h4>路線和寶箱</h4><ul><li><b>迷宮入口</b>西北邊被斷石柱圍著的大流沙漩渦，讓它吞下去。</li>
+        <li><b>假的綠洲</b>中間那片綠洲底下是流沙，用照妖鏡照出原形。</li>
+        <li><b>西南小島</b>被流沙圍住，穿飛雲履跳過去開寶箱。</li>
+        <li><b>蟠桃碎片</b>東北的小廟，門口的沙堆用芭蕉扇吹開。</li>
+        <li><b>捷徑</b>南邊的陡沙坡可以滑到赤焰谷。第一次滑下去會綁好繩子，之後兩邊都能走。</li>
+        <li><b>隱藏區</b>峽谷北邊崖壁裡的藏寶室，用乾坤圈卡住刀輪閘。</li></ul></div></article>
+    <article class="card area" id="a-鳴雷山"><h3>鳴雷山</h3>
+      <dl><dt>怎麼去</dt><dd>迷霧竹林往北</dd><dt>要帶</dt><dd>定風珠</dd></dl>
+      <div class="rl"><h4>要小心</h4><ul><li>山口的狂風會把人吹回去，帶著定風珠才上得去。</li><li>雷往腳下打，地上會先亮一圈光，看到就躲開。劈中扣一顆心。</li><li>站在雷樁旁邊，雷會打在雷樁上，雷樁吸飽就發藍光。</li></ul>
+      <h4>路線和寶箱</h4><ul><li><b>迷宮入口</b>北邊的雷門，兩旁兩根雷樁都吸飽雷才打開。</li>
+        <li><b>蟠桃碎片</b>東北的雷神祠，外面三根雷樁都要吸飽雷。</li>
+        <li><b>西北的山洞</b>裂石用霹靂彈炸開，裡面有銀子。</li></ul></div></article>
+    <article class="card area" id="a-幽影沼澤"><h3>幽影沼澤</h3>
+      <dl><dt>怎麼去</dt><dd>迷霧竹林往東</dd><dt>要帶</dt><dd>風火輪（或飛雲履硬闖）</dd></dl>
+      <div class="rl"><h4>要小心</h4><ul><li>濃霧裡只看得到身邊一小圈，芭蕉扇能吹散一陣子。</li><li>泡在毒沼裡走得很慢、一直扣血，泡久了會被嗆回岸上。</li></ul>
+      <h4>路線和寶箱</h4><ul><li><b>過毒沼帶</b>兩道五格寬，踩著風火輪一口氣衝過去，不會沾到毒。</li>
+        <li><b>提早硬闖</b>打完冰晶宮就能用飛雲履跳。一落進毒沼馬上扣血，腳陷住不能再跳，剩下用走的，一道大約扣一顆心。</li>
+        <li><b>迷宮入口</b>東北的毒瘴洞，洞口圍著一圈毒沼。</li>
+        <li><b>西南小島</b>在毒沼裡，有一箱銀子。</li>
+        <li><b>蟠桃碎片</b>東南一圈毒瘴圍著，用淨瓶化掉。</li></ul></div></article>
+    <article class="card area" id="a-千機城"><h3>千機城</h3>
+      <dl><dt>怎麼去</dt><dd>蜃氣沙漠往西，穿過又深又濃的毒水溝</dd><dt>要帶</dt><dd>避毒珠、風火輪</dd></dl>
+      <div class="rl"><h4>要小心</h4><ul><li>輸送帶跑得比人快，逆著走不上去，飛雲履也跳不起來，只有風火輪衝得過去。還沒有風火輪的人，可以先逛城裡和銅鈴坊。</li><li>地刺冒出來之前，小洞會先發紅光。</li><li>銅哨兵守著東邊大街，趁它敲鑼時從一根煙囪跑到下一根。</li></ul>
+      <h4>路線和寶箱</h4><ul><li><b>機關樓大門</b>北邊、南邊兩個開關都打開，才進得去。</li>
+        <li><b>北邊的開關</b>在射擊溝底。用風火輪衝上輸送帶，把盡頭的機關弩打到朝下，讓弩箭射開。</li>
+        <li><b>南邊的開關</b>在池塘小島。把木人的發條打到倒轉，趕它去踩西岸的紅色踩板，橋就會升起來。</li>
+        <li><b>西南的寶箱</b>一圈地刺圍著，有銀子。</li>
+        <li><b>蟠桃碎片</b>東北的小院子，門口的刀輪閘用乾坤圈卡住。</li></ul></div></article>
+    <article class="card area" id="a-雲海天路"><h3>雲海天路</h3>
+      <dl><dt>怎麼去</dt><dd>雲來鎮北邊的登雲台，駕筋斗雲上去</dd><dt>要帶</dt><dd>筋斗雲、火葫蘆、飛雲履</dd></dl>
+      <div class="rl"><h4>要小心</h4><ul><li>踩空會掉下去，扣一顆心。</li><li>浮雲一陣聚一陣散，散掉之前會先閃爍。</li></ul>
+      <h4>路線和寶箱</h4><ul><li><b>迷宮入口</b>北邊的天外雲宮。用火葫蘆點亮東西兩座小島的天燈，石板才會移開。</li>
+        <li><b>東邊的小島</b>隔著兩格寬的缺口，穿飛雲履跳過去。</li>
+        <li><b>寶箱</b>東北、西南的小島各一個，踩浮雲過去。西南的是蟠桃碎片。</li></ul></div></article>
+    </div>
   </section>
   <section id="heroes"><h2>主角<small>開場時二選一</small></h2><div class="grid wide">
   <article class="card hero">
@@ -707,9 +847,8 @@
     <dl><dt>出現</dt><dd>南邊的倉房前面</dd><dt>數量</dt><dd>一隻</dd></dl>
     <p>捲成一團睡覺，頭上冒著 z。摸牠只會動一下尾巴尖，不會醒。</p>
   </article></div></section>
-  <section id="towns"><h2>六座小鎮<small>每一座的地形和房子擺法都不一樣，也有自己的居民、曲子和一盞花燈</small></h2>
-    <p>很久以前，六鄉每年會各帶一盞花燈，到雲來鎮的廣場一起過燈會。後來路難走、人也忙，燈會停了十幾年；妖怪一多，路也斷了，親人、師徒、老朋友都沒了消息。每幫一個地方解決麻煩，就會多亮一盞燈，那裡的人也會說出一段往事。</p>
-    <p>花燈點亮的鎮會通<b>驛站</b>：在路邊的驛站牌子付 10 兩，坐船、搭駝車或馬車，直接到其他通了的鎮。</p>
+  <section id="towns"><h2>小鎮和店家<small>每一座的地形和房子擺法都不一樣，也有自己的居民、曲子和一盞花燈</small></h2>
+    <h3 class="group" id="town-list">六座小鎮</h3>
     <div class="grid wide" style="margin-top:12px">
     <article class="card">
       <img loading="lazy" src="img/town-hub.webp" width="860" height="645" alt="雲來鎮的全景" style="width:100%;height:auto;border-radius:8px;image-rendering:auto">
@@ -747,9 +886,24 @@
       <dl><dt>怎麼去</dt><dd>千機城往南</dd><dt>房子</dt><dd>打鐵鋪、機關鋪、阿齒家</dd><dt>花燈</dt><dd>走馬燈</dd></dl>
       <p>工匠的鎮，房子最多。一條會轉彎的水渠把鎮切成三塊，用橋連起來，街上走著上發條的小銅雞。廣場的大走馬燈大半年前就不轉了。街上有人推煤車、有人敲鐘，兩個學徒追著銅雞跑，黑貓睡在倉房前面。水渠可以釣魚。</p>
     </article>
-    </div></section>
-  <section id="quests"><h2>支線：六鄉燈會<small>20 個任務，全部可以不做；進度在暫停選單（Esc、Enter 或 1）的「任務」</small></h2>
-    <p>粗體是花燈和三個小寶物。撿到的任務物品不佔道具欄，任務也不會過期。有四個任務要先跟人打聽東西在哪裡：知道的人頭上會冒出一句話，問到之後，地點才會寫進任務頁（沒問也找得到）。</p>
+    </div>    <h3 class="group" id="town-shop">店家和日常</h3>
+    <div class="grid wide"><article class="card rl"><h3>雲來鎮的店</h3><ul>
+        <li><b>雜貨鋪</b>在大街東邊。賣泉水和一片蟠桃碎片；打倒四隻魔王之後，多賣<a href="#i-late">染料和鎮上的裝飾</a>。</li>
+        <li><b>客棧</b>在西南角。住一晚 10 兩，體力和法力全滿；只記下進度不收錢。</li>
+        <li><b>懸賞告示牌</b>在廣場。每去過一區就多貼一張，打夠數量回來領賞，可以領時會冒出「！」。<a href="#bounty">看全部懸賞</a></li>
+        <li><b>射箭館</b>在西北角。<a href="#sling">看怎麼玩</a></li></ul></article>
+      <article class="card rl"><h3>其他鎮</h3><ul>
+        <li><b>驛站</b>花燈點亮的鎮就會通。付 10 兩，坐船或坐車直接到其他通了的鎮。</li>
+        <li><b>房子</b>每座鎮有三間進得去。鎮上沒有妖怪。</li>
+        <li><b>居民</b>說的話會跟著進度改變。擋到路時會停下來請你先過。</li>
+        <li><b>吃的、泡澡、藥鋪</b>看<a href="#rule-heal">補血和體力</a>。</li></ul></article></div>
+  </section>
+  <section id="quests"><h2>支線和小遊戲<small>「六鄉燈會」20 個任務、懸賞、小遊戲；進度在暫停選單的「任務」</small></h2>
+    <div class="card rl" style="margin-bottom:6px"><ul>
+      <li><b>花燈</b>六鄉以前每年帶花燈來雲來鎮過燈會，停辦了十幾年。每幫一個鎮解決大麻煩，廣場就多亮一盞，那個鎮也會通驛站。</li>
+      <li><b>獎勵</b>錢加起來 470 兩，還有客棧和魚湯不收錢、藥鋪變便宜，和<a href="#i-treasure">三個小寶物</a>：尋寶圖、聚寶鈴、兵器淬火。表裡的粗體是花燈和小寶物。</li>
+      <li><b>打聽地點</b>有四個任務要先跟人打聽東西在哪裡。知道的人頭上會冒出一句話，問到之後任務頁才寫出地點；沒問也找得到。</li>
+      <li><b>不會過期</b>任務物品不佔道具欄，全部可以不做。</li></ul></div>
     <h3 class="group">雲來鎮</h3>
     <table class="t q"><thead><tr><th>任務</th><th>誰</th><th>什麼時候</th><th>做什麼</th><th>獎勵</th></tr></thead><tbody>
       <tr><td>廣場上的空燈架</td><td>土地公</td><td>打倒 1 隻魔王後</td><td>在迷霧竹林砍下 3 根發光的青竹，再跟雜貨鋪掌櫃買一疊燈紙（30 兩）</td><td><b>雲燈</b>、驛站</td></tr>
@@ -841,7 +995,7 @@
       <p><b>越來越難：</b>牠走得越來越快、彎越來越多，雲也散得越快。</p>
     </article>
     </div></section>
-  <section id="others"><h2>其他角色<small>擋路的守衛，不是妖怪，打不壞</small></h2><div class="grid">
+  <section id="others"><h2>擋路的守衛<small>擋路的守衛，不是妖怪，打不壞</small></h2><div class="grid">
   <article class="card">
     <div class="pic"><img loading="lazy" src="img/others-09282d2df4.png" width="90" height="108" alt="守門石獸"></div>
     <h3>守門石獸<code>sentry</code></h3>
@@ -855,7 +1009,7 @@
     <p>擋住往赤沙河的南門；拿到土地公令牌後才會讓開。</p>
   </article></div></section>
   <section id="enemies"><h2>妖怪<small>依第一次出現的區域分組，共 56 種</small></h2>
-    <p class="legend">出沒地點：<span class="tag">綠色</span>是野外，<span class="tag dun">藍色</span>是迷宮。「血量」以主角一般攻擊打 1 點計算；第 6 座迷宮（流沙古城）起，迷宮裡的妖怪血量都多 1。圖是遊戲裡打光後的樣子，會動的就是牠們平常的動作；平常躲著的（地鼠、鯉魚精、水蛭精、沙蟲……）畫的是現身的樣子。出手前，牠們頭上會跳出驚嘆號。</p>
+    <p class="legend">出沒地點：<span class="tag">綠色</span>是野外，<span class="tag dun">藍色</span>是迷宮。血量是一般攻擊要打幾下；第 6 座迷宮起，迷宮裡的妖怪多 1。出手前，牠們頭上會跳出驚嘆號。</p>
     
   <h3 class="group" id="r-迷霧竹林">迷霧竹林<small>8 種</small></h3>
   <div class="grid">
@@ -863,7 +1017,7 @@
       <div class="pic"><span class="an" style="--n:16;--w:57px;--h:75px;--d:1.6s"><img loading="lazy" src="img/enemies-5eb663c7cf.png" alt="遊魂"></span></div>
       <h3>遊魂<code>ghost</code></h3>
       <dl><dt>出沒</dt><dd><span class="tag">迷霧竹林</span><span class="tag dun">竹林地窖</span><span class="tag">幽影沼澤</span><span class="tag dun">天外雲宮</span></dd><dt>血量</dt><dd>2</dd></dl>
-      <p>飄來飄去追人，穿得過牆。</p>
+      <p>飄來飄去追人，穿得過牆。怕照妖鏡和長明燈。</p>
     </article>
     <article class="card">
       <div class="pic"><span class="an" style="--n:12;--w:54px;--h:93px;--d:0.857s"><img loading="lazy" src="img/enemies-834d9f2f30.png" alt="弓箭手"></span></div>
@@ -905,7 +1059,7 @@
       <div class="pic"><span class="an" style="--n:21;--w:63px;--h:87px;--d:1.75s"><img loading="lazy" src="img/enemies-beb8cdacb0.png" alt="霧鬼"></span></div>
       <h3>霧鬼<code>mistghost</code></h3>
       <dl><dt>出沒</dt><dd><span class="tag">迷霧竹林</span><span class="tag dun">竹林地窖</span></dd><dt>血量</dt><dd>2</dd></dl>
-      <p>藏在霧裡打不到，撲完喘氣時才現形；芭蕉扇、照妖鏡逼得出來。</p>
+      <p>藏在霧裡打不到，撲完喘氣時才現形；芭蕉扇、照妖鏡、長明燈逼得出來。</p>
     </article></div>
   <h3 class="group" id="r-赤沙河">赤沙河<small>5 種</small></h3>
   <div class="grid">
@@ -1009,7 +1163,7 @@
       <div class="pic"><span class="an" style="--n:12;--w:54px;--h:88.5px;--d:1.3330000000000002s"><img loading="lazy" src="img/enemies-566f0e09d2.png" alt="殭屍"></span></div>
       <h3>殭屍<code>zombie</code></h3>
       <dl><dt>出沒</dt><dd><span class="tag">荒墳坡</span><span class="tag dun">古墓</span></dd><dt>血量</dt><dd>3</dd></dl>
-      <p>打倒後過一陣子會爬起來，要用火燒掉。</p>
+      <p>搖搖晃晃走過來，靠近時往前一撲。打倒後過幾秒會爬起來，趁牠倒在地上時用火燒掉才不會復活。</p>
     </article>
     <article class="card">
       <div class="pic"><span class="an" style="--n:23;--w:54px;--h:94.5px;--d:1.9169999999999998s"><img loading="lazy" src="img/enemies-d2ced75360.png" alt="燈籠鬼"></span></div>
@@ -1041,13 +1195,13 @@
       <div class="pic"><span class="an" style="--n:24;--w:63px;--h:84px;--d:2s"><img loading="lazy" src="img/enemies-97efab79f7.png" alt="沙蟲"></span></div>
       <h3>沙蟲<code>sandworm</code></h3>
       <dl><dt>出沒</dt><dd><span class="tag">蜃氣沙漠</span><span class="tag dun">流沙古城</span></dd><dt>血量</dt><dd>3</dd></dl>
-      <p>在沙底下鑽過來，到了腳下才竄出來咬人。</p>
+      <p>在沙底下鑽過來，只看得到一道沙浪；到了腳下沙浪一抖，就竄出來咬人。被芭蕉扇吹出來會頭昏。</p>
     </article>
     <article class="card">
       <div class="pic"><span class="an" style="--n:8;--w:93px;--h:64.5px;--d:0.667s"><img loading="lazy" src="img/enemies-f9fc4ead18.png" alt="沙蠍"></span></div>
       <h3>沙蠍<code>scorpion</code></h3>
       <dl><dt>出沒</dt><dd><span class="tag">蜃氣沙漠</span><span class="tag dun">流沙古城</span></dd><dt>血量</dt><dd>3</dd></dl>
-      <p>大螯擋住正面，要繞到側面或背後打。</p>
+      <p>大螯擋住正面，要繞到側面或背後打。跟你站成一直線時，舉起尾巴往前一刺。被芭蕉扇吹翻時打哪裡都痛。</p>
     </article>
     <article class="card">
       <div class="pic"><span class="an" style="--n:21;--w:111px;--h:61.5px;--d:1.75s"><img loading="lazy" src="img/enemies-e26119b84c.png" alt="禿鷲"></span></div>
@@ -1059,13 +1213,13 @@
       <div class="pic"><span class="an" style="--n:24;--w:61.5px;--h:93px;--d:2s"><img loading="lazy" src="img/enemies-224e1a873a.png" alt="蜃影"></span></div>
       <h3>蜃影<code>mirage</code></h3>
       <dl><dt>出沒</dt><dd><span class="tag">蜃氣沙漠</span><span class="tag dun">流沙古城</span></dd><dt>血量</dt><dd>3</dd></dl>
-      <p>分出分身繞著你轉；照妖鏡一照，分身全散。</p>
+      <p>分出兩個分身繞著你轉、吐沙彈。分身一打就散，吐的沙彈也是假的；打中真身會跟分身換位置。照妖鏡一照，分身全散。</p>
     </article>
     <article class="card">
       <div class="pic"><span class="an" style="--n:10;--w:54px;--h:64.5px;--d:0.833s"><img loading="lazy" src="img/enemies-9be59c377b.png" alt="沙狐賊"></span></div>
       <h3>沙狐賊<code>sandfox</code></h3>
       <dl><dt>出沒</dt><dd><span class="tag">蜃氣沙漠</span><span class="tag dun">流沙古城</span></dd><dt>血量</dt><dd>2</dd></dl>
-      <p>不會傷人，專門摸走身上的錢，一次最多 10 兩。跑一段就要停下來喘氣，這時追得上；跑遠了會鑽進沙裡，過一會兒又從附近冒出來坐著數錢。打倒牠，偷走的錢全部還來。披著隱身衣牠就看不到你。</p>
+      <p>不會傷人，專門摸走身上的錢，一次最多 10 兩。跑一段就要停下來喘氣，這時追得上；跑遠了會鑽進沙裡，過一會兒又從附近冒出來坐著數錢。打倒牠，偷走的錢全部還來，每隻第一次還多掉 10 兩。披著隱身衣牠就看不到你。</p>
     </article></div>
   <h3 class="group" id="r-鳴雷山">鳴雷山<small>5 種</small></h3>
   <div class="grid">
@@ -1079,7 +1233,7 @@
       <div class="pic"><span class="an" style="--n:12;--w:60px;--h:93px;--d:1.091s"><img loading="lazy" src="img/enemies-ed50188d86.png" alt="石像兵"></span></div>
       <h3>石像兵<code>guard</code></h3>
       <dl><dt>出沒</dt><dd><span class="tag">鳴雷山</span><span class="tag dun">驚雷塔</span></dd><dt>血量</dt><dd>3</dd></dl>
-      <p>石殼打不動，被雷劈或炸一下才裂開。</p>
+      <p>平常是一尊石像，靠近才醒過來，蹲一下再往前一撲。石殼打不動，被雷劈或炸一下才裂開。</p>
     </article>
     <article class="card">
       <div class="pic"><span class="an" style="--n:11;--w:58.5px;--h:55.5px;--d:0.917s"><img loading="lazy" src="img/enemies-9b557d1928.png" alt="雷球"></span></div>
@@ -1175,7 +1329,7 @@
       <div class="pic"><span class="an" style="--n:12;--w:90px;--h:85.5px;--d:0.857s"><img loading="lazy" src="img/enemies-f03479e425.png" alt="天兵"></span></div>
       <h3>天兵<code>tsoldier</code></h3>
       <dl><dt>出沒</dt><dd><span class="tag">雲海天路</span><span class="tag dun">天外雲宮</span></dd><dt>血量</dt><dd>3</dd></dl>
-      <p>金盾擋得住正面，要繞到側面或背後打。</p>
+      <p>舉著金盾慢慢逼近，正面打不進去，要繞到側面或背後；霹靂彈和雷擋不住。站成一直線時收槍往前一刺。</p>
     </article>
     <article class="card">
       <div class="pic"><span class="an" style="--n:23;--w:76.5px;--h:61.5px;--d:1.9169999999999998s"><img loading="lazy" src="img/enemies-746e58ea67.png" alt="雲獸"></span></div>
@@ -1492,72 +1646,90 @@
     </div>
   </section>
   <section id="dungeons"><h2>迷宮<small>十座迷宮，每座一種整體形狀和招牌機關</small></h2>
-    <p class="legend">配置圖：方格是房間（入＝入口、王＝魔王房、泉＝靈泉、封＝封印守衛；下面一排小字是房裡拿得到的東西：<b style="color:#ffd23a;font-weight:normal">寶</b>＝寶物、<b style="color:#ff9a50;font-weight:normal">大</b>＝大鑰匙、<b style="color:#f0c860;font-weight:normal">鑰</b>＝小鑰匙、<b style="color:#8ee08a;font-weight:normal">圖</b>＝地圖、<b style="color:#7ad0f0;font-weight:normal">盤</b>＝羅盤、<b style="color:#ff9ac0;font-weight:normal">桃</b>＝蟠桃碎片），房間之間的色塊是門：<span class="sw" style="background:#7a8ab0"></span>一般通道　<span class="sw" style="background:#e8b830"></span>小鑰匙門　<span class="sw" style="background:#d8402e"></span>魔王門　<span class="sw" style="background:#a89a80"></span>裂牆（霹靂彈）　<span class="sw" style="background:#b8743a"></span>木柵（火葫蘆）　<span class="sw" style="background:#b48ae0"></span>清房柵門　<span class="sw" style="background:#8fa8a0"></span>石閘門　<span class="sw" style="background:#5ad0f0"></span>雷門　<span class="sw" style="background:#ff8a50"></span>齒輪閘門　<span class="sw" style="background:#5a9ae0"></span>急流；虛線是樓梯、升降台或登雲台的航線，紅色點線箭頭是掉洞（掉到哪一間）。</p>
+    <details class="how"><summary>配置圖怎麼看</summary><p class="legend">方格是房間（入＝入口、王＝魔王房、泉＝靈泉、封＝封印守衛；下面一排小字是房裡拿得到的東西：<b style="color:#ffd23a;font-weight:normal">寶</b>＝寶物、<b style="color:#ff9a50;font-weight:normal">大</b>＝大鑰匙、<b style="color:#f0c860;font-weight:normal">鑰</b>＝小鑰匙、<b style="color:#8ee08a;font-weight:normal">圖</b>＝地圖、<b style="color:#7ad0f0;font-weight:normal">盤</b>＝羅盤、<b style="color:#ff9ac0;font-weight:normal">桃</b>＝蟠桃碎片），房間之間的色塊是門：<span class="sw" style="background:#7a8ab0"></span>一般通道　<span class="sw" style="background:#e8b830"></span>小鑰匙門　<span class="sw" style="background:#d8402e"></span>魔王門　<span class="sw" style="background:#a89a80"></span>裂牆（霹靂彈）　<span class="sw" style="background:#b8743a"></span>木柵（火葫蘆）　<span class="sw" style="background:#b48ae0"></span>清房柵門　<span class="sw" style="background:#8fa8a0"></span>石閘門　<span class="sw" style="background:#5ad0f0"></span>雷門　<span class="sw" style="background:#ff8a50"></span>齒輪閘門　<span class="sw" style="background:#5a9ae0"></span>急流；虛線是樓梯、升降台或登雲台的航線，紅色點線箭頭是掉洞（掉到哪一間）。</p></details>
     <div class="grid wide">
     <article class="card dun" id="d-cellar">
       <h3><span class="no">第 1 座</span>竹林地窖<code>cellar</code></h3>
-      <div class="dmap"><svg viewBox="0 0 182 134" width="182" style="max-width:100%;height:auto" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans TC,Microsoft JhengHei,sans-serif"><rect x="56" y="22" width="12" height="6" fill="#7a8ab0"/><rect x="30" y="40" width="6" height="12" fill="#a89a80"/><rect x="114" y="22" width="12" height="6" fill="#7a8ab0"/><rect x="88" y="40" width="6" height="12" fill="#a89a80"/><rect x="146" y="40" width="6" height="12" fill="#e8b830"/><rect x="56" y="64" width="12" height="6" fill="#a89a80"/><rect x="30" y="82" width="6" height="12" fill="#e8b830"/><rect x="114" y="64" width="12" height="6" fill="#8fa8a0"/><rect x="88" y="82" width="6" height="12" fill="#a89a80"/><rect x="56" y="106" width="12" height="6" fill="#7a8ab0"/><rect x="114" y="106" width="12" height="6" fill="#d8402e"/><defs><marker id="ar" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0L6,3L0,6z" fill="#ff8a7a"/></marker></defs><rect x="8" y="8" width="50" height="34" rx="3" fill="#2e4a6a" stroke="#a8c0f0"/><text x="26.5" y="29" font-size="11" text-anchor="middle" fill="#ffffff">入</text><text x="39.5" y="29" font-size="11" text-anchor="middle" fill="#7ae0e8">泉</text><rect x="66" y="8" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="91" y="29" font-size="9" text-anchor="middle" fill="#8ee08a">圖</text><rect x="124" y="8" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="149" y="29" font-size="9" text-anchor="middle" fill="#f0c860">鑰</text><rect x="8" y="50" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="28" y="71" font-size="9" text-anchor="middle" fill="#f0c860">鑰</text><text x="38" y="71" font-size="9" text-anchor="middle" fill="#7ad0f0">盤</text><rect x="66" y="50" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="91" y="71" font-size="9" text-anchor="middle" fill="#ffd23a">寶</text><rect x="124" y="50" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><rect x="8" y="92" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="33" y="113" font-size="9" text-anchor="middle" fill="#ff9a50">大</text><rect x="66" y="92" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="91" y="113" font-size="11" text-anchor="middle" fill="#7ae0e8">泉</text><rect x="124" y="92" width="50" height="34" rx="3" fill="#4a2438" stroke="#ff8a7a"/><text x="149" y="113" font-size="11" text-anchor="middle" fill="#ff8a7a">王</text></svg></div>
+      <div class="dmap"><svg viewBox="0 0 182 134" width="182" style="max-width:100%;height:auto" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans TC,Microsoft JhengHei,sans-serif"><rect x="56" y="22" width="12" height="6" fill="#7a8ab0"/><rect x="30" y="40" width="6" height="12" fill="#a89a80"/><rect x="114" y="22" width="12" height="6" fill="#7a8ab0"/><rect x="88" y="40" width="6" height="12" fill="#a89a80"/><rect x="146" y="40" width="6" height="12" fill="#e8b830"/><rect x="56" y="64" width="12" height="6" fill="#a89a80"/><rect x="30" y="82" width="6" height="12" fill="#e8b830"/><rect x="114" y="64" width="12" height="6" fill="#8fa8a0"/><rect x="88" y="82" width="6" height="12" fill="#a89a80"/><rect x="56" y="106" width="12" height="6" fill="#7a8ab0"/><rect x="114" y="106" width="12" height="6" fill="#d8402e"/><defs><marker id="ar-cellar" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0L6,3L0,6z" fill="#ff8a7a"/></marker></defs><rect x="8" y="8" width="50" height="34" rx="3" fill="#2e4a6a" stroke="#a8c0f0"/><text x="26.5" y="29" font-size="11" text-anchor="middle" fill="#ffffff">入</text><text x="39.5" y="29" font-size="11" text-anchor="middle" fill="#7ae0e8">泉</text><rect x="66" y="8" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="91" y="29" font-size="9" text-anchor="middle" fill="#8ee08a">圖</text><rect x="124" y="8" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="149" y="29" font-size="9" text-anchor="middle" fill="#f0c860">鑰</text><rect x="8" y="50" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="28" y="71" font-size="9" text-anchor="middle" fill="#f0c860">鑰</text><text x="38" y="71" font-size="9" text-anchor="middle" fill="#7ad0f0">盤</text><rect x="66" y="50" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="91" y="71" font-size="9" text-anchor="middle" fill="#ffd23a">寶</text><rect x="124" y="50" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><rect x="8" y="92" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="33" y="113" font-size="9" text-anchor="middle" fill="#ff9a50">大</text><rect x="66" y="92" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="91" y="113" font-size="11" text-anchor="middle" fill="#7ae0e8">泉</text><rect x="124" y="92" width="50" height="34" rx="3" fill="#4a2438" stroke="#ff8a7a"/><text x="149" y="113" font-size="11" text-anchor="middle" fill="#ff8a7a">王</text></svg></div>
       <dl><dt>入口</dt><dd><span class="tag">迷霧竹林</span>迷霧竹林的草叢底下</dd><dt>形狀</dt><dd>3×3 的蛇形，一路往地底鑽；入口在左上，魔王在最深的右下角（9 間）</dd><dt>寶物</dt><dd>霹靂彈</dd><dt>魔王</dt><dd>青竹妖</dd><dt>難度</dt><dd>教學段（小妖怪碰到扣半顆心）</dd><dt>招牌機關</dt><dd>竹根叢把每間房間隔成彎路；竹筍割得掉，過 9 秒（或離開房間再回來）又長回來；裂牆炸開變成回頭的捷徑，地窖從一條路變成一張網</dd></dl>
       <p><b>流程：</b></p><ol><li>入口 → 竹筍迴廊（地圖藏在竹筍堆裡）→ 遊魂房（小鑰匙①）</li><li>石墩踩板房：石墩沿著竹根中間的路推上紅踩板，再踩綠踩板，往西的石閘門打開</li><li>開鎖門進寶物房拿霹靂彈，炸開寶物房西邊的裂牆才走得下去</li><li>弓手房（小鑰匙②、羅盤）→ 大鑰匙房 → 靈泉前廳 → 青竹妖</li></ol><p class="also">另外三道裂牆（入口↓弓手房、竹筍迴廊↓寶物房、寶物房↓靈泉前廳）炸開都是捷徑。</p>
     </article>
     <article class="card dun" id="d-palace">
       <h3><span class="no">第 2 座</span>河底水府<code>palace</code></h3>
-      <div class="dmap"><svg viewBox="0 0 182 134" width="182" style="max-width:100%;height:auto" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans TC,Microsoft JhengHei,sans-serif"><rect x="56" y="22" width="12" height="6" fill="#7a8ab0"/><rect x="30" y="40" width="6" height="12" fill="#5a9ae0"/><rect x="114" y="22" width="12" height="6" fill="#7a8ab0"/><rect x="146" y="40" width="6" height="12" fill="#7a8ab0"/><rect x="30" y="82" width="6" height="12" fill="#e8b830"/><rect x="88" y="82" width="6" height="12" fill="#d8402e"/><rect x="146" y="82" width="6" height="12" fill="#5a9ae0"/><rect x="56" y="106" width="12" height="6" fill="#7a8ab0"/><rect x="114" y="106" width="12" height="6" fill="#e8b830"/><defs><marker id="ar" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0L6,3L0,6z" fill="#ff8a7a"/></marker></defs><rect x="8" y="8" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><rect x="66" y="8" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="91" y="29" font-size="9" text-anchor="middle" fill="#ff9a50">大</text><rect x="124" y="8" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="149" y="29" font-size="9" text-anchor="middle" fill="#ffd23a">寶</text><rect x="8" y="50" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="33" y="71" font-size="9" text-anchor="middle" fill="#8ee08a">圖</text><rect x="66" y="50" width="50" height="34" rx="3" fill="#4a2438" stroke="#ff8a7a"/><text x="91" y="71" font-size="11" text-anchor="middle" fill="#ff8a7a">王</text><rect x="124" y="50" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><rect x="8" y="92" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="33" y="113" font-size="9" text-anchor="middle" fill="#f0c860">鑰</text><rect x="66" y="92" width="50" height="34" rx="3" fill="#2e4a6a" stroke="#a8c0f0"/><text x="84.5" y="113" font-size="11" text-anchor="middle" fill="#ffffff">入</text><text x="97.5" y="113" font-size="11" text-anchor="middle" fill="#7ae0e8">泉</text><rect x="124" y="92" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="144" y="113" font-size="9" text-anchor="middle" fill="#f0c860">鑰</text><text x="154" y="113" font-size="9" text-anchor="middle" fill="#7ad0f0">盤</text></svg></div>
+      <div class="dmap"><svg viewBox="0 0 182 134" width="182" style="max-width:100%;height:auto" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans TC,Microsoft JhengHei,sans-serif"><rect x="56" y="22" width="12" height="6" fill="#7a8ab0"/><rect x="30" y="40" width="6" height="12" fill="#5a9ae0"/><rect x="114" y="22" width="12" height="6" fill="#7a8ab0"/><rect x="146" y="40" width="6" height="12" fill="#7a8ab0"/><rect x="30" y="82" width="6" height="12" fill="#e8b830"/><rect x="88" y="82" width="6" height="12" fill="#d8402e"/><rect x="146" y="82" width="6" height="12" fill="#5a9ae0"/><rect x="56" y="106" width="12" height="6" fill="#7a8ab0"/><rect x="114" y="106" width="12" height="6" fill="#e8b830"/><defs><marker id="ar-palace" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0L6,3L0,6z" fill="#ff8a7a"/></marker></defs><rect x="8" y="8" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><rect x="66" y="8" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="91" y="29" font-size="9" text-anchor="middle" fill="#ff9a50">大</text><rect x="124" y="8" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="149" y="29" font-size="9" text-anchor="middle" fill="#ffd23a">寶</text><rect x="8" y="50" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="33" y="71" font-size="9" text-anchor="middle" fill="#8ee08a">圖</text><rect x="66" y="50" width="50" height="34" rx="3" fill="#4a2438" stroke="#ff8a7a"/><text x="91" y="71" font-size="11" text-anchor="middle" fill="#ff8a7a">王</text><rect x="124" y="50" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><rect x="8" y="92" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="33" y="113" font-size="9" text-anchor="middle" fill="#f0c860">鑰</text><rect x="66" y="92" width="50" height="34" rx="3" fill="#2e4a6a" stroke="#a8c0f0"/><text x="84.5" y="113" font-size="11" text-anchor="middle" fill="#ffffff">入</text><text x="97.5" y="113" font-size="11" text-anchor="middle" fill="#7ae0e8">泉</text><rect x="124" y="92" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="144" y="113" font-size="9" text-anchor="middle" fill="#f0c860">鑰</text><text x="154" y="113" font-size="9" text-anchor="middle" fill="#7ad0f0">盤</text></svg></div>
       <dl><dt>入口</dt><dd><span class="tag">赤沙河</span>赤沙河的河心小島：踩著淺灘急流過去，用霹靂彈炸開擋住石階的裂石</dd><dt>形狀</dt><dd>一圈環形水道，中間是魔王的水池；水一直順時針流（9 間）</dd><dt>寶物</dt><dd>水龍珠</dd><dt>魔王</dt><dd>鯰魚大王</dd><dt>難度</dt><dd>教學段（小妖怪碰到扣半顆心）</dd><dt>招牌機關</dt><dd>水流會把人往下游推，太急的段落逆著走不過去（單行道）；「水車」被水彈打中就倒轉，整圈水流跟著反過來</dd></dl>
       <p><b>流程：</b></p><ol><li>入口正對著魔王大門，但大門鎖著</li><li>西南急流房：逆流走到上游的罐子拿小鑰匙①</li><li>河童房：地圖在中間水路的石台上（北邊門口的急流把人沖上去、回不來）</li><li>水閘房打開關，大鑰匙房的水位降下去，露出石台和大鑰匙</li><li>寶物房清房拿水龍珠</li><li>水車房：往南的大瀑布逆著沖上來，用水彈打對岸的水車讓整圈水流倒轉</li><li>螃蟹房清房拿小鑰匙②、羅盤（這裡也有水車，打一下轉回來，不會卡死）</li><li>開往西的鎖門回到入口 → 鯰魚大王</li></ol>
     </article>
     <article class="card dun" id="d-lavacave">
       <h3><span class="no">第 3 座</span>熔岩窟<code>lavacave</code></h3>
-      <div class="dmap"><svg viewBox="0 0 240 176" width="240" style="max-width:100%;height:auto" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans TC,Microsoft JhengHei,sans-serif"><rect x="88" y="40" width="6" height="12" fill="#d8402e"/><rect x="30" y="82" width="6" height="12" fill="#d8402e"/><rect x="88" y="82" width="6" height="12" fill="#e8b830"/><rect x="30" y="124" width="6" height="12" fill="#b8743a"/><rect x="114" y="106" width="12" height="6" fill="#b8743a"/><rect x="88" y="124" width="6" height="12" fill="#e8b830"/><rect x="146" y="124" width="6" height="12" fill="#a89a80"/><rect x="56" y="148" width="12" height="6" fill="#7a8ab0"/><rect x="114" y="148" width="12" height="6" fill="#7a8ab0"/><rect x="172" y="148" width="12" height="6" fill="#7a8ab0"/><defs><marker id="ar" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0L6,3L0,6z" fill="#ff8a7a"/></marker></defs><rect x="66" y="8" width="50" height="34" rx="3" fill="#4a2438" stroke="#ff8a7a"/><text x="91" y="29" font-size="11" text-anchor="middle" fill="#ff8a7a">王</text><rect x="8" y="50" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="33" y="71" font-size="9" text-anchor="middle" fill="#ff9a50">大</text><rect x="66" y="50" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="91" y="71" font-size="11" text-anchor="middle" fill="#7ae0e8">泉</text><rect x="8" y="92" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><rect x="66" y="92" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="91" y="113" font-size="9" text-anchor="middle" fill="#ffd23a">寶</text><rect x="124" y="92" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="144" y="113" font-size="9" text-anchor="middle" fill="#f0c860">鑰</text><text x="154" y="113" font-size="9" text-anchor="middle" fill="#7ad0f0">盤</text><rect x="8" y="134" width="50" height="34" rx="3" fill="#2e4a6a" stroke="#a8c0f0"/><text x="33" y="155" font-size="11" text-anchor="middle" fill="#ffffff">入</text><rect x="66" y="134" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><rect x="124" y="134" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="149" y="155" font-size="9" text-anchor="middle" fill="#f0c860">鑰</text><rect x="182" y="134" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="207" y="155" font-size="9" text-anchor="middle" fill="#8ee08a">圖</text></svg></div>
+      <div class="dmap"><svg viewBox="0 0 240 176" width="240" style="max-width:100%;height:auto" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans TC,Microsoft JhengHei,sans-serif"><rect x="88" y="40" width="6" height="12" fill="#d8402e"/><rect x="30" y="82" width="6" height="12" fill="#d8402e"/><rect x="88" y="82" width="6" height="12" fill="#e8b830"/><rect x="30" y="124" width="6" height="12" fill="#b8743a"/><rect x="114" y="106" width="12" height="6" fill="#b8743a"/><rect x="88" y="124" width="6" height="12" fill="#e8b830"/><rect x="146" y="124" width="6" height="12" fill="#a89a80"/><rect x="56" y="148" width="12" height="6" fill="#7a8ab0"/><rect x="114" y="148" width="12" height="6" fill="#7a8ab0"/><rect x="172" y="148" width="12" height="6" fill="#7a8ab0"/><defs><marker id="ar-lavacave" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0L6,3L0,6z" fill="#ff8a7a"/></marker></defs><rect x="66" y="8" width="50" height="34" rx="3" fill="#4a2438" stroke="#ff8a7a"/><text x="91" y="29" font-size="11" text-anchor="middle" fill="#ff8a7a">王</text><rect x="8" y="50" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="33" y="71" font-size="9" text-anchor="middle" fill="#ff9a50">大</text><rect x="66" y="50" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="91" y="71" font-size="11" text-anchor="middle" fill="#7ae0e8">泉</text><rect x="8" y="92" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><rect x="66" y="92" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="91" y="113" font-size="9" text-anchor="middle" fill="#ffd23a">寶</text><rect x="124" y="92" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="144" y="113" font-size="9" text-anchor="middle" fill="#f0c860">鑰</text><text x="154" y="113" font-size="9" text-anchor="middle" fill="#7ad0f0">盤</text><rect x="8" y="134" width="50" height="34" rx="3" fill="#2e4a6a" stroke="#a8c0f0"/><text x="33" y="155" font-size="11" text-anchor="middle" fill="#ffffff">入</text><rect x="66" y="134" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><rect x="124" y="134" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="149" y="155" font-size="9" text-anchor="middle" fill="#f0c860">鑰</text><rect x="182" y="134" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="207" y="155" font-size="9" text-anchor="middle" fill="#8ee08a">圖</text></svg></div>
       <dl><dt>入口</dt><dd><span class="tag">赤焰谷</span>赤焰谷北邊，一圈大石頭圍著的石階</dd><dt>形狀</dt><dd>火山的剖面：最底下一排 4 間是山腳，往上 3 間、2 間，最頂端的火山口是魔王房（10 間）</dd><dt>寶物</dt><dd>火葫蘆</dd><dt>魔王</dt><dd>火鴉王</dd><dt>難度</dt><dd>扣一顆心</dd><dt>招牌機關</dt><dd>「熔岩潮」焦黑的石地每隔幾秒發紅冒泡、熔岩一波波漫上來又退下去；水龍珠的水彈打進熔岩，前面一片凝成石頭（10 秒後熔回去）</dd></dl>
       <p><b>流程：</b></p><ol><li>山腳入口 → 熔岩潮走廊 → 爆竹房清房（小鑰匙①）</li><li>開鎖門進寶物房拿火葫蘆</li><li>燒掉東邊的木柵進岩洞：藍罐裡有小鑰匙②、羅盤（裂牆接回爆竹房）</li><li>回入口燒掉北邊的木柵 → 燭台房點亮四座燭台（上面兩座被熔岩圍著，要遠遠射火球）打開石門 → 大鑰匙房</li><li>寶物房往北開鎖門 → 火口前（靈泉、最快的熔岩潮）→ 火鴉王</li></ol><p class="also">東邊的熔岩池用水龍珠冷卻熔岩，踩著過去拿小島上的地圖。</p>
     </article>
     <article class="card dun" id="d-icepalace">
       <h3><span class="no">第 4 座</span>冰晶宮<code>icepalace</code></h3>
-      <div class="dmap"><svg viewBox="0 0 356 228" width="356" style="max-width:100%;height:auto" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans TC,Microsoft JhengHei,sans-serif"><rect x="5" y="13" width="288" height="208" rx="6" fill="rgba(90,143,216,.08)" stroke="#5a8fd8" stroke-dasharray="3 3"/><rect x="295" y="181" width="56" height="40" rx="6" fill="rgba(90,143,216,.08)" stroke="#5a8fd8" stroke-dasharray="3 3"/><rect x="146" y="48" width="6" height="12" fill="#7a8ab0"/><rect x="146" y="90" width="6" height="12" fill="#e8b830"/><rect x="56" y="114" width="12" height="6" fill="#b48ae0"/><rect x="114" y="114" width="12" height="6" fill="#7a8ab0"/><rect x="172" y="114" width="12" height="6" fill="#7a8ab0"/><rect x="146" y="132" width="6" height="12" fill="#7a8ab0"/><rect x="230" y="114" width="12" height="6" fill="#e8b830"/><rect x="146" y="174" width="6" height="12" fill="#7a8ab0"/><defs><marker id="ar" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0L6,3L0,6z" fill="#ff8a7a"/></marker></defs><line x1="149" y1="117" x2="323" y2="201" stroke="#c8e0ff" stroke-width="1.6" stroke-dasharray="4 3"/><rect x="124" y="16" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><rect x="124" y="58" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="149" y="79" font-size="9" text-anchor="middle" fill="#ffd23a">寶</text><rect x="8" y="100" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="33" y="121" font-size="9" text-anchor="middle" fill="#8ee08a">圖</text><rect x="66" y="100" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><rect x="124" y="100" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="149" y="121" font-size="11" text-anchor="middle" fill="#7ae0e8">泉</text><rect x="182" y="100" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="202" y="121" font-size="9" text-anchor="middle" fill="#f0c860">鑰</text><text x="212" y="121" font-size="9" text-anchor="middle" fill="#7ad0f0">盤</text><rect x="240" y="100" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="265" y="121" font-size="9" text-anchor="middle" fill="#ff9a50">大</text><rect x="124" y="142" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="149" y="163" font-size="9" text-anchor="middle" fill="#f0c860">鑰</text><rect x="124" y="184" width="50" height="34" rx="3" fill="#2e4a6a" stroke="#a8c0f0"/><text x="149" y="205" font-size="11" text-anchor="middle" fill="#ffffff">入</text><rect x="298" y="184" width="50" height="34" rx="3" fill="#4a2438" stroke="#ff8a7a"/><text x="323" y="205" font-size="11" text-anchor="middle" fill="#ff8a7a">王</text><rect x="6" y="3" width="27" height="11" rx="3" fill="#1a1630" stroke="#5a8fd8" stroke-width=".6"/><text x="9" y="12" font-size="9" fill="#9ac0f0">地面層</text><rect x="296" y="171" width="42" height="11" rx="3" fill="#1a1630" stroke="#5a8fd8" stroke-width=".6"/><text x="299" y="180" font-size="9" fill="#9ac0f0">地下一層</text></svg></div>
+      <div class="dmap"><svg viewBox="0 0 356 228" width="356" style="max-width:100%;height:auto" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans TC,Microsoft JhengHei,sans-serif"><rect x="5" y="13" width="288" height="208" rx="6" fill="rgba(90,143,216,.08)" stroke="#5a8fd8" stroke-dasharray="3 3"/><rect x="295" y="181" width="56" height="40" rx="6" fill="rgba(90,143,216,.08)" stroke="#5a8fd8" stroke-dasharray="3 3"/><rect x="146" y="48" width="6" height="12" fill="#7a8ab0"/><rect x="146" y="90" width="6" height="12" fill="#e8b830"/><rect x="56" y="114" width="12" height="6" fill="#b48ae0"/><rect x="114" y="114" width="12" height="6" fill="#7a8ab0"/><rect x="172" y="114" width="12" height="6" fill="#7a8ab0"/><rect x="146" y="132" width="6" height="12" fill="#7a8ab0"/><rect x="230" y="114" width="12" height="6" fill="#e8b830"/><rect x="146" y="174" width="6" height="12" fill="#7a8ab0"/><defs><marker id="ar-icepalace" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0L6,3L0,6z" fill="#ff8a7a"/></marker></defs><line x1="149" y1="117" x2="323" y2="201" stroke="#c8e0ff" stroke-width="1.6" stroke-dasharray="4 3"/><rect x="124" y="16" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><rect x="124" y="58" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="149" y="79" font-size="9" text-anchor="middle" fill="#ffd23a">寶</text><rect x="8" y="100" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="33" y="121" font-size="9" text-anchor="middle" fill="#8ee08a">圖</text><rect x="66" y="100" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><rect x="124" y="100" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="149" y="121" font-size="11" text-anchor="middle" fill="#7ae0e8">泉</text><rect x="182" y="100" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="202" y="121" font-size="9" text-anchor="middle" fill="#f0c860">鑰</text><text x="212" y="121" font-size="9" text-anchor="middle" fill="#7ad0f0">盤</text><rect x="240" y="100" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="265" y="121" font-size="9" text-anchor="middle" fill="#ff9a50">大</text><rect x="124" y="142" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="149" y="163" font-size="9" text-anchor="middle" fill="#f0c860">鑰</text><rect x="124" y="184" width="50" height="34" rx="3" fill="#2e4a6a" stroke="#a8c0f0"/><text x="149" y="205" font-size="11" text-anchor="middle" fill="#ffffff">入</text><rect x="298" y="184" width="50" height="34" rx="3" fill="#4a2438" stroke="#ff8a7a"/><text x="323" y="205" font-size="11" text-anchor="middle" fill="#ff8a7a">王</text><rect x="6" y="3" width="27" height="11" rx="3" fill="#1a1630" stroke="#5a8fd8" stroke-width=".6"/><text x="9" y="12" font-size="9" fill="#9ac0f0">地面層</text><rect x="296" y="171" width="42" height="11" rx="3" fill="#1a1630" stroke="#5a8fd8" stroke-width=".6"/><text x="299" y="180" font-size="9" fill="#9ac0f0">地下一層</text></svg></div>
       <dl><dt>入口</dt><dd><span class="tag">寒霜嶺</span>寒霜嶺北邊的山崖底下</dd><dt>形狀</dt><dd>雪花形：中央圓廳往西、北、東伸出三條冰臂，每條盡頭一座冰晶；魔王在圓廳正下方的地下一層（10 間、2 層）</dd><dt>寶物</dt><dd>寒冰珠</dd><dt>魔王</dt><dd>霜狼</dd><dt>難度</dt><dd>扣一顆心</dd><dt>招牌機關</dt><dd>「鏡冰」一踩上去就順著方向一直滑，撞到東西才停，石墩推上去也一路滑；冰晶用武器打亮；三座冰晶都亮，圓廳的冰封才裂開露出冰階</dd></dl>
       <p><b>流程：</b></p><ol><li>入口北邊的鏡冰滑道：看準石柱滑到出口，右上角小台子上有小鑰匙①</li><li>西臂：雪人房清房開柵門，冰晶①被冰塊包住，用火葫蘆融掉再打亮（旁邊有地圖）</li><li>北臂：開鎖門進寶物房拿寒冰珠；第二間鏡冰滑道要把石墩推到對的位置當煞車，才滑得到冰晶②</li><li>東臂：用寒冰珠把水池凍出一條路（小鑰匙②、羅盤），開鎖門後門口往回沖的急流也凍住，清房拿大鑰匙、打亮冰晶③</li><li>圓廳的冰階打開，用大鑰匙開門下去打霜狼</li></ol>
     </article>
     <article class="card dun" id="d-tomb">
       <h3><span class="no">第 5 座</span>古墓<code>tomb</code></h3>
-      <div class="dmap"><svg viewBox="0 0 182 186" width="182" style="max-width:100%;height:auto" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans TC,Microsoft JhengHei,sans-serif"><rect x="5" y="13" width="172" height="82" rx="6" fill="rgba(90,143,216,.08)" stroke="#5a8fd8" stroke-dasharray="3 3"/><rect x="5" y="97" width="172" height="82" rx="6" fill="rgba(90,143,216,.08)" stroke="#5a8fd8" stroke-dasharray="3 3"/><rect x="56" y="30" width="12" height="6" fill="#7a8ab0"/><rect x="30" y="48" width="6" height="12" fill="#7a8ab0"/><rect x="114" y="30" width="12" height="6" fill="#e8b830"/><rect x="56" y="72" width="12" height="6" fill="#e8b830"/><rect x="114" y="72" width="12" height="6" fill="#d8402e"/><rect x="56" y="114" width="12" height="6" fill="#b48ae0"/><rect x="30" y="132" width="6" height="12" fill="#7a8ab0"/><rect x="114" y="114" width="12" height="6" fill="#7a8ab0"/><rect x="56" y="156" width="12" height="6" fill="#8a70b0"/><defs><marker id="ar" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0L6,3L0,6z" fill="#ff8a7a"/></marker></defs><line x1="33" y1="33" x2="33" y2="117" stroke="#c8e0ff" stroke-width="1.6" stroke-dasharray="4 3"/><line x1="91" y1="75" x2="149" y2="159" stroke="#c8e0ff" stroke-width="1.6" stroke-dasharray="4 3"/><line x1="149" y1="33" x2="149" y2="117" stroke="#c8e0ff" stroke-width="1.6" stroke-dasharray="4 3"/><line x1="91" y1="75" x2="33" y2="159" stroke="#ff8a7a" stroke-width="1.6" stroke-dasharray="1.5 2.5" marker-end="url(#ar)"/><line x1="91" y1="75" x2="149" y2="159" stroke="#ff8a7a" stroke-width="1.6" stroke-dasharray="1.5 2.5" marker-end="url(#ar)"/><rect x="8" y="16" width="50" height="34" rx="3" fill="#2e4a6a" stroke="#a8c0f0"/><text x="33" y="37" font-size="11" text-anchor="middle" fill="#ffffff">入</text><rect x="66" y="16" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="91" y="37" font-size="9" text-anchor="middle" fill="#f0c860">鑰</text><rect x="124" y="16" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><rect x="8" y="58" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="33" y="79" font-size="9" text-anchor="middle" fill="#8ee08a">圖</text><rect x="66" y="58" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="91" y="79" font-size="11" text-anchor="middle" fill="#7ae0e8">泉</text><rect x="124" y="58" width="50" height="34" rx="3" fill="#4a2438" stroke="#ff8a7a"/><text x="149" y="79" font-size="11" text-anchor="middle" fill="#ff8a7a">王</text><rect x="8" y="100" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><rect x="66" y="100" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="91" y="121" font-size="9" text-anchor="middle" fill="#ffd23a">寶</text><rect x="124" y="100" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><rect x="8" y="142" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="28" y="163" font-size="9" text-anchor="middle" fill="#f0c860">鑰</text><text x="38" y="163" font-size="9" text-anchor="middle" fill="#7ad0f0">盤</text><rect x="66" y="142" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="91" y="163" font-size="9" text-anchor="middle" fill="#ff9a50">大</text><rect x="124" y="142" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><rect x="6" y="3" width="60" height="11" rx="3" fill="#1a1630" stroke="#5a8fd8" stroke-width=".6"/><text x="9" y="12" font-size="9" fill="#9ac0f0">上層（墓道）</text><rect x="6" y="87" width="60" height="11" rx="3" fill="#1a1630" stroke="#5a8fd8" stroke-width=".6"/><text x="9" y="96" font-size="9" fill="#9ac0f0">下層（墓室）</text></svg></div>
+      <div class="dmap"><svg viewBox="0 0 182 186" width="182" style="max-width:100%;height:auto" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans TC,Microsoft JhengHei,sans-serif"><rect x="5" y="13" width="172" height="82" rx="6" fill="rgba(90,143,216,.08)" stroke="#5a8fd8" stroke-dasharray="3 3"/><rect x="5" y="97" width="172" height="82" rx="6" fill="rgba(90,143,216,.08)" stroke="#5a8fd8" stroke-dasharray="3 3"/><rect x="56" y="30" width="12" height="6" fill="#7a8ab0"/><rect x="30" y="48" width="6" height="12" fill="#7a8ab0"/><rect x="114" y="30" width="12" height="6" fill="#e8b830"/><rect x="56" y="72" width="12" height="6" fill="#e8b830"/><rect x="114" y="72" width="12" height="6" fill="#d8402e"/><rect x="56" y="114" width="12" height="6" fill="#b48ae0"/><rect x="30" y="132" width="6" height="12" fill="#7a8ab0"/><rect x="114" y="114" width="12" height="6" fill="#7a8ab0"/><rect x="56" y="156" width="12" height="6" fill="#8a70b0"/><defs><marker id="ar-tomb" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0L6,3L0,6z" fill="#ff8a7a"/></marker></defs><line x1="33" y1="33" x2="33" y2="117" stroke="#c8e0ff" stroke-width="1.6" stroke-dasharray="4 3"/><line x1="91" y1="75" x2="149" y2="159" stroke="#c8e0ff" stroke-width="1.6" stroke-dasharray="4 3"/><line x1="149" y1="33" x2="149" y2="117" stroke="#c8e0ff" stroke-width="1.6" stroke-dasharray="4 3"/><line x1="91" y1="75" x2="33" y2="159" stroke="#ff8a7a" stroke-width="1.6" stroke-dasharray="1.5 2.5" marker-end="url(#ar-tomb)"/><line x1="91" y1="75" x2="149" y2="159" stroke="#ff8a7a" stroke-width="1.6" stroke-dasharray="1.5 2.5" marker-end="url(#ar-tomb)"/><rect x="8" y="16" width="50" height="34" rx="3" fill="#2e4a6a" stroke="#a8c0f0"/><text x="33" y="37" font-size="11" text-anchor="middle" fill="#ffffff">入</text><rect x="66" y="16" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="91" y="37" font-size="9" text-anchor="middle" fill="#f0c860">鑰</text><rect x="124" y="16" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><rect x="8" y="58" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="33" y="79" font-size="9" text-anchor="middle" fill="#8ee08a">圖</text><rect x="66" y="58" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="91" y="79" font-size="11" text-anchor="middle" fill="#7ae0e8">泉</text><rect x="124" y="58" width="50" height="34" rx="3" fill="#4a2438" stroke="#ff8a7a"/><text x="149" y="79" font-size="11" text-anchor="middle" fill="#ff8a7a">王</text><rect x="8" y="100" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><rect x="66" y="100" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="91" y="121" font-size="9" text-anchor="middle" fill="#ffd23a">寶</text><rect x="124" y="100" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><rect x="8" y="142" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="28" y="163" font-size="9" text-anchor="middle" fill="#f0c860">鑰</text><text x="38" y="163" font-size="9" text-anchor="middle" fill="#7ad0f0">盤</text><rect x="66" y="142" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="91" y="163" font-size="9" text-anchor="middle" fill="#ff9a50">大</text><rect x="124" y="142" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><rect x="6" y="3" width="60" height="11" rx="3" fill="#1a1630" stroke="#5a8fd8" stroke-width=".6"/><text x="9" y="12" font-size="9" fill="#9ac0f0">上層（墓道）</text><rect x="6" y="87" width="60" height="11" rx="3" fill="#1a1630" stroke="#5a8fd8" stroke-width=".6"/><text x="9" y="96" font-size="9" fill="#9ac0f0">下層（墓室）</text></svg></div>
       <dl><dt>入口</dt><dd><span class="tag">荒墳坡</span>荒墳坡北邊，點亮燭台才打得開</dd><dt>形狀</dt><dd>上下兩層：上層「墓道」有點暗，下層「墓室」一片漆黑（12 間、2 層）</dd><dt>寶物</dt><dd>長明燈</dd><dt>魔王</dt><dd>殭屍將軍</dd><dt>難度</dt><dd>扣一顆心</dd><dt>招牌機關</dt><dd>上層地上塌陷的洞，踩進去掉到下層（不扣血；同一間的不同洞掉到不同房間）；推得動的石棺；拿到長明燈之前只看得到身邊一小圈</dd></dl>
       <p><b>流程：</b></p><ol><li>入口 → 棺材房：推開石棺，底下壓著小鑰匙①</li><li>開鎖門進陪葬坑，跳進大洞到下層的落坑房</li><li>寶物房清房拿長明燈，西邊的柵門跟著打開 → 骸骨房（石階回上層入口）</li><li>黑暗迷宮（小鑰匙②、羅盤）→ 被陰氣封住的墓室，用長明燈驅散，清房拿大鑰匙</li><li>上層的壁畫房用照妖鏡照開假牆拿地圖，往東開鎖門到墓室大廳（靈泉；兩個洞各掉到黑暗迷宮和殭屍陷阱房）</li><li>用大鑰匙開墓門、點亮兩旁的燭台移開石板 → 殭屍將軍</li></ol>
     </article>
     <article class="card dun" id="d-sandcity">
       <h3><span class="no">第 6 座</span>流沙古城<code>sandcity</code></h3>
-      <div class="dmap"><svg viewBox="0 0 356 134" width="356" style="max-width:100%;height:auto" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans TC,Microsoft JhengHei,sans-serif"><rect x="30" y="40" width="6" height="12" fill="#7a8ab0"/><rect x="146" y="40" width="6" height="12" fill="#e8b830"/><rect x="262" y="40" width="6" height="12" fill="#d8b070"/><rect x="56" y="64" width="12" height="6" fill="#7a8ab0"/><rect x="114" y="64" width="12" height="6" fill="#7a8ab0"/><rect x="172" y="64" width="12" height="6" fill="#7a8ab0"/><rect x="146" y="82" width="6" height="12" fill="#7a8ab0"/><rect x="230" y="64" width="12" height="6" fill="#7a8ab0"/><rect x="288" y="64" width="12" height="6" fill="#d8402e"/><rect x="262" y="82" width="6" height="12" fill="#7a8ab0"/><rect x="288" y="106" width="12" height="6" fill="#e8b830"/><defs><marker id="ar" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0L6,3L0,6z" fill="#ff8a7a"/></marker></defs><rect x="8" y="8" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="33" y="29" font-size="9" text-anchor="middle" fill="#f0c860">鑰</text><rect x="124" y="8" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="149" y="29" font-size="9" text-anchor="middle" fill="#ffd23a">寶</text><rect x="240" y="8" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><rect x="8" y="50" width="50" height="34" rx="3" fill="#2e4a6a" stroke="#a8c0f0"/><text x="33" y="71" font-size="11" text-anchor="middle" fill="#ffffff">入</text><rect x="66" y="50" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><rect x="124" y="50" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><rect x="182" y="50" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><rect x="240" y="50" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="265" y="71" font-size="11" text-anchor="middle" fill="#7ae0e8">泉</text><rect x="298" y="50" width="50" height="34" rx="3" fill="#4a2438" stroke="#ff8a7a"/><text x="323" y="71" font-size="11" text-anchor="middle" fill="#ff8a7a">王</text><rect x="124" y="92" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="149" y="113" font-size="9" text-anchor="middle" fill="#8ee08a">圖</text><rect x="240" y="92" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="260" y="113" font-size="9" text-anchor="middle" fill="#f0c860">鑰</text><text x="270" y="113" font-size="9" text-anchor="middle" fill="#7ad0f0">盤</text><rect x="298" y="92" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="323" y="113" font-size="9" text-anchor="middle" fill="#ff9a50">大</text></svg></div>
+      <div class="dmap"><svg viewBox="0 0 356 134" width="356" style="max-width:100%;height:auto" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans TC,Microsoft JhengHei,sans-serif"><rect x="30" y="40" width="6" height="12" fill="#7a8ab0"/><rect x="146" y="40" width="6" height="12" fill="#e8b830"/><rect x="262" y="40" width="6" height="12" fill="#d8b070"/><rect x="56" y="64" width="12" height="6" fill="#7a8ab0"/><rect x="114" y="64" width="12" height="6" fill="#7a8ab0"/><rect x="172" y="64" width="12" height="6" fill="#7a8ab0"/><rect x="146" y="82" width="6" height="12" fill="#7a8ab0"/><rect x="230" y="64" width="12" height="6" fill="#7a8ab0"/><rect x="288" y="64" width="12" height="6" fill="#d8402e"/><rect x="262" y="82" width="6" height="12" fill="#7a8ab0"/><rect x="288" y="106" width="12" height="6" fill="#e8b830"/><defs><marker id="ar-sandcity" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0L6,3L0,6z" fill="#ff8a7a"/></marker></defs><rect x="8" y="8" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="33" y="29" font-size="9" text-anchor="middle" fill="#f0c860">鑰</text><rect x="124" y="8" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="149" y="29" font-size="9" text-anchor="middle" fill="#ffd23a">寶</text><rect x="240" y="8" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><rect x="8" y="50" width="50" height="34" rx="3" fill="#2e4a6a" stroke="#a8c0f0"/><text x="33" y="71" font-size="11" text-anchor="middle" fill="#ffffff">入</text><rect x="66" y="50" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><rect x="124" y="50" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><rect x="182" y="50" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><rect x="240" y="50" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="265" y="71" font-size="11" text-anchor="middle" fill="#7ae0e8">泉</text><rect x="298" y="50" width="50" height="34" rx="3" fill="#4a2438" stroke="#ff8a7a"/><text x="323" y="71" font-size="11" text-anchor="middle" fill="#ff8a7a">王</text><rect x="124" y="92" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="149" y="113" font-size="9" text-anchor="middle" fill="#8ee08a">圖</text><rect x="240" y="92" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="260" y="113" font-size="9" text-anchor="middle" fill="#f0c860">鑰</text><text x="270" y="113" font-size="9" text-anchor="middle" fill="#7ad0f0">盤</text><rect x="298" y="92" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="323" y="113" font-size="9" text-anchor="middle" fill="#ff9a50">大</text></svg></div>
       <dl><dt>入口</dt><dd><span class="tag">蜃氣沙漠</span>蜃氣沙漠西北邊的大流沙漩渦，被吞下去就掉進來（西城門的石階回沙漠）</dd><dt>形狀</dt><dd>被沙埋了一半的古城：一條東西大街貫穿全城，兩旁是民宅、神廟、風車塔、地下水道、市集、王宮前院（12 間）</dd><dt>寶物</dt><dd>芭蕉扇</dd><dt>魔王</dt><dd>沙蠍女王</dd><dt>難度</dt><dd>扣一顆心，妖怪多一點血、出招比較快</dd><dt>招牌機關</dt><dd>沙暴一陣一陣地吹，躲在斷柱的背風處趁風停往前跑；「大風車」被芭蕉扇搧中就倒著轉，整座城的風向切換（風口停、沙暴轉向）；地下水道一片漆黑</dd></dl>
       <p><b>流程：</b></p><ol><li>西城門 → 民宅：推開堵住小房間的石墩，罐子裡有小鑰匙①</li><li>大街一（沙暴）→ 噴泉廣場：綠洲是海市蜃樓、底下是流沙；照妖鏡照開井口的假石頭，下去是地下水道，小島上有地圖</li><li>廣場往北開鎖門進神廟，清房拿芭蕉扇</li><li>大街三整條陷成流沙，沙蟲鑽來鑽去 → 大街四：吹開沙堆進風車塔，搧大風車讓東邊風口的狂風停下來</li><li>市集：兩座石墩繞過流沙推上紅踩板，出現小鑰匙②（羅盤在東南角）</li><li>開鎖門進王宮前院清房拿大鑰匙 → 大街盡頭的王宮，沙蠍女王</li></ol>
     </article>
     <article class="card dun" id="d-tower">
       <h3><span class="no">第 7 座</span>驚雷塔<code>tower</code></h3>
-      <div class="dmap"><svg viewBox="0 0 356 228" width="356" style="max-width:100%;height:auto" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans TC,Microsoft JhengHei,sans-serif"><rect x="179" y="13" width="114" height="40" rx="6" fill="rgba(90,143,216,.08)" stroke="#5a8fd8" stroke-dasharray="3 3"/><rect x="5" y="13" width="114" height="82" rx="6" fill="rgba(90,143,216,.08)" stroke="#5a8fd8" stroke-dasharray="3 3"/><rect x="295" y="13" width="56" height="124" rx="6" fill="rgba(90,143,216,.08)" stroke="#5a8fd8" stroke-dasharray="3 3"/><rect x="179" y="97" width="114" height="82" rx="6" fill="rgba(90,143,216,.08)" stroke="#5a8fd8" stroke-dasharray="3 3"/><rect x="5" y="181" width="172" height="40" rx="6" fill="rgba(90,143,216,.08)" stroke="#5a8fd8" stroke-dasharray="3 3"/><rect x="56" y="30" width="12" height="6" fill="#5ad0f0"/><rect x="30" y="48" width="6" height="12" fill="#e8b830"/><rect x="230" y="30" width="12" height="6" fill="#d8402e"/><rect x="320" y="48" width="6" height="12" fill="#e8b830"/><rect x="320" y="90" width="6" height="12" fill="#7a8ab0"/><rect x="230" y="114" width="12" height="6" fill="#5ad0f0"/><rect x="262" y="132" width="6" height="12" fill="#7a8ab0"/><rect x="56" y="198" width="12" height="6" fill="#7a8ab0"/><rect x="114" y="198" width="12" height="6" fill="#7a8ab0"/><defs><marker id="ar" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0L6,3L0,6z" fill="#ff8a7a"/></marker></defs><line x1="33" y1="201" x2="207" y2="117" stroke="#c8e0ff" stroke-width="1.6" stroke-dasharray="4 3"/><line x1="265" y1="159" x2="323" y2="33" stroke="#c8e0ff" stroke-width="1.6" stroke-dasharray="4 3"/><line x1="323" y1="117" x2="33" y2="33" stroke="#c8e0ff" stroke-width="1.6" stroke-dasharray="4 3"/><line x1="91" y1="33" x2="207" y2="33" stroke="#c8e0ff" stroke-width="1.6" stroke-dasharray="4 3"/><line x1="33" y1="75" x2="149" y2="201" stroke="#5ad0f0" stroke-width="1.6" stroke-dasharray="4 3"/><line x1="265" y1="159" x2="149" y2="201" stroke="#ff8a7a" stroke-width="1.6" stroke-dasharray="1.5 2.5" marker-end="url(#ar)"/><line x1="323" y1="117" x2="265" y2="117" stroke="#ff8a7a" stroke-width="1.6" stroke-dasharray="1.5 2.5" marker-end="url(#ar)"/><rect x="8" y="16" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><rect x="66" y="16" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="91" y="37" font-size="9" text-anchor="middle" fill="#ff9a50">大</text><rect x="182" y="16" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><rect x="240" y="16" width="50" height="34" rx="3" fill="#4a2438" stroke="#ff8a7a"/><text x="265" y="37" font-size="11" text-anchor="middle" fill="#ff8a7a">王</text><rect x="298" y="16" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><rect x="8" y="58" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><rect x="298" y="58" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="323" y="79" font-size="9" text-anchor="middle" fill="#ffd23a">寶</text><rect x="182" y="100" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><rect x="240" y="100" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="265" y="121" font-size="9" text-anchor="middle" fill="#8ee08a">圖</text><rect x="298" y="100" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="318" y="121" font-size="9" text-anchor="middle" fill="#f0c860">鑰</text><text x="328" y="121" font-size="9" text-anchor="middle" fill="#7ad0f0">盤</text><rect x="240" y="142" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><rect x="8" y="184" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="33" y="205" font-size="9" text-anchor="middle" fill="#f0c860">鑰</text><rect x="66" y="184" width="50" height="34" rx="3" fill="#2e4a6a" stroke="#a8c0f0"/><text x="91" y="205" font-size="11" text-anchor="middle" fill="#ffffff">入</text><rect x="124" y="184" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="149" y="205" font-size="11" text-anchor="middle" fill="#7ae0e8">泉</text><rect x="180" y="3" width="20" height="11" rx="3" fill="#1a1630" stroke="#5a8fd8" stroke-width=".6"/><text x="183" y="12" font-size="9" fill="#9ac0f0">五樓</text><rect x="6" y="3" width="20" height="11" rx="3" fill="#1a1630" stroke="#5a8fd8" stroke-width=".6"/><text x="9" y="12" font-size="9" fill="#9ac0f0">四樓</text><rect x="296" y="3" width="20" height="11" rx="3" fill="#1a1630" stroke="#5a8fd8" stroke-width=".6"/><text x="299" y="12" font-size="9" fill="#9ac0f0">三樓</text><rect x="180" y="87" width="20" height="11" rx="3" fill="#1a1630" stroke="#5a8fd8" stroke-width=".6"/><text x="183" y="96" font-size="9" fill="#9ac0f0">二樓</text><rect x="6" y="171" width="20" height="11" rx="3" fill="#1a1630" stroke="#5a8fd8" stroke-width=".6"/><text x="9" y="180" font-size="9" fill="#9ac0f0">一樓</text></svg></div>
+      <div class="dmap"><svg viewBox="0 0 356 228" width="356" style="max-width:100%;height:auto" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans TC,Microsoft JhengHei,sans-serif"><rect x="179" y="13" width="114" height="40" rx="6" fill="rgba(90,143,216,.08)" stroke="#5a8fd8" stroke-dasharray="3 3"/><rect x="5" y="13" width="114" height="82" rx="6" fill="rgba(90,143,216,.08)" stroke="#5a8fd8" stroke-dasharray="3 3"/><rect x="295" y="13" width="56" height="124" rx="6" fill="rgba(90,143,216,.08)" stroke="#5a8fd8" stroke-dasharray="3 3"/><rect x="179" y="97" width="114" height="82" rx="6" fill="rgba(90,143,216,.08)" stroke="#5a8fd8" stroke-dasharray="3 3"/><rect x="5" y="181" width="172" height="40" rx="6" fill="rgba(90,143,216,.08)" stroke="#5a8fd8" stroke-dasharray="3 3"/><rect x="56" y="30" width="12" height="6" fill="#5ad0f0"/><rect x="30" y="48" width="6" height="12" fill="#e8b830"/><rect x="230" y="30" width="12" height="6" fill="#d8402e"/><rect x="320" y="48" width="6" height="12" fill="#e8b830"/><rect x="320" y="90" width="6" height="12" fill="#7a8ab0"/><rect x="230" y="114" width="12" height="6" fill="#5ad0f0"/><rect x="262" y="132" width="6" height="12" fill="#7a8ab0"/><rect x="56" y="198" width="12" height="6" fill="#7a8ab0"/><rect x="114" y="198" width="12" height="6" fill="#7a8ab0"/><defs><marker id="ar-tower" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0L6,3L0,6z" fill="#ff8a7a"/></marker></defs><line x1="33" y1="201" x2="207" y2="117" stroke="#c8e0ff" stroke-width="1.6" stroke-dasharray="4 3"/><line x1="265" y1="159" x2="323" y2="33" stroke="#c8e0ff" stroke-width="1.6" stroke-dasharray="4 3"/><line x1="323" y1="117" x2="33" y2="33" stroke="#c8e0ff" stroke-width="1.6" stroke-dasharray="4 3"/><line x1="91" y1="33" x2="207" y2="33" stroke="#c8e0ff" stroke-width="1.6" stroke-dasharray="4 3"/><line x1="33" y1="75" x2="149" y2="201" stroke="#5ad0f0" stroke-width="1.6" stroke-dasharray="4 3"/><line x1="265" y1="159" x2="149" y2="201" stroke="#ff8a7a" stroke-width="1.6" stroke-dasharray="1.5 2.5" marker-end="url(#ar-tower)"/><line x1="323" y1="117" x2="265" y2="117" stroke="#ff8a7a" stroke-width="1.6" stroke-dasharray="1.5 2.5" marker-end="url(#ar-tower)"/><rect x="8" y="16" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><rect x="66" y="16" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="91" y="37" font-size="9" text-anchor="middle" fill="#ff9a50">大</text><rect x="182" y="16" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><rect x="240" y="16" width="50" height="34" rx="3" fill="#4a2438" stroke="#ff8a7a"/><text x="265" y="37" font-size="11" text-anchor="middle" fill="#ff8a7a">王</text><rect x="298" y="16" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><rect x="8" y="58" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><rect x="298" y="58" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="323" y="79" font-size="9" text-anchor="middle" fill="#ffd23a">寶</text><rect x="182" y="100" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><rect x="240" y="100" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="265" y="121" font-size="9" text-anchor="middle" fill="#8ee08a">圖</text><rect x="298" y="100" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="318" y="121" font-size="9" text-anchor="middle" fill="#f0c860">鑰</text><text x="328" y="121" font-size="9" text-anchor="middle" fill="#7ad0f0">盤</text><rect x="240" y="142" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><rect x="8" y="184" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="33" y="205" font-size="9" text-anchor="middle" fill="#f0c860">鑰</text><rect x="66" y="184" width="50" height="34" rx="3" fill="#2e4a6a" stroke="#a8c0f0"/><text x="91" y="205" font-size="11" text-anchor="middle" fill="#ffffff">入</text><rect x="124" y="184" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="149" y="205" font-size="11" text-anchor="middle" fill="#7ae0e8">泉</text><rect x="180" y="3" width="20" height="11" rx="3" fill="#1a1630" stroke="#5a8fd8" stroke-width=".6"/><text x="183" y="12" font-size="9" fill="#9ac0f0">五樓</text><rect x="6" y="3" width="20" height="11" rx="3" fill="#1a1630" stroke="#5a8fd8" stroke-width=".6"/><text x="9" y="12" font-size="9" fill="#9ac0f0">四樓</text><rect x="296" y="3" width="20" height="11" rx="3" fill="#1a1630" stroke="#5a8fd8" stroke-width=".6"/><text x="299" y="12" font-size="9" fill="#9ac0f0">三樓</text><rect x="180" y="87" width="20" height="11" rx="3" fill="#1a1630" stroke="#5a8fd8" stroke-width=".6"/><text x="183" y="96" font-size="9" fill="#9ac0f0">二樓</text><rect x="6" y="171" width="20" height="11" rx="3" fill="#1a1630" stroke="#5a8fd8" stroke-width=".6"/><text x="9" y="180" font-size="9" fill="#9ac0f0">一樓</text></svg></div>
       <dl><dt>入口</dt><dd><span class="tag">鳴雷山</span>鳴雷山北邊，兩根雷樁吸飽雷才打得開</dd><dt>形狀</dt><dd>五層高塔，每層只有兩三間；樓梯一層在西、一層在東（14 間、5 層）</dd><dt>寶物</dt><dd>雷令旗</dd><dt>魔王</dt><dd>雷鼓獸</dd><dt>難度</dt><dd>扣一顆心，妖怪多一點血、出招比較快</dd><dt>招牌機關</dt><dd>「升降台」被雷打中兩頭就一起吸飽雷，之後 一樓和四樓站上去就互通；塌樓板掉下去回下一層；五樓塔頂的鼓風一陣一陣地吹，連定風珠也壓不住</dd></dl>
       <p><b>流程：</b></p><ol><li>一樓塔門 → 守衛房清房（小鑰匙①）</li><li>二樓雷樁房：窗外的雷劈到雷樁上，三根都吸飽雷，雷門就開（一根被石墩堵在隔間裡）→ 樓梯間（地圖）→ 塌樓板房（掉下去回一樓；清房後露出樓梯）</li><li>三樓雷鳥房 → 開鎖門進寶物房清房拿雷令旗 → 大窗台：飛雲履跳過塌出來的溝（小鑰匙②、羅盤）</li><li>四樓：插雷令旗讓三根雷樁吸飽雷，打開雷門 → 大鑰匙房；往南開鎖門替升降台引雷（回程捷徑）</li><li>五樓塔頂前廳：躲在柱子西側，趁風停往東走 → 雷鼓獸</li></ol>
     </article>
     <article class="card dun" id="d-bogcave">
       <h3><span class="no">第 8 座</span>毒瘴洞<code>bogcave</code></h3>
-      <div class="dmap"><svg viewBox="0 0 298 218" width="298" style="max-width:100%;height:auto" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans TC,Microsoft JhengHei,sans-serif"><rect x="146" y="40" width="6" height="12" fill="#7a8ab0"/><rect x="114" y="64" width="12" height="6" fill="#7a8ab0"/><rect x="88" y="82" width="6" height="12" fill="#7a8ab0"/><rect x="172" y="64" width="12" height="6" fill="#7a8ab0"/><rect x="146" y="82" width="6" height="12" fill="#d8402e"/><rect x="204" y="82" width="6" height="12" fill="#7a8ab0"/><rect x="56" y="106" width="12" height="6" fill="#7a8ab0"/><rect x="30" y="124" width="6" height="12" fill="#7a8ab0"/><rect x="230" y="106" width="12" height="6" fill="#7a8ab0"/><rect x="262" y="124" width="6" height="12" fill="#e8b830"/><rect x="30" y="166" width="6" height="12" fill="#e8b830"/><rect x="262" y="166" width="6" height="12" fill="#b48ae0"/><rect x="56" y="190" width="12" height="6" fill="#7a8ab0"/><defs><marker id="ar" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0L6,3L0,6z" fill="#ff8a7a"/></marker></defs><rect x="124" y="8" width="50" height="34" rx="3" fill="#2e4a6a" stroke="#a8c0f0"/><text x="149" y="29" font-size="11" text-anchor="middle" fill="#ffffff">入</text><rect x="66" y="50" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><rect x="124" y="50" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="149" y="71" font-size="11" text-anchor="middle" fill="#7ae0e8">泉</text><rect x="182" y="50" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><rect x="8" y="92" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="33" y="113" font-size="9" text-anchor="middle" fill="#8ee08a">圖</text><rect x="66" y="92" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><rect x="124" y="92" width="50" height="34" rx="3" fill="#4a2438" stroke="#ff8a7a"/><text x="149" y="113" font-size="11" text-anchor="middle" fill="#ff8a7a">王</text><rect x="182" y="92" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><rect x="240" y="92" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="265" y="113" font-size="9" text-anchor="middle" fill="#f0c860">鑰</text><rect x="8" y="134" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="28" y="155" font-size="9" text-anchor="middle" fill="#f0c860">鑰</text><text x="38" y="155" font-size="9" text-anchor="middle" fill="#7ad0f0">盤</text><rect x="240" y="134" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="265" y="155" font-size="9" text-anchor="middle" fill="#ffd23a">寶</text><rect x="8" y="176" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="33" y="197" font-size="9" text-anchor="middle" fill="#ff9a50">大</text><rect x="66" y="176" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><rect x="240" y="176" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/></svg></div>
-      <dl><dt>入口</dt><dd><span class="tag">幽影沼澤</span>幽影沼澤東北邊，洞口前圍著一圈毒沼</dd><dt>形狀</dt><dd>一棵倒過來的樹根：入口在最上面，往下分成東、西兩條支流，魔王在正中間的「毒心」（14 間）</dd><dt>寶物</dt><dd>淨瓶</dd><dt>魔王</dt><dd>蟾蜍王</dd><dt>難度</dt><dd>扣一顆心，妖怪多一點血、出招比較快</dd><dt>招牌機關</dt><dd>三口「毒泉」，淨瓶淨化一口，整座洞的毒水溝就退一截；「巨大毒菇」用火葫蘆燒掉；寒冰珠只凍得住毒泉③那間的毒水溝</dd></dl>
+      <div class="dmap"><svg viewBox="0 0 298 218" width="298" style="max-width:100%;height:auto" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans TC,Microsoft JhengHei,sans-serif"><rect x="146" y="40" width="6" height="12" fill="#7a8ab0"/><rect x="114" y="64" width="12" height="6" fill="#7a8ab0"/><rect x="88" y="82" width="6" height="12" fill="#7a8ab0"/><rect x="172" y="64" width="12" height="6" fill="#7a8ab0"/><rect x="146" y="82" width="6" height="12" fill="#d8402e"/><rect x="204" y="82" width="6" height="12" fill="#7a8ab0"/><rect x="56" y="106" width="12" height="6" fill="#7a8ab0"/><rect x="30" y="124" width="6" height="12" fill="#7a8ab0"/><rect x="230" y="106" width="12" height="6" fill="#7a8ab0"/><rect x="262" y="124" width="6" height="12" fill="#e8b830"/><rect x="30" y="166" width="6" height="12" fill="#e8b830"/><rect x="262" y="166" width="6" height="12" fill="#b48ae0"/><rect x="56" y="190" width="12" height="6" fill="#7a8ab0"/><defs><marker id="ar-bogcave" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0L6,3L0,6z" fill="#ff8a7a"/></marker></defs><rect x="124" y="8" width="50" height="34" rx="3" fill="#2e4a6a" stroke="#a8c0f0"/><text x="149" y="29" font-size="11" text-anchor="middle" fill="#ffffff">入</text><rect x="66" y="50" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><rect x="124" y="50" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="149" y="71" font-size="11" text-anchor="middle" fill="#7ae0e8">泉</text><rect x="182" y="50" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><rect x="8" y="92" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="33" y="113" font-size="9" text-anchor="middle" fill="#8ee08a">圖</text><rect x="66" y="92" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><rect x="124" y="92" width="50" height="34" rx="3" fill="#4a2438" stroke="#ff8a7a"/><text x="149" y="113" font-size="11" text-anchor="middle" fill="#ff8a7a">王</text><rect x="182" y="92" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><rect x="240" y="92" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="265" y="113" font-size="9" text-anchor="middle" fill="#f0c860">鑰</text><rect x="8" y="134" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="28" y="155" font-size="9" text-anchor="middle" fill="#f0c860">鑰</text><text x="38" y="155" font-size="9" text-anchor="middle" fill="#7ad0f0">盤</text><rect x="240" y="134" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="265" y="155" font-size="9" text-anchor="middle" fill="#ffd23a">寶</text><rect x="8" y="176" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="33" y="197" font-size="9" text-anchor="middle" fill="#ff9a50">大</text><rect x="66" y="176" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><rect x="240" y="176" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/></svg></div>
+      <dl><dt>入口</dt><dd><span class="tag">幽影沼澤</span>幽影沼澤東北邊，洞口前圍著一圈毒沼</dd><dt>形狀</dt><dd>一棵倒過來的樹根：入口在最上面，往下分成東、西兩條支流，魔王在正中間的「毒心」（14 間）</dd><dt>寶物</dt><dd>淨瓶</dd><dt>魔王</dt><dd>蟾蜍王</dd><dt>難度</dt><dd>扣一顆半心，妖怪多一點血、出招比較快；寶物房、西支流底、蛙巢清房要打兩波（打完冰晶宮就可以硬闖進來，所以洞裡比同一段的迷宮危險）</dd><dt>招牌機關</dt><dd>三口「毒泉」，淨瓶淨化一口，整座洞的毒水溝就退一截；「巨大毒菇」用火葫蘆燒掉；寒冰珠只凍得住毒泉③那間的毒水溝</dd></dl>
       <p><b>流程：</b></p><ol><li>分岔口（靈泉）→ 東支流：先經過毒泉①（還沒有淨瓶）→ 水蛭池清房（小鑰匙①）</li><li>開鎖門進寶物房清房拿淨瓶（往南去蛙巢的柵門打開）</li><li>回頭淨化毒泉①，西支流露出來 → 淨化毒泉② → 火葫蘆燒掉巨大毒菇 → 毒菇林（地圖）</li><li>西支流下段：四池毒沼淨化乾淨出小鑰匙②（羅盤在毒瘴後面）→ 開鎖門到西支流底清房拿大鑰匙</li><li>毒泉③在一大片毒水溝中間，淨瓶射不到，用寒冰珠凍出冰路走過去淨化</li><li>毒心大門前的毒水退掉 → 蟾蜍王</li></ol>
     </article>
     <article class="card dun" id="d-gearworks">
       <h3><span class="no">第 9 座</span>機關樓<code>gearworks</code></h3>
-      <div class="dmap"><svg viewBox="0 0 298 176" width="298" style="max-width:100%;height:auto" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans TC,Microsoft JhengHei,sans-serif"><rect x="146" y="40" width="6" height="12" fill="#d8402e"/><rect x="56" y="64" width="12" height="6" fill="#e8b830"/><rect x="30" y="82" width="6" height="12" fill="#7a8ab0"/><rect x="114" y="64" width="12" height="6" fill="#ff8a50"/><rect x="172" y="64" width="12" height="6" fill="#ff8a50"/><rect x="146" y="82" width="6" height="12" fill="#b48ae0"/><rect x="230" y="64" width="12" height="6" fill="#ff8a50"/><rect x="262" y="82" width="6" height="12" fill="#7a8ab0"/><rect x="30" y="124" width="6" height="12" fill="#7a8ab0"/><rect x="114" y="106" width="12" height="6" fill="#7a8ab0"/><rect x="172" y="106" width="12" height="6" fill="#7a8ab0"/><rect x="146" y="124" width="6" height="12" fill="#7a8ab0"/><rect x="262" y="124" width="6" height="12" fill="#b48ae0"/><rect x="56" y="148" width="12" height="6" fill="#7a8ab0"/><rect x="114" y="148" width="12" height="6" fill="#7a8ab0"/><rect x="172" y="148" width="12" height="6" fill="#ff8a50"/><rect x="230" y="148" width="12" height="6" fill="#e8b830"/><defs><marker id="ar" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0L6,3L0,6z" fill="#ff8a7a"/></marker></defs><rect x="124" y="8" width="50" height="34" rx="3" fill="#4a2438" stroke="#ff8a7a"/><text x="149" y="29" font-size="11" text-anchor="middle" fill="#ff8a7a">王</text><rect x="8" y="50" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="33" y="71" font-size="9" text-anchor="middle" fill="#8ee08a">圖</text><rect x="66" y="50" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><rect x="124" y="50" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><rect x="182" y="50" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="207" y="71" font-size="9" text-anchor="middle" fill="#ff9a50">大</text><rect x="240" y="50" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="265" y="71" font-size="9" text-anchor="middle" fill="#7ad0f0">盤</text><rect x="8" y="92" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><rect x="66" y="92" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><rect x="124" y="92" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="149" y="113" font-size="11" text-anchor="middle" fill="#7ae0e8">泉</text><rect x="182" y="92" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><rect x="240" y="92" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="265" y="113" font-size="9" text-anchor="middle" fill="#f0c860">鑰</text><rect x="8" y="134" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="33" y="155" font-size="9" text-anchor="middle" fill="#f0c860">鑰</text><rect x="66" y="134" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><rect x="124" y="134" width="50" height="34" rx="3" fill="#2e4a6a" stroke="#a8c0f0"/><text x="149" y="155" font-size="11" text-anchor="middle" fill="#ffffff">入</text><rect x="182" y="134" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><rect x="240" y="134" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="265" y="155" font-size="9" text-anchor="middle" fill="#ffd23a">寶</text></svg></div>
+      <div class="dmap"><svg viewBox="0 0 298 176" width="298" style="max-width:100%;height:auto" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans TC,Microsoft JhengHei,sans-serif"><rect x="146" y="40" width="6" height="12" fill="#d8402e"/><rect x="56" y="64" width="12" height="6" fill="#e8b830"/><rect x="30" y="82" width="6" height="12" fill="#7a8ab0"/><rect x="114" y="64" width="12" height="6" fill="#ff8a50"/><rect x="172" y="64" width="12" height="6" fill="#ff8a50"/><rect x="146" y="82" width="6" height="12" fill="#b48ae0"/><rect x="230" y="64" width="12" height="6" fill="#ff8a50"/><rect x="262" y="82" width="6" height="12" fill="#7a8ab0"/><rect x="30" y="124" width="6" height="12" fill="#7a8ab0"/><rect x="114" y="106" width="12" height="6" fill="#7a8ab0"/><rect x="172" y="106" width="12" height="6" fill="#7a8ab0"/><rect x="146" y="124" width="6" height="12" fill="#7a8ab0"/><rect x="262" y="124" width="6" height="12" fill="#b48ae0"/><rect x="56" y="148" width="12" height="6" fill="#7a8ab0"/><rect x="114" y="148" width="12" height="6" fill="#7a8ab0"/><rect x="172" y="148" width="12" height="6" fill="#ff8a50"/><rect x="230" y="148" width="12" height="6" fill="#e8b830"/><defs><marker id="ar-gearworks" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0L6,3L0,6z" fill="#ff8a7a"/></marker></defs><rect x="124" y="8" width="50" height="34" rx="3" fill="#4a2438" stroke="#ff8a7a"/><text x="149" y="29" font-size="11" text-anchor="middle" fill="#ff8a7a">王</text><rect x="8" y="50" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="33" y="71" font-size="9" text-anchor="middle" fill="#8ee08a">圖</text><rect x="66" y="50" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><rect x="124" y="50" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><rect x="182" y="50" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="207" y="71" font-size="9" text-anchor="middle" fill="#ff9a50">大</text><rect x="240" y="50" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="265" y="71" font-size="9" text-anchor="middle" fill="#7ad0f0">盤</text><rect x="8" y="92" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><rect x="66" y="92" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><rect x="124" y="92" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="149" y="113" font-size="11" text-anchor="middle" fill="#7ae0e8">泉</text><rect x="182" y="92" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><rect x="240" y="92" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="265" y="113" font-size="9" text-anchor="middle" fill="#f0c860">鑰</text><rect x="8" y="134" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="33" y="155" font-size="9" text-anchor="middle" fill="#f0c860">鑰</text><rect x="66" y="134" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><rect x="124" y="134" width="50" height="34" rx="3" fill="#2e4a6a" stroke="#a8c0f0"/><text x="149" y="155" font-size="11" text-anchor="middle" fill="#ffffff">入</text><rect x="182" y="134" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><rect x="240" y="134" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="265" y="155" font-size="9" text-anchor="middle" fill="#ffd23a">寶</text></svg></div>
       <dl><dt>入口</dt><dd><span class="tag">千機城</span>千機城西北邊，兩個開關都打開才進得去：北邊的在射擊溝底，把輸送帶盡頭的機關弩打得朝下、讓它射開；南邊的在池塘小島，讓發條倒轉的木人去踩西岸的重踩板，橋才會升起來</dd><dt>形狀</dt><dd>兩個咬在一起的齒輪環：左環、右環各 8 間，中間一排兩環共用，魔王在最上面（16 間）</dd><dt>寶物</dt><dd>乾坤圈</dd><dt>魔王</dt><dd>木甲將軍</dd><dt>難度</dt><dd>扣一顆半心，妖怪的血比別座都厚、出招更快；清房拿東西的房間分兩波，打完第一波，地板會再打開放出一批</dd><dt>招牌機關</dt><dd>中樞的兩根大搖桿：打一下那一環轉一格，齒輪閘門換一邊開、輸送帶全部倒過來（左環紅、右環藍）；逆向輸送帶用風火輪衝上去；乾坤圈卡住刀輪閘、隔著機關坑打開關</dd></dl>
       <p><b>流程：</b></p><ol><li>入口 → 輸送帶房 → 弩手房清房（小鑰匙①）：四角的鋼弩要打得它們轉向、互相射</li><li>中樞轉右軸 → 滾輪房 → 開鎖門進寶物房清房拿乾坤圈</li><li>逆向輸送帶：踩風火輪逆著衝上去（小鑰匙②）→ 開關房：乾坤圈隔著機關坑打開關（羅盤）</li><li>回中樞轉左軸 → 刀輪閘迴廊：乾坤圈卡住三排刀輪 → 滾輪房（地圖）→ 開鎖門到木人房（門邊有銅哨兵，躲在柱子後面靠近）</li><li>頂層樓梯口清房（開回中樞的柵門）→ 右軸轉回來 → 傀儡房清房拿大鑰匙 → 木甲將軍</li></ol>
     </article>
     <article class="card dun" id="d-cloudpalace">
       <h3><span class="no">第 10 座</span>天外雲宮<code>cloudpalace</code></h3>
-      <div class="dmap"><svg viewBox="0 0 414 218" width="414" style="max-width:100%;height:auto" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans TC,Microsoft JhengHei,sans-serif"><rect x="56" y="22" width="12" height="6" fill="#7a8ab0"/><rect x="30" y="40" width="6" height="12" fill="#e8b830"/><rect x="204" y="40" width="6" height="12" fill="#b48ae0"/><rect x="346" y="22" width="12" height="6" fill="#5ad0f0"/><rect x="378" y="40" width="6" height="12" fill="#e8b830"/><rect x="204" y="82" width="6" height="12" fill="#8fa8a0"/><rect x="204" y="124" width="6" height="12" fill="#7a8ab0"/><rect x="30" y="166" width="6" height="12" fill="#7a8ab0"/><rect x="172" y="148" width="12" height="6" fill="#7a8ab0"/><rect x="230" y="148" width="12" height="6" fill="#7a8ab0"/><rect x="378" y="166" width="6" height="12" fill="#7a8ab0"/><rect x="56" y="190" width="12" height="6" fill="#e8b830"/><rect x="346" y="190" width="12" height="6" fill="#e8b830"/><defs><marker id="ar" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0L6,3L0,6z" fill="#ff8a7a"/></marker></defs><line x1="149" y1="151" x2="33" y2="25" stroke="#d8e4ff" stroke-width="1.6" stroke-dasharray="2 3"/><line x1="149" y1="151" x2="33" y2="151" stroke="#d8e4ff" stroke-width="1.6" stroke-dasharray="2 3"/><line x1="265" y1="151" x2="323" y2="25" stroke="#d8e4ff" stroke-width="1.6" stroke-dasharray="2 3"/><line x1="265" y1="151" x2="381" y2="151" stroke="#d8e4ff" stroke-width="1.6" stroke-dasharray="2 3"/><rect x="8" y="8" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><rect x="66" y="8" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="91" y="29" font-size="9" text-anchor="middle" fill="#f0c860">鑰</text><rect x="182" y="8" width="50" height="34" rx="3" fill="#4a2438" stroke="#ff8a7a"/><text x="207" y="29" font-size="11" text-anchor="middle" fill="#ff8a7a">王</text><rect x="298" y="8" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><rect x="356" y="8" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="381" y="29" font-size="9" text-anchor="middle" fill="#f0c860">鑰</text><rect x="8" y="50" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="33" y="71" font-size="11" text-anchor="middle" fill="#e8a8ff">封</text><rect x="182" y="50" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><rect x="356" y="50" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="381" y="71" font-size="11" text-anchor="middle" fill="#e8a8ff">封</text><rect x="182" y="92" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="207" y="113" font-size="11" text-anchor="middle" fill="#7ae0e8">泉</text><rect x="8" y="134" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><rect x="124" y="134" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="149" y="155" font-size="9" text-anchor="middle" fill="#8ee08a">圖</text><rect x="182" y="134" width="50" height="34" rx="3" fill="#2e4a6a" stroke="#a8c0f0"/><text x="207" y="155" font-size="11" text-anchor="middle" fill="#ffffff">入</text><rect x="240" y="134" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="265" y="155" font-size="9" text-anchor="middle" fill="#7ad0f0">盤</text><rect x="356" y="134" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><rect x="8" y="176" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="33" y="197" font-size="9" text-anchor="middle" fill="#f0c860">鑰</text><rect x="66" y="176" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="91" y="197" font-size="11" text-anchor="middle" fill="#e8a8ff">封</text><rect x="298" y="176" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="323" y="197" font-size="11" text-anchor="middle" fill="#e8a8ff">封</text><rect x="356" y="176" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="376" y="197" font-size="9" text-anchor="middle" fill="#f0c860">鑰</text><text x="386" y="197" font-size="9" text-anchor="middle" fill="#ff9ac0">桃</text></svg></div>
+      <div class="dmap"><svg viewBox="0 0 414 218" width="414" style="max-width:100%;height:auto" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans TC,Microsoft JhengHei,sans-serif"><rect x="56" y="22" width="12" height="6" fill="#7a8ab0"/><rect x="30" y="40" width="6" height="12" fill="#e8b830"/><rect x="204" y="40" width="6" height="12" fill="#b48ae0"/><rect x="346" y="22" width="12" height="6" fill="#5ad0f0"/><rect x="378" y="40" width="6" height="12" fill="#e8b830"/><rect x="204" y="82" width="6" height="12" fill="#8fa8a0"/><rect x="204" y="124" width="6" height="12" fill="#7a8ab0"/><rect x="30" y="166" width="6" height="12" fill="#7a8ab0"/><rect x="172" y="148" width="12" height="6" fill="#7a8ab0"/><rect x="230" y="148" width="12" height="6" fill="#7a8ab0"/><rect x="378" y="166" width="6" height="12" fill="#7a8ab0"/><rect x="56" y="190" width="12" height="6" fill="#e8b830"/><rect x="346" y="190" width="12" height="6" fill="#e8b830"/><defs><marker id="ar-cloudpalace" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0L6,3L0,6z" fill="#ff8a7a"/></marker></defs><line x1="149" y1="151" x2="33" y2="25" stroke="#d8e4ff" stroke-width="1.6" stroke-dasharray="2 3"/><line x1="149" y1="151" x2="33" y2="151" stroke="#d8e4ff" stroke-width="1.6" stroke-dasharray="2 3"/><line x1="265" y1="151" x2="323" y2="25" stroke="#d8e4ff" stroke-width="1.6" stroke-dasharray="2 3"/><line x1="265" y1="151" x2="381" y2="151" stroke="#d8e4ff" stroke-width="1.6" stroke-dasharray="2 3"/><rect x="8" y="8" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><rect x="66" y="8" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="91" y="29" font-size="9" text-anchor="middle" fill="#f0c860">鑰</text><rect x="182" y="8" width="50" height="34" rx="3" fill="#4a2438" stroke="#ff8a7a"/><text x="207" y="29" font-size="11" text-anchor="middle" fill="#ff8a7a">王</text><rect x="298" y="8" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><rect x="356" y="8" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="381" y="29" font-size="9" text-anchor="middle" fill="#f0c860">鑰</text><rect x="8" y="50" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="33" y="71" font-size="11" text-anchor="middle" fill="#e8a8ff">封</text><rect x="182" y="50" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><rect x="356" y="50" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="381" y="71" font-size="11" text-anchor="middle" fill="#e8a8ff">封</text><rect x="182" y="92" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="207" y="113" font-size="11" text-anchor="middle" fill="#7ae0e8">泉</text><rect x="8" y="134" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><rect x="124" y="134" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="149" y="155" font-size="9" text-anchor="middle" fill="#8ee08a">圖</text><rect x="182" y="134" width="50" height="34" rx="3" fill="#2e4a6a" stroke="#a8c0f0"/><text x="207" y="155" font-size="11" text-anchor="middle" fill="#ffffff">入</text><rect x="240" y="134" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="265" y="155" font-size="9" text-anchor="middle" fill="#7ad0f0">盤</text><rect x="356" y="134" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><rect x="8" y="176" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="33" y="197" font-size="9" text-anchor="middle" fill="#f0c860">鑰</text><rect x="66" y="176" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="91" y="197" font-size="11" text-anchor="middle" fill="#e8a8ff">封</text><rect x="298" y="176" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="323" y="197" font-size="11" text-anchor="middle" fill="#e8a8ff">封</text><rect x="356" y="176" width="50" height="34" rx="3" fill="#2a3552" stroke="#6a7aa8"/><text x="376" y="197" font-size="9" text-anchor="middle" fill="#f0c860">鑰</text><text x="386" y="197" font-size="9" text-anchor="middle" fill="#ff9ac0">桃</text></svg></div>
       <dl><dt>入口</dt><dd><span class="tag">雲海天路</span>雲海天路北邊的宮殿，兩座天燈都點亮才打得開</dd><dt>形狀</dt><dd>漂在雲海上的一群島：中央天宮 6 間，四個角各一座 3 間的外島（18 間）</dd><dt>寶物</dt><dd>沒有（用前面拿到的全部道具）</dd><dt>魔王</dt><dd>幻天魔君（最終魔王）</dd><dt>難度</dt><dd>扣一顆半心，妖怪多一點血、出招更快</dd><dt>招牌機關</dt><dd>「登雲台」站上去駕筋斗雲飛到外島；四道封印由之前魔王的幻影守著（代替大鑰匙）；天梯的妖兵一波一波衝下來</dd></dl>
       <p><b>流程：</b></p><ol><li>南天門 → 西廂、東廂各有兩座登雲台，四座外島的順序自己選</li><li>西北島「冰火台」：火葫蘆融冰塊、寒冰珠凍天河、水龍珠或風火輪過熔岩 → 熔岩潮房小鑰匙 → 火鴉王的幻影</li><li>東北島「雷雲台」：插雷令旗充兩根雷樁（一根在熔岩溝對面，風火輪衝過去）→ 塌雲道的浮雲上拿小鑰匙 → 雷鼓獸的幻影</li><li>西南島「幻影迴廊」（一片漆黑）：長明燈驅散陰氣、照妖鏡照開假牆 → 黑暗迷宮小鑰匙 → 殭屍將軍的幻影</li><li>東南島「機關台」：芭蕉扇吹開沙堆、輸送帶上用乾坤圈卡住刀輪閘 → 毒雲房避毒珠過毒水溝、淨瓶化毒瘴拿小鑰匙 → 木甲將軍的幻影</li><li>四道封印都破了，天宮大殿北邊的石閘門打開 → 天梯三波妖兵（打完拿 100 兩）→ 幻天魔君</li></ol><p class="also">東南島毒雲房西邊的兩池毒沼淨化乾淨，出一片蟠桃碎片。</p>
     </article>
     </div>
   </section>
   <section id="bosses"><h2>魔王<small>每座迷宮最深處一隻，共 10 隻</small></h2>
-  <p class="legend">十隻共同的規則：①隨時打得到，但沒找到破綻之前，大多只受三分之一的傷害（青竹妖沒有弱點，每一下都算數）。②前四隻主要靠對的法寶破防；從第 5 隻開始每一隻打法都不一樣，看牠的動作找破綻、利用房間裡的東西，法寶變成幫手。③打出來的進度會留著：拆掉的手、打斷的尾巴、破掉的鼓都不會長回來。④倒下或暈住後起身時，地上出現紅圈，接著往四周炸開：看到紅圈就退開，再閃飛出來的那一圈。⑤腳下有金光時牠有防備，幾秒內法寶破不了，等金光閃完再用。⑥血剩三分之二、三分之一時各發怒一次，動作更快、招式連得更多。⑦打輸了可以從魔王房門口重新挑戰，也可以從迷宮入口再來（拿到的東西、開過的門都還在）；重新挑戰時，葫蘆瓶會回到走進去時的樣子；打到一半走出去也一樣，喝掉的會補回來，魔王的血也會回滿。⑧從第 5 隻開始，躲在柱子後面、角落裡或站著不動太久，牠會繞過來或換一招把你逼出來。⑨越後面打得越痛：前四隻一下扣一顆心，殭屍將軍、雷鼓獸、蟾蜍王一顆半，沙蠍女王、木甲將軍、幻天魔君兩顆，重擊再多半顆。</p><div class="grid wide">
+    <h3 class="group" id="boss-rules">共同的規則</h3>
+    <div class="grid wide"><article class="card rl"><h3>怎麼打</h3><ul>
+        <li><b>找破綻</b>隨時打得到，但沒找到破綻之前，大多只受三分之一的傷害。青竹妖沒有弱點，每一下都算數。</li>
+        <li><b>前四隻</b>主要靠對的法寶破防。</li>
+        <li><b>第 5 隻開始</b>每一隻打法都不一樣，看動作找破綻、利用房間裡的東西，法寶是幫手。</li>
+        <li><b>打出來的進度會留著</b>拆掉的手、打斷的尾巴、破掉的鼓都不會長回來。</li></ul></article>
+      <article class="card rl"><h3>看到就要反應</h3><ul>
+        <li><b>紅圈</b>魔王起身前地上會出現，馬上退開，再閃炸出來的那一圈。</li>
+        <li><b>腳下有金光</b>牠有防備，幾秒內法寶沒用，等金光閃完。</li>
+        <li><b>發怒</b>血剩三分之二、三分之一時各一次，動作更快、招式更多。</li>
+        <li><b>別躲著不動</b>從第 5 隻開始，躲在柱子後面、角落或站著不動太久，牠會把你逼出來。</li></ul></article>
+      <article class="card rl"><h3>打一下多痛</h3><ul>
+        <li><b>一顆心</b>前四隻。</li>
+        <li><b>一顆半</b>殭屍將軍、雷鼓獸、蟾蜍王。</li>
+        <li><b>兩顆</b>沙蠍女王、木甲將軍、幻天魔君。</li>
+        <li><b>重擊</b>再多半顆。</li></ul></article>
+      <article class="card rl"><h3>打倒和打輸</h3><ul>
+        <li><b>打倒後</b>掉下蟠桃、出現寶箱，鎮雲珠拿回一片（最終魔王沒有這些）。</li>
+        <li><b>打輸了</b>可以從魔王房門口重新挑戰，也可以從迷宮入口再來。細節看<a href="#rule-down">倒下之後</a>。</li></ul></article></div><div class="grid wide">
   <article class="card boss">
     <div class="pic"><span class="an" style="--n:20;--w:147.9px;--h:226px;--d:2s"><img loading="lazy" src="img/bosses-452b60e506.png" alt="青竹妖"></span></div>
     <h3><span class="no">第 1 隻</span>青竹妖<code>boss · bamboo</code></h3>
@@ -1574,7 +1746,7 @@
     <h3><span class="no">第 2 隻</span>鯰魚大王<code>boss · catfish</code></h3>
     <dl>
       <dt>迷宮</dt><dd><span class="tag dun">河底水府</span>（赤沙河）</dd>
-      <dt>血量</dt><dd>20（破防前只受三分之一的傷害）</dd>
+      <dt>血量</dt><dd>28（破防前只受三分之一的傷害）</dd>
       <dt>寶物房</dt><dd>水龍珠</dd>
       <dt>打倒後</dt><dd>伸縮棍＋蟠桃（體力上限加一顆心）＋鎮雲珠碎片</dd>
     </dl>
@@ -1585,7 +1757,7 @@
     <h3><span class="no">第 3 隻</span>火鴉王<code>boss · crow</code></h3>
     <dl>
       <dt>迷宮</dt><dd><span class="tag dun">熔岩窟</span>（赤焰谷）</dd>
-      <dt>血量</dt><dd>48（身上有火時只受三分之一的傷害）</dd>
+      <dt>血量</dt><dd>40（身上有火時只受三分之一的傷害）</dd>
       <dt>寶物房</dt><dd>火葫蘆</dd>
       <dt>打倒後</dt><dd>飛雲履＋蟠桃（體力上限加一顆心）＋鎮雲珠碎片</dd>
     </dl>
@@ -1596,7 +1768,7 @@
     <h3><span class="no">第 4 隻</span>霜狼<code>boss · wolf</code></h3>
     <dl>
       <dt>迷宮</dt><dd><span class="tag dun">冰晶宮</span>（寒霜嶺）</dd>
-      <dt>血量</dt><dd>32（冰甲完好時只受三分之一的傷害，裂開時三分之二）</dd>
+      <dt>血量</dt><dd>42（冰甲完好時只受三分之一的傷害，裂開時三分之二）</dd>
       <dt>寶物房</dt><dd>寒冰珠</dd>
       <dt>打倒後</dt><dd>照妖鏡＋蟠桃（體力上限加一顆心）＋鎮雲珠碎片</dd>
     </dl>
@@ -1607,7 +1779,7 @@
     <h3><span class="no">第 5 隻</span>殭屍將軍<code>boss · general</code></h3>
     <dl>
       <dt>迷宮</dt><dd><span class="tag dun">古墓</span>（荒墳坡）</dd>
-      <dt>血量</dt><dd>44（在暗處只受三分之一的傷害）</dd>
+      <dt>血量</dt><dd>56（在暗處只受三分之一的傷害）</dd>
       <dt>寶物房</dt><dd>長明燈</dd>
       <dt>打倒後</dt><dd>隱身衣＋蟠桃（體力上限加一顆心）＋鎮雲珠碎片</dd>
     </dl>
@@ -1629,7 +1801,7 @@
     <h3><span class="no">第 7 隻</span>雷鼓獸<code>boss · drum</code></h3>
     <dl>
       <dt>迷宮</dt><dd><span class="tag dun">驚雷塔</span>（鳴雷山）</dd>
-      <dt>血量</dt><dd>56（平常只受三分之一的傷害）</dd>
+      <dt>血量</dt><dd>68（平常只受三分之一的傷害）</dd>
       <dt>寶物房</dt><dd>雷令旗</dd>
       <dt>打倒後</dt><dd>風火輪＋蟠桃（體力上限加一顆心）＋鎮雲珠碎片</dd>
     </dl>
@@ -1640,7 +1812,7 @@
     <h3><span class="no">第 8 隻</span>蟾蜍王<code>boss · toad</code></h3>
     <dl>
       <dt>迷宮</dt><dd><span class="tag dun">毒瘴洞</span>（幽影沼澤）</dd>
-      <dt>血量</dt><dd>54（泡在毒水裡只受三分之一的傷害）</dd>
+      <dt>血量</dt><dd>72（泡在毒水裡只受三分之一的傷害）</dd>
       <dt>寶物房</dt><dd>淨瓶</dd>
       <dt>打倒後</dt><dd>避毒珠＋蟠桃（體力上限加一顆心）＋鎮雲珠碎片</dd>
     </dl>
@@ -1670,7 +1842,19 @@
     <p><b>封印守衛：</b>天外雲宮四座外島上各有一道封印，由之前魔王的幻影守著（火鴉王、雷鼓獸、殭屍將軍、木甲將軍，半透明、血量 22（火鴉王 30），打法跟本尊一樣）。四道封印都破了，天梯才會打開。</p>
   </article></div></section>
   <section id="fish"><h2>釣魚圖鑑<small>20 種：雲來鎮池塘 5 種、赤沙河 5 種、寒霜嶺的寒潭 3 種、千機城的水道 3 種、胡楊驛的月牙湖 4 種，含稀有魚和湊數的雜物</small></h2>
-    <p class="legend">上鉤機率是在同一個地點釣到這種的機會；拿到「金魚鉤」後，稀有魚的機會變成 1.8 倍、可以拉竿的時間變成 1.5 倍；下雨時稀有魚的機會變成 1.6 倍、魚也比較快上鉤。前 8 種（池塘和赤沙河平常就有的魚）全部釣到，老漁翁會送「金魚鉤」；20 種全部釣到，老漁翁會封你「釣魚大師」、送 200 兩。後 8 種在圖鑑的第二頁：只在雨天出現的虹紋魚、打倒鯰魚大王才出現的金鬚鯰，以及寒霜嶺和千機城的魚；第三頁是胡楊驛月牙湖的 4 種。</p>
+    <div class="grid wide" style="margin-bottom:14px"><article class="card rl"><h3>怎麼釣</h3><ol>
+        <li>跟雲來鎮池塘邊的老漁翁說話，拿到釣竿。</li>
+        <li>面向水邊按 F 拋竿。</li>
+        <li>浮標猛地一沉、冒出「！」時按 Z 拉竿。輕輕抖一下是假動作，太早拉魚會跑。</li>
+        <li>按住 Z 收線。魚掙扎時張力飆高，先放開，不然線會斷。</li></ol></article>
+      <article class="card rl"><h3>要知道的</h3><ul>
+        <li><b>同一種水</b>蘆灣村跟赤沙河一樣、暖泉村跟寒霜嶺一樣、銅鈴坊跟千機城一樣。</li>
+        <li><b>少見的</b>虹紋魚只在雨天出現；金鬚鯰要打倒鯰魚大王之後才有。</li>
+        <li><b>金魚鉤</b>池塘和赤沙河平常就有的 8 種全部釣到，老漁翁會送。稀有魚的機會變成 1.8 倍，可以拉竿的時間變成 1.5 倍。</li>
+        <li><b>全部 20 種</b>老漁翁封你「釣魚大師」，送 200 兩。</li>
+        <li><b>下雨</b>稀有魚的機會變成 1.6 倍，也比較快上鉤。</li>
+        <li><b>有妖怪的地方</b>釣到一半被打中就會斷線。</li></ul></article></div>
+    <p class="legend">下面的「上鉤機率」是在同一個地點釣到這種的機會。</p>
     <div class="grid">
   <article class="card">
     <div class="pic"><img loading="lazy" src="img/fish-c3b6034433.png" width="156" height="112" alt="小鯽魚"></div>
@@ -1911,7 +2095,7 @@
     <div id="sfx"></div>
   </section>
   <section id="items"><h2>道具<small>主道具 13 種、寶物 10 種、迷宮裡用的 4 種、回復和消耗品 9 種</small></h2>
-    <p class="legend">「怎麼拿」的綠色標籤是野外地區、藍色是迷宮。每座迷宮有兩樣大獎：半路的「寶物房」（房裡的妖怪全部打倒後出現寶箱）和最深處的魔王房（打倒魔王後出現寶箱）。主道具按 X 使用，在暫停選單（Esc、Enter 或 1）的「道具」頁切換要裝哪一樣（左邊用方向鍵選圖示、按 Z 裝備，下方看說明，右邊是目前所在地的地圖）；寶物帶在身上就有效果，不用裝（風火輪按 C 衝刺）。</p>
+    <p class="legend">「怎麼拿」的<span class="tag">綠色</span>是野外，<span class="tag dun">藍色</span>是迷宮。每座迷宮有兩樣大獎：半路的寶物房（清房後出現寶箱）和最深處的魔王房。</p>
     <h3 class="group" id="i-main">主道具<small>按 X 使用，依拿到的順序排</small></h3>
     <div class="grid">
     <article class="card item">
@@ -2712,7 +2896,7 @@ On the night all six lanterns are lit, a festival nobody has held for years will
 <li>
 <p><b class="ok" title="做完了">✓</b> <strong>難度</strong>：第 1 座迷宮約 8 個房間，用來教玩家怎麼玩；越後面越大，第 9 座約 20 個房間，要組合好幾種機關才解得開；第 10 座雲宮是最終迷宮。分三層做：</p>
 <ul>
-<li><b class="ok" title="做完了">✓</b> 數值曲線：地圖加 <code>tier</code>（0 教學：地窖、水府；1 前段：熔岩窟、冰晶宮、古墓；2 中段：流沙城、驚雷塔、毒瘴洞；3 後段：機關樓、雲宮）。小妖怪碰到和射中的傷害依序是半顆心、一顆心、一顆心、一顆半心（最多一顆半心）；中段起小妖怪多 1 血，出招間隔中段縮短 15%、後段 25%。魔王血量改用地圖的 <code>bossHp</code>：24、20、48、32、50、46、60、54、60、最終 78（2026-12-28 十隻都改成隨時打得到，血量跟著重訂）。野外不變。地圖可以用 <code>mobHp</code> 改小妖怪多幾血（機關樓 2）、<code>waveMsg</code> 改分波清房的提示文字（有寫這個的迷宮，清過的房間再進來只會有第一波）</li>
+<li><b class="ok" title="做完了">✓</b> 數值曲線：地圖加 <code>tier</code>（0 教學：地窖、水府；1 前段：熔岩窟、冰晶宮、古墓；2 中段：流沙城、驚雷塔、毒瘴洞；3 後段：機關樓、雲宮）。小妖怪碰到和射中的傷害依序是半顆心、一顆心、一顆心、一顆半心（最多一顆半心）；中段起小妖怪多 1 血，出招間隔中段縮短 15%、後段 25%。魔王血量改用地圖的 <code>bossHp</code>：24、20、48、32、50、46、60、54、60、最終 78（2026-12-28 十隻都改成隨時打得到，血量跟著重訂；之後又依試玩調過，2027-01-02 起是 24、28、40、42、56、68、68、72、90、最終 98）。野外不變。地圖可以用 <code>mobHp</code> 改小妖怪多幾血（機關樓 2）、<code>waveMsg</code> 改分波清房的提示文字（有寫這個的迷宮，清過的房間再進來只會有第一波）</li>
 <li><b class="ok" title="做完了">✓</b> 後段組合機關：第 4 座起每座加 1～2 個要用前面迷宮道具的房間，第 8～10 座每座 3～4 個</li>
 <li><b class="ok" title="做完了">✓</b> 房間數前少後多：9、9、10、10、12、12、14、14、16、18（第 7 座起半路多一座靈泉）
 <ul>
@@ -3197,6 +3381,8 @@ On the night all six lanterns are lit, a festival nobody has held for years will
 <li><b class="ok" title="做完了">✓</b> <strong>對話的字縮小</strong>（2026-12-31，Kenny 選的）：中文縮成原本的 73%、英文 64%，名字牌和選項跟著縮，對話框和頭像不變；斷行也整理過，數字和按鍵名稱不會拆成兩行。檢查用 <code>tools/checks/dlg.sh</code>（全部台詞三種語言各排一次）。路人頭上的泡泡也縮小：中文 73%、英文 67%</li>
 <li><b class="ok" title="做完了">✓</b> <strong>每秒格數</strong>（2026-12-31）：設定可以選 60（預設）或不限。PC 版實測（2560×1600、240 Hz、Intel 內顯）：不限時每秒約 160 格、內顯用到 70～83%，選 60 約 28%；60 Hz 的外接螢幕原本也會跑到每秒 240 格。檢查用 <code>q_fps.js</code>，實測用 <code>pc/test/perf.js</code></li>
 <li><b class="ok" title="做完了">✓</b> <strong>整體音量調小</strong>（2027-01-02）：原本音樂開到最大是 -14 LUFS（跟流行歌一樣大聲），調到一半只小了 3.6 dB。改成最大約 -29、預設 5 格約 -38（照 Kenny 試聽後選的大小）；音量放在壓縮器後面調，每一格照人耳的感覺分。以前存的格數換成預設 5 格，關掉的還是關。量音量用 <code>pc/test/loud.js</code></li>
+<li><b class="ok" title="做完了">✓</b> <strong>跳關要付代價</strong>（2027-01-02）：原本飛雲履連跳兩下就過得了沼澤的毒沼帶（不扣血），千機城的輸送帶也一樣，風火輪等於白拿。改成：①毒沼裡跳不起來、跳進去馬上扣血，硬闖一道大約扣一顆心；②毒瘴洞小妖怪扣一顆半心（地圖的 <code>mobDmg</code>），三間清房分兩波；③逆著輸送帶跳不起來，機關樓一定要風火輪；④第一次沒帶風火輪進沼澤，主角會先提醒；土地公稱讚的是真的剛打倒的那一隻（<code>flags.lastBoss</code>）；⑤蟾蜍王稍微加強：血 54→60（同一天再調到 72，見下一條）、滑一跤愣的時間短一點、第 2 階段起腳邊常常再滲出毒水。檢查跑 <code>q_skip.js</code></li>
+<li><b class="ok" title="做完了">✓</b> <strong>魔王血量調整</strong>（2027-01-02，Kenny 試打後定的數字）：鯰魚大王 20→28、霜狼 32→42、殭屍將軍 44→56、雷鼓獸 56→68、蟾蜍王 60→72（原本太簡單）；火鴉王 48→40（原本有點太難）。打法、傷害和雲宮的幻影沒改</li>
 <li><b class="ok" title="做完了">✓</b> <strong>道具頁改成龜甲格</strong>（2027-01-01）：左邊六角格子排成蜂巢（法寶四、五、四，下面一排小的是重要物品），右邊地圖，下面整條說明。上下左右都能走，連按上下會走直線、不會越走越歪。說明最多三行，中英文都不用縮字。檢查跑 <code>tools/checks/q_bag.js</code>（<code>QL=en</code>、<code>QL=cn</code> 換語言）。</li>
 <li><b class="todo" title="還沒做">還沒做</b> <strong>上 Steam 的準備</strong>：商店頁文案、標籤、36 個成就的條件和圖示、圖片清單、內容問卷草稿都先寫好了（2026-12-31，看設定集的「Steam 上架準備」）；PC 版外殼做好了（<code>pc/</code>，Windows，看下面「PC 版」）：視窗和全螢幕、存檔寫成檔案、附可商用字型、手把按鍵提示、寬螢幕的左右邊框、成就和 Steam 介面的程式；還沒做的是拿到 AppID 後實測成就和雲端存檔。商店圖（月下騎雲、迎戰魔君兩款）和 10 張截圖、61 秒預告片三種語言都做好了（2027-01-01，在 <code>steam/art/</code>、<code>steam/shots/</code>、<code>steam/trailer/</code>）；英文版大地圖的地名不再碰到外框和旁邊的房子</li>
 <li><b class="todo" title="還沒做">還沒做</b> <strong>破關後內容</strong>：顯示完成率，可以玩二週目（2026-12-25 Kenny：目前不需要，先不做）</li>
@@ -3236,6 +3422,9 @@ On the night all six lanterns are lit, a festival nobody has held for years will
 </ul>
 </li>
 </ul>
+<h4>屋裡的擺設</h4>
+<p><strong>雜貨鋪和客棧的擺設：</strong> 雜貨鋪後牆是三層貨架（瓶罐、碗盤、布匹），掌櫃站在長櫃台後面，櫃台上有算盤、秤和糖果罐；左邊是藥材抽屜櫃和米糧麻袋，右邊是布匹架和醬菜罈，中間鋪一塊藍地毯，角落有菜籃桌和插著傘的大瓷缸。客棧後牆掛「客棧」招牌和「客似雲來／賓至如歸」對聯，老闆娘站在櫃台後面；左邊一排酒罈，右邊是通往二樓的樓梯，兩側各一張擺著茶壺的方桌配板凳，中間鋪紅地毯。櫃台擋住去路，但站在櫃台前面面向店員按 Z 就能隔著櫃台說話。</p>
+<p><strong>射箭館：</strong> 雲來鎮西北的射箭館是一間小靶場：後牆是紅漆柱子和深藍布幔的靶場布景，三盞燈籠靶掛在銅桿上；紅繩欄杆隔開射擊區，紅地毯從門口鋪到射擊位。左邊有弓架、箭桶和長椅，右邊是老闆的櫃台、擺滿賞品的櫃子和寫著「一局 十兩起」的價目牌。</p>
 </details>
     <details class="cp md" id="dev-plan-12"><summary>小遊戲<small>還沒做的 1 項</small></summary>
 <ul>
@@ -3322,6 +3511,8 @@ On the night all six lanterns are lit, a festival nobody has held for years will
 </table></div>
 </details>
   <h3 class="group" id="dev-code">程式和工具</h3>
+    <p>圖和數字是從遊戲程式匯出的快照。之後改了角色、地形或迷宮，要重跑 tools 的 char_docs.sh、terrain_docs.sh、dun_docs.sh 才會更新；全部文案要重跑 tools 的 text_docs.js；Steam 一節改 steam/store.js 再跑 tools 的 steam_docs.js；音樂直接讀遊戲的曲譜，會自動跟著變。</p>
+    <p>這一頁怎麼改：網頁一次只顯示一節，左邊選單、上面的分組按鈕、首頁的總表和搜尋，都由最下面的程式從內容現場整理出來。加新的一節要放在 <code>main</code> 裡，並在 <code>#side</code> 加一行連結；節裡用 <code>h3.group</code> 當小標題，就會自動變成分組按鈕。改完跑 <code>bash tools/checks/guide.sh</code>，確認每一節和以前的網址都打得開。</p>
     <details class="cp md" id="dev-files"><summary>資料夾和程式結構<small>每一支程式做什麼</small></summary>
 <p><strong>資料夾：</strong></p>
 <ul>
@@ -3571,6 +3762,10 @@ On the night all six lanterns are lit, a festival nobody has held for years will
 <tr>
 <td><code>q_ditch.js</code></td>
 <td>蜃氣沙漠往千機城的毒水溝：沒有避毒珠時走的、飛雲履、風火輪、寒冰珠都過不去；有避毒珠走得過；從千機城回來落在沙地上</td>
+</tr>
+<tr>
+<td><code>q_skip.js</code></td>
+<td>跳關的代價：沼澤的毒沼帶（走、飛雲履、風火輪）、千機城的輸送帶、毒瘴洞的傷害和兩波妖怪、沼澤入口的提醒、土地公的稱讚</td>
 </tr>
 <tr>
 <td><code>q_slope.js</code></td>
@@ -3912,7 +4107,8 @@ node tools/i18n/i18n.js check         # 只檢查：有沒有漏翻、產生的�
   </section>
 </main>
 <footer>
-  <p id="tribute" style="font-size:13px;color:var(--dim);margin:0 0 10px"><b>致敬</b>：本作的靈感來自 1996 年的 DOS 遊戲《龍之傳奇》，謹向原作團隊致敬。本作為獨立製作，與原開發商、發行商無關，也未經其授權或背書。</p>圖和數字是從遊戲程式匯出的快照。之後改了角色、地形或迷宮，要重跑 tools 的 char_docs.sh、terrain_docs.sh、dun_docs.sh 才會更新；全部文案要重跑 tools 的 text_docs.js；Steam 一節改 steam/store.js 再跑 tools 的 steam_docs.js；音樂直接讀遊戲的曲譜，會自動跟著變。</footer>
+  <p id="tribute" style="font-size:13px;color:var(--dim);margin:0 0 10px"><b>致敬</b>：本作的靈感來自 1996 年的 DOS 遊戲《龍之傳奇》，謹向原作團隊致敬。本作為獨立製作，與原開發商、發行商無關，也未經其授權或背書。</p></footer>
+</div></div>
 <div id="player" hidden><div><b id="pn"></b><div class="st" id="ps"></div><span class="now" id="pt" aria-live="off"></span><label>音量 <input id="pv" type="range" min="0" max="100" value="80"></label><button class="mb" id="px">停止</button><div class="bar"><i id="pb"></i></div></div></div>
 <script>window.G = {};</script>
 <script src="../game/src/orch.js"></script><script src="../game/src/scores.js"></script><script src="../game/src/scores_world.js"></script><script src="../game/src/scores_town.js"></script>
@@ -3976,6 +4172,81 @@ node tools/i18n/i18n.js check         # 只檢查：有沒有漏翻、產生的�
   q.oninput = () => { const s = q.value.trim(); if (!s) return show(tab); [...$('gttabs').querySelectorAll('button')].forEach(b => b.setAttribute('aria-pressed', false)); $('gttwo').classList.add('wide'); const O = $('gtout'), H = []; O.textContent = ''; top(); for (const [tn, e] of D.tabs) for (const [h, g] of e) for (const [n, L] of g) for (const r of L) if (r[1].includes(s) || r[0].includes(s) || tn === '鎮上的人' && n.includes(s)) H.push([r, n]);
     const t = el('h3', O, { textContent: '找到 ' + H.length.toLocaleString() + ' 句' }); if (H.length > 200) el('small', t, { textContent: '先列前 200 句，多打幾個字可以縮小範圍' }); H.slice(0, 200).forEach(([r, n]) => line(r, s, n)); };
   show(0);
+})();
+</script>
+<script>
+// 版面：一次只顯示一節（網址後面的 #名字），節裡再用按鈕分組；首頁總表、全站搜尋都從這一頁的內容現場整理，不用另外維護
+(function () {
+  const $ = s => document.querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)], main = $('main'), side = $('#side'), secs = $$('main > section');
+  const el = (t, p, a) => { const e = Object.assign(document.createElement(t), a); if (p) p.appendChild(e); return e; }, name = h => h.firstChild.textContent.trim(), txt = e => e.textContent.replace(/\s+/g, ' ').trim();
+  const title = a => { const h = a.querySelector('h3'); return [...h.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim(); }, dd = (a, k) => { const t = $$('dt', a).find(x => x.textContent === k); return t && t.nextElementSibling; };
+  const OLD = { 'play-keys': 'play', 'play-rules': 'rules', 'play-towns': 'towns', 'play-areas': 'areas' }; // 以前的網址
+
+  // 魔王卡片補上可以直接跳過去的名字；人物的「外觀」收起來（圖就在上面）
+  $$('#bosses .boss').forEach(a => { a.id = 'b-' + a.querySelector('code').textContent.split('·').pop().trim(); });
+  $$('#npcs .card > p').forEach(p => { const t = p.firstChild; if (!t || t.nodeType !== 3) return; const m = t.textContent.match(/^外觀：([^。]*。)/); if (!m) return; t.textContent = t.textContent.slice(m[0].length); const d = el('details', p.parentNode, { className: 'look' }); el('summary', d, { textContent: '外觀' }); el('p', d, { textContent: m[1] }); });
+
+  // 分組：有小標題的照小標題分；迷宮、魔王、主角一張卡片一組；魚照地點分
+  const SETS = {};
+  function chips(sec, list, all) { // list：[名字, 附註, 元素們, 網址名字]
+    const bar = document.createElement('div'), S = SETS[sec.id] = { list, all, bar, now: -1 }; bar.className = 'chips'; const first = list[0][2][0]; let top = first; while (top.parentNode !== sec) top = top.parentNode; sec.insertBefore(bar, top);
+    list.forEach((g, i) => { const b = el('button', bar, { type: 'button', textContent: g[0], onclick: () => { pick(sec, i); history.replaceState(null, '', '#' + g[3]); } }); if (g[1]) el('small', b, { textContent: g[1] }); });
+    el('button', bar, { type: 'button', textContent: '全部', onclick: () => { pick(sec, list.length); history.replaceState(null, '', '#' + sec.id); } }); pick(sec, all ? list.length : 0);
+  }
+  function pick(sec, i) { const S = SETS[sec.id]; if (!S) return; S.now = i; [...S.bar.children].forEach((b, k) => b.setAttribute('aria-pressed', k === i)); S.list.forEach((g, k) => g[2].forEach(e => { e.hidden = i < S.list.length && k !== i; })); }
+  for (const sec of secs) {
+    const H = [...sec.children].filter(c => c.matches('h3.group')); let L = [];
+    if (['music', 'sounds'].includes(sec.id)) continue;
+    if (H.length > 1) L = H.map((h, i) => { if (!h.id) h.id = sec.id + '-' + (i + 1); const w = document.createElement('div'); w.className = 'grp'; sec.insertBefore(w, h); let n = h; while (n && n !== H[i + 1]) { const x = n.nextSibling; w.appendChild(n); n = x; } const s = h.querySelector('small'), c = s && /^(\d+ [位種])/.exec(s.textContent); return [name(h), c && c[1].replace(/ .*/, ''), [w], h.id]; });
+    if (sec.id === 'heroes') L = $$('.card', sec).map((a, i) => { a.id = 'hero-' + i; return [title(a), '', [a], a.id]; });
+    if (sec.id === 'areas' || sec.id === 'dungeons') L = $$('article', sec).map((a, i) => [title(a), i + 1, [a], a.id]);
+    if (sec.id === 'bosses') { const B = $$('.boss', sec), w = el('div', sec, { className: 'blist' }); B.forEach(a => w.appendChild(a)); const r = $$('.grp', sec).concat($$('h3.group', sec).slice(0, 1))[0], R = el('div', null, { className: 'grp' }); sec.insertBefore(R, r); while (R.nextSibling && R.nextSibling !== w) R.appendChild(R.nextSibling); L = [['共同的規則', '', [R], 'boss-rules']].concat(B.map((a, i) => [title(a), i + 1, [a], a.id])); }
+    if (sec.id === 'fish') { const M = new Map(); $$('article.card', sec).filter(a => dd(a, '地點')).forEach(a => { const k = dd(a, '地點').querySelector('.tag').textContent; if (!M.has(k)) M.set(k, []); M.get(k).push(a); }); L = [...M].map(([k, a], i) => [k, a.length, a, 'fish-' + (i + 1)]); }
+    L.forEach(g => g[2].forEach(e => e.classList.add('it'))); if (L.length > 1) chips(sec, L, sec.id === 'fish' || sec.id === 'langs');
+  }
+  // 同一組的長文一次只開一段
+  $$('#dev details').forEach(d => d.addEventListener('toggle', () => { if (d.open && !busy) $$('#dev details[open]').forEach(x => { if (x !== d) x.open = false; }); })); let busy = false;
+
+  // 首頁：闖關總表、各節入口
+  const areas = $$('#areas article'), duns = $$('#dungeons article'), bosses = $$('#bosses .boss'), link = (p, id, t) => el('a', p, { href: '#' + id, textContent: t });
+  { const t = el('table', $('#stages'), { className: 't' }), h = el('tr', el('thead', t)), b = el('tbody', t); ['', '地區', '要帶的東西', '迷宮', '寶物房', '魔王', '血量', '打倒後拿到'].forEach(x => el('th', h, { textContent: x }));
+    areas.forEach((a, i) => { const r = el('tr', b), d = duns[i], m = bosses[i]; el('td', r, { textContent: i + 1 }); link(el('td', r), a.id, title(a)); el('td', r, { className: 'w', textContent: dd(a, '要帶').textContent }); link(el('td', r), d.id, title(d)); el('td', r, { textContent: txt(dd(d, '寶物')).replace(/（.*/, '') }); link(el('td', r), m.id, title(m)); el('td', r, { textContent: parseInt(dd(m, '血量').textContent) }); el('td', r, { className: 'w', textContent: txt(dd(m, '打倒後')).replace(/＋?(蟠桃（[^）]*）|鎮雲珠碎片)/g, '').split(/[，；]/)[0] }); }); }
+  const n = (s, u) => $$(s).length + u, T = [['play', '按鍵和設定', '鍵盤、手把、暫停選單'], ['rules', '規則', '戰鬥、補血、迷宮、銀兩'], ['areas', '地區怎麼走', '路線、寶箱、隱藏區'], ['bosses', '魔王', n('#bosses .boss', ' 隻，血量和打法')], ['dungeons', '迷宮', n('#dungeons article', ' 座，配置圖和流程')], ['items', '道具', '怎麼拿、有什麼用'], ['i-peach', '蟠桃一覽', '12 片碎片在哪裡'], ['enemies', '妖怪', n('#enemies article', ' 種，怎麼打')], ['quests', '支線和小遊戲', '20 個任務、懸賞、射箭'], ['towns', '小鎮和店家', '六座小鎮、賣什麼'], ['fish', '釣魚', n('#fish article.card .pic', ' 種，在哪裡、多少錢')], ['music', '音樂', '40 首，可以直接聽']];
+  T.forEach(([id, a, b]) => { const e = el('a', $('#tiles'), { href: '#' + id }); el('b', e, { textContent: a }); el('span', e, { textContent: b }); });
+
+  // 地區卡片下面的連結：這一區的迷宮、魔王、妖怪
+  areas.forEach((a, i) => { const g = el('div', a, { className: 'go' }); link(g, duns[i].id, '迷宮：' + title(duns[i])); link(g, bosses[i].id, '魔王：' + title(bosses[i])); link(g, 'r-' + title(a), '這一區的妖怪'); });
+
+  function go() { // 照網址顯示那一節，再捲到指定的卡片
+    let id = decodeURIComponent(location.hash.slice(1)); id = OLD[id] || id || 'home'; let t = document.getElementById(id), sec = t && t.closest('main > section'); const fi = /^fish-(\d+)$/.exec(id); if (fi) sec = t = $('#fish'); if (!sec) { sec = t = $('#home'); }
+    secs.forEach(s => s.classList.toggle('on', s === sec)); $$('a', side).forEach(a => a.getAttribute('href') === '#' + sec.id ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); side.classList.remove('open'); document.title = (sec.id === 'home' ? '' : name(sec.querySelector('h2')) + '｜') + '雲來奇談：遊戲設定集';
+    const S = SETS[sec.id]; let head = t === sec; if (S) { let i = fi ? fi[1] - 1 : S.list.findIndex(g => g[2].some(e => e === t || e.contains(t))); if (i >= 0) { pick(sec, i); head = head || S.list[i][3] === id; } else if (S.now < 0) pick(sec, 0); }
+    busy = true; for (let d = t; d && d !== sec; d = d.parentElement) if (d.tagName === 'DETAILS') d.open = true; setTimeout(() => { busy = false; }, 60);
+    if (head) { scrollTo(0, 0); requestAnimationFrame(() => scrollTo(0, 0)); } else { t.scrollIntoView(); flash(t); }
+  }
+  const flash = t => { t.classList.remove('flash'); void t.offsetWidth; t.classList.add('flash'); setTimeout(() => t.classList.remove('flash'), 1700); };
+  addEventListener('hashchange', go); document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href^="#"]'); if (a && a.getAttribute('href') === location.hash) { e.preventDefault(); go(); } else if (a && !e.defaultPrevented) setTimeout(() => { if (decodeURIComponent(a.hash) === decodeURIComponent(location.hash)) go(); }, 0); });
+  $('#menu').onclick = () => side.classList.toggle('open');
+
+  // 搜尋：卡片、表格的一列、清單的一項各算一筆
+  const box = $('#find'), hits = $('#hits'); let IDX = null;
+  function index() {
+    IDX = []; for (const sec of secs) { if (sec.id === 'script' || sec.id === 'home') continue; const H = name(sec.querySelector('h2')); let u = $$('article, tbody tr, details li, details > p, section > p, .grp > p, .mb', sec).filter(e => !(e.parentElement.closest('article, tr, li')) || e.parentElement.closest('article.rl') || e.matches('article.rl li')); u = u.flatMap(e => e.matches('article.rl') ? [e, ...$$('li', e)] : [e]);
+      for (const e of new Set(u)) { const s = e.matches('.mb') ? e.textContent : e.matches('article.rl') ? title(e) : [...e.childNodes].map(txt).join(' ').replace(/\s+/g, ' ').trim(); if (!s) continue; const c = e.closest('article'), d = e.closest('details'); let h = e.matches('article') ? title(e) : e.matches('tr') ? txt(e.cells[e.cells.length > 1 && /^\d*$/.test(txt(e.cells[0])) ? 1 : 0]) : e.matches('.mb') ? s : c && c.querySelector('h3') ? title(c) : d ? txt(d.querySelector('summary').firstChild) : H; IDX.push({ e, s, h: h || H, sec, H, li: e.matches('article.rl li') }); } }
+  }
+  const mark = (p, s, q) => s.split(q).forEach((x, i) => { if (i) el('mark', p, { textContent: q }); p.append(x); });
+  function search() {
+    const q = box.value.trim(); hits.hidden = !q; hits.textContent = ''; if (!q) return; if (!IDX) index();
+    const F = IDX.filter(r => r.s.includes(q) || !r.li && r.h.includes(q)).map(r => [r.h === q && !r.e.matches('.mb') ? 0 : r.h.includes(q) ? 1 : 2, r]), G = new Map(); F.sort((a, b) => a[0] - b[0]).forEach(([k, r]) => { const H = k ? r.H : '名字就是「' + q + '」'; if (!G.has(H)) G.set(H, []); G.get(H).push(r); });
+    for (const [H, L] of [...G].sort((a, b) => /^名字/.test(b[0]) - /^名字/.test(a[0]) || secs.indexOf(a[1][0].sec) - secs.indexOf(b[1][0].sec))) { el('h4', hits, { textContent: H + '（' + L.length + '）' }); L.slice(0, 5).forEach(r => { const a = el('a', hits, { href: '#' + r.sec.id, onclick: ev => { ev.preventDefault(); ev.stopPropagation(); show(r); } }); mark(a, r.h, q); const i = r.s.indexOf(q), p = Math.max(0, i - 18); if (i >= 0 && r.s !== r.h) mark(el('span', a), (p ? '…' : '') + r.s.slice(p, i + 60) + (i + 60 < r.s.length ? '…' : ''), q); }); }
+    if (!F.length) el('p', hits, { textContent: '這幾頁沒有「' + q + '」。' }); const a = el('a', hits, { href: '#script', onclick: () => { const i = $('#gttabs input'); i.value = q; i.dispatchEvent(new Event('input')); close(); } }); a.append('到「全部文案」找遊戲台詞裡的「' + q + '」');
+  }
+  const close = () => { hits.hidden = true; };
+  function show(r) { close(); const S = SETS[r.sec.id], g = S && S.list.find(x => x[2].some(e => e.contains(r.e))), h = '#' + (r.e.id || (g ? g[3] : r.sec.id)); history.pushState(null, '', h); go(); busy = true; for (let d = r.e; d && d !== r.sec; d = d.parentElement) if (d.tagName === 'DETAILS') { $$('#dev details[open]').forEach(x => { x.open = x === d; }); d.open = true; } setTimeout(() => { busy = false; r.e.scrollIntoView({ block: 'center' }); flash(r.e); }, 80); }
+  box.oninput = search; box.onfocus = search; box.onkeydown = e => { if (e.key === 'Escape') { box.value = ''; close(); } if (e.key === 'ArrowDown' || e.key === 'Enter') { const a = $('#hits a'); if (a && !hits.hidden) { e.preventDefault(); e.key === 'Enter' ? a.click() : a.focus(); } } };
+  hits.onkeydown = e => { const L = $$('a', hits), i = L.indexOf(document.activeElement); if (e.key === 'ArrowDown' && L[i + 1]) { e.preventDefault(); L[i + 1].focus(); } if (e.key === 'ArrowUp') { e.preventDefault(); (L[i - 1] || box).focus(); } if (e.key === 'Escape') { close(); box.focus(); } };
+  document.addEventListener('click', e => { if (!e.target.closest('.find')) close(); });
+  addEventListener('popstate', go); go();
 })();
 </script>
 </body>

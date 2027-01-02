@@ -2950,5 +2950,16 @@
 "野外的寶箱、雜貨鋪、射箭館都找得到，全部 12 片。集滿 4 片合成一顆蟠桃，體力上限加一顆心。（已經找到 ${b}／12 片）": "Found in chests in the wild, at the general store, and at the Archery Hall. There are 12 in all. Every 4 make an Immortal Peach, which adds a heart. (Found: ${b}/12)",
 "{magic}：使用右上角框裡的道具（有的會耗法力）": "{magic}: Use the item in the top-right frame (may cost magic)",
 "【${m.L.name}】箭 ×": "[${m.L.name}] Arrows ×",
-"　看準時機按 {act} 放箭": "  Press {act} at the right time to shoot"
+"　看準時機按 {act} 放箭": "  Press {act} at the right time to shoot",
+"連${last[1]}都打倒了！": "You even beat the ${last[1]}!",
+"腳陷在毒泥裡，跳不起來！": "You're stuck in toxic mud. You can't jump!",
+"輸送帶跑得太快，跳不上去……按 {dash} 踩著風火輪衝吧！": "The belt is too fast to jump up. Press {dash} and dash up on the Wind-Fire Wheels!",
+"輸送帶跑得太快，跳不上去……要是能一口氣衝過去就好了。": "The belt is too fast to jump up... If only you could dash straight through.",
+"＠好臭……這片毒沼看起來不好惹，裡面的妖怪八成比之前的兇得多。": "＠Ugh, what a stink... This bog looks nasty. I bet the monsters in here are a lot meaner than before.",
+"＠這裡的毒氣好重，裡面的妖怪，恐怕比之前的兇得多。": "＠The poison is thick here. The monsters inside must be far fiercer than before.",
+"＠硬闖也不是不行啦。先把葫蘆瓶裝滿再說！": "＠I could still push through. But first, fill up every gourd bottle!",
+"＠現在進去太冒險了。真要去，得先把葫蘆瓶裝滿。": "＠Going in now is too risky. If I must, I should fill my gourd bottles first.",
+"終年起霧，到處是毒沼。毒泥會黏腳，踩進去就跳不起來；泡久了，會被毒氣嗆得退回岸上。": "Endless fog and poison bogs. Toxic mud grips your feet, so no jumping. Stay in too long and the fumes drive you back.",
+"毒泥咕嚕咕嚕地翻滾，又有妖怪爬出來了！": "The toxic mud bubbles and churns. More monsters crawl out!",
+"毒泥咕嚕咕嚕地翻滾，最後一批妖怪爬出來了！": "The toxic mud bubbles and churns. The last of the monsters crawl out!"
 }
