@@ -173,7 +173,7 @@
       '236P': KAO.special('shot', { name: '媽媽凝視', desc: '媽媽瞪你一眼，梅杜莎的視線直直飛出去，被看到就變成石頭；不扣血，要自己走過去打，一打到就解開；剛石化過的人 2 秒內只會痛一下。擋得住，也跳得過去', say: '媽媽在看你喔……', sfx: 'gaze', face: 'gaze', pose: ['gaze0', 'gaze1'], prop: snakes, under: true, over: glare, s: 17, r: 20, dmg: 0, freeze: 42, calm: 120, again: 4, stone: true, stun: 16, push: 4, shot: { r: 24, speed: 9, from: [64, -104], draw: look } }),
       '214P': KAO.special('shot', { name: 'KPI 神諭', desc: '看水晶球，預知對手下一步會走到哪裡，KPI 石板就從天上砸在那裡；對手臨時改走別的方向就躲得掉。擋得住', say: '神諭顯靈……', sfx: 'oracle', face: 'focus', s: 15, r: 20, dmg: 9, push: 5, pose: ['orb0', 'orb1'], prop: orb, shot: { r: 34, foresee: true, sky: 9, lead: 20, top: 560, range: 560, life: 46, land: 'slab', draw: slab } }),
       '236K': KAO.special('dash', {
-        name: '企劃書', desc: '往前衝一步，拿加大版的企劃書揮下去，比拳腳打得遠；打中會倒地', say: '企劃書看過了沒！', sfx: 'whack', pose: ['whack0', 'whack1'], prop: swingPlan, under: t => t < 12, s: 13, a: 9, r: 21, dmg: 12, vx: 11,
+        name: '企劃書', desc: '往前衝一步，拿加大版的企劃書揮下去，比拳腳打得遠；打中會倒地', say: '企劃書看過了沒！', sfx: 'whack', pose: ['whack0', 'whack1'], prop: swingPlan, under: t => t < 12, s: 13, a: 9, r: 21, dmg: 12, vx: 11, demo: { mid: 40 },
         shape: f => { const [, e, h] = f.k.af, q = BOOK * f.m.H / Math.hypot(h.x - e.x, h.y - e.y); return { a: h, b: { x: h.x + (h.x - e.x) * q, y: h.y + (h.y - e.y) * q }, r: 27 }; },
       }),
       '623P': KAO.special('rise', { name: '多工處理', desc: '背後多長出四隻手，奶瓶、手機、鍋鏟、筆電一起來，往上打跳過來的人，飛過來的東西也會撥掉（大絕招除外）；剛出招時打不到', say: '我忙得過來！', sfx: 'multi', pose: ['multi0', 'multi1'], prop: manyArms, under: true, limb: 'af', body: false, s: 7, a: 13, dmg: 11, vx: 6, vy: 9, lag: 22, onFrame: ward,

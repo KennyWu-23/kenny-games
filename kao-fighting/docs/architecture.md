@@ -91,4 +91,4 @@ kao-fighting/
 
 ## 設定集
 
-`docs/game_guide.html` 直接載入 `game/` 的程式（清單要跟 `game/index.html` 一樣，`check.mjs` 會比對）。人物的介紹寫在人物檔的 `about`，招式的說明寫在招式的 `desc`，畫面文字在 `src/text.js`，設定集會自己讀。加一個人只要在兩個 html 各加一行。進度和還沒決定的事也在設定集最後。
+`docs/game_guide.html` 直接載入 `game/` 的程式（清單要跟 `game/index.html` 一樣，`check.mjs` 會比對）。人物的介紹寫在人物檔的 `about`，招式的說明寫在招式的 `desc`，畫面文字在 `src/text.js`，設定集會自己讀。加一個人只要在兩個 html 各加一行。左邊是目錄，一次只看一頁，點到才做那一頁；人物和目錄都照人物清單自動長出來。頁面在 `guide.js` 用 `page(分組, id, 名稱, 說明, 小段落, 做內容的函式)` 加。進度和還沒決定的事在「進度」那頁。
