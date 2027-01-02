@@ -1,4 +1,4 @@
-# 婷婷的頭像，六種表情。跑：PYTHONUTF8=1 uv run --no-project --with resvg-py --with pillow python tools/heads/ting.py
+# QQ老師的頭像，六種表情。跑：PYTHONUTF8=1 uv run --no-project --with resvg-py --with pillow python tools/heads/qq.py
 # 到鎖骨的深棕髮、帶一點紫紅；瀏海往兩邊撥開，髮尾往外翹；眉毛有弧度，笑起來露一排牙。臉的位置跟其他人一樣，頭髮分兩層。
 import io, os, resvg_py
 from PIL import Image
@@ -51,5 +51,5 @@ def svg(f):
 if __name__ == '__main__':
     here = os.path.dirname(os.path.abspath(__file__)); faces = ('normal', 'attack', 'hurt', 'win', 'focus', 'shh'); sheet = Image.new('RGB', (1200, 800), '#ffffff')
     for i, f in enumerate(faces):
-        im = Image.open(io.BytesIO(bytes(resvg_py.svg_to_bytes(svg_string=svg(f))))).convert('RGBA'); im.resize((400, 400), Image.LANCZOS).save(os.path.join(here, '../../game/assets/heads', 'ting.png' if f == 'normal' else f'ting_{f}.png'), optimize=True); b = im.resize((396, 396), Image.LANCZOS); sheet.paste(b, (i % 3 * 400 + 2, i // 3 * 400 + 2), b)
-    sheet.save(os.path.join(here, '../shots/ting_heads.png'))
+        im = Image.open(io.BytesIO(bytes(resvg_py.svg_to_bytes(svg_string=svg(f))))).convert('RGBA'); im.resize((400, 400), Image.LANCZOS).save(os.path.join(here, '../../game/assets/heads', 'qq.png' if f == 'normal' else f'qq_{f}.png'), optimize=True); b = im.resize((396, 396), Image.LANCZOS); sheet.paste(b, (i % 3 * 400 + 2, i // 3 * 400 + 2), b)
+    sheet.save(os.path.join(here, '../shots/qq_heads.png'))

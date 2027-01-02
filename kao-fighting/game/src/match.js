@@ -80,6 +80,7 @@
     }
     hit(f, o, mv, at, shot) {
       if (!shot) f.touched = true; if (mv.freeze && o.calm) mv = { ...mv, freeze: 0, dmg: mv.again };   // 剛石化過的人不會馬上再石化，只痛一下
+      if (mv.bill) mv = { ...mv, dmg: KAO.bill(f, mv) };       // 算總帳：自己被打掉越多血，打得越痛
       const air = o.air;
       const dir = shot ? Math.sign(shot.vx) || shot.dir || f.dir : mv.around ? Math.sign(o.x - f.x) || f.dir : f.dir, big = mv.rank > 2;
       if (o.canGuard(mv)) {
@@ -87,6 +88,7 @@
         this.stop = 5; this.emit('guard', o, { x: at.x, y: at.y });
       } else if (mv.freeze) { o.pause = mv.freeze; o.calm = mv.freeze + mv.calm; o.stone = !!mv.stone; o.vx = 0; this.emit(mv.stone ? 'stone' : 'pause', o); return; }
       else if (mv.hush) { o.hush = o.hushed = mv.hush; if (!o.air) { o.move = null; o.aim = 0; o.vx = 0; o.gut = false; o.go('hurt'); o.stun = mv.stun; } this.emit('hush', o); return; }   // 噓：愣一下，接下來幾秒放不出絕招
+      else if (mv.tax) { const n = Math.min(o.energy, mv.tax); o.energy -= n; f.energy = Math.min(100, f.energy + n); if (!o.air) { o.move = null; o.aim = 0; o.vx = 0; o.gut = false; o.go('hurt'); o.stun = mv.stun; } this.emit('tax', o, { n: Math.round(n) }); return; }   // 查帳：不扣血，把對手的氣拿過來
       else {
         o.pause = 0; o.combo++; const dmg = mv.dmg * f.c.stats.power * (f.home ? KAO.HOME.power : 1) * (f.boost > 0 ? KAO.BOOST : 1) * Math.max(0.4, 1 - (o.combo - 1) * 0.12);   // 連段越長，每下越不痛
         o.hp = Math.max(0, o.hp - dmg); f.energy = Math.min(100, f.energy + dmg * [1.3, 1.3, 0.7, 0][mv.rank - 1]); o.energy = Math.min(100, o.energy + dmg * 0.7);
@@ -111,7 +113,8 @@
       for (const s of this.shots) {
         const w = s.mv.shot; if (s.hold > 0) { s.hold--; continue; } if (s.t < 0) { if (++s.t === 0) { this.emit('cast', this.f[s.side]); this.toss(s); } continue; } if (w.lob) this.lob(s); else { if (s.t++) { s.px = s.x; s.py = s.y; } s.x += s.vx; }
         if (w.turn) { s.vx -= s.dir * w.turn; if (s.vx * s.dir < 0 && (s.x - this.f[s.side].x) * s.dir < 10) s.left = s.out = 0; }   // 會飛回來的，回到手上就收起來
-        if (w.g) { s.y += s.vy; s.vy += w.g; if (s.y > -s.r && s.vy > 0) { s.y = -s.r; s.vy = -w.hop; if (++s.hops > w.hops) s.left = 0; else this.emit(w.boing || 'hop', this.f[s.side], { x: s.x }); } }   // 會彈的
+        if (w.dive) { s.y += s.vy; s.vy += w.g; if (s.vy > 0 && s.y > -20 && s.y - s.vy <= -20) this.emit(w.land, this.f[s.side], { x: s.x }); if (s.y > 30 && s.vy > 0) s.left = 0; s.out = s.vy > 0 && s.y > w.dive ? 0 : 1; }   // 從地下跳起來、越過頭上、再潛下去
+        else if (w.g) { s.y += s.vy; s.vy += w.g; if (s.y > -s.r && s.vy > 0) { s.y = -s.r; s.vy = -w.hop; if (++s.hops > w.hops) s.left = 0; else this.emit(w.boing || 'hop', this.f[s.side], { x: s.x }); } }   // 會彈的
         if (w.sky) { const n = s.t - w.lead; if (w.top) s.y = -lerp(w.top, s.r, clamp(n / w.sky, 0, 1)); if (n === (w.top ? w.sky : 0)) this.emit(w.land, this.f[s.side], { x: s.x }); if (n > w.sky + 2) s.left = 0; }   // lead 幾格後才掉，掉 sky 格到地上
         if (w.life) { s.out = w.life - s.t; if (s.out <= 0) s.left = 0; }   // 會留在場上一陣子的：打完次數還看得到，時間到才消失
         if (w.grow) s.r = lerp(w.r0, w.r, Math.min(1, s.t / w.grow));

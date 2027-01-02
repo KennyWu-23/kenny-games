@@ -125,6 +125,19 @@ for (const a of R) for (const b of R) for (const [id] of skills(a).filter(([id])
   }
   { const M = arena(a, b, 90), e = run(M, 70, at, i => i < 16 ? {} : { right: true }); say(e.some(v => v.k === 'guard') && !M.f[1].hush, '應該擋得住'); }
 }
+// 查帳：不扣血，對手少多少氣自己就多多少，對手沒氣就拿不到；擋得住。算總帳：血越少打越痛。從地下跳起來的：站著不動打得滿、擋得住、走開就躲掉、收乾淨
+for (const a of R) for (const b of R) for (const [id] of skills(a)) {
+  const mv = a.moves[id], at = typed(id), say = (ok, t) => ok || fail(`${a.name} ${mv.name} 對 ${b.name}：${t}`), hits = e => e.filter(v => v.k === 'hit').length, still = i => i < 16 ? {} : { right: true };
+  if (mv.tax) for (const g of [4, 120]) for (const [has, guard] of [[100, 0], [12, 0], [0, 0], [100, 1]]) {
+    const M = arena(a, b, g), [f, o] = M.f; f.energy = 40; o.energy = has; const e = run(M, 70, at, guard ? still : null), n = guard ? 0 : Math.min(has, mv.tax), got = e.filter(v => v.k === 'tax');
+    say(got.length === (guard ? 0 : 1) && o.hp === b.stats.hp, `距離 ${g}、${has} 氣、${guard ? '有擋' : '沒擋'}：查到 ${got.length} 次`); if (guard) say(e.some(v => v.k === 'guard') && o.energy >= has, '擋住了氣還是被拿走'); else say(o.energy === has - n && f.energy === 40 - mv.cost + n, `氣不對：自己 ${f.energy}、對手 ${o.energy}`);
+  }
+  if (mv.bill) { const go = k => { const M = arena(a, b, 40); M.f[0].hp = a.stats.hp * k; const e = run(M, 110, at); return e.find(v => v.k === 'hit')?.dmg; }, hi = go(1), lo = go(0.25); say(Math.abs(lo / hi - (mv.dmg + mv.bill * 0.75) / mv.dmg) < 0.02, `血滿打 ${hi}、剩四分之一打 ${lo}`); }
+  if (mv.shot?.dive) for (const g of [4, 150, 300]) {
+    const M = arena(a, b, g), e = run(M, 210, at); say(hits(e) === mv.shot.hits && e.some(v => v.k === 'fall'), `距離 ${g} 只打到 ${hits(e)} 下`); say(!M.shots.length && M.f[0].state === 'idle', '打完沒有收乾淨');
+    const r = run(arena(a, b, g), 210, at, still); say(!hits(r), `距離 ${g} 擋不住`); say(!hits(run(arena(a, b, g), 210, at, i => ({ right: i > 40 }))), `距離 ${g} 後退躲不掉`);
+  }
+}
 // 會飛回來的：站著不動去和回各打一下、飛回手上就收掉。往兩邊打的：對手在背後也打得到、往外推。從背後衝出來的：自己貼著牆也打得到
 for (const a of R) for (const b of R) for (const [id] of skills(a)) {
   const mv = a.moves[id], at = typed(id), side = g => { const M = arena(a, b, g), d = M.f[1].x - M.f[0].x; M.f[0].x = 62; M.f[1].x = 62 + d; M.f.forEach(f => f.bones()); return M; };

@@ -1,6 +1,6 @@
 // 音效：先用程式合成的簡單聲音，之後可以換成錄音（例如每個人自己的叫聲）。
 // 名稱和出現的時機，設定集用
-KAO.SOUNDS = [['swing', '揮拳踢腿'], ['hit', '打中'], ['hit', '重擊', true], ['guard', '擋住'], ['jump', '起跳'], ['fall', '倒地'], ['cast', '放絕招'], ['super', '放大絕招'], ['undo', '復原（juju）'], ['hop', '籃球彈一下（juju）'], ['swish', '進球哨音（juju）'], ['gaze', '凝視（安妮）'], ['stone', '變成石像（安妮）'], ['oracle', '神諭（安妮）'], ['slab', 'KPI 石板砸下來（安妮）'], ['whack', '揮企劃書（安妮）'], ['multi', '多工處理（安妮）'], ['pause', '按下暫停鈕（安妮）'], ['radar', '媽媽雷達（安妮）'], ['crowd', '人潮歡呼（安妮）'], ['vacuum', '吸塵器（安妮）'], ['mama', '媽媽怒吼（安妮）'], ['flick', '彈鼻屎（小瓶子）'], ['toss', '丟青菜（小瓶子）'], ['fly', '超人起飛（小瓶子）'], ['sing', '唱歌（小瓶子）'], ['roar', '恐龍叫（小瓶子）'], ['kaiju', '大怪獸叫、噴光線（小瓶子）'], ['taunt', '加氣（小瓶子唱到高音）'], ['pillow', '枕頭（小瓶子）'], ['capsule', '扭蛋打開（小瓶子）'], ['fart', '放屁（小瓶子）'], ['sticker', '貼紙（婷婷）'], ['boing', '扭蛋彈一下（婷婷）'], ['gacha', '扭蛋機開獎（婷婷）'], ['pop', '扭蛋掉出來（婷婷）'], ['door', '踹門（婷婷）'], ['blocks', '疊積木（婷婷）'], ['shh', '噓——（婷婷）'], ['hush', '被噓到（婷婷）'], ['mallet', '玩具木槌（婷婷）'], ['slam', '拍桌（婷婷）'], ['ko', 'K.O.'], ['move', '選單移動'], ['ok', '決定'], ['nope', '氣不夠']];
+KAO.SOUNDS = [['swing', '揮拳踢腿'], ['hit', '打中'], ['hit', '重擊', true], ['guard', '擋住'], ['jump', '起跳'], ['fall', '倒地'], ['cast', '放絕招'], ['super', '放大絕招'], ['undo', '復原（juju）'], ['hop', '籃球彈一下（juju）'], ['swish', '進球哨音（juju）'], ['gaze', '凝視（安妮）'], ['stone', '變成石像（安妮）'], ['oracle', '神諭（安妮）'], ['slab', 'KPI 石板砸下來（安妮）'], ['whack', '揮企劃書（安妮）'], ['multi', '多工處理（安妮）'], ['pause', '按下暫停鈕（安妮）'], ['radar', '媽媽雷達（安妮）'], ['crowd', '人潮歡呼（安妮）'], ['vacuum', '吸塵器（安妮）'], ['mama', '媽媽怒吼（安妮）'], ['flick', '彈鼻屎（小瓶子）'], ['toss', '丟青菜（小瓶子）'], ['fly', '超人起飛（小瓶子）'], ['sing', '唱歌（小瓶子）'], ['roar', '恐龍叫（小瓶子）'], ['kaiju', '大怪獸叫、噴光線（小瓶子）'], ['taunt', '加氣（小瓶子唱到高音）'], ['pillow', '枕頭（小瓶子）'], ['capsule', '扭蛋打開（小瓶子）'], ['fart', '放屁（小瓶子）'], ['sticker', '貼紙（QQ老師）'], ['boing', '扭蛋彈一下（QQ老師）'], ['gacha', '扭蛋機開獎（QQ老師）'], ['pop', '扭蛋掉出來（QQ老師）'], ['door', '踹門（QQ老師）'], ['blocks', '疊積木（QQ老師）'], ['shh', '噓——（QQ老師）'], ['hush', '被噓到（QQ老師）'], ['mallet', '玩具木槌（QQ老師）'], ['slam', '拍桌（QQ老師）'], ['glow', '螢光棒（鬼兒）'], ['shrimp', '丟蝦子（鬼兒）'], ['taro', '大芋頭滾動（鬼兒）'], ['cheer', '全場歡呼（鬼兒）'], ['audit', '按計算機（鬼兒）'], ['tax', '把氣拿走（鬼兒）'], ['whale', '鯨魚叫（鬼兒）'], ['splash', '鯨魚落水（鬼兒）'], ['receipt', '印帳單（鬼兒）'], ['stamp', '蓋章（鬼兒）'], ['ko', 'K.O.'], ['move', '選單移動'], ['ok', '決定'], ['nope', '氣不夠']];
 KAO.sound = {
   on: true, ctx: null,
   // 開遊戲時就先建好（要花約 0.3 秒，等到第一次按鍵才建會卡一下）；瀏覽器規定按過鍵才能出聲，所以 start 在按鍵時叫
@@ -54,6 +54,16 @@ KAO.sound = {
     else if (k === 'hush') { this.tone('sine', 660, 330, 0.16, 0.16); this.tone('sine', 440, 220, 0.2, 0.14, 0.12); }
     else if (k === 'mallet') { this.noise(1500, 0.08, 0.3); this.tone('triangle', 520, 260, 0.09, 0.3, 0.06); }
     else if (k === 'slam') { this.noise(220, 0.35, 1.4); this.tone('sine', 130, 42, 0.3, 0.6); this.tone('square', 1900, 1850, 0.04, 0.08, 0.14); }
+    else if (k === 'glow') { [784, 1175, 1568].forEach((f, i) => this.tone('sine', f, f * 1.02, 0.16, 0.14, i * 0.05)); this.noise(3600, 0.16, 0.25); }
+    else if (k === 'shrimp') { this.noise(1900, 0.12, 0.5); this.tone('triangle', 900, 260, 0.16, 0.24); this.tone('triangle', 320, 780, 0.12, 0.16, 0.14); }
+    else if (k === 'taro') { for (let i = 0; i < 9; i++) this.tone('sine', 118 - i % 2 * 26, 62, 0.07, 0.4, i * 0.065); this.noise(260, 0.65, 0.9); }
+    else if (k === 'cheer') { this.noise(1300, 0.6, 0.45); this.noise(2500, 0.45, 0.25); [523, 659, 784, 1047].forEach((f, i) => this.tone('triangle', f, f, 0.16, 0.16, i * 0.05)); }
+    else if (k === 'audit') { [0, 1, 2, 3, 4].forEach(i => this.tone('square', 1500 + i % 3 * 170, 1480, 0.03, 0.1, i * 0.055)); this.tone('square', 1976, 1970, 0.14, 0.09, 0.3); }
+    else if (k === 'tax') { this.noise(4200, 0.07, 0.5); [1319, 1760].forEach((f, i) => this.tone('sine', f, f, 0.22, 0.2, 0.03 + i * 0.07)); this.tone('sine', 500, 180, 0.2, 0.12, 0.02); }
+    else if (k === 'whale') { this.tone('sine', 180, 420, 0.5, 0.34); this.tone('sine', 420, 230, 0.7, 0.34, 0.48); this.tone('sine', 363, 842, 0.5, 0.08); this.noise(420, 1, 0.5); }
+    else if (k === 'splash') { this.noise(900, 0.42, 1.1); this.noise(2600, 0.28, 0.5); this.tone('sine', 130, 45, 0.3, 0.5); }
+    else if (k === 'receipt') { for (let i = 0; i < 8; i++) this.tone('square', 1100, 900, 0.022, 0.1, i * 0.036); this.noise(3000, 0.3, 0.4); this.tone('triangle', 300, 900, 0.2, 0.2, 0.2); }
+    else if (k === 'stamp') { this.noise(420, 0.12, 1); this.tone('sine', 200, 70, 0.14, 0.5); }
     else if (k === 'nope') this.tone('square', 160, 120, 0.12, 0.1);
   },
 };

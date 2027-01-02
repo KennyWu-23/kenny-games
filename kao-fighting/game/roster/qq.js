@@ -1,4 +1,4 @@
-// 婷婷：幼教師，也是高端兒童玩具的研究師和講師；喜歡看辦案的美劇，收集醜醜的扭蛋。招式分四種：幼教、玩具、辦案、扭蛋。
+// QQ老師：幼教師，也是高端兒童玩具的研究師和講師；喜歡看辦案的美劇，收集醜醜的扭蛋。招式分四種：幼教、玩具、辦案、扭蛋。
 {
   const INK = '#2a1d24', P = KAO.P, { clamp, lerp, ease } = KAO, { sin, cos, PI } = Math;
   const ink = (g, lw = 7) => { g.lineWidth = lw; g.strokeStyle = INK; g.lineJoin = g.lineCap = 'round'; g.stroke(); }, box = (g, x, y, w, h, r, c, lw = 7) => { g.beginPath(); g.roundRect(x, y, w, h, r); if (lw) ink(g, lw); g.fillStyle = c; g.fill(); };
@@ -110,7 +110,7 @@
   const trophy = (g, { k, t }) => { const h = k.ab[2], j = Math.abs(sin(t * 0.14)) * 7; g.save(); g.translate(h.x + k.dir * 17, h.y - 31 - j); g.scale(k.dir, 1 - j * 0.006); UGLY[2](g, t); g.restore(); for (let i = 0; i < 3; i++) { const q = (t * 0.018 + i / 3) % 1; g.save(); g.globalAlpha = sin(q * PI); g.translate(h.x + k.dir * [46, 20, 44][i], h.y - [58, 72, 14][i]); star(g, 9, 0.38, 4); ink(g, 4); g.fillStyle = '#fff3b0'; g.fill(); g.restore(); } };
 
   KAO.addFighter({
-    id: 'ting', name: '婷婷', title: '白天教小朋友，晚上在家破案',
+    id: 'qq', en: 'QQ', name: 'QQ老師', title: '白天教小朋友，晚上在家破案',
     about: {
       dl: [['職業', '幼教師；也是高端兒童玩具的研究師、講師'], ['興趣', '看辦案的美劇、收集醜醜的扭蛋'], ['身材', '標準身材，體重是秘密'], ['類型', '技巧型：沒有特別弱的地方，靠道具和距離打']],
       list: [
@@ -121,7 +121,7 @@
       ],
     },
     body: { cm: 162, head: 1, build: 0.97, belly: 0, arms: 1, legs: 1.02 },
-    head: { img: Object.fromEntries(['normal', 'attack', 'hurt', 'win', 'focus', 'shh'].map(f => [f, f === 'normal' ? 'ting.png' : `ting_${f}.png`])), skin: '#ffdcc2', hair: '#4c2d36', style: 'long' },
+    head: { img: Object.fromEntries(['normal', 'attack', 'hurt', 'win', 'focus', 'shh'].map(f => [f, f === 'normal' ? 'qq.png' : `qq_${f}.png`])), skin: '#ffdcc2', hair: '#4c2d36', style: 'long' },
     outfit: { top: '#fbfbf8', bottom: '#3b3945', shoes: '#f8f5ee', sleeve: 'short', pants: 'slim', collar: 'polo', button: '#c3c8d2', label: '#f28a2e' },
     alt: { top: '#bfe0d2', bottom: '#5a4a6a', shoes: '#fbf7f0', button: '#8fb3a4', label: '#e2606a' },
     // polo 衫胸前中間的橘色小標籤
@@ -154,7 +154,7 @@
     skills: {
       '236P': KAO.special('shot', { name: '乖寶寶貼紙', dmg: 8, desc: '發一張大大的星星貼紙，直直飛過去', say: '給你一張乖寶寶貼紙！', sfx: 'sticker', face: 'win', pose: ['stick0', 'stick1'], prop: holdSticker, shot: { r: 22, speed: 9, draw: flySticker } }),
       '214P': KAO.special('shot', { name: '醜娃娃出動', desc: '丟出一顆扭蛋，落地打開，跳出一隻醜娃娃，一跳一跳往前跑；三隻輪流出現', say: '這次是哪一隻？', sfx: 'pop', s: 15, r: 20, dmg: 7.5, push: 8, pose: ['toss0', 'toss1'], prop: holdCapsule, shot: { r: 21, speed: 5.6, up: 5, g: 0.55, hop: 7.6, hops: 5, boing: 'boing', draw: flyUgly } }),
-      '236K': KAO.special('dash', { name: '破門攻堅', desc: '跟美劇裡的探員一樣，一腳把門踹開，連門帶人撞過去；打中會倒地', say: '不准動！警察！', sfx: 'door', face: 'attack', pose: ['door0', 'door1'], prop: door, s: 13, a: 15, r: 20, dmg: 11, vx: 11.5, shape: f => { const x = f.k.lf[2].x + f.dir * 30; return { a: { x, y: f.y - 30 }, b: { x: x + f.dir * 14, y: f.y - 128 }, r: 24 }; } }),
+      '236K': KAO.special('dash', { name: '破門攻堅', desc: '跟美劇裡的探員一樣，一腳把門踹開，連門帶人撞過去；打中會倒地', say: '不准動！警察！', demo: { gap: 110, mid: 75 }, sfx: 'door', face: 'attack', pose: ['door0', 'door1'], prop: door, s: 13, a: 15, r: 20, dmg: 11, vx: 11.5, shape: f => { const x = f.k.lf[2].x + f.dir * 30; return { a: { x, y: f.y - 30 }, b: { x: x + f.dir * 14, y: f.y - 128 }, r: 24 }; } }),
       '623P': KAO.special('rise', { name: '積木高塔', desc: '腳下的積木一塊一塊疊起來，把自己頂到空中，頭上再頂一塊屋頂往上撞；對付跳過來的人，剛出招時打不到', say: '疊高高！', sayUp: 14, sfx: 'blocks', face: 'win', pose: ['build0', 'build1'], prop: tower, under: true, over: roof, limb: 'af', body: false, s: 7, r: 24, dmg: 11, vx: 3.4, vy: 14.5, lag: 24, shape: f => { const p = roofAt(f.m, f.k); return { a: { x: f.k.hip.x + f.dir * 26, y: f.k.hip.y }, b: { x: p.x + f.dir * 24, y: p.y - 8 }, r: 30 }; } }),
       // 噓：不扣血，對手愣一下，接下來 3 秒只剩普通的拳腳
       '214K': { rank: 3, name: '噓，小聲一點', desc: '食指放在嘴巴前面，聲波照到的人會愣一下，接下來 3 秒放不出絕招和大絕招，只剩拳腳；不扣血，擋得住', say: '', cost: 30, use: 'hush', hush: 180, range: 240, sfx: 'shh', limb: 'af', s: 14, a: 6, r: 18, dmg: 0, stun: 18, push: 2, level: 'mid', face: 'shh', point: true, pose: ['shh0', 'shh1'], prop: shush, demo: { gap: 90, mid: 20, len: 150 }, shape: f => { const o = mouth(f.m, f.k); return { a: { x: o.x, y: o.y + 24 }, b: { x: o.x + f.dir * HUSH, y: o.y + 24 }, r: 30 }; } },

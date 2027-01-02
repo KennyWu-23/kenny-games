@@ -11,11 +11,12 @@ KAO.Ai = class {
     const d = Math.abs(op.x - me.x) - me.m.push - op.m.push, V = me.c.moves, slow = [16, 7, 2][this.lv], good = [0.25, 0.55, 0.82][this.lv], r = R();
     // 手上有哪些絕招、現在放得起哪一個：發射的遠遠放、衝撞的中距離放、往上打的對付跳過來的人。指令也是一個方向一個方向按出來的
     const mine = M.shots.some(s => s.side === me.side), any = ok => { if (me.hush > 0) return; const L = KAO.SLOTS.map(s => s[0]).filter(id => V[id] && V[id].rank < 4 && me.energy >= KAO.cost(V[id]) && ok(V[id])); return L[R() * L.length | 0]; }, cast = id => queue(KAO.typed(id, me.dir, [5, 3, 2][this.lv]));
-    const shot = mine ? null : any(v => v.shot), rush = any(v => v.vx > 8 && !v.vy), rise = any(v => v.vy), undo = any(v => v.use === 'undo'), freeze = any(v => v.use === 'freeze'), taunt = any(v => v.use === 'taunt'), hush = any(v => v.use === 'hush');
+    const shot = mine ? null : any(v => v.shot), rush = any(v => v.vx > 8 && !v.vy), rise = any(v => v.vy), undo = any(v => v.use === 'undo'), freeze = any(v => v.use === 'freeze'), taunt = any(v => v.use === 'taunt'), hush = any(v => v.use === 'hush'), tax = any(v => v.use === 'tax');
     if (undo && d > 130 && me.hist.length > 100 && me.hist[0].hp - me.hp > 14 && r < good) return cast(undo);
     if (op.pause > 10 && me.free) return d > this.near ? act(4, near) : act(3, 'kick');
     if (freeze && !op.pause && d > 90 && d < 270 && r < good * 0.12) return cast(freeze);
     if (hush && !op.hush && d > 60 && d < 190 && r < good * (op.energy >= KAO.SUPER ? 0.3 : 0.1)) return cast(hush);
+    if (tax && op.energy >= 25 && d > 10 && d < V[tax].range - 20 && r < good * (op.energy >= KAO.SUPER ? 0.3 : 0.1)) return cast(tax);
     if (taunt && (d > 300 || op.state === 'down' && d > 60) && me.energy < 90 && !M.shots.some(s => s.side !== me.side) && R() < good * 0.3) return cast(taunt);
     if (freeze && V[freeze].hold && !op.pause && op.state === 'attack' && d < 200 && r < good * 0.12) return cast(freeze);
     if (M.threat(me, op) && r < good) return op.move && op.move.level === 'low' ? act(12, far, 'down') : act(12, far);

@@ -1,4 +1,4 @@
-// 每個人的主場：遊樂園（安妮）、動物園（小瓶子）、籃球場（juju）、親子館（婷婷）。座標和 far() 的用法跟 stages.js 一樣；home 是在這裡有加成的人。
+// 每個人的主場：遊樂園（安妮）、動物園（小瓶子）、籃球場（juju）、親子館（QQ老師）、演唱會（鬼兒）。座標和 far() 的用法跟 stages.js 一樣；home 是在這裡有加成的人。
 // 背景的線用比較淡的同色系，不用黑框，人物才會跳出來。
 {
   const W = KAO.STAGE, L = -400, R = W + 400, { sin, cos, PI } = Math;
@@ -151,7 +151,7 @@
   });
   const gacha = (g, x, t) => at(g, x, 0, () => { round(g, -34, -66, 68, 66, 9, '#ee8a80'); round(g, -34, -66, 15, 66, 7, '#dc746e'); oval(g, 0, -100, 39, 39, '#e6f5fa'); for (const [a, b, i] of [[-22, -78, 0], [0, -74, 1], [22, -79, 2], [-13, -95, 3], [11, -94, 4], [-26, -99, 2]]) { oval(g, a, b, 11, 11, '#fff'); g.fillStyle = BALL[i]; g.beginPath(); g.arc(a, b, 11, 0, PI); g.fill(); eyes(g, a - 3, a + 4, b - 4, 1.5); } round(g, -28, -148, 56, 15, 7, '#ee8a80'); oval(g, 0, -151, 7, 6, '#f9cf6e'); round(g, -36, -72, 72, 9, 4, '#f9cf6e'); oval(g, -10, -36, 11, 11, '#fff6e0'); g.save(); g.translate(-10, -36); g.rotate(sin(t * 0.03) * 1.5); round(g, -9, -3, 18, 6, 3, '#9fb0c4'); g.restore(); round(g, 8, -44, 19, 20, 4, '#8a5560'); });
   const pane = (g, x, t) => { round(g, x - 102, -432, 204, 206, 102, '#fff8ea'); g.save(); g.beginPath(); g.roundRect(x - 90, -420, 180, 182, 90); g.clip(); box(g, x - 90, -420, 180, 190, '#aedff2'); cloud(g, x - 130 + (t * 0.12 + x) % 260, -366, 0.62); oval(g, x - 48, -232, 84, 46, '#a9d99a'); oval(g, x + 54, -226, 84, 42, '#94cd8c'); g.restore(); box(g, x - 4, -428, 8, 200, '#fff8ea'); box(g, x - 96, -336, 192, 8, '#fff8ea'); round(g, x - 112, -236, 224, 15, 7, '#f0cfa0'); };
-  KAO.addStage({ id: 'playhouse', name: '親子館', home: 'ting', draw(g, cam, t) {
+  KAO.addStage({ id: 'playhouse', name: '親子館', home: 'qq', draw(g, cam, t) {
     box(g, L, -950, R - L, 950, '#fdf0d8'); far(g, cam, 0.35, () => {
       // 牆上的彩虹、雲和小旗子
       for (const [r, c] of [[330, '#f9c4bd'], [292, '#fbdfa6'], [254, '#c9e7bd'], [216, '#bfe2f0'], [178, '#dccdf0']]) { g.fillStyle = c; g.beginPath(); g.arc(1000, -170, r, PI, 0); g.fill(); } g.fillStyle = '#fdf0d8'; g.beginPath(); g.arc(1000, -170, 140, PI, 0); g.fill(); cloud(g, 700, -196, 1.25, '#fffaf0'); cloud(g, 1290, -196, 1.25, '#fffaf0');
@@ -166,5 +166,39 @@
     // 地上鋪彩色巧拼，接縫是凹凸的
     box(g, L, -9, R - L, 11, '#e9bd87'); box(g, L, 0, R - L, 300, '#f7dca8'); const M = ['#f9d2c5', '#fbe7b9', '#d3e9d0', '#cbe5f1'];
     for (let j = 0, y = 2; y < 200; j++) { const h = 30 + j * 14; for (let i = 0, x = L - 40; x < R; x += 130, i++) { g.fillStyle = M[(i + j * 2 + (j >> 1)) % 4]; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 130, y); g.lineTo(x + 126, y + h); g.lineTo(x - 4, y + h); g.fill(); } for (let i = 0, x = L - 40; x < R; x += 130, i++) { oval(g, x + 3, y + h * 0.5, 9, h * 0.2, M[(i + j * 2 + (j >> 1)) % 4]); oval(g, x + 63, y + 1, 12, 5, M[(i + j * 2 + (j >> 1)) % 4]); } y += h; }
+  } });
+
+  // ---------- 演唱會：人在舞台上，後面是一整片觀眾的燈海；大螢幕裡有鯨魚游過去、天上一隻光點排成的鯨魚，彩帶慢慢飄下來
+  const GLOW = ['#6fd0ff', '#a9ecff', '#6fd0ff', '#dff8ff', '#8fb8ff'], HAIR = ['#2c2f5c', '#3a3566', '#333a6e'], TEE = ['#5a78c8', '#7a86d8', '#5f95d0', '#8a7cc8'];
+  const WHALE = 'M-122 -2 C-98 -58 -20 -82 54 -62 C106 -48 128 -12 116 18 C102 50 20 62 -42 42 C-86 28 -112 14 -122 -2 Z', FLUKE = 'M-106 -14 C-128 -18 -146 -36 -170 -42 C-172 -22 -160 -8 -146 0 C-160 10 -168 26 -162 44 C-140 36 -124 20 -104 12 Z';
+  const screenWhale = (g, t) => { g.rotate(sin(t * 0.03) * 0.08); svg(g, FLUKE, '#4f9be6'); svg(g, WHALE, '#63b4f4'); g.save(); g.clip(new Path2D(WHALE)); g.fillStyle = '#e6f7ff'; g.beginPath(); g.moveTo(140, 8); g.bezierCurveTo(70, 26, -10, 18, -90, 30); g.lineTo(-60, 80); g.lineTo(140, 80); g.fill(); g.restore(); oval(g, 74, -12, 7, 8, '#27335e'); oval(g, 76, -15, 2.6, 3, '#fff'); svg(g, 'M0 20 C-14 44 -8 62 12 72 C26 54 26 34 18 20 Z', '#4f9be6'); };
+  // 螢光棒一排一排慢慢左右搖；前排看得到頭和手，越後面越小
+  const lights = (g, y, gap, size, t, r, dim) => {   // 同一個顏色的一次畫完，幾百根也不會慢
+    const P = GLOW.map(() => new Path2D()), all = new Path2D(); for (let i = 0, x = L - 100 + r * 9; x < R + 100; i++, x += gap) { const a = sin(t * 0.045 + x * 0.004 + r) * 0.34, j = pit(i + r * 77), u = x + (j - 0.5) * gap * 0.5, v = y + j * size * 0.7, q = P[(i * 3 + r) % 5]; for (const z of [q, all]) { z.moveTo(u, v); z.lineTo(u + sin(a) * size * 1.7, v - cos(a) * size * 1.7); } }
+    g.globalAlpha = dim; g.lineCap = 'round'; g.lineWidth = size * 0.95; g.strokeStyle = 'rgba(120,210,255,.28)'; g.stroke(all); g.lineWidth = size * 0.34; P.forEach((q, i) => { g.strokeStyle = GLOW[i]; g.stroke(q); }); g.globalAlpha = 1;
+  };
+  const fans = (g, y, gap, z, t, r) => { for (let i = 0, x = L - 60 + r * 31; x < R + 60; i++, x += gap) { const j = pit(i * 3 + r * 11), v = y + Math.max(0, sin(t * 0.07 + i * 1.3)) * -5, a = sin(t * 0.045 + x * 0.004 + r) * 0.34; at(g, x, v, () => { line(g, '#f1c9b8', 9, 17, -18, 24 + sin(a) * 10, -58); g.save(); g.translate(24 + sin(a) * 10, -58); g.rotate(a); round(g, -11, -46, 22, 50, 11, 'rgba(130,215,255,.35)'); round(g, -5, -42, 10, 40, 5, GLOW[(i + r) % 5]); g.restore(); round(g, -24, -32, 48, 50, 18, TEE[(i * 3 + r) % 4]); oval(g, 0, -50, 25, 24, '#f1c9b8'); g.fillStyle = HAIR[i % 3]; g.beginPath(); g.moveTo(-27, -44); g.bezierCurveTo(-32, -86, 32, -86, 27, -44); g.bezierCurveTo(16, -60, -10, -64, -27, -44); g.fill(); if (j > 0.55) { oval(g, -25, -36, 8, 19, HAIR[i % 3]); oval(g, 25, -36, 8, 19, HAIR[i % 3]); } eyes(g, -8, 9, -45, 2.6); g.fillStyle = '#b5564e'; g.beginPath(); g.arc(0.5, -38, 5.5, 0, PI); g.fill(); }, z); } };
+  const sign2 = (g, x, y, s, c, t) => at(g, x, y + sin(t * 0.06 + x) * 5, () => { g.rotate(sin(t * 0.045 + x) * 0.05); round(g, -74, -25, 148, 50, 8, '#fff'); round(g, -69, -20, 138, 40, 5, c); KAO.text(g, s, 0, 1, 25, { col: '#fff', w: 0 }); });
+  const beam = (g, x, a, c, w = 0.085) => { const q = g.createLinearGradient(x, -640, x + sin(a) * 640, 0); q.addColorStop(0, `rgba(${c},.5)`); q.addColorStop(1, `rgba(${c},0)`); g.fillStyle = q; g.beginPath(); g.moveTo(x - 7, -600); g.lineTo(x + sin(a - w) * 760, -600 + cos(a - w) * 760); g.lineTo(x + sin(a + w) * 760, -600 + cos(a + w) * 760); g.lineTo(x + 7, -600); g.fill(); };
+  KAO.addStage({ id: 'concert', name: '演唱會', home: 'ghost', draw(g, cam, t) {
+    sky(g, '#2c3478', '#7f9be6');
+    far(g, cam, 0.7, () => {   // 最上面幾層看台，和光點排成的鯨魚
+      for (let i = 0; i < 46; i++) oval(g, L + pit(i) * (R - L), -640 + pit(i + 90) * 260, 2.2, 2.2, `rgba(255,255,255,${0.35 + 0.35 * sin(t * 0.05 + i)})`); g.fillStyle = '#4a59ab'; g.beginPath(); g.moveTo(L, -300); g.quadraticCurveTo(W / 2, -214, R, -300); g.lineTo(R, 0); g.lineTo(L, 0); g.fill(); for (let r = 0; r < 4; r++) lights(g, -236 + r * 22, 31, 8, t, r, 0.75);
+    });
+    far(g, cam, 0.45, () => {   // 中間的大螢幕和兩邊的小螢幕
+      const wx = W / 2; for (const x of [wx - 268, wx + 268]) line(g, '#39427f', 12, x, -700, x, -120); round(g, wx - 300, -452, 600, 256, 16, '#39427f'); g.save(); g.beginPath(); g.roundRect(wx - 286, -438, 572, 228, 9); g.clip(); const q = g.createLinearGradient(0, -438, 0, -210); q.addColorStop(0, '#2f6fc4'); q.addColorStop(1, '#8fdcf6'); box(g, wx - 286, -438, 572, 228, q);
+      for (let i = 0; i < 14; i++) { const u = (t * 0.006 + i * 0.37) % 1; oval(g, wx - 270 + i * 41, -212 - u * 226, 4 + i % 3 * 2, 4 + i % 3 * 2, 'rgba(255,255,255,.45)'); } at(g, wx - 440 + (t * 0.9) % 900, -286 + sin(t * 0.03) * 12, () => screenWhale(g, t), 0.72); g.restore();
+      for (const s of [-1, 1]) { const x = wx + s * 640; round(g, x - 118, -400, 236, 176, 12, '#39427f'); round(g, x - 107, -389, 214, 154, 7, '#9ab4f4'); at(g, x, -312, () => { const b = 1 + 0.08 * sin(t * 0.16); g.scale(b, b); svg(g, 'M0 52 C-76 2 -60 -54 -26 -50 C-10 -48 -2 -38 0 -26 C2 -38 10 -48 26 -50 C60 -54 76 2 0 52 Z', '#fff'); svg(g, 'M0 38 C-58 0 -46 -42 -22 -39 C-9 -37 -2 -28 0 -16 C2 -28 9 -37 22 -39 C46 -42 58 0 0 38 Z', '#ff9fc4'); }); }
+    });
+    far(g, cam, 0.3, () => { g.fillStyle = '#5a6cc4'; g.beginPath(); g.moveTo(L, -176); g.quadraticCurveTo(W / 2, -132, R, -176); g.lineTo(R, 0); g.lineTo(L, 0); g.fill(); for (let r = 0; r < 5; r++) lights(g, -128 + r * 17, 37 - r, 10 + r, t, r + 4, 0.9); });
+    far(g, cam, 0.2, () => { for (let i = 0; i < 7; i++) { const x = L + 240 + i * 385; beam(g, x, sin(t * 0.013 + i * 1.7) * 0.5, ['150,215,255', '200,180,255', '255,225,160'][i % 3]); round(g, x - 17, -622, 34, 30, 8, '#2a3068'); oval(g, x, -594, 12, 6, '#fff8dc'); } box(g, L, -660, R - L, 14, '#2a3068'); box(g, L, -628, R - L, 9, '#2a3068'); for (let x = L; x < R; x += 48) line(g, '#2a3068', 5, x, -652, x + 24, -624, x + 48, -652); });
+    far(g, cam, 0.14, () => {   // 前兩排的觀眾
+      fans(g, -30, 88, 0.82, t, 1); for (const [x, s, c] of [[470, '安可！', '#ff8fb8'], [1010, '生米在這', '#3f9fe6'], [1560, '唱到天亮', '#9a7ad8']]) sign2(g, x, -126, s, c, t); fans(g, 2, 96, 0.95, t + 40, 2);
+    });
+    for (let i = 0; i < 26; i++) { const u = (t * 0.0022 + pit(i * 5)) % 1, x = L + pit(i + 40) * (R - L) + sin(t * 0.03 + i) * 22; g.save(); g.translate(x, -620 + u * 620); g.rotate(sin(t * 0.05 + i * 2)); g.globalAlpha = 0.8; round(g, -4, -9, 8, 18, 2, ['#9fe4ff', '#fff', '#ffe28a', '#d3b8f4'][i % 4]); g.restore(); }
+    // 舞台：亮亮的地板，前面一條燈帶；音箱放在兩邊
+    box(g, L, -14, R - L, 16, '#3c4690'); for (let x = L; x < R; x += 34) round(g, x, -10, 24, 7, 3, ((x / 34 | 0) + (t >> 3)) % 4 ? '#8fdcff' : '#fff'); const f = g.createLinearGradient(0, 0, 0, 200); f.addColorStop(0, '#c3cef6'); f.addColorStop(1, '#8f9fe0'); box(g, L, 2, R - L, 300, f); for (let x = L - 400; x < R + 400; x += 170) line(g, '#a9b8ee', 4, W / 2 + (x - W / 2) * 1, 4, W / 2 + (x - W / 2) * 1.35, 200); for (const y of [38, 92]) box(g, L, y, R - L, 4, '#a9b8ee');
+    for (let i = 0; i < 5; i++) { const x = L + 300 + i * 500 + sin(t * 0.013 + i * 1.7) * 130; oval(g, x, 52, 150, 30, 'rgba(255,255,255,.2)'); } g.save(); g.translate(W / 2, 54); g.scale(1, 0.34); g.fillStyle = '#e9efff'; g.beginPath(); for (let i = 0; i < 10; i++) { const a = i * PI / 5 - PI / 2, r = i % 2 ? 36 : 84; g.lineTo(cos(a) * r, sin(a) * r); } g.fill(); g.restore();
+    for (const x of [90, W - 90]) { round(g, x - 62, -210, 124, 212, 10, '#39427f'); round(g, x - 52, -200, 104, 192, 6, '#4b579f'); for (const [y, r] of [[-150, 34], [-62, 44]]) { const b = 1 + 0.05 * Math.max(0, sin(t * 0.32)); oval(g, x, y, r, r, '#2a3068'); oval(g, x, y, r * 0.72 * b, r * 0.72 * b, '#6b7ac8'); oval(g, x, y, r * 0.28, r * 0.28, '#2a3068'); } }
   } });
 }

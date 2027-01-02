@@ -59,7 +59,7 @@
     const arm = (p, near, watch = near && o.watch) => {
       const q = near ? 1 : 0.88, s = dim(skin, near ? 1 : 0.92), v = curve(...p), h = p[2], e = v(1), R = m.hand, len = Math.hypot(p[1].x - p[0].x, p[1].y - p[0].y) + Math.hypot(h.x - p[1].x, h.y - p[1].y), full = { long: 0.86, mid: 0.68 }[o.sleeve] || 0.5, cut = Math.min(full, full * (m.upper + m.fore) / len);
       pipe(g, tube(v, o.sleeve === 'none' ? 0 : 0.3, 1, () => r * 0.84), s, sx, sy);
-      if (watch) { tube(v, 0.6, 0.73, () => r * 0.9, 0.25, 0.25)(g); g.fillStyle = '#2f2c38'; g.fill(); const w = v(0.665); g.beginPath(); g.arc(w.x + sx * 0.5, w.y + sy, r * 0.4, 0, 7); g.fillStyle = '#dfeaf0'; g.fill(); g.lineWidth = 1.6; g.strokeStyle = '#8b94a6'; g.stroke(); }
+      if (watch) { tube(v, 0.6, 0.73, () => r * 0.9, 0.25, 0.25)(g); g.fillStyle = o.glow || '#2f2c38'; g.fill(); const w = v(0.665); g.beginPath(); g.arc(w.x + sx * 0.5, w.y + sy, r * 0.4, 0, 7); g.fillStyle = '#dfeaf0'; g.fill(); g.lineWidth = 1.6; g.strokeStyle = '#8b94a6'; g.stroke(); }
       // 拳頭：圓圓的手套形，只留拇指和兩道指縫
       g.save(); g.translate(h.x, h.y); g.rotate(e.a); g.scale(1, dir); const F = z => { z.beginPath(); z.moveTo(-R * 0.86, 0); z.bezierCurveTo(-R * 0.9, -R * 1.05, R * 0.2, -R * 1.2, R * 0.82, -R * 0.72); z.bezierCurveTo(R * 1.28, -R * 0.3, R * 1.2, R * 0.62, R * 0.66, R * 0.9); z.bezierCurveTo(-R * 0.1, R * 1.16, -R * 0.84, R * 0.86, -R * 0.86, 0); z.closePath(); };
       // 張開的手掌（招式寫 palm）、只伸食指（point）、比 YA（peace）：手指從拳頭前面伸出去

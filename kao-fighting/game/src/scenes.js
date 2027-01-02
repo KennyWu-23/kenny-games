@@ -103,6 +103,7 @@
         else if (e.k === 'stone') fx.add('dust', e.x, e.y); else if (e.k === 'slab') { fx.add('dust', e.x, 0); fx.shake = Math.max(fx.shake, 6); }
         else if (e.k === 'undo') { fx.add('undo', e.from, -90); fx.add('undo', e.x, -90); }
         else if (e.k === 'fart') this.ui.say[e.side].t = Math.min(this.ui.say[e.side].t, 6);   // 換「噗——！」出場
+        else if (e.k === 'splash') { fx.add('dust', e.x, 0); fx.shake = Math.max(fx.shake, 9); } else if (e.k === 'tax') { const f = M.f[1 - e.side]; fx.add('text', e.x, e.y - M.f[e.side].m.H - 34, { s: X.lose(e.n) }); fx.add('text', f.x, f.y - f.m.H - 86, { s: X.gain(e.n) }); }
         else if (e.k === 'taunt') fx.add('text', e.x, e.y - M.f[e.side].m.H - 86, { s: X.gain(e.n) })   /* 在對話框上面 */;
         else if (e.k === 'hit') { fx.add('hit', e.x, e.y, { big: e.big }); fx.shake = e.big ? 11 : 4; this.ui.combo[e.by] = { n: e.combo, t: 60 }; }
         else if (e.k === 'guard') fx.add('guard', e.x, e.y); else if (e.k === 'land' || e.k === 'fall' || e.k === 'jump') fx.add('dust', e.x, 0);

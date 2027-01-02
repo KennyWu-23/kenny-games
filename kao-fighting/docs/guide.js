@@ -56,15 +56,16 @@
     if (mv.hold) Object.assign(o, { gap: 90, len: 140, want: 'pause', foe: t => t < 38 ? { right: 1 } : t > 60 ? { left: 1 } : {}, act: t => t > 56 && t < 62 ? { right: 1 } : t > 64 && t < 68 ? { kick: 1 } : KAO.typing(id, 26)(t) });
     if (mv.shot?.foresee) Object.assign(o, { gap: 220, foe: () => ({ left: 1 }), zoom: 0.5 }, frame(0.5, true));
     if (mv.hush) Object.assign(o, { want: 'hush', foe: KAO.typing('236P', 70, -1) });
+    if (mv.tax) Object.assign(o, { want: 'tax', setup: (M, p, q) => { p.energy = 20; q.energy = 60; } });
     if (mv.use === 'taunt') Object.assign(o, { want: 'taunt', len: 100 });
     if (mv.use === 'undo') Object.assign(o, { gap: 26, len: 170, hp: true, want: 'undo', mid: -60, setup: (M, p, q) => { q.energy = 0; }, foe: press(14, { kick: 1 }), act: t => t > 60 && t < 84 ? { left: 1 } : KAO.typing(id, 98)(t) });
     const cv = show(c, foe, o); if (o.w) cv.classList.add('two'); return cv;
   };
   const moveCard = (c, id, key, foe, more) => {
     const mv = c.moves[id], n = hitsOf(mv), tags = [], many = mv.shot?.fan?.length;
-    if (many) tags.push($('span', { class: 'tag' }, `傷害 ${mv.dmg} × ${many} 個`), $('span', { class: 'tag' }, LEVEL[mv.level][0])); else if (mv.dmg) { tags.push($('span', { class: 'tag' }, n > 1 ? `傷害 ${mv.dmg} × ${n} 下` : `傷害 ${mv.dmg}`)); tags.push($('span', { class: 'tag ' + LEVEL[mv.level][1] }, LEVEL[mv.level][0])); }
+    if (many) tags.push($('span', { class: 'tag' }, `傷害 ${mv.dmg} × ${many} 個`), $('span', { class: 'tag' }, LEVEL[mv.level][0])); else if (mv.dmg) { tags.push($('span', { class: 'tag' }, mv.bill ? `傷害 ${mv.dmg}～${mv.dmg + mv.bill}` : n > 1 ? `傷害 ${mv.dmg} × ${n} 下` : `傷害 ${mv.dmg}`)); tags.push($('span', { class: 'tag ' + LEVEL[mv.level][1] }, LEVEL[mv.level][0])); }
     if (mv.freeze) tags.push($('span', { class: 'tag' }, `定住 ${sec(mv.freeze)}`), $('span', { class: 'tag' }, LEVEL[mv.level][0]));
-    if (mv.hold) tags.push($('span', { class: 'tag' }, `時間停 ${sec(mv.hold)}`), $('span', { class: 'tag high' }, '擋不住')); if (mv.around) tags.push($('span', { class: 'tag' }, '前後都打得到')); if (mv.boost) tags.push($('span', { class: 'tag' }, `攻擊力＋${Math.round((KAO.BOOST - 1) * 100)}%，${sec(mv.boost)}`));
+    if (mv.hold) tags.push($('span', { class: 'tag' }, `時間停 ${sec(mv.hold)}`), $('span', { class: 'tag high' }, '擋不住')); if (mv.around) tags.push($('span', { class: 'tag' }, '前後都打得到')); if (mv.tax) tags.push($('span', { class: 'tag' }, `拿走最多 ${mv.tax} 氣`), $('span', { class: 'tag' }, LEVEL[mv.level][0])); if (mv.boost) tags.push($('span', { class: 'tag' }, `攻擊力＋${Math.round((KAO.BOOST - 1) * 100)}%，${sec(mv.boost)}`));
     if (mv.hush) tags.push($('span', { class: 'tag' }, `對手 ${sec(mv.hush)}放不出絕招`), $('span', { class: 'tag' }, LEVEL[mv.level][0]));
     tags.push($('span', { class: 'tag' }, mv.shot?.lob ? `按下後 ${sec(mv.s + mv.shot.at + mv.shot.lob)}砸下來` : `按下後 ${sec(mv.s + (mv.shot?.lead || 0))}${mv.dmg ? '打出去' : '生效'}`)); if (mv.down) tags.push($('span', { class: 'tag down' }, '打中倒地')); if (KAO.cost(mv)) tags.push($('span', { class: 'tag' }, `用 ${KAO.cost(mv)} 氣`));
     const say = mv.say ? $('p', {}, `喊：「${mv.say}」`) : '';
@@ -118,7 +119,7 @@
       const own = [...KAO.SLOTS.filter(([id]) => c.moves[id]).map(([id, key]) => moveCard(c, id, key, foe)), ...(c.radar ? [autoCard(c, foe)] : []), ...Object.keys(KAO.MOVES).filter(id => c.moves[id].name !== KAO.MOVES[id].name).map(id => moveCard(c, id, KEYS[id], foe, { gap: 110 }))];
       s.append($('div', { class: 'card who' },
         $('div', { class: 'fig' }, canvas(190, 214, g => KAO.drawStand(g, c, 86, 202, 0.84, tick), () => {})),
-        $('div', {}, $('h2', {}, c.name, $('code', {}, c.id)), $('p', { class: 'say' }, `「${c.title}」`), $('dl', {}, ...a.dl.flatMap(([k, v]) => [$('dt', {}, k), $('dd', {}, v)]), ...(homeOf(c) ? [$('dt', {}, X.home), $('dd', {}, homeOf(c).name)] : []), $('dt', {}, '勝利台詞'), $('dd', {}, `「${c.lines.win}」`)), $('div', { class: 'bars' }, bar('血', st.hp, (st.hp - 70) / 50), bar('力氣', st.power, rel(st.power)), bar('速度', st.speed, rel(st.speed)), bar('跳躍', st.jump, rel(st.jump)))),
+        $('div', {}, $('h2', {}, c.name, $('code', {}, c.en || c.id)), $('p', { class: 'say' }, `「${c.title}」`), $('dl', {}, ...a.dl.flatMap(([k, v]) => [$('dt', {}, k), $('dd', {}, v)]), ...(homeOf(c) ? [$('dt', {}, X.home), $('dd', {}, homeOf(c).name)] : []), $('dt', {}, '勝利台詞'), $('dd', {}, `「${c.lines.win}」`)), $('div', { class: 'bars' }, bar('血', st.hp, (st.hp - 70) / 50), bar('力氣', st.power, rel(st.power)), bar('速度', st.speed, rel(st.speed)), bar('跳躍', st.jump, rel(st.jump)))),
         $('ul', {}, ...a.list.map(v => { const q = v.indexOf('：'); return $('li', {}, ...(q > 0 && q < 6 ? [$('b', {}, v.slice(0, q)), v.slice(q)] : [v])); }))),
         $('div', { class: 'tabs' }, ...TABS.map(([t, name]) => $('button', { 'data-tab': t, 'aria-pressed': t === tab, onclick: () => showTab(t) }, t === 'own' ? `${name} ${own.length}` : name)), $('span', {}), ...(family.length > 1 ? [near(-1), near(1)] : [])),
         $('div', { 'data-tab': 'own' }, $('div', { class: 'grid wide' }, ...own), $('p', { class: 'legend' }, '一般的拳腳大家都一樣，看「', $('a', { href: '#moves' }, '普通招式'), '」。')),
@@ -194,7 +195,7 @@
   // ---- 進度
   page('其他', 'todo', '進度', '還沒決定的事和接下來要做的', ['ask', 'next'], s => {
     
-    sub(s, 'ask', '要 Kenny 決定'); s.append($('ul', {}, ...['juju 奶爸衝刺車上的小孩，要不要改成小瓶子的臉', '四個人的衣服要怎麼微調（安妮的牛仔褲和鞋子照片看不到，是我配的）', '推上公開的 repo 之前：名字、照片特徵畫成的臉、職業、身高體重這些，哪些可以公開', '指令好不好按：太難出、還是太容易不小心出；一般絕招不用氣會不會太強'].map(v => $('li', {}, v))));
+    sub(s, 'ask', '要 Kenny 決定'); s.append($('ul', {}, ...['juju 奶爸衝刺車上的小孩，要不要改成小瓶子的臉', '五個人的衣服要怎麼微調（安妮的牛仔褲和鞋子照片看不到，是我配的）', '推上公開的 repo 之前：名字、照片特徵畫成的臉、職業、身高體重這些，哪些可以公開', '指令好不好按：太難出、還是太容易不小心出；一般絕招不用氣會不會太強'].map(v => $('li', {}, v))));
     sub(s, 'next', '接下來'); s.append(table(['項目', '現在', '之後'], [['人物', `${family.map(c => c.name).join('、')} 換成新畫風，衣服還會微調`, '一位一位做，到齊後刪掉測試人物'], ['場景', '兩個暫時的', '家裡、常去的地方，換成正式的圖'], ['音樂', '沒有', '標題、選角、場景、勝利'], ['音效', '暫時的', '換成比較有打擊感的，也可以錄每個人的叫聲'], ['強弱平衡', '電腦互打量過一輪', '人物到齊再調，最後要真人試'], ['之後再決定', '', '投技、手把、一個人連打全家的闖關模式、手機觸控、連線對打']]));
   });
 
