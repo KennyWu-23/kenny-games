@@ -5,7 +5,7 @@ const NS = 'http://www.w3.org/2000/svg', $ = s => document.querySelector(s), el 
 const sv = (t, a = {}, kids = []) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); e.append(...[kids].flat()); return e; };
 const INK = '#33241a', FAR = '#b3a07f', KIND = { town: '城鎮', cave: '山洞、城堡', spot: '其他地點', pillar: '元素柱' };
 const rnd = n => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); }, r1 = v => Math.round(v * 10) / 10;
-const zh = n => n < 10 ? '一二三四五六七八九'[n - 1] : (n < 20 ? '' : '一二三四五六七八九'[(n / 10 | 0) - 1]) + '十' + (n % 10 ? '一二三四五六七八九'[n % 10 - 1] : '');
+export const zh = n => n < 10 ? '一二三四五六七八九'[n - 1] : (n < 20 ? '' : '一二三四五六七八九'[(n / 10 | 0) - 1]) + '十' + (n % 10 ? '一二三四五六七八九'[n % 10 - 1] : '');
 
 // 平滑的線：通過每一點
 const curve = ps => ps.slice(1).reduce((d, p, i) => { const a = ps[i - 1] || ps[i], b = ps[i], c = ps[i + 2] || p; return d + `C${r1(b[0] + (p[0] - a[0]) / 6)},${r1(b[1] + (p[1] - a[1]) / 6)} ${r1(p[0] - (c[0] - b[0]) / 6)},${r1(p[1] - (c[1] - b[1]) / 6)} ${p[0]},${p[1]}`; }, `M${ps[0]}`);
@@ -43,7 +43,7 @@ function icon(p, on) {
   return sv('circle', { ...k, r: p.small ? 7 : 10 });
 }
 
-export function drawAtlas() {
+export function drawAtlas(first) {
   const box = $('#map'); if (!box) return; const svg = sv('svg', { viewBox: `0 0 ${SIZE}`.replace(',', ' '), role: 'group', 'aria-label': '大地圖' }), layer = () => { const g = sv('g'); svg.append(g); return g; };
   svg.append(sv('defs', {}, [sv('filter', { id: 'soft', x: '-20%', y: '-20%', width: '140%', height: '140%' }, sv('feGaussianBlur', { stdDeviation: 26 })), sv('radialGradient', { id: 'old', cx: '50%', cy: '50%', r: '75%' }, [sv('stop', { offset: '62%', 'stop-color': '#c9a96f', 'stop-opacity': 0 }), sv('stop', { offset: '100%', 'stop-color': '#a37a45', 'stop-opacity': .5 })])]));
   const land = LAND.map(([x, y]) => [x, y]); svg.append(sv('path', { d: curve([...land, land[0]]) + 'Z', fill: '#c3bd84', opacity: .62, filter: 'url(#soft)' }), sv('ellipse', { cx: 1175, cy: 1215, rx: 175, ry: 95, fill: '#c3bd84', opacity: .62, filter: 'url(#soft)' }), sv('rect', { width: SIZE[0], height: SIZE[1], fill: 'url(#old)' }), sv('rect', { x: 16, y: 16, width: SIZE[0] - 32, height: SIZE[1] - 32, fill: 'none', stroke: '#7b5c36', 'stroke-width': 3 }), sv('rect', { x: 24, y: 24, width: SIZE[0] - 48, height: SIZE[1] - 48, fill: 'none', stroke: '#7b5c36', 'stroke-width': 1 }));
@@ -65,10 +65,10 @@ export function drawAtlas() {
   sample([sv('path', { d: 'M2,11H42', stroke: '#7b5c36', 'stroke-width': 8 }), sv('path', { d: 'M2,11H42', stroke: '#e9d3a0', 'stroke-width': 4 })], '已經走得到的路'); sample(sv('path', { d: 'M2,11H42', stroke: '#c0ab82', 'stroke-width': 3 }), '還沒做的大路'); sample(sv('path', { d: 'M4,11H42', stroke: '#c0ab82', 'stroke-width': 3, 'stroke-dasharray': '1 7', 'stroke-linecap': 'round' }), '還沒做的小路'); sample(sv('path', { d: 'M4,11H42', stroke: '#2f5a78', 'stroke-width': 3, 'stroke-dasharray': '2 6', 'stroke-linecap': 'round' }), '地下水道');
   sample(sv('circle', { cx: 22, cy: 11, r: 8, fill: '#8a3f1f' }), '劇情編號'); sample(sv('path', { d: 'M22,2L31,11L22,20L13,11Z', fill: '#2f5a78' }), '跟原作不一樣的地方');
   const show = (...kids) => card.replaceChildren(...kids, key), btn = (t, f, off) => { const b = el('button', '', t); b.type = 'button'; b.disabled = !!off; b.onclick = f; return b; };
-  const read = n => { const d = [...document.querySelectorAll('#lines details')].find(e => e.dataset.title.startsWith(`第${zh(n)}段`)); if (d) { d.open = true; d.scrollIntoView(); } };
+  const read = n => { location.hash = `#story/${n}`; };
   function story(n) {
     const [no, name, go, what] = STORY[n - 1], s = stops(go), row = el('div', 'btns'), go2 = el('a', 'go', '從這段開始玩'), step = el('div', 'btns'); now = n; go2.href = `../game/index.html#${no}`;
-    row.append(go2, btn('看台詞', () => read(no))); step.append(btn('上一段', () => story(n - 1), n < 2), btn('下一段', () => story(n + 1), n === STORY.length)); mark(n, trail(go));
+    row.append(go2, btn('看這一段', () => read(no))); step.append(btn('上一段', () => story(n - 1), n < 2), btn('下一段', () => story(n + 1), n === STORY.length)); mark(n, trail(go));
     show(el('div', '', `<div class="no">第${zh(no)}段${no < 10 ? '　序章' : '　第一章'}</div><h3>${name}</h3>`), el('p', '', what), el('p', 'way', s.map(k => PLACES[k].name).join(' → ')), row, step);
   }
   function place(k) {
@@ -86,6 +86,6 @@ export function drawAtlas() {
   DIFFS.forEach(([at, t], i) => { const g = sv('g', { class: 'diff', transform: `translate(${at})`.replace(',', ' ') }, [sv('path', { d: 'M0,-20L20,0L0,20L-20,0Z' }), sv('text', { y: 7, 'text-anchor': 'middle', 'font-size': 19 }, 'ABCDEF'[i])]); press(g, () => $('#diffs').scrollIntoView({ block: 'center' }), '跟原作不一樣：' + t); nums.append(g); });
   // 圖名和方位
   svg.append(sv('g', { transform: 'translate(150 130)' }, [sv('text', { 'text-anchor': 'middle', 'font-size': 46, 'font-weight': 700, 'letter-spacing': 6 }, '封翼之詩'), sv('text', { y: 38, 'text-anchor': 'middle', 'font-size': 22 }, '世界地圖')]), sv('g', { transform: 'translate(1505 1275)', stroke: '#7b5c36', 'stroke-width': 2.5, fill: '#eee3c7', 'stroke-linejoin': 'round' }, [sv('circle', { r: 34, fill: 'none' }), sv('path', { d: 'M0,-46L9,0L0,46L-9,0Z' }), sv('path', { d: 'M0,-46L9,0H-9Z', fill: '#8a3f1f' }), sv('path', { d: 'M-46,0L0,-7L46,0L0,7Z' }), sv('text', { y: -54, 'text-anchor': 'middle', 'font-size': 24, stroke: 'none' }, '北')]));
-  box.append(svg); story(STORY.length);
+  box.append(svg); story(first || 1);
   $('#diffs').innerHTML = `<div class="tw"><table><thead><tr>${['', '地方', '原作', '現在的遊戲', '建議'].map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${DIFFS.map((d, i) => `<tr><td><i>${'ABCDEF'[i]}</i></td>${d.slice(1).map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 }

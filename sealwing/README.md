@@ -36,7 +36,7 @@ bash tools/clip.sh '[{"name":"a","map":"forest","x":0.5,"z":-2.3,"who":[3],"box"
 - 新角色：`tools/art/rough.py` 把已經通過的垂手底圖塗成新的頭髮、盔甲、披風當草稿，這樣比例和站位才會一樣；`pose_job.py` 畫細，再到 `actors.py` 的 `PEOPLE` 寫座標表。披風用 `cape`（正面）、`over`＋`flow`（側面，跑起來往後飄）
 - 戰鬥小人：`tools/art/battle.py`（用走路圖的部位擺出揮刀、防禦、倒下等 44 格，一刀 7 格）。握刀的規則：刀跟前臂夾 60～80 度，不可以連成一直線（派蒂亞的短刀除外），程式會檢查
 - 戰鬥本體 `game/src/battle.js`、數值（人物、敵人、特技、道具）`data.js`、戰場 `arena.js`
-- 設定集 `docs/game_guide.html`：外殼在 html，內容由 `game/src/guide.js` 產生，圖、數值、台詞、音效都直接讀遊戲的檔案，`npm run build` 會一起更新。新角色加在 `guide.js` 的 `MEN`；改完跑 `bash tools/guide.sh` 檢查。遊戲畫面（`docs/img/`）用 `uv run --no-project --with pillow python tools/guide_shots.py [段…]` 重拍，人物、地圖改了就跑一次
+- 設定集 `docs/game_guide.html`：左邊目錄、一次一頁，網址 `#頁/項目`（例如 `#heroes/patia`、`#story/22`）。外殼和樣式在 html，內容由 `game/src/guide.js` 產生，圖、數值、台詞、音效都直接讀遊戲的檔案，`npm run build` 會一起更新。人物、居民、截圖說明、曲子、製作筆記的文字在 `guidedata.js`，劇本怎麼變成台詞在 `guidescript.js`；改完跑 `bash tools/guide.sh` 檢查。遊戲畫面（`docs/img/`）用 `uv run --no-project --with pillow python tools/guide_shots.py [段…]` 重拍，人物、地圖改了就跑一次
 - 大地圖（世界骨架）：地點、道路、每段劇情在哪裡、跟原作不一樣的地方都在 `game/src/atlas.js`，設定集的畫法在 `atlasview.js`；做新地圖、加出口、寫路標、加新的一段都先改這裡，改完跑 `bash tools/atlas.sh [段號…]`（檢查名字和編號沒有疊到、每段的路走得通）
 - 改了戶外地圖、出口、寶箱、巡邏路線以後跑 `bash tools/links.sh [地圖代號…]`：從每個入口出發，確認出口和寶箱都走得到、落點不會卡住。野外路上會追人的騎士用 `g.guard(…, { road: () => 第一句話 })`，不管演到哪一段都能碰到；後面的人和機關要記得看 `g.era`，玩家可能提早走到
 - 不是站著走路的姿勢（倒地、坐起、跪、護住人、皇宮三人）：都用 `tools/art/redo.py` 畫，把三面圖拆成部位、照關節位置擺草稿，再用本機繪圖模型畫細（`rough 名字` 擺草稿、`draw 名字 強度 種子` 畫一張、`slash` 產 `alus_slash.png`、`tone` 產迪斯伯特的底圖）；挑好的圖寫在 `down.py`（倒地、坐起、護住人、教徒 → `down.png`、`cult.png`）、`poses.py`、`court.py` 的 `CELLS`，再各跑一次縮成遊戲用的圖。多倫扶著額頭：`tools/art/ache.py`。白髮女子長裙遮住腿，走路圖另外做：`tools/art/lady.py`（裙襬和長髮左右擺，沒有跑步；一輪走多遠寫在 `main.js` 的 `g.la.glide`）。劈牆的圖一格 144 寬、三格。遊戲裡用 `Still`（actor.js）放
