@@ -16,7 +16,7 @@ export class Fighter extends Sprite {                        // 戰鬥小人：�
   constructor(scene, img, pitch) { super(scene, img, BW, BH, 0, 0, pitch, 1, floorY); this.tall = 1.75; this.scene = scene; this.f = -1; this.show(false); this.ghosts = []; this.gi = 0; this.gt = 0; }
   frame(i) { if (i === this.f) return; this.f = i; this.cell(i % COLS, i / COLS | 0); }
   ghost(tint = 0x8fa4e8, rot = 0) {                                    // 殘影
-    if (this.ghosts.length < 9) { const t = this.tex.clone(), m = new THREE.Mesh(this.mesh.geometry, new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, alphaTest: .02, side: THREE.DoubleSide })); t.needsUpdate = true; m.renderOrder = 2; this.scene.add(m); this.ghosts.push({ m, t, a: 0 }); }
+    if (this.ghosts.length < 9) { const t = this.tex.clone(), m = new THREE.Mesh(this.mesh.geometry, new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, alphaTest: .02, side: THREE.DoubleSide })); t.version = 1; m.renderOrder = 2; this.scene.add(m); this.ghosts.push({ m, t, a: 0 }); }
     const o = this.ghosts[this.gi++ % 9]; if (!o) return; o.t.offset.copy(this.tex.offset); o.m.position.copy(this.mesh.position); o.m.position.z -= .02; o.m.scale.copy(this.mesh.scale); o.m.rotation.z = rot; o.m.material.color.set(tint); o.a = .5; o.m.visible = true;
   }
   fadeGhosts(dt) { for (const o of this.ghosts) { o.a -= dt * 1.7; o.m.visible = o.a > 0; o.m.material.opacity = Math.max(0, o.a); } }

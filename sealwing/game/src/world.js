@@ -1,7 +1,7 @@
 // 自由走動：地圖和地圖之間怎麼走、站在路邊的居民、按 Z 講話、自動存檔。
 // 每一張可以走進去的地圖在 MAPS 登記一次：標題、音樂、出口（走到哪裡會去哪張地圖、從哪裡冒出來）、住在這裡的人、會追人的怪物
 import * as THREE from 'three';
-import { Sprite, Actor, Still, Stance, Beast, FOOT, APX, MAN } from './actor.js'; import { makeGuards } from './guards.js'; import { book } from './book.js'; import { F } from './data.js'; import { slash, emote } from './fx.js';
+import { Sprite, Actor, Still, Stance, Beast, FOOT, APX, MAN, den } from './actor.js'; import { makeGuards } from './guards.js'; import { book } from './book.js'; import { F } from './data.js'; import { slash, emote } from './fx.js';
 import { fade, look, walk, toast, wait, turn, tween } from './director.js';
 import { playMusic, sfx } from './audio.js';
 import { grow, need, ITEMS, EQUIP, FOES } from './data.js'; import { stage } from './dialog.js';
@@ -36,9 +36,9 @@ export function makeWorld(g, ch) {
   g.call = async text => { const e = document.querySelector('#call'), n = text.length; e.innerHTML = ''; [...text].forEach((s, i) => { const q = document.createElement('span'); q.textContent = s; q.style.animationDelay = `${(n - 1 - i) * .34}s`; e.append(q); }); e.classList.add('on'); await wait(4.6 + (n - 1) * .34); e.classList.remove('on'); };
   g.emote = (a, k, life) => emote(g.mapNow(), a, k, life);
   // 自己一張圖的姿勢（不在 pose.png 裡）：奧本夏瑪舉劍
-  g.figure = (map, name, x, z, o = {}) => { const im = ch[name], s = new Still(map.scene, im, im.width, 0, x, z, PITCH, { tall: 1.7, sw: 1.0, ground: map.height, ...o }); g.stills.push(s); return s; };
+  g.figure = (map, name, x, z, o = {}) => { const im = ch[name], s = new Still(map.scene, im, im.width / den(im), 0, x, z, PITCH, { tall: 1.7, sw: 1.0, ground: map.height, ...o }); g.stills.push(s); return s; };
   // 小東西（老鼠……）：兩格的小圖在地上跑
-  g.critter = (map, name, x, z, o = {}) => { const im = ch[name], s = new Still(map.scene, im, im.width / (o.n || 2), 0, x, z, PITCH, { tall: .4, sw: .4, ground: map.height, ...o }); g.stills.push(s); s.go = async (X, v = 3) => { const x0 = s.x, d = X - x0; s.mesh.scale.x = d < 0 ? -1 : 1; await tween(Math.abs(d) / v, k => { s.cell(k * Math.abs(d) * 6 & 1, 0); s.at(x0 + d * k, s.z); }); s.cell(0, 0); }; return s; };
+  g.critter = (map, name, x, z, o = {}) => { const im = ch[name], s = new Still(map.scene, im, im.width / den(im) / (o.n || 2), 0, x, z, PITCH, { tall: .4, sw: .4, ground: map.height, ...o }); g.stills.push(s); s.go = async (X, v = 3) => { const x0 = s.x, d = X - x0; s.mesh.scale.x = d < 0 ? -1 : 1; await tween(Math.abs(d) / v, k => { s.cell(k * Math.abs(d) * 6 & 1, 0); s.at(x0 + d * k, s.z); }); s.cell(0, 0); }; return s; };
   g.draw = (map, L, tx, who = 'knight') => L.map(a => { a.strike?.(false); a.show(false); return g.duel(map, who, a.x, a.z, { flip: a.x < tx }); });      // 一群人一起拔劍（換成戰鬥的樣子），面向 tx
   g.stances = []; g.duel = (map, who, x, z, o) => { const s = new Stance(map, ch[who + 'B'], PITCH, x, z, o); s.F = F; s.cut = async (k = 0, on, o2 = {}) => { const q = k ? F.b : F.a; for (const [i, t] of [[0, .07], [1, .10], [2, .05]]) { s.frame(q + i); await wait(t); } s.frame(q + 3); sfx('slash'); const d = s.mesh.scale.x; slash(map.air, s.x - d * .7, map.height(s.x, s.z) + .78, s.z + .35, { size: 2.2, rot: k ? -.7 : .5, flip: !!k !== d < 0, color: 0xcfe0ff, ...o2 }); on?.(); await wait(.07); for (const [i, t] of [[4, .06], [5, .10], [6, .06]]) { s.frame(q + i); await wait(t); } s.idle(); }; g.stances.push(s); return s; };
   // 愛利思娜的影子：從石像上浮起來、發著白光的女子。grow(0～1) 慢慢出現
@@ -93,7 +93,7 @@ export function makeWorld(g, ch) {
 }
 // 躺在床上睡覺的人：床是 room.js 的，這裡只放枕頭上的頭（從走路圖剪下來、把眼睛閉上）和蓋著被子的隆起
 export function sleeper(map, img, x, z, who, q0 = 'blue') {
-  const w = 40, h = 37, [c, g] = canvas(w, h); g.drawImage(img, 28, 35, w, h, 0, 0, w, h); const E = SHUT[who]; if (E) for (const [ex, ey, ew] of E.eyes) { g.fillStyle = E.skin; g.fillRect(ex, ey - 1, ew, 3); g.fillStyle = E.line; g.fillRect(ex, ey + 1, ew, 1); }
+  const w = 40, h = 37, D = den(img), [c, g] = canvas(w * D, h * D); g.drawImage(img, 28 * D, 35 * D, w * D, h * D, 0, 0, w * D, h * D); g.scale(D, D); const E = SHUT[who]; if (E) for (const [ex, ey, ew] of E.eyes) { g.fillStyle = E.skin; g.fillRect(ex, ey - 1, ew, 3); g.fillStyle = E.line; g.fillRect(ex, ey + 1, ew, 1); }
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w / APX, h / APX).rotateX(-1.1), new THREE.MeshStandardMaterial({ map: pixTex(c), alphaTest: .5, roughness: 1, side: THREE.DoubleSide, emissive: 0xffffff, emissiveMap: null, emissiveIntensity: 0 })); m.position.set(x, .72, z - .66); const bg = new THREE.SphereGeometry(.42, 18, 10), U = bg.attributes.uv, V = bg.attributes.position; for (let i = 0; i < U.count; i++) U.setXY(i, V.getX(i) + .5, V.getZ(i) * 1.4 + .5); const b = new THREE.Mesh(bg, new THREE.MeshStandardMaterial({ map: cloth(...PLAID[q0]), roughness: 1 })); b.scale.set(.98, .24, 1.62); b.position.set(x, .47, z + .30); b.castShadow = true; const q = new THREE.Group(); q.add(m, b); map.scene.add(q); return q;
 }
 const SHUT = { patia: { skin: '#fcdcc0', line: '#5a3a34', eyes: [[14, 25, 4], [22, 25, 4]] }, doulun: { skin: '#fbd3a4', line: '#4a2c28', eyes: [[15, 20, 4], [22, 20, 4]] } };

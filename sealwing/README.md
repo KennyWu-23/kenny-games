@@ -18,6 +18,7 @@
 | 戰鬥：↑↓、Z、X | 選指令或目標、決定、返回（最外層按 X＝先等等，讓條繼續跑） |
 | 戰鬥：Tab | 兩個人都滿了時換人；選單和敵人也可以用滑鼠點 |
 | 1 | 開關景深和光暈 |
+| 2 | 切換新舊畫面（比較用） |
 | M | 音樂開關 |
 | H | 隱藏說明 |
 
@@ -27,6 +28,7 @@
 npm install
 npm run build                       # game/src → game/app.js、game/music/（一首一個檔）和 docs/guide.js
 bash tools/shot.sh '[{"wait":1500},{"shot":"a"}]'   # 用真的 Chrome 截圖、測按鍵；{"go":"台詞"} 會一直按 Z 到那句出現
+bash tools/clip.sh '[{"name":"a","map":"forest","x":0.5,"z":-2.3,"who":[3],"box":[900,600,40],"keys":[["slow r",1.4],["l",0.9]]}]'   # 錄人物走、跑的動圖；接著 tools/clip.py a 合成、tools/clip_page.py 排成一頁
 ```
 
 - 角色圖集：`tools/art/actors.py`（三面底圖 → 站姿、24 格走路、24 格跑步，四個方向；一格 96×152）。人物大小照原作量的：站著約佔畫面高 13%（`actor.js` 的 `APX`），頭縮成底圖的 0.8 倍（`HEADK`）；走路、跑步時重心左右移、肩膀跟著手轉，頭接在脖子上跟身體一起動、但只移胸口的六成而且不歪（不然會搖頭晃腦）、頭髮慢半拍（`SWAY`，照雲來奇談的寫法）；跑步時上半身往前傾（`LEAN`，四個方向都有；正面、背面用 `bow` 壓短上半身），手擺的大小是 `ARMS`、側面往前擺時前臂往上抬的角度是 `FORE`；起步的半步由 `actor.js` 的 `tilt()` 慢慢傾過去。動作是照原作實機影片逐格量的關鍵格，寫在 `KEYS`（八個關鍵格，中間用曲線補；踩地的腳由 `Gait` 固定在地面上；正面、背面用有前後深度的骨架擺，腳收到中線、手肘貼身；底圖的手偏長，每個人的 `armk` 是手臂縮短成幾倍）（每格的大腿、膝蓋、腳掌、手臂、手肘角度），四個方向和每個人共用；一輪前進多少在 `game/src/data.js` 的 `GAIT`、速度在 `RUN`／`STROLL`
@@ -43,6 +45,8 @@ bash tools/shot.sh '[{"wait":1500},{"shot":"a"}]'   # 用真的 Chrome 截圖、
 - 地圖：`game/src/cave.js` 是寶箱那間，也放各張地圖共用的零件（地面、樹幹牆、火把、光柱、箱子……）；`hall.js` 是空地、`bridge.js` 是吊橋（木板會跟著人的重量沉、會掉一片；`snap(true)`＝斷掉）、`lair.js` 是教徒躲的地方（`burn(true)`＝爆炸以後，牆上會多一個缺口）、`deep.js` 是往裡面的死路、`nest.js` 是牆縫裡結蜘蛛網的彎路（有上下坡，鏡頭高度跟著 `lift` 走）、`stele.js` 是石碑（刻字是程式畫的，分六段；`light(段, 唸到哪, 多亮)`＝刻痕亮起來）、`fork.js` 是白髮女子出現的岔路、`warren.js` 是缺口後面的長彎道（右邊盡頭 `SEAM` 是會被劈開的牆；`crack(true)`＝劈開，外面的日光照進來）、`meadow.js` 是洞穴外面（第一張戶外地圖：山壁和洞口是立體的，草是一叢叢會隨風擺的小紙片，`TREES` 是樹的位置）、`study.js` 是皇宮的書房（第一張室內地圖；`dim(k)`＝燭火被風壓低）。每張地圖回傳自己的場景、地面高低 `height`、能不能走 `walkable`、鏡頭範圍 `view`，劇本裡用 `g.enter(地圖)` 切換；走到哪裡算離開由 `g.play(…, { leave })` 決定
 - 第一章的地圖（`MAPS` 登記標題、音樂、出口、居民、怪物，走動和換地圖都由 `world.js` 處理）：`forest.js` 西倫森林、`camp.js` 據點外圍、`hold.js` 據點裡面、`brink.js` 懸崖和河邊、`abbey.js` 阿德修道院和西倫平原、`town.js` 馬達里（居民台詞在 `townfolk.js`）、`road.js` 首都西郊、`city.js` 首都。共用蓋法：戶外 `wild.js`、房間 `room.js`、房子外觀 `house.js`。新增出入口時，落點不能落在對面那扇門的觸發範圍裡，不然會一直被吸回去
 - 第二十一段以後的地圖：`palace.js` 皇宮和密道、`under.js` 後街和地下水道、`outer.js` 地下村和修道院後面、`capital.js` 白天的首都、`sebis.js` 賽比斯和波移富士山、`peak.js` 山頂、水晶洞、吉普賽人的營地、`moor.js` 荒野、藍眼要塞、樹根洞穴、`siege.js` 城牆平台、雲海上的山崖、火之房，還有首都被攻擊時的火、煙和碎石、`max.js` 馬克斯的家、雷物克樹林和賢人的山坡、`sikara.js` 西卡拉、牧場、果樹園和村子裡的店、`spire.js` 西光聖塔（同一張地圖兩種樣子用 `form`，換的時候會重蓋）。居民台詞在 `capfolk.js`、`sebfolk.js`、`gypsy.js`、`moorfolk.js`、`siegefolk.js`（首都淪陷那天和之後、火之神）、`maxfolk.js`、`sikafolk.js`、`spirefolk.js`；塔裡的石板和書在 `spiredata.js`。地圖的代號不可以重複，後面的會蓋掉前面的（重複時瀏覽器的主控台會寫出來）
+- 全遊戲共用的質感 `look.js`（看太陽和霧的顏色自動判斷白天、黃昏、晚上、室內、洞穴；地圖寫 `look: {…}` 可以改），接地的暗部、雲影、調色在 `post.js`
+- 人物站進場景裡的處理（只管 `assets/hd/` 兩倍細的人：多倫、派蒂亞、阿路思、克蕾亞）：十個開關都在 `steps.js`，改成 false 再建置就單獨退回。鞋底和人形影子 `shade.js`（每格腳的位置 `feet.js`，由 `tools/art/feet.py` 產；改了站姿要重跑）、清晰度 `crisp.js`、跟場景光同色 `tone.js`、側面四塊明暗 `facet.js`、俯視透視和前後重疊 `depth.js`、呼吸和鎧甲 `life.js`
 - 翻書的畫面 `book.js`（`g.book([{ img, text }])`）
 - 商店、狀態畫面 `menu.js`，選項 `ask.js`，躲守衛 `watch.js`
 - 第五十三段以後的地圖：`fort.js` 藍眼要塞裡面、`esder.js` 羅德索移、往埃思德倫的路、神殿和地底；機關的說明在 `fortfolk.js`、`esderfolk.js`。蓋房間（`room.js`）時，兩間上下相連要疊一點點（例：大廳從 -3 開始，小房間就蓋到 -2.5），不然門口正中間會有一條線走不過去。改完一定要跑 `links.sh`
