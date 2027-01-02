@@ -61,19 +61,19 @@ def draw(names,sts,sds):
 # 哪一格用哪張圖：(檔名, 縮成幾倍)
 R1,R2=1/6,456/437/6/.92                                 # 新的姿勢都是 redo.py 畫的：用骨架擺的（一像素＝1/6 格），長袍和披風是整塊彎的（縮成 .92 畫）
 CELLS=[('../rd/alusL_7501_.62',R1),('../rd/alusU_7401_.66',R1),('../rd/knightL_8101_.7',R2),('../rd/knightB_8201_.68',R2),('../rd/jisB_8301_.62',R1),('../rd/ianL_8401_.62',R1),('../rd/shelter_8001_.52',R1)]
-def cell(f,box,FW,FH,mid=None,colors=110,drop=0,K=456/437/6,head=None):           # 去背、縮到跟走路小人同一個比例、放在格子底部中間（最下面留 8 像素）
+def cell(f,box,FW,FH,mid=None,colors=110,drop=0,K=456/437/6,head=None,X=2):           # 去背、縮到跟走路小人同一個比例、放在格子底部中間（最下面留 8 像素）
     import numpy as np; from scipy import ndimage as ndi; sys.path.insert(0,'tools/art'); from props import key
     im=Image.open(D+f+'.png').convert('RGB'); im=im.crop(box) if box else im; a,m=key(im,84); r,g,b=[a[...,i] for i in range(3)]; m&=~((r-g>34)&(b-g>8)&(r+g+b<330)&(b-g>(r-g)*.30))      # 模型自己畫的紫色影子也去掉
     m=ndi.binary_opening(m,iterations=1)
     if head: import actors as A; a,m=A.smallhead(np.asarray(a),m,*head)      # head：頭太大的圖，縮頭（下巴 x、y，幾倍）
     l,n=ndi.label(ndi.binary_dilation(m,iterations=2)); sz=ndi.sum(m,l,range(1,n+1)); m&=np.isin(l,1+np.where(sz>sz.max()*.05)[0]); ys,xs=np.where(m)
-    x0,x1,y0,y1=xs.min(),xs.max()+1,ys.min(),ys.max()+1; w,h=round((x1-x0)*K),round((y1-y0)*K); rs=lambda q:np.asarray(Image.fromarray(q.astype('float32')).crop((x0,y0,x1,y1)).resize((w,h),Image.BOX)); A=rs(m*1.); C=np.stack([rs(a[...,i]*m)/np.maximum(A,1e-3) for i in range(3)],2)
-    lo=np.stack([ndi.uniform_filter(C[...,i]*A,3)/np.maximum(ndi.uniform_filter(A,3),.1) for i in range(3)],2); C=np.clip(C+(C-lo)*.35,0,255).astype('uint8'); q=np.asarray(Image.fromarray(C).quantize(colors,dither=0).convert('RGB')); out=Image.new('RGBA',(FW,FH)); s=Image.fromarray(np.dstack([q,((A>.5)*255).astype('uint8')])); print(f,s.size); out.paste(s,(round(FW/2-(mid*K if mid else w/2)),FH-8-h+drop),s); return out
-def build():
-    FW,FH=136,112; o=Image.new('RGBA',(FW*len(CELLS),FH))
-    for i,(f,k) in enumerate(CELLS): o.paste(cell(f,None,FW,FH,K=k),(i*FW,0))
-    o.save('game/assets/down.png',optimize=True); Image.open('game/assets/down.png'); c=cell('cult_3001_.72',(0,0,409,704),96,152,colors=60); d=ImageDraw.Draw(c); [(d.rectangle((x-1,61,x+1,62),fill=(255,74,112)),d.point((x,61),fill=(255,190,204))) for x in (42,52)];      # 粉紅眼睛縮圖後看不見，重新點上
-    o=Image.new('RGBA',(192,152)); o.paste(c,(0,0)); top=c.crop((0,0,96,108)); o.paste(c,(96,0)); o.paste((0,0,0,0),(96,0,192,109)); o.paste(top,(96,1)); o.save('game/assets/cult.png',optimize=True)
+    x0,x1,y0,y1=xs.min(),xs.max()+1,ys.min(),ys.max()+1; w,h=round((x1-x0)*K),round((y1-y0)*K)
+    import actors as AC; s=Image.fromarray(AC.fine(a,m,(x0,y0,x1,y1),w*X,h*X)); out=Image.new('RGBA',(FW*X,FH*X)); print(f,s.size); out.paste(s,(round(FW/2-(mid*K if mid else w/2))*X,(FH-8-h+drop)*X)); return out
+def build():                                              # → assets/foe/down.webp、cult.webp（兩倍細）
+    import numpy as np, actors as AC, moves as MV; FW,FH,D=136,112,2; OUT=os.environ.get('OUT','game/assets/'); o=Image.new('RGBA',(FW*D*len(CELLS),FH*D))
+    for i,(f,k) in enumerate(CELLS): o.paste(cell(f,None,FW,FH,K=k),(i*FW*D,0))
+    MV.knee(o); AC.foe(OUT,np.asarray(o),'down')
+    c=cell('cult_3001_.72',(0,0,409,704),96,152,colors=60); d=ImageDraw.Draw(c); [(d.rectangle((2*x-3,122,2*x+2,125),fill=(236,58,98)),d.rectangle((2*x-2,122,2*x,123),fill=(255,176,194))) for x in (42,52)]; b=c.copy(); cut=108*D; top=c.crop((0,0,96*D,cut)); b.paste((0,0,0,0),(0,0,96*D,cut+D)); b.paste(top,(0,D)); o=Image.new('RGBA',(192*D,152*D)); o.paste(c,(0,0)); o.paste(b,(96*D,0)); AC.foe(OUT,np.asarray(o),'cult')      # 粉紅眼睛縮圖後看不見，重新點上。第二格：上半身低一點（呼吸）
 if __name__=='__main__':
     if sys.argv[1:2]==['rough']: rough()
     elif sys.argv[1:2]==['draw']: draw(*sys.argv[2:5])

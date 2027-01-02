@@ -59,29 +59,29 @@ R1,R2,K0=1/6,456/437/6/.92,456/437/6                    # 縮成幾倍：骨架�
 # (名字, 檔案, 縮幾倍, 縮頭：下巴 x、y、幾倍、往下幾像素收完)。順序要跟 world.js 的 POSE 一樣；L 結尾的（倒地）是 redo.py 畫的
 CELLS=[('doulunL','../rd/doulunL_8501_.62',R1,None),('priestL','../rd/priestL_8601_.72',R2,None),('monkL','../rd/monkL_8701_.72',R2,None),('abbotL','../rd/abbotL_8801_.74',R2,None),('patiaK','patiaK_9404',K0,(560,385,.80,40)),('doulunS','../rd/doulunS_8901_.6',R1,None),('abbotK','../rd/abbotK_9001_.68',K0,None),('claireF','claireF_9408',K0,None),('doulunX','doulunX_9409',K0,None),('patiaS','patiaS_9410',K0,None),('alusZ','alusZ_9411',K0,None),('claireZ','claireZ_9412',K0,None),('patiaC','patiaC_9413',K0,None),('hyumiS','hyumiS_9414',K0*.86,None),('patiaL','../rd/patiaL_8511_.62',R1,None),('claireL','../rd/claireL_8511_.62',R1,None),('beggL','../rd/beggL_8601_.72',R1,None),('patiaG','patiaG',K0,None),('hyumiL','../rd/hyumiL_8651_.72',R1*.92,None),('obenL','../rd/obenL_8652_.72',R1,None),('claireK','patiaG',K0,None)]
 def build():
-    from people import matte,cell2; import numpy as np; FW,FH=136,112; o=Image.new('RGBA',(FW*len(CELLS),FH))
+    from people import matte,cell2; import numpy as np; D_,FW,FH=D,136,112; X=2; w=FW*X; OUT=os.environ.get('OUT','game/assets/'); o=Image.new('RGBA',(w*len(CELLS),FH*X))
     for i,(n,f,kk,hd) in enumerate(CELLS):
         f=D+f+'.png'
         if not os.path.exists(f): print('缺',n); continue
         a,m=matte(Image.open(f)); r,g,b2=a[...,0],a[...,1],a[...,2]; k=m&~((r-g>34)&(b2-g>8)&(b2-g>(r-g)*.30)&((r>b2+12)|(n not in ('beggL','hyumiL','claireZ','claireF'))))      # 模型自己畫的紫紅色影子去掉
         if n=='patiaS': h=(g>=r)&(g>=b2)&(np.arange(a.shape[0])[:,None]<400); a=a.astype(float); a[h]=(a[h]*(.86,1.10,.90)).clip(0,255); a=a.astype('uint8')      # 頭髮調回鼠尾草綠
         if hd: import actors as A; a,k=A.smallhead(a,k,*hd)
-        from scipy import ndimage as ndi; l,c=ndi.label(ndi.binary_dilation(k,iterations=3)); sz=ndi.sum(k,l,range(1,c+1)); k&=np.isin(l,1+np.where(sz>sz.max()*.06)[0]); o.paste(cell2(a,k,FW,FH,110,None,kk),(i*FW,0))
+        from scipy import ndimage as ndi; l,c=ndi.label(ndi.binary_dilation(k,iterations=3)); sz=ndi.sum(k,l,range(1,c+1)); k&=np.isin(l,1+np.where(sz>sz.max()*.06)[0]); o.paste(cell2(a,k,FW,FH,110,None,kk,X),(i*w,0))
     a=np.asarray(o).copy()
     from actors import pale; import moves as MV, actors as AC      # 這幾張不用模型畫，用動作的骨架直接擺
-    for n,c in MV.stills().items(): z,al=AC.shrink(c); i=[q[0] for q in CELLS].index(n)*FW; a[:,i:i+FW]=np.dstack([z.clip(0,255),(al>.5)*255.]).astype('uint8')
-    i=[q[0] for q in CELLS].index('doulunS')*FW; a[100:,i+72:i+FW]=0      # 屁股底下多出來的一小塊
+    for n,c in MV.stills().items(): i=[q[0] for q in CELLS].index(n)*w; a[:,i:i+w]=np.asarray(MV.pic(c))
+    i=[q[0] for q in CELLS].index('doulunS')*w; a[100*X:,i+72*X:i+w]=0      # 屁股底下多出來的一小塊
     for i,c in enumerate(CELLS):
-        if c[0].startswith('claire'): a[:,i*136:i*136+136]=pale(a[:,i*136:i*136+136])      # 金髮跟頭像一樣淡
-    i=[c[0] for c in CELLS].index('beggL')*136; c=a[:,i:i+136,:3].astype(float); r,g,b=[c[...,q] for q in range(3)]; pu=(b>r+10)&(b>g+10); sk=(r>g+20)&(g>=b-6); c=np.where(pu[...,None],c*(1.04,1.28,.98),np.where(sk[...,None],c*(1.06,1.0,.82),c)); a[:,i:i+136,:3]=c.clip(0,255)      # 貝加路思：紫袍和膚色調成跟站著的一樣
-    i=[c[0] for c in CELLS].index('claireF')*136; c=a[:46,i:i+136]; r,g,b=[c[...,q].astype(int) for q in range(3)]; k=(r>120)&(r-g>70)&(r-b>30); c[k,:3]=(214,170,104)      # 臉和頭髮邊緣沾到的紅點
-    i=[c[0] for c in CELLS].index('claireK')*136; c=a[:,i:i+136]; R=(c[...,0]>c[...,1]+70)&(c[...,3]>0); R[:60]=False; k=np.where(((c[...,3]>0)&~R).any(1))[0].max()-3; c[k+1:][R[k+1:]]=0; h=109-k-3; a[:,i:i+136]=np.roll(c,h,0) if h>0 else c      # 紅飾帶剪到膝蓋的高度，膝蓋才會貼著地
-    a[a[...,3]==0]=0; Image.fromarray(a).save('game/assets/pose.png',optimize=True); f=D+f"spirit_{SEED['spirit']}.png"
+        if c[0].startswith('claire'): a[:,i*w:i*w+w]=pale(a[:,i*w:i*w+w])      # 金髮跟頭像一樣淡
+    i=[c[0] for c in CELLS].index('beggL')*w; c=a[:,i:i+w,:3].astype(float); r,g,b=[c[...,q] for q in range(3)]; pu=(b>r+10)&(b>g+10); sk=(r>g+20)&(g>=b-6); c=np.where(pu[...,None],c*(1.04,1.28,.98),np.where(sk[...,None],c*(1.06,1.0,.82),c)); a[:,i:i+w,:3]=c.clip(0,255)      # 貝加路思：紫袍和膚色調成跟站著的一樣
+    i=[c[0] for c in CELLS].index('claireF')*w; c=a[:46*X,i:i+w]; r,g,b=[c[...,q].astype(int) for q in range(3)]; k=(r>120)&(r-g>70)&(r-b>30); c[k,:3]=(214,170,104)      # 臉和頭髮邊緣沾到的紅點
+    i=[c[0] for c in CELLS].index('claireK')*w; c=a[:,i:i+w]; R=(c[...,0]>c[...,1]+70)&(c[...,3]>0); R[:60*X]=False; k=np.where(((c[...,3]>0)&~R).any(1))[0].max()-3*X; c[k+1:][R[k+1:]]=0; h=FH*X-5*X-1-k; a[:,i:i+w]=np.roll(c,h,0) if h>0 else c      # 紅飾帶剪到膝蓋的高度，膝蓋才會貼著地
+    AC.foe(OUT,a,'pose'); f=D+f"spirit_{SEED['spirit']}.png"
     if os.path.exists(f):                                 # 精靈：黑底、發光的，縮小後直接用加亮的方式疊上去
-        im=Image.open(f).convert('RGB').resize((176,240),Image.BOX); q=np.asarray(im).astype(float); q=np.clip(q-14,0,255); Image.fromarray(q.astype('uint8')).quantize(64,dither=0).convert('RGB').save('game/assets/spirit.png',optimize=True)
+        im=Image.open(f).convert('RGB').resize((352,480),Image.BOX); q=np.asarray(im).astype(float); q=np.clip(q-14,0,255); Image.fromarray(q.astype('uint8')).save(OUT+'foe/spirit.webp',quality=90,method=4)
     f=D+f"undine_{SEED['undine']}.png"
     if os.path.exists(f):
-        im=Image.open(f).convert('RGB').resize((176,240),Image.BOX); q=np.asarray(im).astype(float); q=np.clip(q-14,0,255); Image.fromarray(q.astype('uint8')).quantize(64,dither=0).convert('RGB').save('game/assets/undine.png',optimize=True)
+        im=Image.open(f).convert('RGB').resize((352,480),Image.BOX); q=np.asarray(im).astype(float); q=np.clip(q-14,0,255); Image.fromarray(q.astype('uint8')).save(OUT+'foe/undine.webp',quality=90,method=4)
 if __name__=='__main__':
     if len(sys.argv)<2: build()
     if sys.argv[1:2]==['rough']: rough()

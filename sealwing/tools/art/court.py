@@ -84,15 +84,14 @@ def pale(a):                                              # 克蕾亞的金髮�
     h[...,0]+=(33-h[...,0])*.6*k; h[...,1]*=1-.36*k; h[...,2]=np.minimum(255,h[...,2]*(1+.07*k)); return np.asarray(Image.fromarray(h.astype('uint8'),'HSV').convert('RGB')).astype(int)
 def build():
     from people import matte,cell2; from props import key; import actors as A; import numpy as np
-    FW,FH=144,152; o=Image.new('RGBA',(FW*2*len(CELLS),FH)); M={}
+    D=2; FW,FH=144*D,152*D; o=Image.new('RGBA',(FW*2*len(CELLS),FH)); M={}
     for i,(f,x0,x1,mid,cut) in enumerate(CELLS):
         a,m=M[f]=M.get(f) or (key(Image.open(ST+f+'.png').convert('RGB'),84) if 'claire' in f else matte(Image.open(ST+f+'.png'))); m=m&~((a[...,0]-a[...,1]>44)&(a[...,2]-a[...,1]>24)) if i<2 else m; a,m=a[:,x0:x1],m[:,x0:x1]; h=HEAD.get(f,{}).get(x0)
         if h: a,m=A.smallhead(a,m,*h)
         if i==4: r,g,b_=[a[...,k].astype(int) for k in range(3)]; q=np.zeros_like(m); q[120:262,292:314]=((r>b_+30)&(g>b_+8))[120:262,292:314]; m=m|q      # 奧登巴克背面的手杖太細，去背時會斷一截，補回來
         if i<2: a=pale(a)
-        c=cell2(a,m,FW,FH,90,mid); b=c.copy(); top=c.crop((0,0,FW,cut)); b.paste((0,0,0,0),(0,0,FW,cut)); b.paste(top,(0,1),top); o.paste(c,(i*2*FW,0)); o.paste(b,((i*2+1)*FW,0))
-    a=np.asarray(o).copy(); a[a[...,3]==0]=0; o=Image.fromarray(a)
-    o.save('game/assets/court.png',optimize=True)
+        c=cell2(a,m,144,152,90,mid,D=D); b=c.copy(); cut*=D; top=c.crop((0,0,FW,cut)); b.paste((0,0,0,0),(0,0,FW,cut)); b.alpha_composite(top,(0,D)); o.paste(c,(i*2*FW,0)); o.paste(b,((i*2+1)*FW,0))
+    A.foe(os.environ.get('OUT','game/assets/'),np.asarray(o),'court')
 if __name__=='__main__':
     if sys.argv[1:2]==['rough']: rough()
     elif sys.argv[1:2]==['draw']: draw(*sys.argv[2:5])

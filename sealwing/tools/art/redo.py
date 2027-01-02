@@ -187,8 +187,8 @@ def slash(save=True):
             A.bone(cv,fo,ap,ap+[0,34*s],Ak,Ak+t*34*s,1); A.bone(cv,sn,kp,ap,K,Ak,1); A.bone(cv,th,hp,kp,X,K,1)
         A.put(cv,A.twist(o['tor'],ny,hy,yw*1.2),T)
         for (u,fa,hn,sp,ep,wp),E,W in J: A.bone(cv,u,sp,ep,at(sp),E,.98,1,.4)
-        N=at(o['neck']); A.put(cv,o['head'],A.M(*o['neck'],le*.3,1,1,round(N[0]/A.K)*A.K,round(N[1]/A.K)*A.K)); R.append(A.shrink(cv))
-    out=A.finish(np.concatenate([r[0] for r in R],1),np.concatenate([r[1] for r in R],1)>.5,250); A.save(out,'game/assets/alus_slash.png'); print('slash',out.shape)
+        N=at(o['neck']); A.put(cv,o['head'],A.M(*o['neck'],le*.3,1,1,round(N[0]/A.K)*A.K,round(N[1]/A.K)*A.K)); R.append(A.shrink(cv,A.K//A.D))
+    out=A.crisp(np.concatenate([r[0] for r in R],1),np.concatenate([r[1] for r in R],1)); A.foe(os.environ.get('OUT','game/assets/'),out,'alus_slash'); print('slash',out.shape)
 if __name__=='__main__':
     if sys.argv[1]=='rough': rough(sys.argv[2:])
     elif sys.argv[1]=='slash': slash()

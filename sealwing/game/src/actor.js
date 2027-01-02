@@ -23,7 +23,7 @@ export class Sprite {
   constructor(scene, img, fw, fh, x, z, pitch, sw, ground = height, px = APX) {
     this.ground = ground; this.fwd = 0; this.tie = COUNT++ % 12 * .004; sw *= MAN;                                                       // fwd：紙片往鏡頭挪多少，讓腳下留的那幾像素落在地面上、不會被地板吃掉
     const D = den(img), hd = D > 1, K = { value: D }; this.hd = hd; this.tex = texOf(img); this.cols = Math.round(img.width / fw / D); this.rows = Math.round(img.height / fh / D); this.tex.repeat.set(1 / this.cols, 1 / this.rows);
-    const h = fh / px / Math.cos(pitch), g = hd && STEP.view ? plane(fw / px, h, (fh > 160 ? 5 : FOOT) / px / Math.cos(pitch)) : new THREE.PlaneGeometry(fw / px, h); g.translate(0, h / 2, 0);
+    const h = fh / px / Math.cos(pitch), g = hd && STEP.view && (fh === FH || fh === 176) ? plane(fw / px, h, (fh > 160 ? 5 : FOOT) / px / Math.cos(pitch)) : new THREE.PlaneGeometry(fw / px, h); g.translate(0, h / 2, 0);
     const N = g.attributes.normal; for (let i = 0; i < N.count; i++) N.setXYZ(i, 0, .72, .69);
     this.mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: this.tex, alphaTest: hd ? .04 : .5, transparent: hd, roughness: 1, side: THREE.DoubleSide, emissive: 0xffffff, emissiveMap: this.tex, emissiveIntensity: .07 })); this.flash = { value: 0 }; this.gone = { value: 0 }; this.prof = { value: new THREE.Vector3() }; this.sigh = { value: 0 }; this.metal = { value: STEP.metal && img.metal ? 1 : 0 }; this.pal = { value: [new THREE.Vector4(), new THREE.Vector4()] }; const card = { value: new THREE.Vector2(fw / px, h) }; const rows = { value: this.rows };
     this.mesh.material.onBeforeCompile = o => { o.uniforms.flash = this.flash; o.uniforms.gone = this.gone; o.uniforms.rows = rows; o.uniforms.rim = rim; o.uniforms.rimX = rimX; o.uniforms.solid = solid; o.uniforms.tone = tone; o.uniforms.prof = this.prof; o.uniforms.pal = this.pal; o.uniforms.sigh = this.sigh; o.uniforms.metal = this.metal; o.uniforms.base = { value: (fh > 160 ? 5 : FOOT) / px / Math.cos(pitch) }; o.uniforms.card = card; o.uniforms.den = K; o.uniforms.vCellK = { value: new THREE.Vector2(this.cols, this.rows) }; o.vertexShader = BREATH + 'varying vec2 vCell;\n' + o.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\nvCell = uv;').replace('#include <begin_vertex>', INHALE); o.fragmentShader = `uniform vec4 tone; vec2 bU, bC; float form = 0.; ${FACET}${SETTLE}${CROWD}${METAL}uniform float flash, gone, rows, rimX, solid, den; uniform vec3 rim; varying vec2 vCell; vec2 bump = vec2(0.);
@@ -55,7 +55,8 @@ if (gone > 0.) { vec2 c = floor(vMapUv * vec2(textureSize(map, 0)) / 2.); float 
     this.mesh.castShadow = !this.shoe; this.mesh.receiveShadow = true; this.shadow = this.shoe ? contact() : blob(sw); if (this.shoe) this.shadow.add(this.cast = figure(this.tex, fw / px, fh / px, 10.5 / fh)); scene.add(this.mesh, this.shadow); this.scene = scene; this.x = x; this.z = z; this.hop = 0;
   }
   get tall() { return this.high; } set tall(v) { this.high = v * MAN; }       // 多高（對話框的尾巴、傷害數字用）
-  cell(c, r) { this.row = r; if (this.hd && STEP.facet) this.cols <= 11 ? this.prof.value.set(.445, .41, .06) : this.prof.value.set(r % 2 ? r === 1 ? .41 : .59 : 0, .535, .10); if (this.shoe) { const n = this.cols === 50 ? 49 : this.cols; this.sole = (r * n + c % n) * 6; }; this.tex.offset.set(c / this.cols, 1 - (r + 1) / this.rows); }
+  // flat：怪物、坐躺跪和劇情動作不是站著的身形，立體感照自己的輪廓算，不套人的身體分塊
+  cell(c, r) { this.row = r; if (this.hd && STEP.facet && !this.flat) this.cols <= 11 ? this.prof.value.set(.445, .41, .06) : this.prof.value.set(r % 2 ? r === 1 ? .41 : .59 : 0, .535, .10); if (this.shoe) { const n = this.cols === 50 ? 49 : this.cols; this.sole = (r * n + c % n) * 6; }; this.tex.offset.set(c / this.cols, 1 - (r + 1) / this.rows); }
   place() { const y = this.ground(this.x, this.z), k = 1 / (1 + this.hop * .5); this.mesh.position.set(this.x, y - .03 + this.hop - (this.sink || 0), this.z + this.fwd + this.tie); this.shadow.position.set(this.x, y + .035, this.z + .02); if (this.shoe) tread(this.shadow, this.shoe, this.sole, this.cols <= 11 || this.row % 2, this.mesh.scale.x < 0, this.hop), lay(this.cast, this, y); else this.shadow.scale.setScalar(k); }
   enter(map) { map.scene.add(this.mesh, this.shadow); this.ground = map.height; }                 // 換到另一張地圖
   melt(k) { this.gone.value = k; }                                                                 // 0＝完整、1＝全部不見
@@ -78,12 +79,12 @@ export class Actor extends Sprite {
 }
 // 不會走路的人：倒地、蹲著、教徒。一張圖一排格子，c 是第幾格
 export class Still extends Sprite {
-  constructor(scene, img, fw, c, x, z, pitch, { tall = 1, sw = 1.6, flip = false, ground } = {}) { super(scene, img, fw, img.height / den(img), x, z, pitch, sw, ground); this.tall = tall; this.fwd = FOOT / APX / Math.sin(pitch); this.mesh.scale.x = flip ? -1 : 1; this.mesh.castShadow = sw < 1.5; this.cell(c, 0); this.place(); }      // 躺著的（影子寬 1.5 以上）不要投影，不然影子會像站著的紙片、跑到身體外面
+  constructor(scene, img, fw, c, x, z, pitch, { tall = 1, sw = 1.6, flip = false, ground } = {}) { super(scene, img, fw, img.height / den(img), x, z, pitch, sw, ground); this.flat = true; if (tall < 1.2) leave(this); this.tall = tall; this.fwd = FOOT / APX / Math.sin(pitch); this.mesh.scale.x = flip ? -1 : 1; this.mesh.castShadow = sw < 1.5; this.cell(c, 0); this.place(); }      // 躺著的（影子寬 1.5 以上）不要投影，不然影子會像站著的紙片、跑到身體外面
   at(x, z) { this.x = x; this.z = z; this.place(); return this; }
 }
 // 劇情的連續動作（tools/art/moves.py 產的圖）：一排 16 格，frame(n) 放第幾格。play(從, 到, 一秒幾格)＝播一次、loop＝一直循環到下一次 play；從大到小就是倒著播。at 的位置是格子中間、地面
 export class Move extends Sprite {
-  constructor(map, img, [w, h, g], pitch, { tall = 1.6, sw = .95 } = {}) { super(map.scene, img, w, h, 0, 0, pitch, sw, map.height); this.tall = tall; this.sink = (g - FOOT) / APX / Math.cos(pitch); this.fwd = FOOT / APX / Math.sin(pitch); this.n = 0; this.run = null; this.frame(0); this.show(false); if (sw > 1.2) this.mesh.castShadow = false; }
+  constructor(map, img, [w, h, g], pitch, { tall = 1.6, sw = .95 } = {}) { super(map.scene, img, w, h, 0, 0, pitch, sw, map.height); this.flat = true; leave(this); this.mesh.onBeforeRender = () => { }; this.tall = tall; this.sink = (g - FOOT) / APX / Math.cos(pitch); this.fwd = FOOT / APX / Math.sin(pitch); this.n = 0; this.run = null; this.frame(0); this.show(false); if (sw > 1.2) this.mesh.castShadow = false; }
   at(x, z) { this.x = x; this.z = z; this.place(); return this; }
   frame(n) { this.n = n; this.cell(n % 16, n >> 4); return this; }
   play(a, b, fps = 12) { this.frame(a); return new Promise(ok => { this.run?.ok(); this.run = { a, b, fps, t: 0, ok }; }); }
@@ -103,7 +104,7 @@ export class Stance extends Sprite {
 // 怪物：動作表在 data.js 的 ACTS
 const POSES = ['idle', 'wind', 'strike', 'walk', 'hurt', 'fall'], busy = a => a === 'back' || a === 'hurt' || a === 'rise';
 export class Beast extends Sprite {                         // wide：身體多寬（戰鬥時站多近）
-  constructor(scene, img, x, z, pitch, { size = 1, tint = 0xffffff, ground = height, tall = size, wide = size } = {}) { super(scene, img, BW, BH, x, z, pitch, 1.5 * wide, ground); this.size = size; this.tall = tall; this.wide = wide; this.squash = 0; this.mesh.material.color.set(tint); this.flip = false; this.lag = Math.random() * 1.2; this.play('idle', true); this.mesh.onBeforeRender = () => this.step(); this.sync(); }
+  constructor(scene, img, x, z, pitch, { size = 1, tint = 0xffffff, ground = height, tall = size, wide = size } = {}) { super(scene, img, BW, BH, x, z, pitch, 1.5 * wide, ground); this.size = size; this.tall = tall; this.wide = wide; this.squash = 0; this.mesh.material.color.set(tint); this.flip = false; this.lag = Math.random() * 1.2; this.flat = true; leave(this); this.mesh.onBeforeRender = () => this.step(); this.play('idle', true); this.sync(); }
   pose(c) { this.play(POSES[c]); }                          // 每一格都可以叫，動作一樣就不會重頭播。出手後回到待命會先把收招播完；正在被打、收招的時候，待命和蓄力排在後面
   play(a, now = false) { if (now) { this.act = a; this.next = null; this.t0 = performance.now(); return this.step(); } if (a === this.act) { this.next = null; return; } if (this.act === 'strike' && a === 'idle') return this.play('back', true); if (busy(this.act) && (a === 'idle' || a === 'wind')) { this.next = a; return; } this.play(a, true); }
   end(a) { this.act = a; this.next = null; this.t0 = -1e6; this.step(); }                        // 直接停在這個動作的最後一格（已經倒在地上）

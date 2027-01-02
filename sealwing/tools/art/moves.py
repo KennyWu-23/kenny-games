@@ -9,6 +9,7 @@ from scipy.interpolate import PchipInterpolator as PI
 import actors as A
 from actors import M, put, bone, K
 SHEET=dict(still=(136,112,8),slip=(256,208,84),shield=(192,144,8),hand=(192,152,8),point=(96,152,8))        # 一格寬、高、地面離格子底多少
+OUT=__import__('os').environ.get('OUT','game/assets/')
 v2=lambda *a:np.array(a,float)
 def canvas(n): w,h,g=SHEET[n]; A.FW,A.FH,A.CW,A.CH=w,h,w*K,h*K; return Image.new('RGBA',(A.CW,A.CH))
 class Fig:                                               # 一個側面的人（底圖面向左）
@@ -71,10 +72,11 @@ def run(f,n):
     with Pool(4) as po: return po.map(work,[(f.__name__,i) for i in ((range(n)) if not PICK else PICK)],1)
 PICK=[]                                                  # 只試畫幾格
 COLS=16                                                  # 一排幾格
+def hard(c): a=np.asarray(c).copy(); a[...,3]=np.where(a[...,3]>127,255,0); return a      # 底圖裡淡淡的殘影（一倍圖看不到）先去掉，縮小後邊緣還是平順的
 def sheet(name,R,colors=250):
-    w,h,_=SHEET[name.split('_')[0]]; canvas(name.split('_')[0]); q=[A.shrink(c) for c in R]; n=-(-len(R)//COLS); c=min(COLS,len(R)); C=np.zeros((h*n,w*c,3)); al=np.zeros((h*n,w*c),bool); bad=[]
-    for i,(z,a) in enumerate(q): r,k=divmod(i,COLS); at=np.s_[r*h:r*h+h,k*w:k*w+w]; C[at]=z; e=a>.5; al[at]=e; bad+=[i] if e[:,0].any() or e[:,-1].any() or e[0].any() or e[-1].any() else []
-    o=A.finish(C,al,colors); A.save(o,f'game/assets/{name}.png'); print(name,len(R),'格',o.shape[1],'x',o.shape[0],'碰到格子邊的格：',bad)
+    w,h,_=SHEET[name.split('_')[0]]; canvas(name.split('_')[0]); D=A.D; w,h=w*D,h*D; q=[A.shrink(hard(c),K//D) for c in R]; n=-(-len(R)//COLS); c=min(COLS,len(R)); C=np.zeros((h*n,w*c,3)); al=np.zeros((h*n,w*c)); bad=[]
+    for i,(z,a) in enumerate(q): r,k=divmod(i,COLS); at=np.s_[r*h:r*h+h,k*w:k*w+w]; C[at]=z; e=a>.5; al[at]=a; bad+=[i] if e[:,0].any() or e[:,-1].any() or e[0].any() or e[-1].any() else []
+    o=A.crisp(C,al); A.foe(OUT,o,name); print(name,len(R),'格',o.shape[1],'x',o.shape[0],'碰到格子邊的格：',bad)
 # ── 踩空：0～9 掉下去、10～21 吊著踢腳（循環）、22～29 多倫滑過來抓住、30～41 撐著（循環）、42～57 拉上來、58～69 喘氣（循環）、70～81 站起來
 # 派蒂亞面向右、多倫面向左；原點是掉下去那片木板的正中間，木板寬約 46 像素
 def slip():
@@ -140,7 +142,7 @@ class Lady:
         bk=m&(X>830)&(X<921)&(Y>190)&(Y<374); s.m&=~bk; s.barm=bk
         s.im,s.bim=[Image.fromarray(np.dstack([a,q*255]).astype('uint8')) for q in (near,bk)]
     def body(s,n,x,kind='side',t=None):                  # x：站在哪裡（像素）；t：None 站著、'in' 吸氣、0～1 走一輪的哪裡
-        cv=canvas(n); A.GY=A.CH-SHEET[n][2]*K; raw=s.L.bake(s.a,s.m,*(s.L.P1 if kind=='side' else s.L.P2),kind,t,raw=True); return Image.fromarray(np.roll(raw,round(x*K),1).clip(0,255).astype('uint8'))
+        cv=canvas(n); A.GY=A.CH-SHEET[n][2]*K; raw=s.L.bake(s.a,s.m,*(s.L.P1 if kind=='side' else s.L.P2),kind,t,raw=True,arms=False); return Image.fromarray(np.roll(raw,round(x*K),1).clip(0,255).astype('uint8'))
     def at(s,n,x,c,q): return v2(A.CW/2+x*K+(q[0]-c)*A.SC*s.L.SX,A.CH-SHEET[n][2]*K+(q[1]-686)*A.SC*s.L.SY)      # 底圖上的點 → 大張畫布
     def reach(s,n,x,hand,bend=1):                        # 側面的手：從袖口伸到 hand（像素座標）
         cv=canvas(n); c=s.L.P1[0]; S=s.at(n,x,c,(586,350)); E=v2(A.CW/2+hand[0]*K,A.CH-(SHEET[n][2]+hand[1])*K); sp,ep,wp=v2(574,352),v2(520,382),v2(458,398); k=A.SC; l1,l2=np.hypot(*(ep-sp))*k*.96,np.hypot(*(wp-ep))*k*.96; D=E-S; d=max(1e-3,math.hypot(*D)); q=min(d,(l1+l2)*.995); u=D/d; E=S+u*q; w=(l1*l1-l2*l2+q*q)/(2*q); h=math.sqrt(max(0,l1*l1-w*w)); Kn=S+u*w+v2(-u[1],u[0])*h*-bend
@@ -189,8 +191,10 @@ def stills():
         doulunX=d(D,hip=(4,36),lean=-16,head=-14,feet=((-8,0,0),(12,0,-14)),near=(-5,88),far=(-21,84),only='FLlTHN'),                   # 頭痛，雙手抱頭
         patiaG=d(P,hip=(12,10),lean=-8,head=-6,feet=((-6,0,0),(-18,0,0)),near=(-9,27),far=(-6,29)),                        # 坐在地上，雙手抱著膝蓋
         doulunS=d(D,hip=(12,10),lean=-10,head=-10,feet=((-8,0,0),(-20,0,0)),near=(-9,26),far=(-6,28)))                   # 坐在地上，不想說話
-def fix():                                               # 用模型畫的兩張補救：down.png 第 1 格（阿路思坐起來）遠的那隻小腿模型沒畫；ache.png（多倫頭痛）手掌沒畫，整張改用骨架擺
-    pic=lambda f:(lambda z,a:Image.fromarray(np.dstack([z.clip(0,255),(a>.5)*255.]).astype('uint8')))(*A.shrink(f)); im=Image.open('game/assets/down.png').convert('RGBA'); c=im.crop((136,0,272,112)); g=np.asarray(pic(Fig(A.AL).draw('still',hip=(4,10),feet=((0,0,0),(-18,0,0)),only='L'))).copy(); g[:,62:]=0; g=Image.fromarray(g); g.alpha_composite(c); im.paste(g,(136,0)); im.save('game/assets/down.png',optimize=True)
-    D=Fig(A.DU); o=Image.new('RGBA',(192,152)); [o.paste(pic(D.draw('point',hip=(0,40-k*.6),lean=-5-k*1.2,head=-10-k*2,feet=((-4,0,0),(7,0,-8)),near=(-13-k,81-k),far=(-9,37),only='FLlTHN')),(96*k,0)) for k in (0,1)]; o.save('game/assets/ache.png',optimize=True)
+def pic(f): z,a=A.shrink(f,K//A.D); return Image.fromarray(A.crisp(z,a,.35))
+def knee(im):                                            # down 第 1 格（阿路思坐起來）：遠的那隻小腿模型沒畫，用骨架補在後面
+    w,h=136*A.D,112*A.D; c=im.crop((w,0,2*w,h)); g=np.asarray(pic(Fig(A.AL).draw('still',hip=(4,10),feet=((0,0,0),(-18,0,0)),only='L'))).copy(); g[:,62*A.D:]=0; g=Image.fromarray(g); g.alpha_composite(c); im.paste(g,(w,0))
+def fix():                                               # ache（多倫頭痛）：手掌模型沒畫，整張用骨架擺
+    D=Fig(A.DU); w=96*A.D; o=Image.new('RGBA',(w*2,152*A.D)); [o.paste(pic(D.draw('point',hip=(0,40-k*.6),lean=-5-k*1.2,head=-10-k*2,feet=((-4,0,0),(7,0,-8)),near=(-13-k,81-k),far=(-9,37),only='FLlTHN')),(w*k,0)) for k in (0,1)]; A.foe(OUT,np.asarray(o),'ache')
 if __name__=='__main__':
     for n in sys.argv[1:] or ('slip','shield','hand','point'): globals()[n]()

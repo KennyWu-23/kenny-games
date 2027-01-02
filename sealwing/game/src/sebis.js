@@ -1,4 +1,5 @@
 // 影片 8 的地圖：往賽比斯的石板路、吳利特泉、賽比斯村和六間屋子、波移富士山腳、懸崖。照原作：圓木牆、紅褐色屋頂的偏僻山村，樹縫裡灑下來黃黃的陽光。居民說的話在 sebfolk.js
+import { sheet as fine } from './actor.js';
 import * as THREE from 'three';
 import { buildRoom } from './room.js';
 import { buildWild } from './wild.js';
@@ -42,7 +43,7 @@ const uritt = tx => buildWild(tx, { box: [-22, 22, -18, 18], seed: 841, music: '
   } });
 // 飄在水面上的小妖精：全身發光，一上一下。回傳的東西可以直接拿去 say
 export function fairy(map, img, x, z, y = 1.0, flip = false, h = 1.2) {
-  const t = pixTex(img); t.repeat.set(1 / 3, 1); const G = new THREE.Group(), m = new THREE.Mesh(new THREE.PlaneGeometry(h * 136 / 96, h).translate(0, h / 2, 0), new THREE.MeshBasicMaterial({ map: t, alphaTest: .4, transparent: true })), [c, g] = canvas(64, 64), q = g.createRadialGradient(32, 32, 1, 32, 32, 31); q.addColorStop(0, 'rgba(255,236,214,.34)'); q.addColorStop(.35, 'rgba(255,214,240,.16)'); q.addColorStop(1, 'rgba(200,220,255,0)'); g.fillStyle = q; g.fillRect(0, 0, 64, 64); g.fillStyle = 'rgba(255,255,255,.55)'; for (const [a, b, n] of [[14, 16, 7], [50, 12, 9], [46, 48, 6]]) { g.fillRect(a - n, b, n * 2 + 1, 1); g.fillRect(a, b - n, 1, n * 2 + 1); g.fillRect(a - 1, b - 1, 3, 3); }
+  const t = fine(img).clone(); t.repeat.set(1 / 3, 1); const G = new THREE.Group(), m = new THREE.Mesh(new THREE.PlaneGeometry(h * 136 / 96, h).translate(0, h / 2, 0), new THREE.MeshBasicMaterial({ map: t, alphaTest: .4, transparent: true })), [c, g] = canvas(64, 64), q = g.createRadialGradient(32, 32, 1, 32, 32, 31); q.addColorStop(0, 'rgba(255,236,214,.34)'); q.addColorStop(.35, 'rgba(255,214,240,.16)'); q.addColorStop(1, 'rgba(200,220,255,0)'); g.fillStyle = q; g.fillRect(0, 0, 64, 64); g.fillStyle = 'rgba(255,255,255,.55)'; for (const [a, b, n] of [[14, 16, 7], [50, 12, 9], [46, 48, 6]]) { g.fillRect(a - n, b, n * 2 + 1, 1); g.fillRect(a, b - n, 1, n * 2 + 1); g.fillRect(a - 1, b - 1, 3, 3); }
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false })); s.scale.setScalar(h * 2.6); s.position.y = h * .55; m.scale.x = flip ? -1 : 1; m.rotation.x = -.35; m.material.color.setScalar(1.12); m.renderOrder = 4; m.material.depthTest = false; G.add(s, m); map.air.add(G); const l = new THREE.PointLight(0xffe0f4, 3, 7, 1.6); G.add(l); l.position.y = .5;
   const o = { x, z, mesh: G, tall: h + .15, y, tick(k) { G.position.set(o.x + Math.sin(k * .9 + x) * .12, o.y + Math.sin(k * 2.2 + x) * .12, o.z); s.material.opacity = .7 + .3 * Math.sin(k * 5 + x); m.scale.y = 1 + Math.sin(k * 16) * .02; }, out() { G.removeFromParent(); map.more.fly.splice(map.more.fly.indexOf(o), 1); } }; o.tick(0); map.more.fly.push(o); return o;
 }

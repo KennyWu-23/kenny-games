@@ -1,6 +1,6 @@
 # 怪物的動作：原圖（一張站姿，有的多一兩張）拆成頭、手、腳、翅膀、尾巴，每個部位繞著關節轉，做出六組動作，每組 8 格
 # 用法（在 sealwing/ 底下跑）：uv run --no-project --with pillow --with numpy --with scipy --with opencv-python-headless python tools/art/beast.py [名字…]
-# 輸出 game/assets/名字.png：一格 176×128、一排 8 格；六排是 待命、走動、蓄力、出手、被打、倒下（順序跟 game/src/actor.js 的 Beast 一樣）。都面向右邊，腳底在格子最下面
+# 輸出 game/assets/foe/名字.webp：一格 176×128（圖是兩倍細，352×256）、一排 8 格；六排是 待命、走動、蓄力、出手、被打、倒下（順序跟 game/src/actor.js 的 Beast 一樣）。都面向右邊，腳底在格子最下面
 # 角度：正的＝順時針（面向右邊的怪物就是往前）。座標都是原圖的像素
 import sys,os,math; sys.path.insert(0,os.path.dirname(__file__));
 import numpy as np, cv2
@@ -72,21 +72,24 @@ def clips(B):                                            # B：idle(t)、walk(t)
     if isinstance(X,list): o.append(X)
     else: o.append([mix(W,X,.55),mix(Z,X,1.1),X,mix(Z,X,.96),mix(Z,X,.8),mix(Z,X,.5),mix(Z,X,.22),mix(Z,X,.06)])
     o.append([mix(Z,H,k) for k in (.7,1.1,.95,.75,.5,.28,.12,0)]); M=B.get('FM') or mix(H,F,.45); o.append([mix(Z,H,1),mix(H,M,.6),M,mix(M,F,.55),{**F,'gnd':1+B.get('bounce',10)*.5},F,F,F]); return o
+D=2                                                      # 遊戲用的圖比座標細幾倍（assets/foe/）
+OUT=os.environ.get('OUT','game/assets/')
 def build(n):
-    from beasts import BEASTS; B=BEASTS[n](); R=B['rig']; R=R if isinstance(R,dict) else {'a':R}; fr=[R[q.get('rig','a')].draw(q) for row in clips(B) for q in row]
-    C=np.zeros((CH*6,CW*N,3)); al=np.zeros((CH*6,CW*N),bool); bad=[]
+    from beasts import BEASTS; B=BEASTS[n](); R=B['rig']; R=R if isinstance(R,dict) else {'a':R}; fr=[R[q.get('rig','a')].draw(q) for row in clips(B) for q in row]; w,h,k=CW*D,CH*D,K//D
+    C=np.zeros((h*6,w*N,3)); S=np.zeros((h*6,w*N)); bad=[]
     for i,f in enumerate(fr):
-        r,c=divmod(i,N); g=f.reshape(CH,K,CW,K,4).mean((1,3)); a=g[...,3]/255; col=g[...,:3]/np.maximum(a,1e-3)[...,None]; e=a>B.get('cover',.45); at=np.s_[r*CH:r*CH+CH,c*CW:c*CW+CW]; C[at]=col*np.array(B.get('gain',(1,1,1))); al[at]=e; bad+=[f'{ROWS[r]}{c}'] if e[:,0].any() or e[:,-1].any() or e[0].any() else []
-    if B.get('post'): C,al=B['post'](C.clip(0,255),al)
-    C,al=seal(C,al); o=A.finish(C.clip(0,255),al,B.get('colors',60)); A.save(o,f'game/assets/{n}.png'); print(n,'碰到邊的格：',bad,os.path.getsize(f'game/assets/{n}.png')//1024,'KB',flush=True)
+        r,c=divmod(i,N); g=f.reshape(h,k,w,k,4).mean((1,3)); a=g[...,3]/255; at=np.s_[r*h:r*h+h,c*w:c*w+w]; C[at]=g[...,:3]/np.maximum(a,1e-3)[...,None]*np.array(B.get('gain',(1,1,1))); S[at]=a; e=a>.5; bad+=[f'{ROWS[r]}{c}'] if e[:,0].any() or e[:,-1].any() or e[0].any() else []
+    al=S>.5; C=C.clip(0,255); C,al=B['post'](C,al) if B.get('post') else (C,al); C,al=seal(C.clip(0,255),al); save(n,C,al,S); print(n,'碰到邊的格：',bad,os.path.getsize(f'{OUT}foe/{n}.webp')//1024,'KB',flush=True)
+def save(n,C,al,S):                                      # al：哪裡是身體；S：邊緣半透明的程度
+    S=np.where(al,np.maximum(S,.6),np.where(ndi.binary_dilation(al),np.minimum(S,.5),0)); S=np.where(ndi.binary_erosion(al,iterations=2),1,S); A.foe(OUT,A.crisp(C,S,.35),n)
 def seal(C,al):                                          # 最後檢查：身體裡面透光的小洞補起來、飄在旁邊的零星點去掉
-    l,k=ndi.label(~al); z=np.bincount(l.ravel()); h=~al&(z[l]<=24); i=ndi.distance_transform_edt(~al,return_distances=False,return_indices=True); C=np.where(h[...,None],C[i[0],i[1]],C); al=al|h; l,k=ndi.label(al,np.ones((3,3))); z=np.bincount(l.ravel()); return C,al&(z[l]>3)
+    l,k=ndi.label(~al); z=np.bincount(l.ravel()); h=~al&(z[l]<=60); i=ndi.distance_transform_edt(~al,return_distances=False,return_indices=True); C=np.where(h[...,None],C[i[0],i[1]],C); al=al|h; l,k=ndi.label(al,np.ones((3,3))); z=np.bincount(l.ravel()); return C,al&(z[l]>12)
 def halo(C,al):                                          # 粉紅底留下的邊
     r,g,b=C[...,0],C[...,1],C[...,2]; return C,al&~((b>g+16)&(r>g+50))
-def tidy(C,al): C,al=halo(C,al); l,k=ndi.label(al,np.ones((3,3))); z=np.bincount(l.ravel()); return C,al&(z[l]>9)      # 再去掉零星的點
+def tidy(C,al): C,al=halo(C,al); l,k=ndi.label(al,np.ones((3,3))); z=np.bincount(l.ravel()); return C,al&(z[l]>36)      # 再去掉零星的點
 def bug(cx,gy,top): c=(cx,(gy+top)/2); return dict(F=dict(rot=180,rp=c,gnd=True),FM=dict(rot=100,rp=c,dy=-60))      # 蟲子死掉：翻過來肚子朝天
 
 if __name__=='__main__':
     from multiprocessing import Pool; from beasts import BEASTS
     L=sys.argv[1:] or list(BEASTS)
-    with Pool(min(4,len(L))) as p: p.map(build,L,1)
+    with Pool(min(int(os.environ.get("JOBS",12)),len(L))) as p: p.map(build,L,1)

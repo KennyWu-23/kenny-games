@@ -46,10 +46,10 @@ def soft(n,f,h,cut=1,colors=56,px=80,tol=60,green=False):                   # �
     out|=ndi.binary_dilation(out,iterations=3)&(d<110)|ndi.binary_opening(d<tol,iterations=3); out|=green&(a[...,1]>a[...,0]+34)&(a[...,1]>a[...,2]+30); m=~out; m[int(H*cut):]&=(a[int(H*cut):,:,1]>a[int(H*cut):,:,0]); m=ndi.binary_opening(m,iterations=1); m=biggest(m,4); ys,xs=np.where(m); z=(xs.min(),ys.min(),xs.max()+1,ys.max()+1); hh=round(h*px); w=round(hh*(z[2]-z[0])/(z[3]-z[1])); im=down(a,m,z,w,hh,colors,.45); im.save(OUT+n+'.png'); print(n,im.size)
 def elf(n):                                                   # 小妖精：翅膀是紫色的、背景是桃紅色，一般去背會把翅膀和黑邊挖破，所以只比跟背景差多少
     a=np.asarray(Image.open(SRC+'ofairy_8251.png').convert('RGB')).astype(int); H,W,_=a.shape; bg=np.median(np.concatenate([a[:,:30],a[:,-30:]],1),1)[:,None]
-    d=np.abs(a-bg).sum(2); m=d>95; r,g,b=a[...,0],a[...,1],a[...,2]; m&=~((r-g>70)&(b-g>40)&(r>80)&(np.arange(H)[:,None]>H*.72)); m=plug(ndi.binary_opening(m,iterations=1),260); bs=sorted([q for q in blobs(m) if q[3]-q[1]>100],key=lambda q:q[0]); print(n,bs); o=Image.new('RGBA',(136*3,96))
+    d=np.abs(a-bg).sum(2); m=d>95; r,g,b=a[...,0],a[...,1],a[...,2]; m&=~((r-g>70)&(b-g>40)&(r>80)&(np.arange(H)[:,None]>H*.72)); m=plug(ndi.binary_opening(m,iterations=1),260); bs=sorted([q for q in blobs(m) if q[3]-q[1]>100],key=lambda q:q[0]); print(n,bs); o=Image.new('RGBA',(272*3,192)); import actors as AC
     for i,c in enumerate(bs[:3]):
-        q,z=grab(a,m,c,.10,6); s=80/320; w,h=round((z[2]-z[0])*s),round((z[3]-z[1])*s); im=down(a,q,z,w,h,40,.45); o.paste(im,(136*i+(136-w)//2,96-h),im)
-    o.save(OUT+n+'.png')
+        q,z=grab(a,m,c,.10,6); s=80/320; w,h=round((z[2]-z[0])*s),round((z[3]-z[1])*s); o.paste(Image.fromarray(AC.fine(a,q,z,w*2,h*2)),((136*i+(136-w)//2)*2,(96-h)*2))
+    AC.foe(os.environ.get('OUT','game/assets/'),np.asarray(o),n)
 def mon(n,f,unit): monster(n,f,unit,[0,1,2]); dehalo(n,.86,crop=False)
 def S7(n,at,**k): prop(n,'oseven_8241.png',at,f0=.02,colors=30,**k); dehalo(n,.85,False)
 if __name__=='__main__':

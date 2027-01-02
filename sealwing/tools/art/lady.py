@@ -67,7 +67,7 @@ def limb(a,m):                                           # 側面那隻手（短
     return AR[id(a)]
 FE={}
 def feet_(a,m): FE.setdefault(id(a),feet(a,m)); return FE[id(a)]
-def bake(a,m,c,x0,x1,kind,t,raw=False):                                    # 一格：t＝None 站著、'in' 吸氣、0～1 走到哪裡
+def bake(a,m,c,x0,x1,kind,t,raw=False,arms=True):                                    # 一格：t＝None 站著、'in' 吸氣、0～1 走到哪裡；arms=False：手另外畫（moves.py 的牽手），不要擺手
     from actors import FH,FW,K,GY,SC,D,BOB,shrink
     H,W=FH*K,FW*K; Y,X=np.mgrid[0:H,0:W].astype(float); sx=(X-W/2)/(SC*SX)+c; sy=(Y-GY)/(SC*SY)+686; w=0 if t in (None,'in') else 1; p=2*math.pi*(t if w else 0); out=np.zeros((H,W,3)); al=np.zeros((H,W))
     fa,fm=feet_(a,m)
@@ -86,7 +86,7 @@ def bake(a,m,c,x0,x1,kind,t,raw=False):                                    # 一
     if t=='in': d=k*far*np.sign(sx-c)*1.5
     ay=w*np.clip((by-325)/110,0,1)*np.clip((540-by)/40,0,1)      # 手：側面前後擺、正面一高一低
     if kind=='front': by=by+8*math.cos(p)*np.sign(sx-c)*np.clip((np.abs(sx-c)-46)/16,0,1)*ay
-    arm=limb(a,m) if kind=='side' and w else None
+    arm=limb(a,m) if kind=='side' and w and arms else None
     if arm:                                                      # 側面：手是獨立的一層，兩隻手一前一後（armswing.py，跟村民同一套）
         import armswing as SW; M,a0=arm; g=SW.ease(math.cos(p)); hand=lambda g,dx,dim:draw(*SW.bend(sx-dx,by,619,364,502,398,*SW.pose(g,'sleeve')),0,700,dim,a,M); hand(-g,-6,.8)
     draw(sx-d,by,0,HEM+(3 if kind=='front' else 8),1,a0 if arm else a)
