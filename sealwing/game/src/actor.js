@@ -109,6 +109,8 @@ export class Beast extends Sprite {                         // wide：身體多�
   play(a, now = false) { if (now) { this.act = a; this.next = null; this.t0 = performance.now(); return this.step(); } if (a === this.act) { this.next = null; return; } if (this.act === 'strike' && a === 'idle') return this.play('back', true); if (busy(this.act) && (a === 'idle' || a === 'wind')) { this.next = a; return; } this.play(a, true); }
   end(a) { this.act = a; this.next = null; this.t0 = -1e6; this.step(); }                        // 直接停在這個動作的最後一格（已經倒在地上）
   step() { const [r, fps, a, b, then, again] = ACTS[this.act], n = Math.abs(b - a) + 1, k = Math.floor(((performance.now() - this.t0) / 1000 + (again ? this.lag : 0)) * fps); if (!again && then && k >= n) return this.play(this.next || then, true); this.cell(a + Math.sign(b - a) * (again ? k % n : Math.min(n - 1, k)), r); }
-  sync() { this.place(); this.mesh.scale.set((1 + this.squash * .3) * this.size * (this.flip ? -1 : 1), (1 - this.squash * .35) * this.size, 1); }
+  // 單手拿武器的怪物圖有八排：第 7、8 排是面向左邊的待命、走動，武器留在同一隻手，不用翻面
+  cell(c, r) { const own = this.flip && this.rows > 6 && r < 2; super.cell(c, own ? r + 6 : r); this.mesh.scale.x = Math.abs(this.mesh.scale.x) * (this.flip && !own ? -1 : 1); }
+  sync() { this.place(); this.mesh.scale.set((1 + this.squash * .3) * this.size, (1 - this.squash * .35) * this.size, 1); this.step(); }
   dispose() { this.mesh.removeFromParent(); this.shadow.removeFromParent(); this.mesh.geometry.dispose(); this.mesh.material.dispose(); this.tex.dispose(); }
 }

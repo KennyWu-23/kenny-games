@@ -1,6 +1,7 @@
 # 怪物的動作：原圖（一張站姿，有的多一兩張）拆成頭、手、腳、翅膀、尾巴，每個部位繞著關節轉，做出六組動作，每組 8 格
 # 用法（在 sealwing/ 底下跑）：uv run --no-project --with pillow --with numpy --with scipy --with opencv-python-headless python tools/art/beast.py [名字…]
 # 輸出 game/assets/foe/名字.webp：一格 176×128（圖是兩倍細，352×256）、一排 8 格；六排是 待命、走動、蓄力、出手、被打、倒下（順序跟 game/src/actor.js 的 Beast 一樣）。都面向右邊，腳底在格子最下面
+# 單手拿武器的怪物（lefty.py 的 LEFT）多兩排：面向左邊的待命、走動，武器留在同一隻手
 # 角度：正的＝順時針（面向右邊的怪物就是往前）。座標都是原圖的像素
 import sys,os,math; sys.path.insert(0,os.path.dirname(__file__));
 import numpy as np, cv2
@@ -22,7 +23,7 @@ class Rig:
         if pre: a,m=pre(a,m)
         if not raw:
             bg=np.median(np.concatenate([a[:8].reshape(-1,3),a[-8:].reshape(-1,3)]),0); m&=np.abs(a-bg).sum(2)>64; m=plug(m,120); B=[b for b in blobs(m) if b[3]-b[1]>60 and x[0]<=(b[0]+b[2])/2<=x[1]]; b=(min(q[0] for q in B),min(q[1] for q in B),max(q[2] for q in B),max(q[3] for q in B)-chop); m,_=grab(a,m,b,low,7)
-        s.a=a.astype(np.float32); s.m=m; s.cx,s.gy,s.u,s.flip=cx,gy,unit/80/K,flip; s.lk=lk; s.P={}; sh=m.shape; left=m.copy(); body=m.copy(); s.im={}
+        s.whole=(a.astype(np.float32),m); s.a=a.astype(np.float32); s.m=m; s.cx,s.gy,s.u,s.flip=cx,gy,unit/80/K,flip; s.lk=lk; s.P={}; sh=m.shape; left=m.copy(); body=m.copy(); s.im={}
         for n,(p,j,o) in parts.items():
             q=left&poly(sh,p); left&=~q; o=dict(dict(r=16,z=1,par=None,keep=14,fill=False),**o); s.P[n]=(j,o); al=q|(m&poly(sh,p)&disc(sh,j,o['keep'])); s.im[n]=s.pre(s.a,al)
         whole=left.copy()                                    # join：fill 那塊當作是連著的，不然被刀切開的腿、腰布會被當成碎片
@@ -80,8 +81,8 @@ def build(n):
     for i,f in enumerate(fr):
         r,c=divmod(i,N); g=f.reshape(h,k,w,k,4).mean((1,3)); a=g[...,3]/255; at=np.s_[r*h:r*h+h,c*w:c*w+w]; C[at]=g[...,:3]/np.maximum(a,1e-3)[...,None]*np.array(B.get('gain',(1,1,1))); S[at]=a; e=a>.5; bad+=[f'{ROWS[r]}{c}'] if e[:,0].any() or e[:,-1].any() or e[0].any() else []
     al=S>.5; C=C.clip(0,255); C,al=B['post'](C,al) if B.get('post') else (C,al); C,al=seal(C.clip(0,255),al); save(n,C,al,S); print(n,'碰到邊的格：',bad,os.path.getsize(f'{OUT}foe/{n}.webp')//1024,'KB',flush=True)
-def save(n,C,al,S):                                      # al：哪裡是身體；S：邊緣半透明的程度
-    S=np.where(al,np.maximum(S,.6),np.where(ndi.binary_dilation(al),np.minimum(S,.5),0)); S=np.where(ndi.binary_erosion(al,iterations=2),1,S); A.foe(OUT,A.crisp(C,S,.35),n)
+def soft(al,S): S=np.where(al,np.maximum(S,.6),np.where(ndi.binary_dilation(al),np.minimum(S,.5),0)); return np.where(ndi.binary_erosion(al,iterations=2),1,S)      # al：哪裡是身體；S：邊緣半透明的程度
+def save(n,C,al,S): lf=__import__('lefty'); o=A.crisp(C,soft(al,S),.35); A.foe(OUT,np.vstack([o,lf.rows(n)]) if n in lf.LEFT else o,n)
 def seal(C,al):                                          # 最後檢查：身體裡面透光的小洞補起來、飄在旁邊的零星點去掉
     l,k=ndi.label(~al); z=np.bincount(l.ravel()); h=~al&(z[l]<=60); i=ndi.distance_transform_edt(~al,return_distances=False,return_indices=True); C=np.where(h[...,None],C[i[0],i[1]],C); al=al|h; l,k=ndi.label(al,np.ones((3,3))); z=np.bincount(l.ravel()); return C,al&(z[l]>12)
 def halo(C,al):                                          # 粉紅底留下的邊
