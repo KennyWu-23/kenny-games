@@ -171,17 +171,31 @@
     about: {
       dl: [['年紀', '快 4 歲'], ['家庭', 'juju 和安妮的小孩'], ['興趣', '恐龍、寶可夢、唱歌'], ['個性', '很皮，愛挖鼻屎，不吃青菜，放屁很臭'], ['身材', '102 公分、14 公斤，偏瘦'], ['類型', '搗蛋型：最矮、最快、跳最高，血最少']],
       list: [
-        '外觀：黑色的短短頭髮、兩側推短、瀏海斜斜撥到一邊，圓圓的耳朵，露牙大笑；胸前有恐龍圖案的白 T 恤、淺藍寬牛仔褲、白鞋。',
+        '外觀：黑色的短短頭髮、兩側推短、瀏海斜斜撥到一邊，圓圓的耳朵，露牙大笑；胸前有恐龍圖案的白 T 恤、淺藍寬牛仔褲，腳上一雙綠色毛毛蟲鞋：鞋面一條一條的波浪紋、厚厚的白鞋底、橘色後跟，鞋舌有小耳朵和瞇瞇眼。',
         '動作：開場在挖鼻屎；贏了把恐龍玩具舉高高。',
         '招式一招一個題材：挖鼻屎（彈鼻屎）、不吃青菜（我不吃青菜）、恐龍（暴龍衝撞）、唱歌（搖滾小歌星）、很皮（浴巾超人、枕頭大戰）、召喚寵物（出來吧，大怪獸）、放屁（超級臭屁）。',
         '打法：手短，站著互打會吃虧，要一直跑、一直丟。遠的時候彈鼻屎，對手跳就丟青菜（三種菜飛的高低不一樣）；中距離用暴龍衝撞；對手倒在地上就唱歌存氣；對手跳過來就用浴巾超人；在牆邊放一朵臭屁，對手走不過來。',
       ],
     },
-    body: { cm: 102, head: 1.08, build: 0.9, belly: 0, arms: 1.06, legs: 1 },
+    body: { cm: 102, head: 1.08, build: 0.9, belly: 0, arms: 1.06, legs: 1, feet: 1.25 },
     head: { img: Object.fromEntries(['normal', 'attack', 'hurt', 'win', 'focus', 'tease', 'strain', 'sing'].map(f => [f, f === 'normal' ? 'xiaopingzi.png' : `xiaopingzi_${f}.png`])), skin: '#ffdcb8', hair: '#2a2328' },
-    outfit: { top: '#fbfbf8', bottom: '#9dbfd8', shoes: '#f8f5ee', sleeve: 'short', pants: 'long', collar: 'round', print: '#3d9fd0' },
+    outfit: { top: '#fbfbf8', bottom: '#9dbfd8', shoes: '#3f9478', sole: '#f6f1e2', sleeve: 'short', pants: 'long', collar: 'round', print: '#3d9fd0' },
     alt: { top: '#ffe08a', bottom: '#6f8a5a', shoes: '#e8664e', print: '#4f9a4a' },
     // 胸前的恐龍圖案：藍色小暴龍，跟勝利時舉的玩具是同一隻
+    // 毛毛蟲鞋：鞋面的波浪紋、橘色後跟、一節一節的鞋底；top 是褲管外面的鞋舌，有耳朵和瞇瞇眼
+    drawShoe(g, { ft, tp, cu, F, u, w, o, top, tint }) {
+      const S = (pts, col, lw) => { g.beginPath(); g.moveTo(...pts[0]); g.bezierCurveTo(...pts[1], ...pts[2], ...pts[3]); g.lineWidth = lw; g.strokeStyle = tint(col); g.stroke(); }; g.lineCap = 'round'; g.lineJoin = 'round';
+      if (!top) {
+        g.beginPath(); g.moveTo(...ft(-F * 0.5, -u * 0.5)); g.lineTo(...ft(-F * 0.16, -u * 0.5)); g.bezierCurveTo(...ft(-F * 0.26, 0), ...ft(-F * 0.02, u * 0.3), ...ft(-F * 0.04, u)); g.lineTo(...ft(-F * 0.5, u)); g.closePath(); g.fillStyle = tint('#f0a560'); g.fill();
+        [['#f0975a', 0.1], ['#fbfaff', 0.3], ['#8fcfe4', 0.5]].forEach(([c, x], i) => { const P = i < 2 ? ft : tp; S([P(F * (x + 0.07), -u * 0.7), P(F * (x + 0.17), u * 0.05), P(F * (x - 0.08), u * 0.15), P(F * (x + 0.03), u * 0.8)], c, F * 0.085); });
+        return;
+      }
+      // 鞋舌從褲管前面冒出來，只有上半圈有細黑邊，下面直接連到鞋面；很小，線不能多，不然遠看糊成一團
+      const c = (x, y) => cu(w * x, u * y), T = () => { g.beginPath(); g.moveTo(...c(0.02, 0.4)); g.quadraticCurveTo(...c(-0.06, -0.1), ...c(0.06, -0.62)); g.quadraticCurveTo(...c(0.2, -0.86), ...c(0.46, -0.36)); g.quadraticCurveTo(...c(0.72, -0.44), ...c(0.96, -0.34)); g.quadraticCurveTo(...c(1.3, -0.78), ...c(1.42, -0.5)); g.quadraticCurveTo(...c(1.52, 0), ...ft(F * 0.36, -u * 0.2)); };
+      T(); g.lineWidth = 3.4; g.strokeStyle = '#33222a'; g.stroke(); T(); g.quadraticCurveTo(...ft(F * 0.3, u * 0.35), ...c(0.02, 0.4)); g.closePath(); g.fillStyle = tint(o.shoes); g.fill();
+      g.strokeStyle = tint('#f6f1e2'); g.lineWidth = 2; for (const [x, y, z] of [[0.17, -0.5, 0.24], [1.32, -0.42, 1.24]]) { g.beginPath(); g.moveTo(...c(x, y)); g.lineTo(...c(z, -0.28)); g.stroke(); }
+      g.strokeStyle = '#33222a'; g.lineWidth = 1.2; for (const x of [0.42, 1.06]) { g.beginPath(); g.moveTo(...c(x - 0.17, 0.2)); g.quadraticCurveTo(...c(x, -0.16), ...c(x + 0.17, 0.2)); g.stroke(); }
+    },
     drawBody(g, m, o) {
       const q = m.half / 12; g.save(); g.translate(m.half * 0.14, -m.torso * 0.4); g.scale(q * 0.8, q * 0.8); for (const d of ['M-3.4 -7 L-5.6 -11.6 L0 -10 Z', 'M-5.4 -1.4 L-9 -5 L-3.6 -6.4 Z', 'M-8.6 3.6 L-11.6 -0.6 L-5.8 -1 Z']) path(g, d, '#ff9a3c', 1.6);
       path(g, 'M-12.6 3 C-10 6.4 -7 5.6 -5.6 2.4 C-5.4 -2 -3.6 -5 -1.4 -6.6 C-2.6 -12.6 3 -15 7.4 -13.2 C12 -13 13.6 -9.6 12.6 -7.6 C11 -6 8.4 -6.2 6.4 -5.6 C7.4 -3 7 0.4 5.6 3.4 L6.4 9.4 L2.4 9.4 L1.8 6.2 L-0.8 6.2 L-1.2 9.4 L-5.2 9.4 L-5.4 7 C-9.6 10 -14 8 -12.6 3 Z', o.print, 1.8);

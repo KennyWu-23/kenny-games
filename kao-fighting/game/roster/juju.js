@@ -126,17 +126,17 @@
       undo1: P(-3, 2, [-24, 16], [134, 192], 0.95, 0, [-0.3], [0.3], { front: 1 }),
     },
     stats: { hp: 100, power: 1, speed: 1, jump: 1 },
-    moves: { apunch: { name: '灌籃', desc: '跳起來把籃球往對手頭上灌，對手要站著擋', s: 8, a: 9, dmg: 9, pose: ['dunk0', 'dunk1'], prop: dunk, reach: DUNK } },
+    moves: { apunch: { name: '灌籃', desc: '跳起來把籃球往對手頭上灌，對手要站著擋', s: 8, a: 9, dmg: 8.5, pose: ['dunk0', 'dunk1'], prop: dunk, reach: DUNK } },
     // 絕招：名字是指令（236＝下前、214＝下後、623＝前下前；P 拳 K 腳），見 src/input.js
     skills: {
-      '236P': KAO.special('shot', { name: '程式碼光波', desc: '打開筆電，射出一段程式碼，又快又直', say: '執行！', pose: ['type0', 'type1'], prop: laptop, shot: { r: 20, speed: 9.5, draw: code } }),
-      '214P': KAO.special('shot', { name: '地板傳球', desc: '運一下球，往地上傳出去，籃球一路彈過去；慢慢的，會擋住對手的路，也打得到跳起來的人', say: '接好！', s: 16, r: 20, dmg: 7, push: 8, pose: ['dribble', 'pass'], prop: dribble, shot: { r: BALL, speed: 5.4, up: -3, g: 0.5, hop: 10, hops: 4, draw: bounce } }),
+      '236P': KAO.special('shot', { name: '程式碼光波', dmg: 8.7, desc: '打開筆電，射出一段程式碼，又快又直', say: '執行！', pose: ['type0', 'type1'], prop: laptop, shot: { r: 20, speed: 9.5, draw: code } }),
+      '214P': KAO.special('shot', { name: '地板傳球', desc: '運一下球，往地上傳出去，籃球一路彈過去；慢慢的，會擋住對手的路，也打得到跳起來的人', say: '接好！', s: 16, r: 20, dmg: 6.7, push: 8, pose: ['dribble', 'pass'], prop: dribble, shot: { r: BALL, speed: 5.4, up: -3, g: 0.5, hop: 10, hops: 4, draw: bounce } }),
       '236K': KAO.special('dash', {
-        name: '奶爸衝刺', desc: '推著嬰兒車往前衝，小孩在車上很開心；打中會倒地', say: '借過借過！', pose: ['push0', 'push1'], prop: stroller, s: 13, a: 16, r: 20, dmg: 12, vx: 12,
+        name: '奶爸衝刺', desc: '推著嬰兒車往前衝，小孩在車上很開心；打中會倒地', say: '借過借過！', pose: ['push0', 'push1'], prop: stroller, s: 13, a: 16, r: 20, dmg: 11.5, vx: 12,
         shape: f => ({ a: { x: f.k.af[2].x + f.dir * 8, y: f.y - 62 }, b: { x: f.k.af[2].x + f.dir * 58, y: f.y - 62 }, r: 26 }),
       }),
       '623P': KAO.special('rise', {
-        name: '蓋火鍋', desc: '跳起來一巴掌搧下來，對付跳過來的人；飛過來的東西也會被拍掉（大絕招除外）；剛出招時打不到', say: '不給你投！', pose: ['load', 'block'], prop: swat, palm: true, limb: 'af', dmg: 12,
+        name: '蓋火鍋', desc: '跳起來一巴掌搧下來，對付跳過來的人；飛過來的東西也會被拍掉（大絕招除外）；剛出招時打不到', say: '不給你投！', pose: ['load', 'block'], prop: swat, palm: true, limb: 'af', dmg: 11.5,
         onFrame(f, o, M) { if (f.t < 4 || f.t > 22) return; for (const s of M.shots) if (s.side !== f.side && s.mv.rank < 4 && s.left > 0 && Math.abs(s.x - f.x) < f.m.push + 80 && s.y > f.y - f.m.H * 1.15) { s.left = 0; M.emit('guard', f, { x: s.x, y: s.y }); } },
       }),
       // 復原：回到 2.5 秒前站的地方，補回這段時間被打掉的血的六成（最多 14）
@@ -144,11 +144,11 @@
         rank: 3, name: 'Ctrl＋Z', desc: '回到 2.5 秒前站的地方，補回這段時間掉的血的六成（最多 14）；剛出招時打不到', say: 'Ctrl＋Z！', cost: 40, use: 'undo', s: 12, a: 4, r: 12, dmg: 0, stun: 0, push: 0, inv: 18, level: 'mid', pose: ['undo0', 'undo1'], face: 'focus',
         onFrame(f, o, M) { if (f.t !== 12) return; const h = f.hist[0], from = f.x; f.hp += KAO.clamp((h.hp - f.hp) * 0.6, 0, 14); f.x = h.x; f.hist = []; f.dir = o.x > f.x ? 1 : -1; M.emit('undo', f, { from }); },
       },
-      '236236P': KAO.special('superShot', { name: 'git push --force', desc: '一整個終端機視窗推過去，連打五下，最後一下倒地', say: '強制推送！', pose: ['type0', 'type1'], prop: laptop, face: 'focus', dmg: 8, push: 11, shot: { speed: 8, r: 46, h: 30, y: -90, hits: 5, draw: terminal } }),
+      '236236P': KAO.special('superShot', { name: 'git push --force', desc: '一整個終端機視窗推過去，連打五下，最後一下倒地', say: '強制推送！', pose: ['type0', 'type1'], prop: laptop, face: 'focus', dmg: 7.7, push: 11, shot: { speed: 8, r: 46, h: 30, y: -90, hits: 5, draw: terminal } }),
       // 對手頭上降下一座籃框，跳投，球越飛越大，穿過籃框砸下來
       '236236K': KAO.special('superShot', {
         name: '壓哨三分', desc: '對手頭上降下一座籃框，跳投出手，球越飛越大，穿過籃框砸在對手頭上；籃框會跟著對手，要擋，或算準時間跳開', say: '三、二、一——', pose: ['three0', 'three1'], prop: jumper, palm: true, face: 'focus',
-        s: 18, a: 16, r: 12, dmg: 30, push: 9, vy: 11, inv: 34, lag: 12, shot: { at: 8, lob: 46, over: 92, peak: 120, r0: 21, r: 40, hits: 1, draw: hoop },
+        s: 18, a: 16, r: 12, dmg: 29, push: 9, vy: 11, inv: 34, lag: 12, shot: { at: 8, lob: 46, over: 92, peak: 120, r0: 21, r: 40, hits: 1, draw: hoop },
       }),
     },
     winProp: { prop: spin, point: true },                        // 勝利時手上的東西

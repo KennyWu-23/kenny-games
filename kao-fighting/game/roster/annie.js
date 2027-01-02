@@ -163,23 +163,23 @@
       vac1: P(24, -16, [60, 98], [54, 100], 0.84, 0.2, [-0.74, 0.2], [0.46], { go: 6, tf: -48 }),
     },
     stats: { hp: 96, power: 0.94, speed: 1.06, jump: 1.05 },
-    moves: { apunch: { name: '企劃書', desc: '跳起來拿加大版的企劃書往下揮，比拳頭打得遠；對手要站著擋', sfx: 'whack', s: 7, a: 9, dmg: 7, pose: ['plan0', 'plan1'], prop: swingPlan, under: t => t < 6, shape: f => { const [, e, h] = f.k.af, q = BOOK * 0.78 * f.m.H / Math.hypot(h.x - e.x, h.y - e.y); return { a: h, b: { x: h.x + (h.x - e.x) * q, y: h.y + (h.y - e.y) * q }, r: 25 }; } } },
+    moves: { apunch: { name: '企劃書', desc: '跳起來拿加大版的企劃書往下揮，比拳頭打得遠；對手要站著擋', sfx: 'whack', s: 7, a: 9, dmg: 6.5, pose: ['plan0', 'plan1'], prop: swingPlan, under: t => t < 6, shape: f => { const [, e, h] = f.k.af, q = BOOK * 0.78 * f.m.H / Math.hypot(h.x - e.x, h.y - e.y); return { a: h, b: { x: h.x + (h.x - e.x) * q, y: h.y + (h.y - e.y) * q }, r: 25 }; } } },
     // 被動：不用按，充飽會自己閃開一次
     radar: { name: '媽媽雷達', desc: '不用按。名字旁邊的雷達充飽以後，站著、走路、蹲著快被打到時會自己往後閃開一次，用掉要重新充；大絕招、噓閃不掉，跳起來和出招中也不會閃', cd: 960, first: 480, inv: 18 },
     skills: {
       // 石化不扣血，要自己走過去打，一打到就解開；剛石化過的人 2 秒內不會再石化
       '236P': KAO.special('shot', { name: '媽媽凝視', desc: '媽媽瞪你一眼，梅杜莎的視線直直飛出去，被看到就變成石頭；不扣血，要自己走過去打，一打到就解開；剛石化過的人 2 秒內只會痛一下。擋得住，也跳得過去', say: '媽媽在看你喔……', sfx: 'gaze', face: 'gaze', pose: ['gaze0', 'gaze1'], prop: snakes, under: true, over: glare, s: 17, r: 20, dmg: 0, freeze: 42, calm: 120, again: 4, stone: true, stun: 16, push: 4, shot: { r: 24, speed: 9, from: [64, -104], draw: look } }),
-      '214P': KAO.special('shot', { name: 'KPI 神諭', desc: '看水晶球，預知對手下一步會走到哪裡，KPI 石板就從天上砸在那裡；對手臨時改走別的方向就躲得掉。擋得住', say: '神諭顯靈……', sfx: 'oracle', face: 'focus', s: 15, r: 20, dmg: 9, push: 5, pose: ['orb0', 'orb1'], prop: orb, shot: { r: 34, foresee: true, sky: 9, lead: 20, top: 560, range: 560, life: 46, land: 'slab', draw: slab } }),
+      '214P': KAO.special('shot', { name: 'KPI 神諭', desc: '看水晶球，預知對手下一步會走到哪裡，KPI 石板就從天上砸在那裡；對手臨時改走別的方向就躲得掉。擋得住', say: '神諭顯靈……', sfx: 'oracle', face: 'focus', s: 15, r: 20, dmg: 8.5, push: 5, pose: ['orb0', 'orb1'], prop: orb, shot: { r: 34, foresee: true, sky: 9, lead: 20, top: 560, range: 560, life: 46, land: 'slab', draw: slab } }),
       '236K': KAO.special('dash', {
-        name: '家事別擋路', desc: '推著吸塵器往前衝，地上的積木、襪子和前面的人一起清掉；打中會倒地', say: '家事別擋路！', sfx: 'vacuum', pose: ['vac0', 'vac1'], prop: vacuum, s: 13, a: 16, r: 20, dmg: 12, vx: 12,
+        name: '家事別擋路', desc: '推著吸塵器往前衝，地上的積木、襪子和前面的人一起清掉；打中會倒地', say: '家事別擋路！', sfx: 'vacuum', pose: ['vac0', 'vac1'], prop: vacuum, s: 13, a: 16, r: 20, dmg: 11.5, vx: 12,
         shape: f => { const x = f.k.af[2].x; return { a: { x: x + f.dir * 8, y: f.y - 46 }, b: { x: x + f.dir * (VAC - 26), y: f.y - 40 }, r: 26 }; },
       }),
-      '623P': KAO.special('rise', { name: '多工處理', desc: '背後多長出四隻手，奶瓶、手機、鍋鏟、筆電一起來，往上打跳過來的人，飛過來的東西也會撥掉（大絕招除外）；剛出招時打不到', say: '我忙得過來！', sfx: 'multi', pose: ['multi0', 'multi1'], prop: manyArms, under: true, limb: 'af', body: false, s: 7, a: 13, dmg: 11, vx: 6, vy: 9, lag: 22, onFrame: ward,
+      '623P': KAO.special('rise', { name: '多工處理', desc: '背後多長出四隻手，奶瓶、手機、鍋鏟、筆電一起來，往上打跳過來的人，飛過來的東西也會撥掉（大絕招除外）；剛出招時打不到', say: '我忙得過來！', sfx: 'multi', pose: ['multi0', 'multi1'], prop: manyArms, under: true, limb: 'af', body: false, s: 7, a: 13, dmg: 10.5, vx: 6, vy: 9, lag: 22, onFrame: ward,
         shape: f => ({ a: { x: f.k.sh.x + f.dir * 14, y: f.k.hip.y }, b: { x: f.k.sh.x + f.dir * 52, y: f.k.sh.y - f.m.H * 0.34 }, r: 42 }) }),
       // 時間停住的時候打得到人；被打到就會動
       '214K': { rank: 3, name: '暫停鈕', desc: '拍下暫停鈕，旁邊這一圈的時間停住，對手和他丟出來的東西都不會動，趁現在反擊；擋不住，但是站在圈圈外面就沒事', say: '先暫停一下！', sfx: 'swing', cost: 50, use: 'freeze', hold: 42, range: 300, inv: 9, s: 10, a: 3, r: 16, dmg: 0, stun: 0, push: 0, level: 'mid', face: 'focus', pose: ['btn0', 'btn1'], prop: button, onFrame(f, o, M) { if (f.t === f.move.s) M.hold(f, f.move); } },
-      '236236P': KAO.special('superShot', { name: '活動開跑', en: 'EVENT LAUNCH', desc: '舉牌宣布自己企劃的活動開跑，參加的人潮從背後衝進來，把對手撞過去；連撞五下，最後一下倒地', say: '活動開跑！', sfx: 'crowd', pose: ['rally0', 'rally1'], prop: sign, face: 'focus', s: 20, dmg: 8, push: 11, shot: { back: 240, speed: 9.5, r: 46, h: 30, y: -72, hits: 5, draw: crowd } }),
-      '236236K': KAO.special('superRise', { name: '媽媽怒吼', en: 'MAMA ROAR', desc: '媽媽真的生氣了，音波加上宙斯的雷往兩邊震出去，前面後面都打得到，把人往外彈開；範圍只有身體兩邊，離遠一點就沒事，也擋得住', say: '通通給我過來吃飯！！', sfx: 'mama', pose: ['roar0', 'roar1'], prop: shout, face: 'roar', body: false, limb: 'af', around: true, range: 300, s: 18, a: 30, r: 20, dmg: 30, push: 20, vx: 0, vy: 0, inv: 32, shape: f => { const R = spread(f.t, f.move); return { a: { x: f.x - R + 40, y: f.y - 62 }, b: { x: f.x + R - 40, y: f.y - 62 }, r: 40 }; } }),
+      '236236P': KAO.special('superShot', { name: '活動開跑', en: 'EVENT LAUNCH', desc: '舉牌宣布自己企劃的活動開跑，參加的人潮從背後衝進來，把對手撞過去；連撞五下，最後一下倒地', say: '活動開跑！', sfx: 'crowd', pose: ['rally0', 'rally1'], prop: sign, face: 'focus', s: 20, dmg: 7.5, push: 11, shot: { back: 240, speed: 9.5, r: 46, h: 30, y: -72, hits: 5, draw: crowd } }),
+      '236236K': KAO.special('superRise', { name: '媽媽怒吼', en: 'MAMA ROAR', desc: '媽媽真的生氣了，音波加上宙斯的雷往兩邊震出去，前面後面都打得到，把人往外彈開；範圍只有身體兩邊，離遠一點就沒事，也擋得住', say: '通通給我過來吃飯！！', sfx: 'mama', pose: ['roar0', 'roar1'], prop: shout, face: 'roar', body: false, limb: 'af', around: true, range: 300, s: 18, a: 30, r: 20, dmg: 28, push: 20, vx: 0, vy: 0, inv: 32, shape: f => { const R = spread(f.t, f.move); return { a: { x: f.x - R + 40, y: f.y - 62 }, b: { x: f.x + R - 40, y: f.y - 62 }, r: 40 }; } }),
     },
     winProp: { prop: todo },
     lines: { win: '全部搞定，回家吃飯囉！' },

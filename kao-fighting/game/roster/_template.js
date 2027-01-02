@@ -34,6 +34,7 @@ KAO.addFighter({
   lines: { win: '贏的時候說的話' },
   // moves: { punch: { dmg: 6 } },     // 改這個人的普通招式，欄位見 src/moves.js
   // drawBody(g, m, o) {},             // 在衣服上加圖案，原點是腰、往上是負的
+  // drawShoe(g, { ft, tp, cu, F, u, w, o, top, tint }) {},   // 自己的鞋子花紋，看小瓶子的毛毛蟲鞋；鞋底顏色是 outfit 的 sole、鞋子大小是 body 的 feet
   // winProp: { prop },                // 勝利時手上拿的東西，prop 跟招式的道具一樣寫
   // poses: { win: KAO.P(…) },         // 自己的姿勢；道具、喊話等寫法看 juju.js
 });
