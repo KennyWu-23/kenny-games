@@ -1,5 +1,5 @@
 // 一個打鬥中的人：狀態機。只有規則，不碰畫面和聲音；發生的事丟進 match.events，由畫面和音效去接。
-// 狀態：idle walk crouch jump land attack guard hurt knock down getup win
+// 狀態：idle walk crouch jump land attack guard hurt knock down getup win dodge（媽媽雷達自動閃開）
 {
   const { clamp, lerp, ease, mixPose } = KAO, FREE = { idle: 1, walk: 1, crouch: 1 };
   const ARM = ['af1', 'af2', 'ab1', 'ab2'], BODY = ['lean', 'head'], REST = Object.keys(KAO.POSES.idle1).filter(k => ![...ARM, ...BODY, 'lf1', 'lf2', 'lb1', 'lb2', 'step'].includes(k));
@@ -7,7 +7,7 @@
     constructor(c, side) { this.c = c; this.side = side; this.m = KAO.metrics(c.body); this.wins = 0; this.energy = 30; this.reset(); }
     reset() {
       this.x = KAO.STAGE / 2 + (this.side ? 170 : -170); this.y = 0; this.vx = this.vy = 0; this.dir = this.side ? -1 : 1;
-      this.hp = this.show = this.c.stats.hp; this.inv = 0; this.combo = 0; this.back = this.low = false; this.move = null; this.aim = 0; this.walk = 0; this.airUsed = false; this.lag = 0; this.pause = 0;
+      this.hp = this.show = this.c.stats.hp; this.inv = 0; this.combo = 0; this.back = this.low = false; this.move = null; this.aim = 0; this.walk = 0; this.airUsed = false; this.lag = 0; this.pause = this.hush = this.calm = this.boost = 0; this.stone = false; this.radar = this.c.radar ? this.c.radar.cd - this.c.radar.first : 0;
       this.hist = []; this.spring = {}; this.sq = 1; this.sv = this.hl = this.hv = 0; this.lx = this.x; this.wasAir = false; this.go('idle'); this.pose = { ...this.c.poses.idle1 }; this.bones();
     }
     go(s) { this.state = s; this.t = 0; }
@@ -19,15 +19,17 @@
 
     // 每格一次
     step(pad, opp, M) {
+      if (this.calm > 0) this.calm--; if (this.boost > 0) this.boost--; if (this.c.radar && M.phase === 'fight') this.radar = Math.min(this.c.radar.cd, this.radar + 1);   // calm：剛被石化過，還不會再石化；boost：攻擊力提升剩幾格；radar：自動閃避充到哪裡
       if (this.pause > 0) { this.pause--; this.bones(); return; }   // 被「暫停」定住：整個人停在這一格，跳到一半也停在空中
       this.hist.push({ x: this.x, hp: this.hp }); if (this.hist.length > 150) this.hist.shift();   // 最近 2.5 秒，給「復原」這類招式用
-      this.t++; if (this.inv > 0) this.inv--;
+      this.t++; if (this.inv > 0) this.inv--; if (this.hush > 0) this.hush--;
       const toward = this.dir > 0 ? 'right' : 'left', away = this.dir > 0 ? 'left' : 'right';
       this.back = !!pad.held[away] && !pad.held[toward]; this.low = !!pad.held.down; this.alert = false;
       if (this.free) this.control(pad, opp, M, toward);
       else if (this.state === 'jump') { if (!this.airUsed) this.attack(pad, opp, M); }
       else if (this.state === 'attack') this.moving(pad, opp, M);
       else if (this.state === 'hurt' || this.state === 'guard') { if (this.t >= this.stun) { this.combo = 0; this.go(this.low ? 'crouch' : 'idle'); } }
+      else if (this.state === 'dodge') { if (this.t > 15) this.go('idle'); }
       else if (this.state === 'land') { if (this.t >= this.lag) this.go('idle'); }
       else if (this.state === 'down') { if (this.t > 26 && this.hp > 0) { this.go('getup'); this.inv = 26; } }
       else if (this.state === 'getup') { if (this.t > 16) { this.combo = 0; this.go('idle'); } }
@@ -52,6 +54,7 @@
     }
     // 絕招：按下拳或腳的時候，前面的方向有沒有湊成指令。late＝普通拳腳剛出手，方向晚一點點才到，改出絕招
     skill(pad, opp, M, minRank, late = false) {
+      if (this.hush > 0) return false;                          // 被「噓」：只剩普通的拳腳
       for (const [b, s] of [['punch', 'P'], ['kick', 'K']]) {
         if (!pad.has(b) && !(late && pad.late(b))) continue;
         for (const cmd of pad.commands(b, this.dir)) {
@@ -95,7 +98,7 @@
       return { a: l[1], b: l[2], r: mv.limb === 'lf' ? this.m.foot * 1.5 : this.m.hand * 1.15 }; }
     get face() {
       const s = this.state; if (s === 'attack') { const e = this.move.face; return typeof e === 'function' ? e(this.t) : e || 'attack'; }
-      return s === 'hurt' || s === 'knock' || s === 'down' ? 'hurt' : s === 'win' ? 'win' : 'normal';
+      if (s === 'dodge') return 'focus'; return s === 'hurt' || s === 'knock' || s === 'down' ? 'hurt' : s === 'win' ? 'win' : 'normal';
     }
     canGuard(mv) { return !this.pause && this.back && !this.air && (this.free || this.state === 'guard') && !(mv.level === 'low' && !this.low) && !(mv.level === 'high' && this.low); }
 

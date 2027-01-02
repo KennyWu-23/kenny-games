@@ -46,19 +46,28 @@
   const play = (c, id, foe, more = {}) => {
     const mv = c.moves[id], far = mv.shot ? 150 : mv.vy ? 30 : 110, o = { ...(PLAY[id] || { act: KAO.typing(id, 26), gap: far, mid: mv.vx > 8 && !mv.vy ? (mv.rank > 3 ? 170 : 110) : mv.vy && mv.rank < 4 ? 50 : 0, len: mv.rank > 3 ? 170 : mv.shot?.g ? 130 : 115, zoom: mv.shot?.lob ? 0.42 : mv.vy || mv.rank > 3 && mv.vx ? 0.47 : ZOOM }), want: 'hit', name: c.name + ' ' + mv.name, ...mv.demo, ...more };
     Object.assign(o, frame(o.zoom || ZOOM, o.zoom < ZOOM && !(mv.vy && mv.rank < 4)));
-    if (mv.freeze) Object.assign(o, { gap: 140, len: 130, want: 'pause', act: t => t > 56 && t < 78 ? { right: 1 } : t > 80 && t < 84 ? { kick: 1 } : KAO.typing(id, 26)(t) });
+    if (mv.freeze) Object.assign(o, { gap: 80, len: 140, mid: 20, want: mv.stone ? 'stone' : 'pause', act: t => t > 68 && t < 78 ? { right: 1 } : t > 80 && t < 84 ? { kick: 1 } : KAO.typing(id, 26)(t) });
+    if (mv.hold) Object.assign(o, { gap: 90, len: 140, want: 'pause', foe: t => t < 38 ? { right: 1 } : t > 60 ? { left: 1 } : {}, act: t => t > 56 && t < 62 ? { right: 1 } : t > 64 && t < 68 ? { kick: 1 } : KAO.typing(id, 26)(t) });
+    if (mv.shot?.foresee) Object.assign(o, { gap: 220, foe: () => ({ left: 1 }), zoom: 0.5 }, frame(0.5, true));
+    if (mv.hush) Object.assign(o, { want: 'hush', foe: KAO.typing('236P', 70, -1) });
     if (mv.use === 'taunt') Object.assign(o, { want: 'taunt', len: 100 });
     if (mv.use === 'undo') Object.assign(o, { gap: 26, len: 170, hp: true, want: 'undo', mid: -60, setup: (M, p, q) => { q.energy = 0; }, foe: press(14, { kick: 1 }), act: t => t > 60 && t < 84 ? { left: 1 } : KAO.typing(id, 98)(t) });
     const cv = show(c, foe, o); if (o.w) cv.classList.add('two'); return cv;
   };
   const moveCard = (c, id, key, foe, more) => {
     const mv = c.moves[id], n = hitsOf(mv), tags = [], many = mv.shot?.fan?.length;
-    if (many) tags.push($('span', { class: 'tag' }, `傷害 ${mv.dmg} × ${many} 個`), $('span', { class: 'tag' }, LEVEL[mv.level][0])); else if (mv.dmg) { tags.push($('span', { class: 'tag' }, n > 1 ? `傷害 ${mv.dmg} × ${n} 下` : `傷害 ${mv.dmg}`)); tags.push($('span', { class: 'tag ' + LEVEL[mv.level][1] }, LEVEL[mv.level][0])); }
+    if (many) tags.push($('span', { class: 'tag' }, `傷害 ${mv.dmg} × ${many} ${mv.shot.sky ? '下' : '個'}`), $('span', { class: 'tag' }, LEVEL[mv.level][0])); else if (mv.dmg) { tags.push($('span', { class: 'tag' }, n > 1 ? `傷害 ${mv.dmg} × ${n} 下` : `傷害 ${mv.dmg}`)); tags.push($('span', { class: 'tag ' + LEVEL[mv.level][1] }, LEVEL[mv.level][0])); }
     if (mv.freeze) tags.push($('span', { class: 'tag' }, `定住 ${sec(mv.freeze)}`), $('span', { class: 'tag' }, LEVEL[mv.level][0]));
-    tags.push($('span', { class: 'tag' }, mv.shot?.lob ? `按下後 ${sec(mv.s + mv.shot.at + mv.shot.lob)}砸下來` : `按下後 ${sec(mv.s + (mv.shot?.lead || 0))}${mv.dmg ? '打出去' : '生效'}`)); if (mv.down) tags.push($('span', { class: 'tag down' }, '打中倒地')); if (KAO.cost(mv)) tags.push($('span', { class: 'tag' }, `用 ${KAO.cost(mv)} 氣`));
+    if (mv.hold) tags.push($('span', { class: 'tag' }, `時間停 ${sec(mv.hold)}`), $('span', { class: 'tag high' }, '擋不住')); if (mv.around) tags.push($('span', { class: 'tag' }, '前後都打得到')); if (id === '236236P' && mv.shot?.sky) tags.push($('span', { class: 'tag' }, `攻擊力＋${Math.round((KAO.BOOST - 1) * 100)}%，6 秒`));
+    if (mv.hush) tags.push($('span', { class: 'tag' }, `對手 ${sec(mv.hush)}放不出絕招`), $('span', { class: 'tag' }, LEVEL[mv.level][0]));
+    tags.push($('span', { class: 'tag' }, mv.shot?.lob ? `按下後 ${sec(mv.s + mv.shot.at + mv.shot.lob)}砸下來` : `按下後 ${sec(mv.s + (mv.shot?.lead || 0) + (mv.shot?.after || 0))}${mv.dmg ? '打出去' : '生效'}`)); if (mv.down) tags.push($('span', { class: 'tag down' }, '打中倒地')); if (KAO.cost(mv)) tags.push($('span', { class: 'tag' }, `用 ${KAO.cost(mv)} 氣`));
     const say = mv.say ? $('p', {}, `喊：「${mv.say}」`) : '';
-    return $('div', { class: 'card inner' }, play(c, id, foe, more), $('h3', {}, mv.name, $('span', { class: 'key' }, key)), $('p', {}, mv.desc || ''), say, $('div', {}, ...tags));
+    return $('div', { class: 'card inner' }, play(c, id, foe, more), $('h3', {}, mv.name, mv.en ? $('small', { style: 'margin-left:8px;opacity:.7' }, mv.en) : '', $('span', { class: 'key' }, key)), $('p', {}, mv.desc || ''), say, $('div', {}, ...tags));
   };
+
+  // 不用按的被動招式
+  const autoCard = (c, foe) => $('div', { class: 'card inner' }, show(c, foe, { gap: 14, len: 110, mid: -20, want: 'radar', name: c.name + ' ' + c.radar.name, setup: (M, p) => { p.radar = c.radar.cd; }, foe: press(24, { punch: 1 }), act: t => t > 44 && t < 52 ? { right: 1 } : t > 54 && t < 58 ? { kick: 1 } : {} }), $('h3', {}, c.radar.name, $('span', { class: 'key' }, '自動')), $('p', {}, c.radar.desc),
+    $('div', {}, $('span', { class: 'tag' }, `開場 ${Math.round(c.radar.first / KAO.FPS)} 秒後充飽`), $('span', { class: 'tag' }, `用掉後 ${Math.round(c.radar.cd / KAO.FPS)} 秒再充飽`), $('span', { class: 'tag' }, '不用氣')));
 
   // ---- 標題
   {
@@ -69,7 +78,7 @@
 
   // ---- 人物
   {
-    const s = section('heroes', '人物', '高家每個人一個角色；做好一位就加一位'), FACE = { normal: '平常', attack: '出招', hurt: '被打', win: '贏了', focus: '專注（開場、大絕招）', cry: '大哭（追劇淚崩）', tease: '鬼臉（枕頭大戰，眼睛要閉不閉）', strain: '憋氣（超級臭屁）', sing: '唱歌' };
+    const s = section('heroes', '人物', '高家每個人一個角色；做好一位就加一位'), FACE = { normal: '平常', attack: '出招', hurt: '被打', win: '贏了', focus: '專注（開場、大絕招）', roar: '大吼（媽媽怒吼）', gaze: '瞪人（媽媽凝視）', tease: '鬼臉（枕頭大戰，眼睛要閉不閉）', strain: '憋氣（超級臭屁）', sing: '唱歌', shh: '噓（小聲一點）' };
     for (const c of family) {
       nav.append($('a', { href: '#c-' + c.id, class: 'r' }, c.name)); const foe = demo[1] || R.find(o => o !== c) || c, kid = demo[0] || foe, a = c.about || { dl: [], list: [] };
       const faces = Object.keys(c.head.img || { normal: 1 }).map(f => $('figure', {}, canvas1(110, 116, g => { g.translate(55, 62); KAO.drawHead(g, c, 50, f); }), $('figcaption', {}, FACE[f] || f)));
@@ -88,7 +97,7 @@
           $('div', {}, $('h3', {}, c.name, $('code', {}, c.id)), $('p', {}, `「${c.title}」`), $('dl', {}, ...a.dl.flatMap(([k, v]) => [$('dt', {}, k), $('dd', {}, v)]), $('dt', {}, '數值'), $('dd', {}, `血 ${st.hp}、力氣 ${st.power}、速度 ${st.speed}、跳躍 ${st.jump}（1 是平均）`), $('dt', {}, '衣服'), $('dd', {}, ...sw(c.outfit)), $('dt', {}, '勝利台詞'), $('dd', {}, `「${c.lines.win}」`)), $('ul', {}, ...a.list.map(v => $('li', {}, v))))),
         $('h4', {}, '動作'), $('div', { class: 'pics' }, ...acts),
         $('h4', {}, '自己的招式（一般的拳腳看下面「普通招式」）'),
-        $('div', { class: 'grid wide' }, ...KAO.SLOTS.filter(([id]) => c.moves[id]).map(([id, key]) => moveCard(c, id, key, foe)), ...Object.keys(KAO.MOVES).filter(id => c.moves[id].name !== KAO.MOVES[id].name).map(id => moveCard(c, id, KEYS[id], foe, { gap: 110 })))));
+        $('div', { class: 'grid wide' }, ...KAO.SLOTS.filter(([id]) => c.moves[id]).map(([id, key]) => moveCard(c, id, key, foe)), ...(c.radar ? [autoCard(c, foe)] : []), ...Object.keys(KAO.MOVES).filter(id => c.moves[id].name !== KAO.MOVES[id].name).map(id => moveCard(c, id, KEYS[id], foe, { gap: 110 })))));
     }
     sub(s, 'c-demo', '測試用的人物', '只是用來試不同身材，全家到齊後會刪掉，不用看細節');
     s.append($('div', { class: 'grid' }, ...demo.map(c => $('div', { class: 'card' }, canvas(230, 170, g => KAO.drawStand(g, c, 108, 158, 0.68, tick), () => {}), $('h3', {}, c.name), $('p', {}, `${c.title.replace('測試用：', '')}；${c.body.cm} 公分。絕招：${KAO.SLOTS.filter(([id]) => c.moves[id]).map(([id]) => c.moves[id].name).join('、')}`)))));
@@ -123,7 +132,7 @@
       ['倒地', '倒在地上和剛爬起來的時候打不到。'],
       ['身材', '打擊範圍就是畫出來的手腳，高的打得比較遠、也比較容易被打到。矮的人出招會多伸長一點，不會太吃虧。'],
       ['氣功互撞', '兩邊的飛行道具撞在一起會抵消；大絕招可以抵好幾顆。'],
-      ['主場', `遊樂園是安妮的、動物園是小瓶子的、籃球場是 juju 的。在自己的主場${X.homeUp}；兩邊都選同一個人，兩邊都有。`],
+      ['主場', `${KAO.stages.filter(s => s.home).map(s => `${s.name}是${KAO.fighter(s.home).name}的`).join('、')}。在自己的主場${X.homeUp}；兩邊都選同一個人，兩邊都有。`],
       ['牆邊', '把人打到牆邊後，換自己會被推開，所以不能在牆角一直連打。'],
     ]));
     sub(s, 'cmds', '絕招怎麼按', '照拳皇的方式：方向一個接一個，最後按拳或腳。「前」是對手那邊，「後」是背後');
@@ -142,7 +151,7 @@
   // ---- 場景、特效、音效、音樂
   {
     const s = section('stages', '場景', '選完角色後選場景；在自己的主場打有加成'); s.append($('div', { class: 'grid two' }, ...KAO.stages.map(st => $('div', { class: 'card' }, canvas(1280, 720, g => { g.save(); g.beginPath(); g.rect(0, 0, 1280, 720); g.clip(); g.translate(640, 620); g.translate(-1000, 0); st.draw(g, { x: 1000, z: 1 }, tick); g.restore(); }, () => {}), $('h3', {}, st.name, $('code', {}, st.id), ...(st.home ? [$('span', { class: 'tag' }, X.homeOf(KAO.fighter(st.home).name))] : [$('span', { class: 'tag wip' }, '暫時的圖')])), $('p', {}, st.home ? `${KAO.fighter(st.home).name}在這裡${X.homeUp}。` : '沒有人有加成。')))));
-    const e = section('fx', '特效', '打中、擋住時的火花'); const FX = [['hit', '打中'], ['hit', '重擊、絕招打中', { big: true }], ['guard', '擋住'], ['dust', '起跳、落地'], ['undo', '復原（juju）']];
+    const e = section('fx', '特效', '打中、擋住時的火花'); const FX = [['hit', '打中'], ['hit', '重擊、絕招打中', { big: true }], ['guard', '擋住'], ['dust', '起跳、落地'], ['undo', '復原（juju）'], ['radar', '媽媽雷達（安妮）']];
     e.append($('div', { class: 'pics' }, ...FX.map(([k, n, more]) => { const fx = new KAO.Fx(); let t = 0; return $('figure', {}, canvas(170, 150, g => { g.translate(85, k === 'dust' ? 110 : 75); g.scale(0.8, 0.8); fx.draw(g); }, () => { if (t++ % 42 === 0) fx.add(k, 0, 0, more); fx.step(); }), $('figcaption', {}, n)); })));
     const m = section('sounds', '音效', `${KAO.SOUNDS.length} 種，點名稱就能聽；目前是程式合成的暫時音效`); m.append($('div', { class: 'btns' }, ...KAO.SOUNDS.map(([k, n, big]) => $('button', { onclick: () => { if (!KAO.sound.ctx) KAO.sound.init(); KAO.sound.start(); KAO.sound.play(k, big); } }, n))));
     section('music', '音樂', '還沒有').append($('p', {}, '預計：標題、選角、每個場景各一首、勝利。人物和場景定了再做。'));
@@ -150,7 +159,7 @@
 
   // ---- 文案
   {
-    const s = section('script', '全部文案', '遊戲裡看得到的字都在這裡'), c = family.concat(demo), flat = Object.entries({ 標題: [X.title, X.sub, ...X.modes, X.titleHint], 選角: [X.pick, X.ready, X.cpu, X.level, ...X.levels, X.start, X.soloHint, X.duoHint], 選場景: [X.place, X.anyPlace, X.homeOf('○○'), X.homeUp, X.noHome, X.placeHint], 對打: [X.round(1), X.round(2), X.round(3), X.fight, X.ko, X.time, X.combo(3), X.energy, X.energyFull, X.noEnergy, X.ime, X.skills, X.skillHint], 結果: [X.win('○○'), X.draw, ...X.after], 暫停: [X.pause, ...X.pauseMenu] });
+    const s = section('script', '全部文案', '遊戲裡看得到的字都在這裡'), c = family.concat(demo), flat = Object.entries({ 標題: [X.title, X.sub, ...X.modes, X.titleHint], 選角: [X.pick, X.ready, X.cpu, X.level, ...X.levels, X.start, X.soloHint, X.duoHint], 選場景: [X.place, X.anyPlace, X.homeOf('○○'), X.homeUp, X.noHome, X.placeHint], 對打: [X.round(1), X.round(2), X.round(3), X.fight, X.ko, X.time, X.combo(3), X.energy, X.energyFull, X.noEnergy, X.ime, X.skills, X.skillHint, X.auto, X.radar], 結果: [X.win('○○'), X.draw, ...X.after], 暫停: [X.pause, ...X.pauseMenu] });
     sub(s, 't-hero', '人物的台詞'); s.append(table(['誰', '介紹', '出招時喊', '贏的時候'], c.filter(v => !v.draft).map(v => [v.name, v.title, $('span', {}, ...KAO.SLOTS.filter(([id]) => v.moves[id]?.say).flatMap(([id]) => [`${v.moves[id].name}：「${v.moves[id].say}」`, $('br')])), `「${v.lines.win}」`])));
     sub(s, 't-ui', '畫面上的字'); s.append(table(['在哪裡', '文字'], flat.map(([k, v]) => [k, v.join('　｜　')])));
   }
@@ -158,7 +167,7 @@
   // ---- 進度
   {
     const s = section('todo', '進度和還沒決定的事', '');
-    sub(s, 'ask', '要 Kenny 決定'); s.append($('ul', {}, ...['juju 奶爸衝刺車上的小孩，要不要改成小瓶子的臉', '三個人的衣服要怎麼微調（安妮的牛仔褲和鞋子照片看不到，是我配的）', '推上公開的 repo 之前：名字、照片特徵畫成的臉、職業、身高體重這些，哪些可以公開', '指令好不好按：太難出、還是太容易不小心出；一般絕招不用氣會不會太強'].map(v => $('li', {}, v))));
+    sub(s, 'ask', '要 Kenny 決定'); s.append($('ul', {}, ...['juju 奶爸衝刺車上的小孩，要不要改成小瓶子的臉', '四個人的衣服要怎麼微調（安妮的牛仔褲和鞋子照片看不到，是我配的）', '推上公開的 repo 之前：名字、照片特徵畫成的臉、職業、身高體重這些，哪些可以公開', '指令好不好按：太難出、還是太容易不小心出；一般絕招不用氣會不會太強'].map(v => $('li', {}, v))));
     sub(s, 'next', '接下來'); s.append(table(['項目', '現在', '之後'], [['人物', `${family.map(c => c.name).join('、')} 換成新畫風，衣服還會微調`, '一位一位做，到齊後刪掉測試人物'], ['場景', '兩個暫時的', '家裡、常去的地方，換成正式的圖'], ['音樂', '沒有', '標題、選角、場景、勝利'], ['音效', '暫時的', '換成比較有打擊感的，也可以錄每個人的叫聲'], ['強弱平衡', '電腦互打量過一輪', '人物到齊再調，最後要真人試'], ['之後再決定', '', '投技、手把、一個人連打全家的闖關模式、手機觸控、連線對打']]));
   }
 

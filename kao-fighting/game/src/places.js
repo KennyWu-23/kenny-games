@@ -1,4 +1,4 @@
-// 每個人的主場：遊樂園（安妮）、動物園（小瓶子）、籃球場（juju）。座標和 far() 的用法跟 stages.js 一樣；home 是在這裡有加成的人。
+// 每個人的主場：遊樂園（安妮）、動物園（小瓶子）、籃球場（juju）、親子館（婷婷）。座標和 far() 的用法跟 stages.js 一樣；home 是在這裡有加成的人。
 // 背景的線用比較淡的同色系，不用黑框，人物才會跳出來。
 {
   const W = KAO.STAGE, L = -400, R = W + 400, { sin, cos, PI } = Math;
@@ -102,5 +102,69 @@
     for (const s of [-1, 1]) { const x = W / 2 + s * 1000; poly(g, '#e58a5c', x, 14, x - s * 330, 14, x - s * 390, 96, x, 96); line(g, '#fdf6e6', 6, x, 14, x - s * 330, 14, x - s * 390, 96, x, 96); g.strokeStyle = '#fdf6e6'; g.lineWidth = 6; g.beginPath(); g.ellipse(x - s * 360, 55, 120, 40, 0, s > 0 ? PI / 2 : -PI / 2, s > 0 ? PI * 1.5 : PI / 2); g.stroke(); }
     g.beginPath(); g.ellipse(W / 2, 54, 200, 38, 0, 0, 7); g.fillStyle = '#e58a5c'; g.fill(); g.strokeStyle = '#fdf6e6'; g.lineWidth = 6; g.stroke(); line(g, '#fdf6e6', 6, W / 2, 6, W / 2, 200); line(g, '#fdf6e6', 6, L, 6, R, 6);
     hoop(g, -20, 1); hoop(g, W + 20, -1);
+  } });
+
+  // ---------- 親子館：溜滑梯和球池、玩具櫃、說故事角落、小木屋廚房、積木城堡，角落有一台醜扭蛋機
+  const clampK = v => v * v * (3 - 2 * v), BALL = ['#f59a9a', '#f9cf6e', '#8ccbe8', '#a5d88c', '#cdb0ea'], pit = x => Math.abs(sin(x * 12.9898) * 43758.5453) % 1;
+  // 小朋友：大頭、圓身體，手可以舉起來。c 衣服、h 頭髮、kind 0 短髮 1 雙馬尾、up 舉手的程度
+  const child = (g, c, h, kind, up = 0, sit = false) => {
+    if (!sit) for (const u of [-7, 7]) { round(g, u - 5, -18, 10, 18, 4, '#7d8fb5'); oval(g, u + 1, -2, 8, 4.5, '#fff6ea'); } else { round(g, -16, -14, 38, 13, 6, '#7d8fb5'); oval(g, 23, -8, 6, 7, '#fff6ea'); }
+    for (const s of [-1, 1]) { line(g, '#fbd6b8', 8, s * 13, -36, s * (22 + up * 3), -26 - up * 34); } round(g, -16, -45, 32, 32, 12, c); if (kind) for (const s of [-1, 1]) oval(g, s * 27, -62, 9, 13, h, s * 0.4); oval(g, 0, -64, 25, 23, '#fbd6b8'); g.fillStyle = h; g.beginPath(); g.moveTo(-26, -60); g.bezierCurveTo(-30, -98, 30, -98, 26, -60); g.bezierCurveTo(16, -72, -10, -76, -26, -60); g.fill();
+    eyes(g, -8, 9, -60, 2.9); oval(g, -15, -53, 4.5, 3, 'rgba(244,140,120,.5)'); oval(g, 16, -53, 4.5, 3, 'rgba(244,140,120,.5)'); g.fillStyle = '#b5564e'; g.beginPath(); g.arc(0.5, -53, 5, 0, PI); g.fill();
+  };
+  const slide = (g, x, t) => at(g, x, 0, () => {
+    // 塔：兩根柱子、平台、屋頂、後面的爬梯
+    for (const u of [-148, -62]) round(g, u, -250, 15, 250, 6, '#e7b67e'); for (let i = 0; i < 6; i++) round(g, -142, -34 - i * 30, 90, 9, 4, '#f2cd9b'); poly(g, '#ef8f8f', -172, -248, -98, -326, -24, -248); poly(g, '#e07a7c', -98, -326, -24, -248, -66, -248); round(g, -176, -256, 156, 15, 7, '#f7b3a8'); line(g, '#e07a7c', 4, -98, -326, -98, -350); poly(g, '#f9cf6e', -97, -352, -66, -341, -97, -330); round(g, -156, -196, 116, 15, 6, '#e7b67e');
+    const P = [[-44, -190], [10, -172], [70, -118], [128, -66], [186, -50]], q = (t % 230) / 230, on = q < 0.55 ? clampK(q / 0.55) : 1, i = Math.min(3, on * 4 | 0), f = on * 4 - i, kx = P[i][0] + (P[i + 1][0] - P[i][0]) * f, ky = P[i][1] + (P[i + 1][1] - P[i][1]) * f;
+    line(g, '#5fa9cf', 40, ...P.flat()); line(g, '#86cbea', 28, ...P.flat()); if (q < 0.55) at(g, kx, ky + 8, () => { g.rotate(on < 0.15 ? 0 : 0.25); child(g, '#f9cf6e', '#6e4c40', 1, 0.5 + 0.5 * sin(t * 0.3), true); }, 0.92); else if (q < 0.7) for (let j = 0; j < 7; j++) { const k = (q - 0.55) / 0.15; oval(g, 206 + (j - 3) * 26 * k, -54 - sin(k * PI) * (40 + j * 13 % 30), 11, 11, BALL[j % 5]); }
+    line(g, '#4f9ac2', 7, ...P.map(([a, b]) => [a, b + 18]).flat());
+  });
+  const ballpit = (g, x, w, t) => at(g, x, 0, () => {
+    for (let r = 0; r < 3; r++) for (let i = 0; i * 21 < w - 10; i++) oval(g, 12 + i * 21 + r % 2 * 10, -58 + r * 12 + (r ? 0 : sin(t * 0.04 + i * 1.9) * 2), 12.5, 12.5, BALL[(i * 3 + r * 2 + (pit(i + r * 31) * 5 | 0)) % 5]);
+    for (const [u, c, h, k, p] of [[w * 0.56, '#8ccbe8', '#4a3b46', 0, 0], [w * 0.8, '#f59a9a', '#8a5f48', 1, 2.4]]) { const j = Math.max(0, sin(t * 0.07 + p)); g.save(); g.beginPath(); g.rect(u - 60, -260, 120, 212); g.clip(); at(g, u, 2 - j * 20, () => child(g, c, h, k, 0.3 + j * 0.7)); g.restore(); for (let i = -1; i < 2; i++) oval(g, u + i * 21, -46, 12.5, 12.5, BALL[(i + 7 + k) % 5]); }
+    round(g, -8, -42, w + 16, 44, 14, '#f7b3a8'); round(g, -8, -42, w + 16, 14, 7, '#fbd0c6'); for (let i = 0; i < 6; i++) { g.save(); g.translate(w / 12 + i * w / 6, -13); g.fillStyle = '#fff3e6'; g.beginPath(); for (let j = 0; j < 10; j++) { const a = j * PI / 5 - PI / 2, r = j % 2 ? 4.5 : 9.5; g.lineTo(cos(a) * r, sin(a) * r); } g.fill(); g.restore(); }
+  });
+  // 玩具櫃：三層格子，放書、小熊、積木、木頭火車
+  const bear = (g, x, y, c) => at(g, x, y, () => { for (const s of [-1, 1]) { oval(g, s * 10, -35, 6, 6, c); oval(g, s * 12, -4, 6, 5, c); } oval(g, 0, -11, 13, 13, c); oval(g, 0, -27, 14, 12, c); oval(g, 0, -23, 6, 4.5, '#fff0dc'); oval(g, 0, -10, 7, 7, '#fff0dc'); eyes(g, -5, 5, -29, 1.8); oval(g, 0, -25, 2, 1.5, '#7a5140'); });
+  const train = (g, x, y, t = 0) => at(g, x, y, () => { [['#ef8f8f', 0], ['#8ccbe8', 36], ['#f9cf6e', 70]].forEach(([c, u], i) => { round(g, -u - 16, -22, 30, 15, 4, c); if (!i) { round(g, -14, -36, 15, 16, 3, '#e07a7c'); round(g, 4, -32, 7, 11, 2, '#a8785a'); } for (const v of [-9, 7]) oval(g, -u + v, -5, 5, 5, '#a8785a'); }); });
+  const shelf = (g, x) => at(g, x, 0, () => {
+    round(g, -130, -214, 260, 214, 10, '#e9bd87'); for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) round(g, -119 + c * 81, -203 + r * 68, 75, 60, 6, '#c99461'); const Y = r => -143 + r * 68;
+    for (let i = 0; i < 6; i++) round(g, -114 + i * 11, Y(0) - 46 + i * 7 % 10, 9, 46 - i * 7 % 10, 2, BALL[i % 5]); bear(g, 0, Y(0), '#d99e6c'); for (const [a, b, c] of [[56, 0, 0], [78, 0, 2], [67, 21, 3]]) round(g, a, Y(0) - 21 - b, 20, 20, 3, BALL[c]); train(g, 2, Y(1)); oval(g, 78, Y(1) - 21, 21, 21, '#f9cf6e'); g.fillStyle = '#ef8f8f'; g.beginPath(); g.arc(78, Y(1) - 21, 21, -0.5, 1.1); g.lineTo(78, Y(1) - 21); g.fill(); for (let i = 0; i < 4; i++) round(g, -116 + i * 1.5, Y(1) - 13 - i * 12, 46 - i * 9, 11, 5, BALL[(i + 1) % 5]);
+    bear(g, -82, Y(2), '#f3e3d0'); for (let i = 0; i < 6; i++) round(g, -33 + i * 11, Y(2) - 42 - i * 5 % 9, 9, 42 + i * 5 % 9, 2, BALL[(i + 2) % 5]); for (let i = 0; i < 3; i++) round(g, 52, Y(2) - 15 - i * 15, 54, 13, 4, BALL[(i * 2 + 1) % 5]); bear(g, -60, -214, '#cdb0ea'); at(g, 40, -214, () => { round(g, -44, -14, 88, 14, 5, '#f7b3a8'); oval(g, 0, -40, 27, 27, '#9ed3ea'); svg(g, 'M-18 -50 C-10 -60 2 -54 -2 -46 C-6 -40 -18 -38 -20 -42 Z M4 -36 C12 -42 22 -36 18 -28 C12 -22 2 -28 4 -36 Z', '#a5d88c'); });
+  });
+  // 老師拿著大繪本，小朋友坐著聽
+  const story = (g, x, t) => at(g, x, -9, () => {
+    oval(g, 60, 2, 190, 13, '#f3c9d6'); round(g, -62, -46, 74, 46, 20, '#a9cfe6');
+    round(g, -44, -88, 48, 56, 18, '#fbfbf5'); round(g, -40, -42, 78, 19, 9, '#6b6a80'); round(g, 24, -40, 16, 40, 7, '#6b6a80'); oval(g, 36, -3, 14, 6, '#fff6ea'); oval(g, -24, -108, 34, 37, '#8a5a62'); oval(g, -16, -112, 26, 26, '#fbdcc2'); g.fillStyle = '#8a5a62'; g.beginPath(); g.moveTo(-46, -108); g.bezierCurveTo(-50, -158, 14, -152, 11, -112); g.bezierCurveTo(4, -126, -6, -132, -10, -134); g.bezierCurveTo(-18, -122, -32, -116, -46, -108); g.fill(); line(g, '#6a4a48', 3, -20, -110, -14, -113, -9, -110); line(g, '#6a4a48', 3, 0, -110, 5, -113, 9, -110); oval(g, -4, -99, 5, 4, '#b5564e'); round(g, -26, -76, 11, 6, 1.5, '#f0a050');
+    at(g, 34, -66, () => { g.rotate(0.08); poly(g, '#e07a7c', -34, -24, 0, -18, 34, -24, 34, 24, 0, 30, -34, 24); poly(g, '#fffaf0', -30, -22, 0, -15, 0, 25, -30, 19); poly(g, '#fff3dd', 30, -22, 0, -15, 0, 25, 30, 19); oval(g, -15, 0, 8, 8, '#f9cf6e'); round(g, 8, -6, 15, 12, 3, '#a5d88c'); }); line(g, '#fbfbf5', 12, -20, -76, 8, -60);
+    [[108, '#a5d88c', '#4a3b46', 0], [164, '#cdb0ea', '#8a5f48', 1], [218, '#f9cf6e', '#3f3a46', 0]].forEach(([u, c, h, k], i) => at(g, u, 2 - Math.max(0, sin(t * 0.05 + i * 2.1)) * 4, () => child(g, c, h, k, Math.max(0, sin(t * 0.021 + i * 2.4)) ** 3, true), -0.95, 0.95));
+  });
+  // 小木屋廚房：有人在裡面煮菜
+  const house = (g, x, t) => at(g, x, 0, () => {
+    round(g, -112, -182, 224, 182, 6, '#f6dcae'); for (let i = 1; i < 6; i++) box(g, -112, -182 + i * 30, 224, 3, '#e8c48c'); poly(g, '#8fcfae', -142, -176, 0, -282, 142, -176); poly(g, '#79bb9a', 0, -282, 142, -176, 104, -176); round(g, 54, -288, 26, 56, 4, '#e9bd87'); for (let i = 0; i < 3; i++) { const q = (t * 0.006 + i / 3) % 1; g.globalAlpha = 0.7 * (1 - q); oval(g, 67 + sin(q * 6 + i) * 8, -296 - q * 54, 9 + q * 13, 8 + q * 11, '#fff'); } g.globalAlpha = 1; oval(g, 0, -214, 17, 17, '#fff3dd'); oval(g, 0, -214, 11, 11, '#9ed3ea');
+    round(g, -92, -150, 112, 92, 8, '#8d6a58'); g.save(); g.beginPath(); g.roundRect(-92, -150, 112, 92, 8); g.clip(); at(g, -42, -22, () => { child(g, '#fbfbf5', '#6e4c40', 0, 0.35 + 0.2 * sin(t * 0.14)); round(g, -21, -104, 42, 13, 6, '#fff'); for (const u of [-14, 0, 14]) oval(g, u, -108, 13, 12, '#fff'); }, 1.02); g.restore(); round(g, -102, -66, 132, 15, 6, '#e07a7c'); at(g, 2, -66, () => { round(g, -19, -22, 38, 22, 6, '#8fa2b8'); round(g, -24, -25, 48, 6, 3, '#a9bccf'); }); for (let i = 0; i < 6; i++) { g.fillStyle = i % 2 ? '#fff6ea' : '#ef8f8f'; g.beginPath(); g.moveTo(-98 + i * 21, -158); g.lineTo(-77 + i * 21, -158); g.lineTo(-77 + i * 21, -138); g.arc(-87.5 + i * 21, -138, 10.5, 0, PI); g.fill(); }
+    g.fillStyle = '#d99a78'; g.beginPath(); g.roundRect(40, -116, 56, 116, [28, 28, 0, 0]); g.fill(); oval(g, 84, -54, 4.5, 4.5, '#f9cf6e'); g.fillStyle = '#ffe9c4'; g.beginPath(); g.arc(68, -84, 14, 0, 7); g.fill();
+  });
+  const castle2 = (g, x, t) => at(g, x, 0, () => {
+    const B = (a, b, w, h, c) => { round(g, a, b - h, w, h, 4, BALL[c]); box(g, a + 4, b - h + 4, w - 8, 4, 'rgba(255,255,255,.4)'); }; for (const u of [-74, 42]) { B(u, 0, 34, 30, 0); B(u, -31, 34, 30, 2); B(u, -62, 34, 30, 1); poly(g, '#e07a7c', u - 5, -93, u + 17, -128, u + 39, -93); } B(-38, 0, 24, 34, 3); B(16, 0, 24, 34, 3); g.fillStyle = BALL[4]; g.beginPath(); g.moveTo(-38, -36); g.lineTo(40, -36); g.lineTo(40, -66); g.lineTo(-38, -66); g.fill(); g.fillStyle = '#fbe9d0'; g.beginPath(); g.arc(1, -35, 15, PI, 0); g.fill(); B(-28, -67, 24, 20, 1); B(8, -67, 24, 20, 1);
+    at(g, 112, 0, () => child(g, '#8ccbe8', '#3f3a46', 1, 0.2 + 0.25 * sin(t * 0.06)), -1, 1);
+  });
+  const gacha = (g, x, t) => at(g, x, 0, () => { round(g, -34, -66, 68, 66, 9, '#ee8a80'); round(g, -34, -66, 15, 66, 7, '#dc746e'); oval(g, 0, -100, 39, 39, '#e6f5fa'); for (const [a, b, i] of [[-22, -78, 0], [0, -74, 1], [22, -79, 2], [-13, -95, 3], [11, -94, 4], [-26, -99, 2]]) { oval(g, a, b, 11, 11, '#fff'); g.fillStyle = BALL[i]; g.beginPath(); g.arc(a, b, 11, 0, PI); g.fill(); eyes(g, a - 3, a + 4, b - 4, 1.5); } round(g, -28, -148, 56, 15, 7, '#ee8a80'); oval(g, 0, -151, 7, 6, '#f9cf6e'); round(g, -36, -72, 72, 9, 4, '#f9cf6e'); oval(g, -10, -36, 11, 11, '#fff6e0'); g.save(); g.translate(-10, -36); g.rotate(sin(t * 0.03) * 1.5); round(g, -9, -3, 18, 6, 3, '#9fb0c4'); g.restore(); round(g, 8, -44, 19, 20, 4, '#8a5560'); });
+  const pane = (g, x, t) => { round(g, x - 102, -432, 204, 206, 102, '#fff8ea'); g.save(); g.beginPath(); g.roundRect(x - 90, -420, 180, 182, 90); g.clip(); box(g, x - 90, -420, 180, 190, '#aedff2'); cloud(g, x - 130 + (t * 0.12 + x) % 260, -366, 0.62); oval(g, x - 48, -232, 84, 46, '#a9d99a'); oval(g, x + 54, -226, 84, 42, '#94cd8c'); g.restore(); box(g, x - 4, -428, 8, 200, '#fff8ea'); box(g, x - 96, -336, 192, 8, '#fff8ea'); round(g, x - 112, -236, 224, 15, 7, '#f0cfa0'); };
+  KAO.addStage({ id: 'playhouse', name: '親子館', home: 'ting', draw(g, cam, t) {
+    box(g, L, -950, R - L, 950, '#fdf0d8'); far(g, cam, 0.35, () => {
+      // 牆上的彩虹、雲和小旗子
+      for (const [r, c] of [[330, '#f9c4bd'], [292, '#fbdfa6'], [254, '#c9e7bd'], [216, '#bfe2f0'], [178, '#dccdf0']]) { g.fillStyle = c; g.beginPath(); g.arc(1000, -170, r, PI, 0); g.fill(); } g.fillStyle = '#fdf0d8'; g.beginPath(); g.arc(1000, -170, 140, PI, 0); g.fill(); cloud(g, 700, -196, 1.25, '#fffaf0'); cloud(g, 1290, -196, 1.25, '#fffaf0');
+      for (let i = 0; i < 26; i++) { const x = L + 60 + i * 110, y = -560 + i * 53 % 90; oval(g, x, y, 7, 7, ['#f9d3c8', '#cfe6ee', '#dcebc8'][i % 3]); } for (const x of [330, 1690]) pane(g, x, t); pane(g, -190, t); pane(g, 2200, t);
+      box(g, L, -190, R - L, 190, '#cfe8d8'); box(g, L, -196, R - L, 11, '#fffaf0'); for (let x = L; x < R; x += 64) box(g, x, -185, 3, 185, '#bddcc9');
+    });
+    far(g, cam, 0.18, () => {
+      g.save(); g.translate(0, 40);   // 招牌要低一點，鏡頭拉近時才不會被上面的時間蓋住
+      for (const x of [870, 1130]) line(g, '#d9a878', 5, x, -470, x, -408); round(g, 800, -412, 400, 82, 40, '#f0a860'); round(g, 810, -403, 380, 64, 32, '#fffaf0'); KAO.text(g, '親 子 館', 1000, -370, 44, { col: '#e8853c', w: 0.12, edge: '#fff3dd' }); for (const [x, c] of [[838, 0], [1162, 2]]) { oval(g, x, -371, 12, 12, BALL[c]); oval(g, x - 9, -382, 6, 6, BALL[c]); oval(g, x + 9, -382, 6, 6, BALL[c]); eyes(g, x - 4, x + 4, -373, 1.8); } g.restore();
+      slide(g, 420, t); ballpit(g, 560, 268, t); shelf(g, 1000); story(g, 1210, t); house(g, 1640, t); castle2(g, 1880, t); gacha(g, 166, t); shelf(g, -60); castle2(g, 2160, t + 90);
+    });
+    // 地上鋪彩色巧拼，接縫是凹凸的
+    box(g, L, -9, R - L, 11, '#e9bd87'); box(g, L, 0, R - L, 300, '#f7dca8'); const M = ['#f9d2c5', '#fbe7b9', '#d3e9d0', '#cbe5f1'];
+    for (let j = 0, y = 2; y < 200; j++) { const h = 30 + j * 14; for (let i = 0, x = L - 40; x < R; x += 130, i++) { g.fillStyle = M[(i + j * 2 + (j >> 1)) % 4]; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 130, y); g.lineTo(x + 126, y + h); g.lineTo(x - 4, y + h); g.fill(); } for (let i = 0, x = L - 40; x < R; x += 130, i++) { oval(g, x + 3, y + h * 0.5, 9, h * 0.2, M[(i + j * 2 + (j >> 1)) % 4]); oval(g, x + 63, y + 1, 12, 5, M[(i + j * 2 + (j >> 1)) % 4]); } y += h; }
   } });
 }

@@ -62,8 +62,8 @@
       if (watch) { tube(v, 0.6, 0.73, () => r * 0.9, 0.25, 0.25)(g); g.fillStyle = '#2f2c38'; g.fill(); const w = v(0.665); g.beginPath(); g.arc(w.x + sx * 0.5, w.y + sy, r * 0.4, 0, 7); g.fillStyle = '#dfeaf0'; g.fill(); g.lineWidth = 1.6; g.strokeStyle = '#8b94a6'; g.stroke(); }
       // 拳頭：圓圓的手套形，只留拇指和兩道指縫
       g.save(); g.translate(h.x, h.y); g.rotate(e.a); g.scale(1, dir); const F = z => { z.beginPath(); z.moveTo(-R * 0.86, 0); z.bezierCurveTo(-R * 0.9, -R * 1.05, R * 0.2, -R * 1.2, R * 0.82, -R * 0.72); z.bezierCurveTo(R * 1.28, -R * 0.3, R * 1.2, R * 0.62, R * 0.66, R * 0.9); z.bezierCurveTo(-R * 0.1, R * 1.16, -R * 0.84, R * 0.86, -R * 0.86, 0); z.closePath(); };
-      // 張開的手掌（招式寫 palm）、只伸食指（point）：手指從拳頭前面伸出去
-      const point = near && move?.point, open = near && move?.palm || point; if (open) { g.lineCap = 'round'; for (const [w, c] of [[R * 0.56 + LW * 2, INK], [R * 0.56, s]]) { g.strokeStyle = c; g.lineWidth = w; for (const [x, y, u, z] of point ? [[0.5, -0.45, 2.3, -0.5]] : [[0.7, -0.62, 1.75, -0.92], [0.8, -0.2, 2.1, -0.3], [0.8, 0.24, 2.05, 0.34], [0.6, 0.62, 1.7, 0.92], [0, -0.8, 0.5, -1.7]]) { g.beginPath(); g.moveTo(x * R, y * R); g.lineTo(u * R, z * R); g.stroke(); } } }
+      // 張開的手掌（招式寫 palm）、只伸食指（point）、比 YA（peace）：手指從拳頭前面伸出去
+      const point = near && (move?.point || move?.peace), open = near && move?.palm || point; if (open) { g.lineCap = 'round'; for (const [w, c] of [[R * 0.56 + LW * 2, INK], [R * 0.56, s]]) { g.strokeStyle = c; g.lineWidth = w; for (const [x, y, u, z] of move?.peace ? [[0.5, -0.45, 2.2, -0.95], [0.6, 0, 2.3, 0.3]] : point ? [[0.5, -0.45, 2.3, -0.5]] : [[0.7, -0.62, 1.75, -0.92], [0.8, -0.2, 2.1, -0.3], [0.8, 0.24, 2.05, 0.34], [0.6, 0.62, 1.7, 0.92], [0, -0.8, 0.5, -1.7]]) { g.beginPath(); g.moveTo(x * R, y * R); g.lineTo(u * R, z * R); g.stroke(); } } }
       F(g); g.lineJoin = 'round'; if (!open || point) { g.lineWidth = LW * 2; g.strokeStyle = INK; g.stroke(); } if (point) { g.lineWidth = R * 0.56; g.strokeStyle = s; g.stroke(new Path2D(`M${R * 0.4} ${-R * 0.45} L${R * 1.2} ${-R * 0.47}`)); } g.fillStyle = open ? s : tone(s); g.fill(); g.save(); g.translate(R * 0.09, -R * 0.08); g.scale(0.9, 0.9); F(g); g.fillStyle = s; g.fill(); g.restore(); g.strokeStyle = '#b9775a'; g.lineWidth = 2; g.lineCap = 'round'; for (const y of open ? [] : [0.12]) { g.beginPath(); g.moveTo(R * 1.02, y * R); g.quadraticCurveTo(R * 0.82, (y + 0.05) * R, R * 0.68, (y - 0.02) * R); g.stroke(); } if (!open) { g.beginPath(); g.moveTo(R * 0.5, -R * 0.84); g.quadraticCurveTo(R * 0.62, -R * 0.3, R * 0.12, -R * 0.26); g.stroke(); } g.restore();
       // 袖子：肩膀圓、袖口微微張開，看得到袖子裡面
       if (o.sleeve === 'none') return;
@@ -71,13 +71,13 @@
       g.translate(z.x, z.y); g.rotate(z.a); g.strokeStyle = 'rgba(90,50,40,.5)'; g.lineWidth = 2; g.beginPath(); g.ellipse(-r * 0.42, 0, r * 0.46, r * 1.36, 0, -1.35, 1.35); g.stroke(); g.restore();
     };
     const leg = (p, toe, near, on) => {
-      const q = near ? 1 : 0.86, f = p[2], F = m.shoe, u = m.foot, v = curve(...p), short = o.pants === 'short', w = r * (short ? 1 : 1.2), pant = dim(o.bottom, q), shoe = dim(o.shoes, q);
+      const q = near ? 1 : 0.86, f = p[2], F = m.shoe, u = m.foot, v = curve(...p), short = o.pants === 'short', slim = o.pants === 'slim', w = r * (short || slim ? 1 : 1.2), pant = dim(o.bottom, q), shoe = dim(o.shoes, q);
       const sh = Math.atan2((f.x - p[1].x) * dir, f.y - p[1].y) / rad, P = clamp(toe - k.rot, sh - 55, sh + 72), bend = clamp(-P, 0, 48) * on;
       const c = v(0.86), T = [Math.cos(c.a), Math.sin(c.a)], N = [T[1] * dir, -T[0] * dir], cu = (x, y) => [c.x + N[0] * x + T[0] * y, c.y + N[1] * x + T[1] * y];   // 跟著小腿的點
       const at = (o, P) => { const C = Math.cos(P * rad), S = Math.sin(P * rad); return (x, y) => [o[0] + C * dir * x + S * dir * y, o[1] - S * x + C * y]; }, ft = at([f.x, f.y], P), B = ft(F * 0.34, u), t2 = at(B, P + bend), tp = (x, y) => t2(x - F * 0.34, y - u);   // 跟著腳掌、跟著腳趾的點
       const bz = (z, a, b, c) => z.bezierCurveTo(...a, ...b, ...c);
       const S = z => { z.beginPath(); z.moveTo(...cu(-w, 0)); bz(z, cu(-w, u * 0.55), ft(-F * 0.33, -u * 0.25), ft(-F * 0.34, u * 0.3)); bz(z, ft(-F * 0.35, u * 0.8), ft(-F * 0.3, u), ft(-F * 0.16, u)); z.quadraticCurveTo(...ft(F * 0.12, u * 0.94), ...B); z.lineTo(...tp(F * 0.52, u)); bz(z, tp(F * 0.74, u), tp(F * 0.78, u * 0.46), tp(F * 0.67, u * 0.08)); bz(z, tp(F * 0.58, -u * 0.22), ft(F * 0.4, -u * 0.24), ft(F * 0.3, -u * 0.42)); bz(z, ft(F * 0.24, -u * 0.6), cu(w, u * 0.5), cu(w, 0)); z.closePath(); };
-      const L = tube(v, 0, 0.9, n => r * (1.3 + 0.845 * n - 0.945 * n * n), 0.7, 0.1), shin = tube(v, 0.3, 0.9, () => r, 0, 0.1), shorts = tube(v, 0, 0.52, n => r * lerp(1.35, 1.72, n), 0.7, 0.16);
+      const L = tube(v, 0, 0.9, n => r * (slim ? 1.24 + 0.34 * n - 0.64 * n * n : 1.3 + 0.845 * n - 0.945 * n * n), 0.7, 0.1), shin = tube(v, 0.3, 0.9, () => r, 0, 0.1), shorts = tube(v, 0, 0.52, n => r * lerp(1.35, 1.72, n), 0.7, 0.16);
       edge(g, short ? shin : L); if (short) edge(g, shorts); S(g); g.lineJoin = 'round'; g.lineWidth = LW * 2; g.strokeStyle = INK; g.stroke();
       g.fillStyle = tone(shoe); g.fill(); g.save(); g.clip(); g.translate(dir * F * 0.03, -u * 0.14); S(g); g.fillStyle = shoe; g.fill(); g.translate(-dir * F * 0.03, u * 0.14); g.beginPath(); g.moveTo(...ft(-F * 0.5, u * 0.62)); g.quadraticCurveTo(...ft(0, u * 0.6), ...ft(F * 0.34, u * 0.6)); g.lineTo(...tp(F, u * 0.56)); g.lineTo(...tp(F, u * 2)); g.lineTo(...tp(F * 0.34, u * 2)); g.lineTo(...ft(-F * 0.5, u * 2)); g.fillStyle = dim('#8fa6ba', q); g.fill(); g.restore();
       g.lineCap = 'round'; g.strokeStyle = dim('#7c8ba0', q); g.lineWidth = 2; for (const i of [0, 1]) { g.beginPath(); g.moveTo(...ft(F * (0.16 + i * 0.13), -u * (0.2 - i * 0.16))); g.lineTo(...ft(F * (0.29 + i * 0.12), -u * (0.4 - i * 0.2))); g.stroke(); }
@@ -86,7 +86,8 @@
       if (short) { const e = v(0.52), n = [Math.sin(e.a) * r * 1.72, -Math.cos(e.a) * r * 1.72]; g.beginPath(); g.moveTo(e.x + n[0], e.y + n[1]); g.quadraticCurveTo(e.x + Math.cos(e.a) * r * 0.5, e.y + Math.sin(e.a) * r * 0.5, e.x - n[0], e.y - n[1]); g.lineWidth = 6; g.strokeStyle = INK; g.stroke(); paint(g, shorts, pant, sx, sy); return; }
       const kn = v(0.5), A = v(0.2), Z = v(0.8), fold = Math.abs(Math.atan2(Math.sin(Z.a - A.a), Math.cos(Z.a - A.a))); if (fold > 0.5) { const sd = -dir, n = [Math.sin(kn.a) * sd, -Math.cos(kn.a) * sd]; g.strokeStyle = dim(o.bottom, q * 0.68); g.beginPath(); g.moveTo(kn.x + n[0] * r * 1.25, kn.y + n[1] * r * 1.25); g.lineTo(kn.x + n[0] * r * 0.35, kn.y + n[1] * r * 0.35); g.stroke(); }
     };
-    if (move?.prop && move.under) { g.save(); move.prop(g, { m, k, t, mv: move }); g.restore(); g.lineCap = g.lineJoin = 'round'; }
+    const under = typeof move?.under === 'function' ? move.under(t) : move?.under;   // 可以寫成函式：前幾格在人後面，揮出來以後在前面
+    if (move?.prop && under) { g.save(); move.prop(g, { m, k, t, mv: move, o }); g.restore(); g.lineCap = g.lineJoin = 'round'; }
     if (!k.cross && !k.front) arm(k.ab, false);
     const a = Math.atan2(k.sh.y - k.hip.y, k.sh.x - k.hip.x) + Math.PI / 2, T = m.torso, n = m.half, b = m.belly, x = n * 0.28;
     const spine = fn => { g.save(); g.translate(k.hip.x, k.hip.y); g.rotate(a); g.scale(dir, 1); fn(); g.restore(); };
@@ -95,19 +96,20 @@
       const B = z => { z.beginPath(); z.moveTo(-n * 0.4, -T * 1.12); z.bezierCurveTo(-n * 1.0, -T * 1.12, -n * 1.16, -T * 0.82, -n * 1.04, -T * 0.46); z.bezierCurveTo(-n * 0.98, -T * 0.3, -n * 1.12, -T * 0.16, -n * 1.1, -n * 0.06); z.bezierCurveTo(-n * 0.9, n * 0.26, n * 0.9, n * 0.3, n * 1.12 + b, -n * 0.06); z.bezierCurveTo(n * 1.16 + b, -T * 0.16, n * 1.02 + b * 1.5, -T * 0.3, n * 1.04 + b, -T * 0.48); z.bezierCurveTo(n * 1.14, -T * 0.84, n * 0.96, -T * 1.12, n * 0.4, -T * 1.12); z.closePath(); };
       B(g); g.lineWidth = 6; g.lineJoin = 'round'; g.strokeStyle = INK; g.stroke(); g.fillStyle = o.top; g.fill(); g.save(); B(g); g.clip();
       const band = (y, col) => { g.beginPath(); g.moveTo(-n * 2, y); g.quadraticCurveTo(x, y + n * 0.34, n * 3, y - 2); g.lineTo(n * 3, n * 3); g.lineTo(-n * 2, n * 3); g.fillStyle = col; g.fill(); }; band(-T * 0.62, o.band || o.top); band(-T * 0.4, o.low || o.top);
-      const polo = o.collar === 'polo'; if (polo) { g.strokeStyle = 'rgba(90,50,40,.65)'; g.lineWidth = 1.8; g.beginPath(); g.moveTo(x, -T * 0.86); g.quadraticCurveTo(x + 1.5, -T * 0.72, x + 0.5, -T * 0.58); g.stroke(); g.fillStyle = '#a5603a'; for (const y of [0.76, 0.64]) { g.beginPath(); g.arc(x + 3.4, -T * y, 1.7, 0, 7); g.fill(); } }
+      const polo = o.collar === 'polo'; if (polo) { g.strokeStyle = 'rgba(90,50,40,.65)'; g.lineWidth = 1.8; g.beginPath(); g.moveTo(x, -T * 0.86); g.quadraticCurveTo(x + 1.5, -T * 0.72, x + 0.5, -T * 0.58); g.stroke(); g.fillStyle = o.button || '#a5603a'; for (const y of [0.76, 0.64]) { g.beginPath(); g.arc(x + 3.4, -T * y, 1.7, 0, 7); g.fill(); } }
       c.drawBody?.(g, m, o);
       g.fillStyle = 'rgba(60,24,70,.2)'; g.beginPath(); g.moveTo(-n * 2, -T * 1.3); g.lineTo(-n * 0.4, -T * 1.3); g.bezierCurveTo(-n * 0.86, -T * 0.7, -n * 0.66, -T * 0.1, -n * 0.1, n * 1.2); g.lineTo(-n * 2, n * 1.2); g.fill(); g.beginPath(); g.ellipse(n * 0.1, -T * 1.2, n * 1.2, T * 0.42, 0, 0, 7); g.fill(); g.restore();
       g.beginPath(); g.ellipse(x, -T * 1.06, n * 0.46, T * 0.16, 0, 0, 7); g.fillStyle = neck; g.fill(); if (!polo) { g.lineWidth = 4; g.strokeStyle = dim(o.inner || o.top, 0.72); g.stroke(); }
       if (polo) for (const s of [-1, 1]) { const C = z => { z.beginPath(); z.moveTo(x, -T * 0.86); z.bezierCurveTo(x + s * n * 0.16, -T * 0.72, x + s * n * 0.56, -T * 0.74, x + s * n * 0.72, -T * 0.92); z.quadraticCurveTo(x + s * n * 0.8, -T * 1.12, x + s * n * 0.5, -T * 1.18); z.quadraticCurveTo(x + s * n * 0.34, -T * 0.98, x, -T * 0.86); z.closePath(); }; C(g); g.lineWidth = 4.8; g.strokeStyle = INK; g.stroke(); g.fillStyle = dim(o.top, 1.03); g.fill(); }
+      c.drawBag?.(g, m, o, a * dir);                           // 掛在身上的包包，會超出衣服的範圍
     });
     if (k.cross) {                                             // 雙手抱胸：前臂交疊，一手塞在手臂下、一手搭在上臂
       const at = (X, Y) => { const s = Math.sin(a), q = Math.cos(a); return { x: k.hip.x + X * dir * q - Y * s, y: k.hip.y + X * dir * s + Y * q }; }, R = (p, e, h) => [at(...p), at(...e), at(...h)];
       arm(R([n * 0.9, -T * 0.86], [n * 1.5, -T * 0.34], [-n * 0.62, -T * 0.4]), false); arm(R([-n * 0.9, -T * 0.86], [-n * 1.5, -T * 0.2], [n * 0.86, -T * 0.34]), true);
     }
     g.save(); g.translate(k.neck.x, k.neck.y); g.rotate((k.tilt + (k.lag || 0)) * rad); g.scale(dir, 1); g.translate(0, -m.headR * 0.84); KAO.drawHead(g, c, m.headR, face); g.restore();
-    if (move?.prop && !move.under) { g.save(); move.prop(g, { m, k, t, mv: move }); g.restore(); g.lineCap = g.lineJoin = 'round'; }
-    if (move?.over) { g.save(); move.over(g, { m, k, t, mv: move }); g.restore(); g.lineCap = g.lineJoin = 'round'; }
+    if (move?.prop && !under) { g.save(); move.prop(g, { m, k, t, mv: move, o }); g.restore(); g.lineCap = g.lineJoin = 'round'; }
+    if (move?.over) { g.save(); move.over(g, { m, k, t, mv: move, o }); g.restore(); g.lineCap = g.lineJoin = 'round'; }
     if (!k.cross) arm(k.af, true); if (k.front) arm(k.ab, true, false); g.restore();
   };
   // 標題、選角畫面用：原地站著的人

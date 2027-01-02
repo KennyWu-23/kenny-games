@@ -1,4 +1,4 @@
-// 安妮：行銷企劃＋媽媽，喜歡看劇和旅遊。165 公分、50 公斤；動作快、力氣小一點。招式分四種：企劃、媽媽、看劇、旅遊。
+// 安妮：行銷企劃，也是小瓶子的媽媽；小瓶子是生活的重心。165 公分、50 公斤；動作快、力氣小一點。招式是「媽媽＋希臘眾神」：凝視是梅杜莎、活動開跑請眾神來幫忙。
 {
   const INK = '#2a1d24', P = KAO.P, { clamp, lerp } = KAO;
   const ink = (g, lw = 7) => { g.lineWidth = lw; g.strokeStyle = INK; g.lineJoin = g.lineCap = 'round'; g.stroke(); }, box = (g, x, y, w, h, r, c, lw = 7) => { g.beginPath(); g.roundRect(x, y, w, h, r); if (lw) ink(g, lw); g.fillStyle = c; g.fill(); };
@@ -11,86 +11,129 @@
     g.beginPath(); g.roundRect(-20, -25, 44, 56, 4); ink(g, 6); g.fillStyle = '#e9edf2'; g.fill(); box(g, -24, -29, 46, 57, 5, '#3f7fc4', 6); box(g, -24, -29, 9, 57, 4, '#2c5f9c', 0); box(g, -11, -23, 28, 27, 3, '#fff', 0); words(g, '企劃', 3, -15.5, 12, INK); words(g, '書', 3, -2.5, 12, INK);
     for (const [x, h, c] of [[-10, 7, '#ffe15a'], [-1, 12, '#ffb35a'], [8, 17, '#ff8a7a']]) { g.fillStyle = c; g.fillRect(x, 24 - h, 7, h); }
   };
-  // 頭上的燈泡亮起來（有靈感了），再把企劃書提出去
-  const idea = (g, { m, k, t, mv }) => {
-    if (t < mv.s) { g.save(); grip(g, k); g.translate(k.dir * 14, 4); g.rotate(-0.12 * k.dir); plan(g); g.restore(); }
-    const on = clamp((t - 1) / 4, 0, 1) * clamp((mv.s + 12 - t) / 6, 0, 1); if (on <= 0) return; g.translate(k.head.x + k.dir * m.headR * 0.95, k.head.y - m.headR * 1.02); g.scale(on, on); g.strokeStyle = '#ffc83a'; g.lineWidth = 5; g.lineCap = 'round'; for (let i = 0; i < 7; i++) { const a = Math.PI + i * Math.PI / 6, r = 27 + Math.sin(t * 0.8) * 2; g.beginPath(); g.moveTo(Math.cos(a) * r, Math.sin(a) * r - 2); g.lineTo(Math.cos(a) * (r + 9), Math.sin(a) * (r + 9) - 2); g.stroke(); }
-    g.beginPath(); g.moveTo(-7, 15); g.bezierCurveTo(-7, 8, -18, 4, -18, -6); g.bezierCurveTo(-18, -30, 18, -30, 18, -6); g.bezierCurveTo(18, 4, 7, 8, 7, 15); g.closePath(); ink(g, 6); g.fillStyle = '#ffe65c'; g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 4; g.beginPath(); g.arc(-2, -7, 10, Math.PI, Math.PI * 1.45); g.stroke(); box(g, -7, 14, 14, 9, 3, '#9aa6b4', 5);
+  // 閃電：從 (x0, y0) 打到 (x1, y1)，n 換一個數字就換一個彎法
+  const zap = (g, x0, y0, x1, y1, n, w = 1) => {
+    const L = [[x0, y0]], K = 7; for (let i = 1; i < K; i++) { const q = i / K, r = Math.sin(n * 12.9 + i * 78.2) * 43758.5; L.push([lerp(x0, x1, q) + (r - Math.floor(r) - 0.5) * 74 * w, lerp(y0, y1, q)]); } L.push([x1, y1]);
+    g.lineJoin = 'round'; g.lineCap = 'butt'; for (const [lw, c] of [[26, 'rgba(255,214,90,.35)'], [15, '#c9781a'], [10, '#ffd83e'], [4, '#fffce0']]) { g.beginPath(); L.forEach(([x, y]) => g.lineTo(x, y)); g.lineWidth = lw * w; g.strokeStyle = c; g.stroke(); }
   };
-  // 飛出去的企劃書，後面掉幾張紙
-  const flyPlan = (g, s) => { const d = s.dir; for (let i = 0; i < 3; i++) { const q = (s.t * 0.05 + i * 0.33) % 1; g.save(); g.globalAlpha = 1 - q; g.translate(-d * (30 + q * 54), Math.sin(s.t * 0.2 + i * 2) * 15 + q * 12); g.rotate(s.t * 0.12 + i); box(g, -8, -10, 16, 20, 2, '#fff', 4); g.restore(); } g.globalAlpha = 1; g.rotate(Math.sin(s.t * 0.3) * 0.16); g.scale(1.08, 1.08); plan(g); };
-  // 游泳圈：珊瑚紅和白色相間，正面看是一個甜甜圈。原點是中間，a 轉了多少
-  const RING = 33, ring = (g, a) => {
-    g.beginPath(); g.arc(0, 0, RING, 0, Math.PI * 2); g.closePath(); g.moveTo(14, 0); g.arc(0, 0, 14, 0, Math.PI * 2, true); g.closePath(); ink(g, 7); g.save(); g.clip('evenodd'); g.fillStyle = '#fffaf2'; g.fillRect(-40, -40, 80, 80); g.rotate(a); g.fillStyle = '#ff7f86'; for (let i = 0; i < 4; i++) { const b = i * Math.PI / 2; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, 40, b, b + Math.PI / 4); g.fill(); } g.restore();
-    g.lineCap = 'round'; g.strokeStyle = 'rgba(160,60,80,.28)'; g.lineWidth = 5; g.beginPath(); g.arc(0, 0, 29, 0.3, 2.3); g.stroke(); g.strokeStyle = '#fff'; g.lineWidth = 5; g.beginPath(); g.arc(0, 0, 24, Math.PI * 1.1, Math.PI * 1.45); g.stroke();
+  const fadeIO = (t, mv, a = 5, b = 8) => clamp(t / a, 0, 1) * clamp((mv.s + mv.a + mv.r - t) / b, 0, 1);
+
+  // 媽媽凝視：頭髮裡鑽出幾條小蛇（畫在人後面），兩隻眼睛射出綠光
+  const snakes = (g, { m, k, t, mv }) => {
+    const on = clamp((t - 2) / 8, 0, 1) * clamp((mv.s + mv.a + mv.r - t) / 8, 0, 1), r = m.headR; if (on <= 0) return; g.translate(k.head.x, k.head.y);
+    for (let i = 0; i < 6; i++) {
+      const a = -Math.PI / 2 + (i - 2.5) * 0.56, L = r * (0.95 + on * 0.62), w = Math.sin(t * 0.35 + i * 1.7) * 0.2, x = Math.cos(a), y = Math.sin(a), nx = -y, pts = []; for (let j = 0; j <= 8; j++) { const q = j / 8, b = Math.sin(q * 6 - t * 0.3 + i) * 7 * q; pts.push([x * L * q + nx * (b + w * 30 * q * q), y * L * q + x * b]); }
+      line(g, pts, '#58b368', 11); const [hx, hy] = pts.at(-1), d = k.dir; g.save(); g.translate(hx, hy); g.beginPath(); g.ellipse(d * 3, 0, 12, 9.5, 0, 0, 7); ink(g, 6); g.fillStyle = '#6fcf7e'; g.fill(); g.fillStyle = INK; for (const e of [0, 8]) { g.beginPath(); g.arc(d * e, -3, 2.1, 0, 7); g.fill(); } g.strokeStyle = '#e8483c'; g.lineWidth = 2.6; g.beginPath(); g.moveTo(d * 14, 2); g.lineTo(d * 20, 3); g.moveTo(d * 20, 3); g.lineTo(d * 24, 0); g.moveTo(d * 20, 3); g.lineTo(d * 24, 7); g.stroke(); g.restore();
+    }
   };
-  // 丟出去之前提在手上；滾的時候一邊滾一邊濺水
-  const holdRing = (g, { k, t, mv }) => { if (t >= mv.s) return; grip(g, k); g.translate(0, Math.min(20, k.y - RING - k.af[2].y)); ring(g, -t * 0.06 * k.dir); };
-  const rollRing = (g, s) => { const d = Math.sign(s.vx) || s.dir; for (let i = 0; i < 4; i++) { const q = (s.t * 0.06 + i * 0.25) % 1; g.globalAlpha = 1 - q; g.beginPath(); g.arc(-d * (20 + q * 34), RING - 5 - Math.sin(q * 3.1) * (16 + i * 5), 5 * (1 - q * 0.5), 0, 7); ink(g, 4); g.fillStyle = '#9adcff'; g.fill(); } g.globalAlpha = 1; ring(g, s.dir * (s.t * 11.5 - s.t * s.t * 0.12) / RING); };
+  const glare = (g, { m, k, t, mv }) => {
+    const n = t - mv.s, on = clamp((t - 6) / 5, 0, 1) * clamp((12 - n) / 8, 0, 1); if (on <= 0) return; g.translate(k.head.x, k.head.y); g.scale(k.dir, 1); g.globalCompositeOperation = 'lighter';
+    for (const ex of [-0.22, 0.34]) { const x = ex * m.headR, y = 0.2 * m.headR, R = 19 + Math.sin(t * 0.9) * 2, q = g.createRadialGradient(x, y, 2, x, y, R); q.addColorStop(0, `rgba(210,255,120,${0.38 * on})`); q.addColorStop(1, 'rgba(120,255,120,0)'); g.fillStyle = q; g.beginPath(); g.arc(x, y, R, 0, 7); g.fill(); }
+  };
+  // 飛出去的視線：一顆發光的大眼睛，後面拖著一圈一圈的光
+  const look = (g, s) => {
+    const d = s.dir, p = 1 + Math.sin(s.t * 0.5) * 0.06; g.lineCap = 'round'; for (let i = 3; i > 0; i--) { const q = (i + s.t * 0.12 % 1) / 4; g.globalAlpha = 1 - q; for (const [w, c] of [[9, '#2f7a45'], [5, '#b8ff8a']]) { g.lineWidth = w; g.strokeStyle = c; g.beginPath(); g.ellipse(-d * q * 74, 0, 8, 30 - q * 12, 0, d > 0 ? 1.9 : -1.2, d > 0 ? 4.4 : 1.2); g.stroke(); } } g.globalAlpha = 1;
+    g.scale(p, p); const E = () => { g.beginPath(); g.moveTo(-34, 0); g.quadraticCurveTo(0, -40, 34, 0); g.quadraticCurveTo(0, 40, -34, 0); g.closePath(); }; E(); ink(g, 8); g.fillStyle = '#f4ffd0'; g.fill(); g.save(); E(); g.clip(); g.fillStyle = '#4fc862'; g.beginPath(); g.arc(d * 5, 0, 17, 0, 7); g.fill(); g.fillStyle = '#c8ff62'; g.beginPath(); g.arc(d * 5, 0, 11, 0, 7); g.fill(); g.fillStyle = '#16301c'; g.beginPath(); g.ellipse(d * 5, 0, 3.6, 14, 0, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(d * 5 + 6, -8, 4, 0, 7); g.fill(); g.restore();
+  };
+  // KPI 神諭：手上的水晶球，裡面看得到數字往上走
+  const orb = (g, { k, t, mv }) => {
+    const on = clamp(t / 6, 0, 1) * clamp((mv.s + mv.a + mv.r - t) / 7, 0, 1), h = k.af[2]; if (on <= 0) return; g.translate(h.x + k.dir * 6, h.y - 27); g.scale(on, on); const q = g.createRadialGradient(0, 0, 10, 0, 0, 52); q.addColorStop(0, 'rgba(200,150,255,.65)'); q.addColorStop(1, 'rgba(200,150,255,0)'); g.fillStyle = q; g.beginPath(); g.arc(0, 0, 52, 0, 7); g.fill();
+    box(g, -15, 17, 30, 11, 4, '#e0a83a', 6); g.beginPath(); g.arc(0, 0, 23, 0, 7); ink(g, 7); g.fillStyle = '#8e63d8'; g.fill(); g.beginPath(); g.arc(3, 4, 17, 0, 7); g.fillStyle = '#b48cf0'; g.fill(); g.strokeStyle = '#fff3a8'; g.lineWidth = 4; g.lineJoin = g.lineCap = 'round'; const z = clamp((t - 5) / 9, 0, 1); g.beginPath(); [[-12, 9], [-5, 2], [1, 6], [12, -8]].forEach(([x, y], i) => { if (i / 3 <= z) g.lineTo(x, y); }); g.stroke(); g.fillStyle = 'rgba(255,255,255,.9)'; g.beginPath(); g.ellipse(-9, -11, 6, 4, -0.7, 0, 7); g.fill();
+  };
+  // 天上掉下來的石板，刻著 KPI；落點先亮一個紫色的圈
+  const slab = (g, s) => {
+    const w = s.mv.shot, n = s.t - w.lead, floor = -s.y, q = clamp(s.t / w.lead, 0, 1), out = clamp(s.out / 8, 0, 1);
+    if (n < w.sky) { g.save(); g.translate(0, floor); g.scale(1, 0.26); g.globalAlpha = 0.85; for (const [r, lw, c] of [[w.r + 16, 9, '#5a2f9a'], [w.r + 16, 4, '#d8b4ff'], [(w.r + 16) * (1.9 - 0.9 * q), 5, '#d8b4ff']]) { g.beginPath(); g.arc(0, 0, r, 0, 7); g.lineWidth = lw; g.strokeStyle = c; g.stroke(); } g.globalAlpha = 0.3 + 0.2 * Math.sin(s.t * 0.8); g.beginPath(); g.arc(0, 0, w.r + 14, 0, 7); g.fillStyle = '#b48cf0'; g.fill(); g.restore(); }
+    if (n < 0) return; if (n < w.sky) for (const x of [-22, 0, 22]) { g.globalAlpha = 0.6; g.strokeStyle = '#fff'; g.lineWidth = 5; g.lineCap = 'round'; g.beginPath(); g.moveTo(x, -66); g.lineTo(x, -130); g.stroke(); }
+    g.globalAlpha = n > w.sky ? out : 1; g.translate(0, 34 - 46); const j = n > w.sky ? 4 : 0; g.translate(0, j); if (n > w.sky) g.rotate(0.05);
+    g.beginPath(); g.moveTo(-36, 46); g.lineTo(-36, -30); g.quadraticCurveTo(-34, -52, 0, -54); g.quadraticCurveTo(34, -52, 36, -30); g.lineTo(36, 46); g.closePath(); ink(g, 8); g.fillStyle = '#d9d4c4'; g.fill(); g.fillStyle = '#b9b3a0'; g.fillRect(-36, 34, 72, 12); g.strokeStyle = '#c99a2e'; g.lineWidth = 4; g.beginPath(); g.moveTo(-28, 28); g.lineTo(-28, -27); g.quadraticCurveTo(-26, -44, 0, -45); g.quadraticCurveTo(26, -44, 28, -27); g.lineTo(28, 28); g.closePath(); g.stroke();
+    words(g, 'KPI', 0, -16, 25, '#5a4a2a'); for (const [x, h] of [[-15, 8], [-4, 14], [7, 21]]) { g.fillStyle = '#c99a2e'; g.fillRect(x, 22 - h, 8, h); }
+  };
+  // 企劃書加大版：拿著往前揮。BOOK 是書比手再長出去多少（身高的幾倍）
+  const BOOK = 0.42, swingPlan = (g, { m, k, t, mv }) => {
+    const n = t - mv.s, a = grip(g, k); if (n > -4 && n < 9) { g.save(); const R = BOOK * m.H * 0.98, fade = clamp((9 - n) / 9, 0, 1), from = -k.dir * 2.2; g.globalAlpha = fade * 0.8; g.beginPath(); g.arc(0, 0, R, a + from, a, k.dir < 0); g.arc(0, 0, R * 0.55, a, a + from * 0.8, k.dir > 0); g.closePath(); g.fillStyle = '#bfe2ff'; g.fill(); g.restore(); }
+    g.rotate(a + Math.PI / 2); g.translate(0, -44); g.scale(1.75, 1.75); plan(g);
+  };
+  // 多工處理：背後多長出四隻手，同時拿奶瓶、手機、鍋鏟、筆電。畫在人後面
+  const TOOLS = [
+    g => { box(g, -11, -34, 22, 34, 7, '#fdfaf2', 6); box(g, -11, -14, 22, 14, 5, '#ffe9b8', 0); box(g, -13, -43, 26, 11, 4, '#ff9fb0', 6); g.beginPath(); g.ellipse(0, -48, 6, 7, 0, 0, 7); ink(g, 5); g.fillStyle = '#ffd9a8'; g.fill(); g.strokeStyle = '#9ab'; g.lineWidth = 2; for (const y of [-26, -20]) { g.beginPath(); g.moveTo(-11, y); g.lineTo(-4, y); g.stroke(); } },
+    g => { box(g, -14, -44, 28, 46, 6, '#3a4152', 6); box(g, -10, -39, 20, 33, 3, '#dff3ff', 0); g.fillStyle = '#ff6a7a'; g.beginPath(); g.arc(5, -33, 5, 0, 7); g.fill(); g.fillStyle = '#7ab8e8'; for (const y of [-25, -18, -11]) g.fillRect(-7, y, 14, 3.5); },
+    g => { line(g, [[0, 8], [0, -26]], '#a8643c', 6); box(g, -14, -58, 28, 34, 7, '#c3ccd6', 6); g.strokeStyle = '#7f8a98'; g.lineWidth = 3.5; g.lineCap = 'round'; for (const x of [-6, 0, 6]) { g.beginPath(); g.moveTo(x, -50); g.lineTo(x, -34); g.stroke(); } },
+    g => { box(g, -26, -40, 52, 36, 5, '#c3ccd6', 6); box(g, -21, -35, 42, 26, 2, '#4f8fd6', 0); g.fillStyle = '#ffe15a'; for (const [x, h] of [[-14, 8], [-4, 13], [6, 19]]) g.fillRect(x, -11 - h, 8, h); box(g, -30, -6, 60, 9, 4, '#e4e9ee', 6); },
+  ], ARMS = [118, 82, 46, 8];
+  const manyArms = (g, { m, k, t, mv, o }) => {
+    const on = clamp((t - 1) / (mv.s - 1), 0, 1) * clamp((mv.s + mv.a + mv.r + 4 - t) / 8, 0, 1); if (on <= 0) return; const L = m.H * 0.5 * on, cx = k.sh.x, cy = k.sh.y + 8; g.save(); g.globalAlpha = on * 0.55; g.strokeStyle = '#ffd83e'; g.lineWidth = 7; g.beginPath(); g.arc(k.head.x, k.head.y, m.headR * 1.3, 0, 7); g.stroke(); g.restore();
+    ARMS.forEach((deg, i) => { const a = (deg + Math.sin(t * 0.55 + i * 1.6) * 9) * Math.PI / 180, x = cx + Math.cos(a) * L * k.dir, y = cy - Math.sin(a) * L, mx = cx + Math.cos(a - 0.28) * L * 0.55 * k.dir, my = cy - Math.sin(a - 0.28) * L * 0.55; line(g, [[mx, my], [x, y]], '#ffe0cc', m.limb * 0.95, 7); line(g, [[cx, cy], [mx, my]], o.top, m.limb * 1.2, 7); g.save(); g.translate(x, y); g.beginPath(); g.arc(0, 0, m.hand * 0.95, 0, 7); ink(g, 7); g.fillStyle = '#ffe0cc'; g.fill(); g.rotate(Math.sin(t * 0.7 + i) * 0.16); g.scale(0.95, 0.95); TOOLS[i](g); g.restore(); });
+  };
+  const ward = (f, o, M) => { if (f.t < 4 || f.t > 20) return; for (const s of M.shots) if (s.side !== f.side && s.mv.rank < 4 && s.left > 0 && s.t >= 0 && Math.abs(s.x - f.x) < f.m.push + 76 && s.y > f.y - f.m.H * 1.2) { s.left = 0; M.emit('guard', f, { x: s.x, y: s.y }); } };
+  // 暫停鈕：一根柱子，上面一顆大紅按鈕，拍下去會扁
+  const button = (g, { k, t, mv }) => {
+    const on = fadeIO(t, mv, 4, 6), down = clamp((t - mv.s + 2) / 2, 0, 1) * clamp((mv.s + 12 - t) / 5, 0, 1); if (on <= 0) return; g.globalAlpha = on; g.translate(k.x + k.dir * 66, k.y); g.scale(1, 0.5 + on * 0.5); box(g, -12, -52, 24, 52, 4, '#8b94a6', 7); box(g, -30, -8, 60, 12, 5, '#5f6878', 7); const h = lerp(30, 15, down); g.beginPath(); g.moveTo(-29, -60); g.bezierCurveTo(-29, -60 - h * 1.3, 29, -60 - h * 1.3, 29, -60); g.closePath(); ink(g, 7); g.fillStyle = '#e8483c'; g.fill(); g.beginPath(); g.ellipse(-10, -60 - h * 0.66, 9, 3.4, -0.3, 0, 7); g.fillStyle = 'rgba(255,255,255,.65)'; g.fill(); box(g, -35, -62, 70, 15, 6, '#f2c23a', 7); g.fillStyle = INK; for (const x of [-7, 3]) g.fillRect(x, -60, 4.5, 11);
+    const n = t - mv.s; if (n >= 0 && n < 12) { g.globalAlpha = 1 - n / 12; g.strokeStyle = '#fff'; g.lineWidth = 6; g.lineCap = 'round'; for (let i = 0; i < 7; i++) { const a = Math.PI + i * Math.PI / 6, r = 44 + n * 4; g.beginPath(); g.moveTo(Math.cos(a) * r, -62 + Math.sin(a) * r); g.lineTo(Math.cos(a) * (r + 14), -62 + Math.sin(a) * (r + 14)); g.stroke(); } }
+  };
   // 媽媽包：從手上甩下去
   const BAG = 0.16, bag = (g, { k }) => { const a = grip(g, k); g.rotate(a - Math.PI / 2); g.scale(k.dir, 1); g.beginPath(); g.ellipse(0, 12, 13, 15, 0, Math.PI, 0); ink(g, 9); g.strokeStyle = '#a8643c'; g.lineWidth = 4; g.stroke(); box(g, -25, 12, 50, 38, 11, '#c98452'); box(g, -25, 12, 50, 16, 9, '#a8643c', 0); box(g, -6, 23, 12, 10, 3, '#ffd76a', 4); };
-  // 行李箱：人騎在上面，輪子在地上滾。畫在人的後面
-  const suitcase = (g, { k, t, mv }) => {
-    const on = clamp(t / 6, 0, 1) * clamp((mv.s + mv.a + mv.r - t) / 7, 0, 1); if (on <= 0) return; g.globalAlpha = on; g.translate(k.hip.x, k.y); g.scale(k.dir, 1); const roll = t > mv.s && t < mv.s + mv.a + 6, j = roll ? Math.sin(t * 1.7) * 1.5 : 0;
-    if (roll) for (let i = 0; i < 4; i++) { g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 4; g.lineCap = 'round'; const y = -18 - i * 24, x = -54 - (t * 13 + i * 37) % 46; g.beginPath(); g.moveTo(x, y); g.lineTo(x - 30, y); g.stroke(); }
-    for (const x of [-27, 27]) { g.beginPath(); g.arc(x, -7, 7, 0, 7); ink(g, 5); g.fillStyle = '#39404e'; g.fill(); } g.translate(0, j); line(g, [[-30, -60], [-36, -104], [-22, -106]], '#c3ccd6', 5);
-    box(g, -40, -68, 80, 57, 13, '#35b0a6'); g.strokeStyle = '#238a82'; g.lineWidth = 4; for (const x of [-20, 0, 20]) { g.beginPath(); g.moveTo(x, -58); g.lineTo(x, -21); g.stroke(); } g.save(); g.translate(24, -28); g.rotate(-0.15); box(g, -13, -9, 26, 18, 3, '#ffe15a', 4); words(g, 'TPE', 0, 1, 11, INK); g.restore(); box(g, -40, -66, 9, 53, 5, 'rgba(255,255,255,.3)', 0);
-  };
-  // 自拍棒：往上伸出去，到頂的時候閃一下
-  const STICK = 0.36, selfie = (g, { m, k, t, mv }) => {
-    const a = grip(g, k), q = clamp((t - 2) / (mv.s - 2), 0, 1), L = lerp(18, STICK * m.H, q); g.rotate(a); line(g, [[-12, 0], [L, 0]], '#4a4f5e', 6); line(g, [[L * 0.55, 0], [L, 0]], '#c3ccd6', 4, 0); g.translate(L + 4, 0); g.rotate(Math.PI / 2 - 0.25 * k.dir); box(g, -14, -23, 28, 44, 6, '#f08aa4'); box(g, -10, -18, 20, 33, 3, '#dff3ff', 0); g.beginPath(); g.arc(0, 2, 6, 0, 7); g.fillStyle = '#ffd9c2'; g.fill(); g.beginPath(); g.arc(0, 0, 7, Math.PI, 0); g.fillStyle = '#35242a'; g.fill();
-    const n = t - mv.s; if (n < 0 || n > 11) return; g.globalAlpha = 1 - n / 12; const R = 34 + n * 9; g.fillStyle = '#fffbe0'; g.beginPath(); for (let i = 0; i < 16; i++) { const b = i * Math.PI / 8, d = R * (i % 2 ? 0.36 : 1); g.lineTo(Math.cos(b) * d, Math.sin(b) * d); } g.fill(); g.beginPath(); g.arc(0, 0, R * 0.5, 0, 7); g.fillStyle = '#fff'; g.fill();
-  };
-  // 遙控器：按下去射出一排紅外線
-  const BEAM = 300, remote = (g, { k, t, mv }) => {
-    grip(g, k); g.scale(k.dir, 1); g.save(); g.rotate(-0.08); box(g, -12, -9, 46, 17, 6, '#3a4152'); for (let i = 0; i < 4; i++) { g.beginPath(); g.arc(1 + i * 8, -1, 2.6, 0, 7); g.fillStyle = ['#ff6a5a', '#fff', '#fff', '#7fe8c4'][i]; g.fill(); } g.restore();
-    const n = t - mv.s; if (n < -2 || n > mv.a + 7) return; const x1 = BEAM * clamp((n + 3) / 4, 0, 1), fade = clamp((mv.a + 8 - n) / 8, 0, 1); g.lineCap = 'round'; for (let x = 46; x < x1; x += 24) { const h = 8 + x * 0.055; g.globalAlpha = fade; for (const [lw, c] of [[9, INK], [5, '#ff5a6e']]) { g.lineWidth = lw; g.strokeStyle = c; g.beginPath(); g.ellipse(x, -2, 6, h, 0, -1.3, 1.3); g.stroke(); } }
-  };
   // 活動開跑的牌子
   const sign = (g, { k, t }) => { const a = grip(g, k); g.rotate(a + Math.PI / 2 + Math.sin(t * 0.5) * 0.08); line(g, [[0, 14], [0, -30]], '#c98d5a', 6); box(g, -38, -96, 76, 68, 10, '#ff8f3c'); g.lineWidth = 2.5; g.strokeStyle = '#fff3c8'; g.strokeRect(-32, -90, 64, 56); words(g, '活動', 0, -75, 25, '#fff'); words(g, '開跑', 0, -48, 25, '#fff'); };
-  // 來參加活動的人：五個 Q 版的人拿著氣球、提袋跑過去。原點是這群人的中間，腳底在 -s.y
-  const CROWD = [[98, '#f2b632', '#6a4430', 0, 1.14], [-100, '#7a6fd0', '#2f2c38', 1, 1.16], [40, '#4aa88c', '#c98d4a', 1, 1.06], [-46, '#ef7f9a', '#4b2c34', 0, 1.2], [0, '#4f8fd6', '#a9a4ad', 2, 1]];
-  const crowd = (g, s) => {
-    const d = Math.sign(s.vx), floor = -s.y; g.scale(d, 1); for (let i = 0; i < 5; i++) { const q = (s.t * 0.05 + i * 0.2) % 1; g.globalAlpha = 0.6 * (1 - q); g.fillStyle = '#fff6e0'; g.beginPath(); g.arc(-70 - q * 90 + i * 34, floor - 6 - q * 12, 8 + q * 13, 0, 7); g.fill(); } g.globalAlpha = 1;
-    CROWD.forEach(([x, top, hair, kind, size], i) => {
-      const w = s.t * 0.55 + i * 1.9, hop = Math.abs(Math.sin(w)) * 7; g.save(); g.translate(x, floor - hop + (i > 2 ? 7 : 0)); g.scale(size, size);
-      for (const [p, c] of [[w + Math.PI, '#3c4a68'], [w, '#4f6188']]) line(g, [[0, -32], [Math.sin(p) * 13 + 5, -18 + Math.cos(p) * 3], [Math.sin(p) * 21 - 4, Math.min(-3, -7 - Math.cos(p) * 9)]], c, 11);
-      box(g, -16, -60, 32, 33, 13, top); line(g, [[6, -52], [26, -58], [38, -74]], top, 9); const sw = Math.sin(w) * 0.3; g.save(); g.translate(40, -76); if (i % 2) { g.rotate(sw); g.beginPath(); g.arc(0, 6, 7, Math.PI, 0); ink(g, 4); box(g, -14, 6, 28, 29, 4, i > 2 ? '#fff' : '#ffe15a', 6); g.beginPath(); g.arc(0, 20, 7, 0, 7); g.fillStyle = '#ff8f3c'; g.fill(); } else { const c = ['#ff6a7a', '', '#5ac8f0', '', '#ffd23e'][i]; g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(-4, -22, -12 + sw * 14, -42); ink(g, 3); g.beginPath(); g.ellipse(-12 + sw * 14, -62, 18, 21, 0, 0, 7); ink(g, 6); g.fillStyle = c; g.fill(); g.beginPath(); g.ellipse(-18 + sw * 14, -70, 4, 6, 0.5, 0, 7); g.fillStyle = 'rgba(255,255,255,.8)'; g.fill(); } g.restore();
-      g.translate(3, -84); if (kind === 1) { g.beginPath(); g.ellipse(-8, 12, 27, 30, 0.1, 0, 7); ink(g); g.fillStyle = hair; g.fill(); } g.beginPath(); g.ellipse(0, 0, 29, 27, 0, 0, 7); ink(g); g.fillStyle = '#ffdcc2'; g.fill(); g.beginPath(); g.moveTo(-29, 2); g.bezierCurveTo(-32, -38, 30, -38, 28, -4); g.bezierCurveTo(18, -8, 12, -13, 9, -18); g.bezierCurveTo(-2, -10, -16, -10, -19, 5); g.closePath(); g.fillStyle = hair; g.fill(); if (kind === 2) { g.beginPath(); g.arc(-12, -29, 11, 0, 7); ink(g, 6); g.fillStyle = hair; g.fill(); }
-      g.fillStyle = INK; for (const e of [3, 19]) { g.beginPath(); g.ellipse(e, 0, 3.4, 5, 0, 0, 7); g.fill(); } g.beginPath(); g.moveTo(3, 9); g.quadraticCurveTo(12, 12, 20, 8); g.quadraticCurveTo(19, 20, 11, 20); g.quadraticCurveTo(3, 19, 3, 9); g.closePath(); g.fillStyle = '#a8404a'; g.fill(); ink(g, 2.5); g.restore();
-    });
+  // 奧林帕斯眾神：坐在雲上的 Q 版半身像。原點是下巴下面，kind 0 宙斯、1 雅典娜、2 波賽頓
+  const cloud = (g, w, c = '#fff8e8') => { g.beginPath(); for (const [x, y, r] of [[-0.8, 4, 0.34], [-0.35, -6, 0.46], [0.15, -9, 0.5], [0.62, -3, 0.42], [0.95, 7, 0.28], [0.1, 9, 0.5], [-0.5, 10, 0.38]]) { g.moveTo(x * w + r * w, y); g.arc(x * w, y, r * w, 0, 7); } ink(g, 8); g.fillStyle = c; g.fill(); };
+  const god = (g, kind, t, strike) => {
+    const skin = '#ffdcc2', robe = ['#fffdf5', '#f6ead0', '#bfe6ee'][kind], hair = ['#f4f1ea', '#a8643c', '#3aa0a8'][kind]; g.lineJoin = g.lineCap = 'round';
+    // 手和武器
+    const up = strike ? -0.5 : 0; g.save(); g.translate(46, 4); g.rotate(up + Math.sin(t * 0.12 + kind) * 0.06); line(g, [[-10, 14], [14, -8], [24, -34]], skin, 15, 7); g.translate(24, -38);
+    if (kind === 0) { g.beginPath(); [[-6, 30], [-26, -4], [-8, -6], [-18, -48], [22, -14], [4, -10], [18, 14], [2, 10]].forEach(([x, y]) => g.lineTo(x, y)); g.closePath(); ink(g, 8); g.fillStyle = '#ffd83e'; g.fill(); } else if (kind === 1) { line(g, [[0, 52], [0, -58]], '#c98d5a', 6); g.beginPath(); g.moveTo(-10, -54); g.lineTo(0, -84); g.lineTo(10, -54); g.closePath(); ink(g, 6); g.fillStyle = '#e4e9ee'; g.fill(); } else { line(g, [[0, 52], [0, -52]], '#e0a83a', 6); line(g, [[-17, -76], [-17, -52], [17, -52], [17, -76]], '#e0a83a', 6); line(g, [[0, -52], [0, -84]], '#e0a83a', 6); } g.restore();
+    box(g, -44, -8, 88, 60, 26, robe, 8); g.strokeStyle = '#e0a83a'; g.lineWidth = 6; g.beginPath(); g.moveTo(-26, -6); g.quadraticCurveTo(-4, 26, 34, 34); g.stroke(); if (kind === 1) { g.beginPath(); g.arc(-44, 22, 24, 0, 7); ink(g, 8); g.fillStyle = '#e0a83a'; g.fill(); g.beginPath(); g.arc(-44, 22, 12, 0, 7); g.fillStyle = '#fff3c8'; g.fill(); }
+    // 頭
+    g.translate(0, -44); if (kind === 1) for (const s of [-1, 1]) { g.beginPath(); g.moveTo(s * 20, -30); g.bezierCurveTo(s * 66, -20, s * 52, 30, s * 62, 66); g.bezierCurveTo(s * 44, 76, s * 24, 62, s * 26, 24); g.closePath(); ink(g, 8); g.fillStyle = hair; g.fill(); } else { g.beginPath(); g.ellipse(0, -2, 50, 46, 0, 0, 7); ink(g, 8); g.fillStyle = hair; g.fill(); }
+    g.beginPath(); g.ellipse(0, 0, 41, 38, 0, 0, 7); ink(g, 5); g.fillStyle = skin; g.fill();
+    if (kind !== 1) { g.beginPath(); g.moveTo(-42, 2); g.bezierCurveTo(-46, 44, -22, 64, 0, 66); g.bezierCurveTo(22, 64, 46, 44, 42, 2); g.bezierCurveTo(30, 16, 16, 14, 0, 14); g.bezierCurveTo(-16, 14, -30, 16, -42, 2); g.closePath(); ink(g, 6); g.fillStyle = hair; g.fill(); g.beginPath(); g.ellipse(0, 25, 10, 5, 0, 0, 7); g.fillStyle = '#9c3240'; g.fill(); } else { g.beginPath(); g.moveTo(-9, 17); g.quadraticCurveTo(0, 27, 9, 17); g.closePath(); g.fillStyle = '#e0566a'; g.fill(); g.strokeStyle = INK; g.lineWidth = 3.5; for (const s of [-1, 1]) { g.moveTo(s * 18, -5); g.lineTo(s * 26, -10); } g.stroke(); }
+    g.beginPath(); g.moveTo(-43, -4); g.bezierCurveTo(-44, -48, 44, -48, 43, -4); g.bezierCurveTo(26, -12, 8, -22, 0, -24); g.bezierCurveTo(-10, -18, -28, -14, -43, -4); g.closePath(); g.fillStyle = hair; g.fill();
+    g.fillStyle = INK; for (const x of [-15, 15]) { g.beginPath(); g.ellipse(x, 1, 4.6, 7, 0, 0, 7); g.fill(); } g.fillStyle = '#fff'; for (const x of [-13.5, 16.5]) { g.beginPath(); g.arc(x, -2, 1.8, 0, 7); g.fill(); } g.strokeStyle = kind === 0 ? '#c9c4b8' : INK; g.lineWidth = 5; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(s * 24, -13); g.lineTo(s * 9, -9); g.stroke(); } g.fillStyle = 'rgba(245,138,134,.55)'; for (const x of [-27, 27]) { g.beginPath(); g.ellipse(x, 9, 7, 4, 0, 0, 7); g.fill(); }
+    if (kind === 1) { g.beginPath(); g.moveTo(-45, -12); g.bezierCurveTo(-46, -60, 46, -60, 45, -12); g.quadraticCurveTo(0, -30, -45, -12); g.closePath(); ink(g, 7); g.fillStyle = '#e8b83e'; g.fill(); g.beginPath(); g.moveTo(-34, -40); g.bezierCurveTo(-30, -78, 34, -78, 40, -34); g.bezierCurveTo(22, -54, -14, -56, -34, -40); g.closePath(); ink(g, 7); g.fillStyle = '#e5533d'; g.fill(); }
+    else { for (let i = 0; i < 9; i++) { const a = Math.PI + 0.25 + i * (Math.PI - 0.5) / 8; g.save(); g.translate(Math.cos(a) * 44, -2 + Math.sin(a) * 39); g.rotate(a + (i < 4 ? 1.1 : 2)); g.beginPath(); g.ellipse(0, 0, 11, 5, 0, 0, 7); ink(g, 4); g.fillStyle = '#ffd23e'; g.fill(); g.restore(); } }
   };
-  // 追劇淚崩：眼淚噴出來，地上的水往兩邊沖。畫的範圍跟打到的範圍一樣
-  const spread = (t, mv) => lerp(60, 250, clamp((t - mv.s) / (mv.a - 6), 0, 1));
-  const tears = (g, { m, k, t, mv }) => {
-    const on = clamp((t - 4) / 8, 0, 1) * clamp((mv.s + mv.a + 10 - t) / 12, 0, 1); if (on <= 0) return; const r = m.headR, hx = k.head.x, hy = k.head.y, d = k.dir; g.lineCap = g.lineJoin = 'round';
-    for (const [ex, side] of [[-0.3, -1], [0.34, 1]]) for (const [lw, c] of [[17, INK], [12, '#6fc4ff'], [5, '#e2f6ff']]) { g.beginPath(); for (let i = 0; i <= 12; i++) { const q = i / 12 * on, x = hx + d * (ex * r + side * q * 82), y = hy + 0.16 * r - q * 74 + q * q * (k.y - hy + 50); if (y < k.y - 4) g.lineTo(x, y + Math.sin(t * 0.9 - i) * 1.5); } g.lineWidth = lw * (0.6 + 0.4 * on); g.strokeStyle = c; g.stroke(); }
-    if (t < mv.s) return; const R = spread(t, mv), h = 56 * on, N = 44, top = x => { const u = Math.abs(x) / R; return -h * (0.34 + 0.16 * Math.sin(x * 0.06 - t * 0.5) + 0.66 * Math.max(0, 1 - Math.abs(u - 0.86) * 5)) * Math.min(1, (1 - u) * 9 + 0.12); };
-    g.translate(k.x, k.y + 6); const shape = f => { g.beginPath(); g.moveTo(-R, 0); for (let i = 0; i <= N; i++) { const x = -R + 2 * R * i / N; g.lineTo(x, top(x) * f); } g.lineTo(R, 0); g.closePath(); }; shape(1); ink(g, 8); g.fillStyle = '#6fc4ff'; g.fill(); shape(0.62); g.fillStyle = '#4aa6f0'; g.fill();
-    g.beginPath(); for (let i = 0; i <= N; i++) { const x = -R + 2 * R * i / N; g.lineTo(x, top(x) + 5); } g.strokeStyle = '#f2fbff'; g.lineWidth = 6; g.stroke(); for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { const q = (t * 0.07 + i * 0.25) % 1; g.beginPath(); g.arc(s * (R * 0.9 + q * 26), -h - Math.sin(q * 3.1) * 26 + i * 4, 6 - i, 0, 7); ink(g, 5); g.fillStyle = '#c8ecff'; g.fill(); }
+  // 眾神登場和倒數。照螢幕的位置畫（上面中間），所以鏡頭在哪裡都看得到
+  const AFTER = 54, EACH = 14, LEAD = 26, BOLTS = 5, TAIL = 40, olympus = (g, s, cam) => {
+    if (s.i !== BOLTS - 1) return; const n = s.t + AFTER + EACH * s.i, end = AFTER + EACH * s.i + TAIL, on = clamp(n / 12, 0, 1) * clamp((end - n) / 10, 0, 1), z = cam.z; g.translate(-s.x, -s.y); g.translate(cam.x, -KAO.GROUND / z); g.scale(1 / z, 1 / z); g.globalAlpha = on * 0.42; g.fillStyle = '#2a1d4a'; g.fillRect(-900, -200, 1800, KAO.GROUND + 200);
+    const q = g.createRadialGradient(0, 215, 30, 0, 215, 420); q.addColorStop(0, 'rgba(255,225,130,.8)'); q.addColorStop(1, 'rgba(255,225,130,0)'); g.globalAlpha = on; g.fillStyle = q; g.fillRect(-460, -200, 920, 820); const strike = n > AFTER + LEAD - 8 && (n - AFTER - LEAD + 200) % EACH < 7;
+    for (const [kind, x, y, size] of [[1, -215, 232, 0.86], [2, 215, 232, 0.86], [0, 0, 222, 1.06]]) { g.save(); g.translate(x, y - (1 - on) * 60 + Math.sin(n * 0.07 + kind * 2) * 4); g.scale(size, size); g.save(); god(g, kind, n, strike && !kind); g.restore(); g.translate(0, 62); cloud(g, 74); g.restore(); }
+    if (n < AFTER) { const m = Math.floor(n / (AFTER / 3)), p = n % (AFTER / 3) / (AFTER / 3); g.globalAlpha = on * clamp((1 - p) * 3, 0, 1); KAO.text(g, String(3 - m), 0, 392, 88 * (1.5 - 0.5 * clamp(p * 4, 0, 1)), { col: '#ffe15a' }); }
   };
-  // 勝利：抱著爆米花看好戲，爆米花一直跳進嘴裡
-  const popcorn = (g, { m, k, t }) => {
-    const h = k.af[2], puff = (x, y, r) => { g.beginPath(); for (const [a, b] of [[-0.5, 0], [0.45, -0.25], [0.1, 0.45]]) { g.moveTo(x + (a + 0.6) * r, y + b * r); g.arc(x + a * r, y + b * r, r * 0.6, 0, 7); } ink(g, 4); g.fillStyle = '#fff3c8'; g.fill(); };
-    const bx = h.x + k.dir * 6, by = h.y - 6, mx = k.head.x + k.dir * m.headR * 0.3, my = k.head.y + m.headR * 0.5; for (const [x, y] of [[-15, -18], [-3, -23], [10, -20], [18, -15]]) puff(bx + x, by + y, 9);
-    g.save(); g.translate(bx, by); g.beginPath(); g.moveTo(-25, -16); g.lineTo(25, -16); g.lineTo(18, 30); g.lineTo(-18, 30); g.closePath(); ink(g); g.fillStyle = '#fdfaf2'; g.fill(); g.clip(); g.fillStyle = '#e8483c'; for (let i = -2; i < 3; i += 2) { g.beginPath(); g.moveTo(i * 10 - 5, -16); g.lineTo(i * 10 + 5, -16); g.lineTo(i * 7.4 + 4, 30); g.lineTo(i * 7.4 - 4, 30); g.fill(); } g.restore();
-    if (t > 14) for (let i = 0; i < 2; i++) { const q = ((t - 14) / 34 + i * 0.5) % 1, x = lerp(bx, mx, q), y = lerp(by - 20, my, q) - Math.sin(q * Math.PI) * 30; puff(x + k.dir * Math.sin(q * Math.PI) * 26, y, 7); }
+  // 一道金色雷電：先在地上亮一個圈，時間到才打下來
+  const bolt = (g, s) => {
+    const w = s.mv.shot, n = s.t - w.lead, floor = -s.y; g.translate(0, floor); if (n < 2) { const q = clamp(s.t / w.lead, 0, 1); g.save(); g.scale(1, 0.26); for (const [r, lw, c] of [[w.r + 12, 9, '#a8641a'], [w.r + 12, 4.5, '#ffe15a'], [(w.r + 12) * (2 - q), 5, '#ffe15a']]) { g.beginPath(); g.arc(0, 0, r, 0, 7); g.lineWidth = lw; g.strokeStyle = c; g.stroke(); } g.globalAlpha = 0.25 + 0.25 * q; g.beginPath(); g.arc(0, 0, w.r + 10, 0, 7); g.fillStyle = '#ffe15a'; g.fill(); g.restore(); }
+    if (n < 0 || n > 10) return; g.globalAlpha = clamp((11 - n) / 7, 0, 1); zap(g, -60, -760, 0, 0, s.i * 3 + (n >> 1), 1.5); zap(g, 30, -420, 34, 0, s.i * 5 + (n >> 1) + 9, 0.7); g.fillStyle = '#fff6c0'; g.beginPath(); for (let i = 0; i < 14; i++) { const a = Math.PI + i * Math.PI / 13, r = (i % 2 ? 26 : 62) + n * 3; g.lineTo(Math.cos(a) * r, Math.sin(a) * r * 0.8); } g.fill();
+  };
+  // 媽媽怒吼：音波往兩邊擴散，邊緣有宙斯的雷。畫的範圍跟打到的範圍一樣
+  const spread = (t, mv) => lerp(70, 250, clamp((t - mv.s) / (mv.a - 8), 0, 1));
+  const shout = (g, { m, k, t, mv }) => {
+    if (t < mv.s) { const q = clamp(t / mv.s, 0, 1); g.globalAlpha = q; g.strokeStyle = '#fff'; g.lineWidth = 5; g.lineCap = 'round'; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + 0.3, r = 120 - (t * 5 + i * 9) % 50; g.beginPath(); g.moveTo(k.head.x + Math.cos(a) * r, k.head.y + Math.sin(a) * r); g.lineTo(k.head.x + Math.cos(a) * (r + 16), k.head.y + Math.sin(a) * (r + 16)); g.stroke(); } return; }
+    const n = t - mv.s, R = spread(t, mv) + 20, a = clamp((mv.a + 10 - n) / 12, 0, 1); if (a <= 0) return; g.translate(k.x, k.y); g.lineCap = 'round';
+    for (const d of [-1, 1]) for (let i = 0; i < 4; i++) { const x = R - i * 52 - (n * 4 % 14); if (x < 64) continue; const h = 46 + x * 0.24; for (const [w, c] of [[13, INK], [8, ['#ffb52e', '#ff7a4a'][i % 2]], [3, '#fff3c8']]) { g.globalAlpha = a * (1 - i * 0.16); g.lineWidth = w; g.strokeStyle = c; g.beginPath(); for (let j = -8; j <= 8; j++) { const b = j / 8; g.lineTo(d * (x - 30 * b * b + Math.sin(j * 2.1 + n) * 3), -78 + b * h); } g.stroke(); } }
+    g.globalAlpha = a; if (n % 12 < 8) for (const d of [-1, 1]) { const x = d * (R - 34); zap(g, x - d * 40, -470, x, 0, (n / 4 | 0) + d, 1); g.fillStyle = '#fff6c0'; g.beginPath(); for (let i = 0; i < 12; i++) { const b = Math.PI + i * Math.PI / 11, r = i % 2 ? 16 : 40; g.lineTo(x + Math.cos(b) * r, Math.sin(b) * r * 0.8); } g.fill(); }
+  };
+  // 勝利：拿出今天的待辦板子，一項一項打勾，最後蓋上「搞定」
+  const TODO = ['開會', '接小孩', '打贏'], todo = (g, { k, t }) => {
+    const on = clamp((t - 6) / 8, 0, 1), h = k.af[2]; if (on <= 0) return; const pop = n => { const q = clamp((t - n) / 7, 0, 1); return q * (1 + Math.sin(q * Math.PI) * 0.5); }; g.translate(h.x + k.dir * 47, h.y - 20); g.rotate(0.07 * k.dir + Math.sin(t * 0.09) * 0.025); g.scale(on, on);
+    box(g, -45, -58, 90, 112, 9, '#b9784a', 8); box(g, -37, -47, 74, 94, 4, '#fffdf5', 0); box(g, -17, -66, 34, 17, 6, '#9aa6b4', 6);
+    TODO.forEach((w, i) => { const y = -33 + i * 24; g.strokeStyle = '#8a7a80'; g.lineWidth = 3; g.strokeRect(-31, y - 8, 16, 16); KAO.text(g, w, -9, y, 14, { col: INK, w: 0, align: 'left' }); const q = pop(24 + i * 15); if (!q) return; g.save(); g.translate(-22, y - 2); g.scale(q, q); g.lineJoin = g.lineCap = 'round'; for (const [lw, c] of [[10, INK], [5.5, '#3fc878']]) { g.beginPath(); g.moveTo(-9, 0); g.lineTo(-2, 8); g.lineTo(13, -12); g.lineWidth = lw; g.strokeStyle = c; g.stroke(); } g.restore(); });
+    const q = pop(74); if (q) { g.save(); g.translate(8, 47); g.rotate(-0.1); g.scale(q, q); box(g, -32, -15, 64, 30, 8, '#e8483c', 7); g.lineWidth = 2; g.strokeStyle = '#ffd9d0'; g.strokeRect(-27, -10.5, 54, 21); KAO.text(g, '搞定', 0, 1, 18, { col: '#fff', w: 0 }); g.restore(); }
   };
 
   KAO.addFighter({
-    id: 'annie', name: '安妮', title: '行程排滿滿的企劃媽媽',
+    id: 'annie', name: '安妮', title: '小瓶子擺第一的企劃媽媽',
     about: {
-      dl: [['職業', '行銷企劃'], ['家庭', '孩子的媽媽'], ['興趣', '看劇、旅遊'], ['身材', '165 公分、50 公斤，標準身材'], ['類型', '速度型：走得快、跳得高，力氣和血少一點']],
+      dl: [['職業', '行銷企劃'], ['家庭', '小瓶子的媽媽，小瓶子是生活的重心'], ['興趣', '看劇、旅遊'], ['身材', '165 公分、50 公斤，標準身材'], ['類型', '控制型：定住對手、自動閃避，再走過去打；力氣和血都少一點']],
       list: [
         '外觀：深棕黑色的及肩直髮，中分、髮尾往內彎；圓圓的眼睛、細細的眉毛、甜甜的笑容；粉色針織外套、袖子推到手肘下面，裡面黑色上衣，深藍牛仔褲、白鞋。',
-        '個性：平常笑咪咪，點子很多，一放假就想出門玩。',
-        '動作：開場兩手叉腰；贏了抱著爆米花看好戲。',
-        '招式分四種：企劃（企劃書、活動開跑）、媽媽（媽媽包）、旅遊（游泳圈、趕飛機、自拍棒）、看劇（暫停、追劇淚崩）。',
-        '打法：先丟企劃書，再滾游泳圈，對手以為躲過了，游泳圈還會從背後滾回來；跳過來就用自拍棒；有 40 氣先按暫停，再走過去打；大絕招對手在前面用活動開跑，被貼住、被跳到背後用追劇淚崩，兩邊都沖得到。',
+        '個性：平常笑咪咪，一生氣全家都安靜。上班做企劃，下班顧小瓶子，兩邊都不漏。',
+        '動作：開場兩手叉腰；贏了拿出今天的待辦板子，一項一項打勾，最後蓋上「搞定」。',
+        '招式是「媽媽＋希臘眾神」：媽媽（凝視、雷達、多工處理、暫停鈕、怒吼、媽媽包）、上班（企劃書、KPI 神諭、活動開跑），眾神來幫忙（梅杜莎的眼睛、神諭、宙斯的雷）。',
+        '打法：用凝視把人變成石頭，走過去打；對手一直走來走去就丟 KPI 神諭；跳過來用多工處理；有 50 氣時，對手貼過來就按暫停鈕反擊。兩招大絕招都有範圍：活動開跑打前後半個畫面、怒吼打身體兩邊。',
       ],
     },
     body: { cm: 165, head: 1, build: 0.88, belly: 0, arms: 0.98, legs: 1.04 },
-    head: { img: { normal: 'annie.png', attack: 'annie_attack.png', hurt: 'annie_hurt.png', win: 'annie_win.png', focus: 'annie_focus.png', cry: 'annie_cry.png' }, skin: '#ffe0cc', hair: '#35242a', style: 'long' },
+    head: { img: { normal: 'annie.png', attack: 'annie_attack.png', hurt: 'annie_hurt.png', win: 'annie_win.png', focus: 'annie_focus.png', roar: 'annie_roar.png', gaze: 'annie_gaze.png' }, skin: '#ffe0cc', hair: '#35242a', style: 'long' },
     // 粉色針織外套（袖子推到手肘下面）、黑色內搭、深藍牛仔褲
     outfit: { top: '#e9bfc3', inner: '#33303a', bottom: '#4a6088', shoes: '#fbf7f0', sleeve: 'mid', pants: 'long', collar: 'round' },
     alt: { top: '#9cc3b4', inner: '#fbf3e4', bottom: '#8a6a58', shoes: '#5a4038' },
@@ -102,41 +145,45 @@
     },
     poses: {
       intro: P(-3, 4, [-64, 30], [30, 150], 0.96, 0, [-0.3], [0.3]),
-      win: P(-5, -3, [14, 96], [-34, 30], 0.95, -0.02, [-0.28], [0.32]),
-      pitch0: P(-9, 6, [-10, 112], [-20, 70], 0.84, -0.16, [-0.42], [0.36]),
-      pitch1: P(13, -8, [50, 104], [-46, 20], 0.82, 0.22, [-0.52], [0.5], { go: 4, sa: 1.08, tf: -14 }),
-      throw0: P(-8, 6, [-62, -24], [44, 96], 0.8, -0.2, [-0.44], [0.4]),
-      throw1: P(24, -16, [44, 60], [-50, 20], 0.72, 0.24, [-0.56, 0.06], [0.5], { go: 6, tw: -1.2, sa: 1.1, tf: -26 }),
-      ride0: P(10, -6, [-50, 30], [-30, 30], 0.66, -0.06, [-0.2], [0.44]),
-      ride1: P(-12, 6, [58, 96], [-62, -20], 0.52, 0, [0.9, 0.44], [0.78, 0.24], { go: 30, sl: 1.12, tf: 24, tb: 14 }),
-      self0: P(12, -8, [20, 92], [20, 84], 0.58, 0, [-0.16], [0.46]),
-      self1: P(-8, -4, [116, 146], [-36, 34], 0.97, 0, [0.28, 0.56], [-0.06], { go: 24, tf: -18, tb: -36, sa: 1.26 }),
-      click0: P(-6, 4, [-20, 96], [-26, 40], 0.9, -0.1, [-0.36], [0.36]),
-      click1: P(8, -4, [72, 88], [-44, 20], 0.85, 0.16, [-0.44], [0.46], { go: 4, sa: 1.1, tf: -10 }),
+      win: P(-6, -3, [44, 78], [-34, 30], 0.96, -0.02, [-0.28], [0.32], { sa: 1.14 }),
+      dodge: P(-20, 10, [30, 110], [50, 120], 0.8, -0.1, [0.34, 0.1], [-0.3], { tf: 16 }),
+      gaze0: P(-10, 4, [-40, 20], [-20, 40], 0.84, -0.12, [-0.4], [0.36]),
+      gaze1: P(18, -8, [-56, -20], [-40, 10], 0.84, 0.2, [-0.48], [0.5], { go: 4, tf: -12 }),
+      orb0: P(-4, 8, [20, 66], [30, 84], 0.86, -0.06, [-0.36], [0.36]),
+      orb1: P(-8, -4, [56, 84], [40, 100], 0.95, 0.04, [-0.36], [0.4], { sa: 1.14 }),
+      whack0: P(-14, 8, [192, 206], [40, 90], 0.8, -0.2, [-0.46], [0.4]),
+      whack1: P(24, -14, [68, 78], [-60, -20], 0.74, 0.26, [-0.58, 0.06], [0.54], { go: 8, tw: -1.2, sa: 1.06, tf: -28 }),
+      multi0: P(10, -4, [20, 96], [20, 90], 0.6, 0, [-0.18], [0.44]),
+      multi1: P(-4, -4, [70, 100], [60, 96], 0.98, 0, [0.28, 0.5], [-0.1], { go: 20, tf: -18, tb: -34, sa: 1.16 }),
+      btn0: P(-10, 6, [196, 208], [-20, 40], 0.92, -0.1, [-0.36], [0.36]),
+      btn1: P(14, -4, [52, 78], [-46, 10], 0.8, 0.12, [-0.46], [0.46], { go: 4, sa: 1.1, tf: -10 }),
       rally0: P(-6, 4, [60, 130], [-30, 40], 0.78, -0.1, [-0.38], [0.4]),
       rally1: P(-9, -2, [112, 152], [-40, 30], 0.93, 0.04, [-0.4], [0.42], { sa: 1.34 }),
-      cry0: P(14, 14, [60, 168], [66, 170], 0.76, 0, [-0.3], [0.36], { front: 1 }),
-      cry1: P(-12, -16, [-52, -14], [46, 74], 0.84, 0, [-0.44], [0.44]),
+      roar0: P(-16, -10, [-30, 60], [-10, 70], 0.9, -0.08, [-0.36], [0.38]),
+      roar1: P(16, -14, [-62, -28], [-44, -12], 0.72, 0.06, [-0.62], [0.62]),
       bag0: P(-12, 8, [140, 186], [30, 100], 0.95, 0, [-0.3, 0.34], [0.3, 0.56], { tf: -22 }),
       bag1: P(24, -12, [58, 66], [-44, 20], 0.95, 0, [-0.5, 0.34], [0.22, 0.5], { sa: 1.16, tf: -36, tb: -16 }),
     },
-    stats: { hp: 96, power: 0.94, speed: 1.08, jump: 1.05 },
+    stats: { hp: 96, power: 0.94, speed: 1.06, jump: 1.05 },
     moves: { apunch: { name: '媽媽包', desc: '跳起來把包包往下甩，什麼都裝的媽媽包很重；對手要站著擋', s: 7, a: 9, dmg: 8, pose: ['bag0', 'bag1'], prop: bag, reach: BAG } },
+    // 被動：不用按，充飽會自己閃開一次
+    radar: { name: '媽媽雷達', desc: '不用按。名字旁邊的雷達充飽以後，站著、走路、蹲著快被打到時會自己往後閃開一次，用掉要重新充；大絕招、噓閃不掉，跳起來和出招中也不會閃', cd: 960, first: 480, inv: 18 },
     skills: {
-      '236P': KAO.special('shot', { name: '企劃書', desc: '頭上燈泡一亮，有靈感了，把整本企劃書提出去，直直飛', say: '我有一個企劃！', sfx: 'idea', pose: ['pitch0', 'pitch1'], prop: idea, shot: { r: 23, speed: 8.6, draw: flyPlan } }),
-      '214P': KAO.special('shot', { name: '游泳圈', desc: '放假去海邊，把游泳圈往前一滾，滾到一半會自己滾回來，去和回來都打得到人；貼著地滾，跳起來就躲得掉', say: '放假囉！去海邊！', s: 15, r: 20, dmg: 5, push: 6, pose: ['throw0', 'throw1'], prop: holdRing, shot: { r: RING, y: -RING, speed: 11.5, turn: 0.24, hits: 2, draw: rollRing } }),
+      // 石化不扣血，要自己走過去打，一打到就解開；剛石化過的人 2 秒內不會再石化
+      '236P': KAO.special('shot', { name: '媽媽凝視', desc: '媽媽瞪你一眼，梅杜莎的視線直直飛出去，被看到就變成石頭；不扣血，要自己走過去打，一打到就解開；剛石化過的人 2 秒內只會痛一下。擋得住，也跳得過去', say: '媽媽在看你喔……', sfx: 'gaze', face: 'gaze', pose: ['gaze0', 'gaze1'], prop: snakes, under: true, over: glare, s: 17, r: 20, dmg: 0, freeze: 42, calm: 120, again: 4, stone: true, stun: 16, push: 4, shot: { r: 24, speed: 9, from: [64, -104], draw: look } }),
+      '214P': KAO.special('shot', { name: 'KPI 神諭', desc: '看水晶球，預知對手下一步會走到哪裡，KPI 石板就從天上砸在那裡；對手臨時改走別的方向就躲得掉。擋得住', say: '神諭顯靈……', sfx: 'oracle', face: 'focus', s: 15, r: 20, dmg: 9, push: 5, pose: ['orb0', 'orb1'], prop: orb, shot: { r: 34, foresee: true, sky: 9, lead: 20, top: 560, range: 560, life: 46, land: 'slab', draw: slab } }),
       '236K': KAO.special('dash', {
-        name: '趕飛機', desc: '騎上行李箱一路滑過去，用腳把人撞開；打中會倒地', say: '要遲到了！', pose: ['ride0', 'ride1'], prop: suitcase, under: true, lift: 44, s: 13, a: 18, r: 18, dmg: 12, vx: 12,
-        shape: f => ({ a: { x: f.k.hip.x, y: f.y - 46 }, b: { x: f.k.lf[2].x + f.dir * 14, y: f.y - 58 }, r: 27 }),
+        name: '企劃書', desc: '往前衝一步，拿加大版的企劃書揮下去，比拳腳打得遠；打中會倒地', say: '企劃書看過了沒！', sfx: 'whack', pose: ['whack0', 'whack1'], prop: swingPlan, under: t => t < 12, s: 13, a: 9, r: 21, dmg: 12, vx: 11,
+        shape: f => { const [, e, h] = f.k.af, q = BOOK * f.m.H / Math.hypot(h.x - e.x, h.y - e.y); return { a: h, b: { x: h.x + (h.x - e.x) * q, y: h.y + (h.y - e.y) * q }, r: 27 }; },
       }),
-      '623P': KAO.special('rise', { name: '自拍棒', desc: '跳起來把自拍棒往上伸，閃光燈一閃，對付跳過來的人；剛出招時打不到', say: '看鏡頭！', sfx: 'shutter', face: 'win', pose: ['self0', 'self1'], prop: selfie, limb: 'af', body: false, s: 7, dmg: 12, vx: 7, vy: 10, lag: 20,
-        shape: f => { const [, e, h] = f.k.af, q = STICK * f.m.H / Math.hypot(h.x - e.x, h.y - e.y); return { a: { x: f.k.hip.x + f.dir * 26, y: f.k.hip.y }, b: { x: h.x + (h.x - e.x) * q, y: h.y + (h.y - e.y) * q }, r: 24 }; } }),
-      // 定住對手，走過去就能打；被定住的人一被打到就會解開
-      '214K': { rank: 3, name: '暫停', desc: '拿遙控器對著對手按暫停，被照到會定住，跳到一半也停在空中；這一招不扣血，要自己走過去打。擋得住', say: '先暫停一下！', cost: 40, use: 'freeze', freeze: 58, range: 330, limb: 'af', s: 15, a: 4, r: 15, dmg: 0, stun: 16, push: 2, level: 'mid', pose: ['click0', 'click1'], prop: remote, shape: f => { const h = f.k.af[2]; return { a: h, b: { x: h.x + f.dir * BEAM, y: h.y }, r: 13 }; } },
-      '236236P': KAO.special('superShot', { name: '活動開跑', desc: '舉牌宣布自己企劃的活動開跑，參加的人潮從背後衝進來，把對手撞過去；連撞五下，最後一下倒地', say: '活動開跑！', sfx: 'crowd', pose: ['rally0', 'rally1'], prop: sign, face: 'focus', s: 20, dmg: 8, push: 11, shot: { back: 240, speed: 9.5, r: 46, h: 30, y: -72, hits: 5, draw: crowd } }),
-      '236236K': KAO.special('superRise', { name: '追劇淚崩', desc: '看到大結局哭出來，眼淚變成大水往兩邊沖，前面後面都打得到；擋住，或跳起來躲', say: '怎麼可以這樣演！', sfx: 'flood', pose: ['cry0', 'cry1'], prop: tears, face: 'cry', body: false, limb: 'af', around: true, range: 300, s: 18, a: 32, r: 18, dmg: 32, push: 16, vx: 0, vy: 0, inv: 34, shape: f => { const R = spread(f.t, f.move); return { a: { x: f.x - R + 24, y: f.y - 24 }, b: { x: f.x + R - 24, y: f.y - 24 }, r: 24 }; } }),
+      '623P': KAO.special('rise', { name: '多工處理', desc: '背後多長出四隻手，奶瓶、手機、鍋鏟、筆電一起來，往上打跳過來的人，飛過來的東西也會撥掉（大絕招除外）；剛出招時打不到', say: '我忙得過來！', sfx: 'multi', pose: ['multi0', 'multi1'], prop: manyArms, under: true, limb: 'af', body: false, s: 7, a: 13, dmg: 11, vx: 6, vy: 9, lag: 22, onFrame: ward,
+        shape: f => ({ a: { x: f.k.sh.x + f.dir * 14, y: f.k.hip.y }, b: { x: f.k.sh.x + f.dir * 52, y: f.k.sh.y - f.m.H * 0.34 }, r: 42 }) }),
+      // 時間停住的時候打得到人；被打到就會動
+      '214K': { rank: 3, name: '暫停鈕', desc: '拍下暫停鈕，旁邊這一圈的時間停住，對手和他丟出來的東西都不會動，趁現在反擊；擋不住，但是站在圈圈外面就沒事', say: '先暫停一下！', sfx: 'swing', cost: 50, use: 'freeze', hold: 42, range: 300, inv: 9, s: 10, a: 3, r: 16, dmg: 0, stun: 0, push: 0, level: 'mid', face: 'focus', pose: ['btn0', 'btn1'], prop: button, onFrame(f, o, M) { if (f.t === f.move.s) M.hold(f, f.move); } },
+      '236236P': KAO.special('superShot', { name: '活動開跑', en: 'EVENT LAUNCH', desc: '舉牌宣布活動開跑，宙斯、雅典娜、波賽頓在天上倒數三二一，接著連打五道金色雷電，同時攻擊力提升 6 秒。每道雷都先在地上亮一個圈，一直走就躲得掉，也擋得住；離安妮半個畫面以外打不到', say: '活動開跑！', sfx: 'event', pose: ['rally0', 'rally1'], prop: sign, face: 'focus', s: 20, dmg: 7, push: 3, stun: 22, shot: { from: [0, -300], fan: Array.from({ length: BOLTS }, (_, i) => [0, 0, i === BOLTS - 1 ? { down: true } : {}]), after: AFTER, each: EACH, lead: LEAD, sky: 2, h: 300, r: 42, range: 420, hits: 1, life: TAIL, pop: 'move', land: 'thunder', draw: bolt, behind: olympus }, down: false, onFrame(f) { if (f.t === f.move.s) f.boost = 360; }, demo: { gap: 130, len: 200, zoom: 0.38 } }),
+      '236236K': KAO.special('superRise', { name: '媽媽怒吼', en: 'MAMA ROAR', desc: '媽媽真的生氣了，音波加上宙斯的雷往兩邊震出去，前面後面都打得到，把人往外彈開；範圍只有身體兩邊，離遠一點就沒事，也擋得住', say: '通通給我過來吃飯！！', sfx: 'mama', pose: ['roar0', 'roar1'], prop: shout, face: 'roar', body: false, limb: 'af', around: true, range: 300, s: 18, a: 30, r: 20, dmg: 30, push: 20, vx: 0, vy: 0, inv: 32, shape: f => { const R = spread(f.t, f.move); return { a: { x: f.x - R + 40, y: f.y - 62 }, b: { x: f.x + R - 40, y: f.y - 62 }, r: 40 }; } }),
     },
-    winProp: { prop: popcorn },
-    lines: { win: '大結局，我贏了！' },
+    winProp: { prop: todo },
+    lines: { win: '全部搞定，回家吃飯囉！' },
   });
 }

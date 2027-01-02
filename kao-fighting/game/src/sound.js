@@ -1,6 +1,6 @@
 // 音效：先用程式合成的簡單聲音，之後可以換成錄音（例如每個人自己的叫聲）。
 // 名稱和出現的時機，設定集用
-KAO.SOUNDS = [['swing', '揮拳踢腿'], ['hit', '打中'], ['hit', '重擊', true], ['guard', '擋住'], ['jump', '起跳'], ['fall', '倒地'], ['cast', '放絕招'], ['super', '放大絕招'], ['undo', '復原（juju）'], ['hop', '籃球彈一下（juju）'], ['swish', '進球哨音（juju）'], ['idea', '靈感燈泡（安妮）'], ['crowd', '人潮歡呼（安妮）'], ['shutter', '拍照（安妮）'], ['pause', '暫停（安妮）'], ['flood', '大水（安妮）'], ['flick', '彈鼻屎（小瓶子）'], ['toss', '丟青菜（小瓶子）'], ['fly', '超人起飛（小瓶子）'], ['sing', '唱歌（小瓶子）'], ['roar', '恐龍叫（小瓶子）'], ['kaiju', '大怪獸叫、噴光線（小瓶子）'], ['taunt', '加氣（小瓶子唱到高音）'], ['pillow', '枕頭（小瓶子）'], ['capsule', '扭蛋打開（小瓶子）'], ['fart', '放屁（小瓶子）'], ['ko', 'K.O.'], ['move', '選單移動'], ['ok', '決定'], ['nope', '氣不夠']];
+KAO.SOUNDS = [['swing', '揮拳踢腿'], ['hit', '打中'], ['hit', '重擊', true], ['guard', '擋住'], ['jump', '起跳'], ['fall', '倒地'], ['cast', '放絕招'], ['super', '放大絕招'], ['undo', '復原（juju）'], ['hop', '籃球彈一下（juju）'], ['swish', '進球哨音（juju）'], ['gaze', '凝視（安妮）'], ['stone', '變成石像（安妮）'], ['oracle', '神諭（安妮）'], ['slab', 'KPI 石板砸下來（安妮）'], ['whack', '揮企劃書（安妮）'], ['multi', '多工處理（安妮）'], ['pause', '按下暫停鈕（安妮）'], ['radar', '媽媽雷達（安妮）'], ['event', '眾神登場、倒數（安妮）'], ['thunder', '打雷（安妮）'], ['mama', '媽媽怒吼（安妮）'], ['flick', '彈鼻屎（小瓶子）'], ['toss', '丟青菜（小瓶子）'], ['fly', '超人起飛（小瓶子）'], ['sing', '唱歌（小瓶子）'], ['roar', '恐龍叫（小瓶子）'], ['kaiju', '大怪獸叫、噴光線（小瓶子）'], ['taunt', '加氣（小瓶子唱到高音）'], ['pillow', '枕頭（小瓶子）'], ['capsule', '扭蛋打開（小瓶子）'], ['fart', '放屁（小瓶子）'], ['sticker', '貼紙（婷婷）'], ['boing', '扭蛋彈一下（婷婷）'], ['gacha', '扭蛋機開獎（婷婷）'], ['pop', '扭蛋掉出來（婷婷）'], ['door', '踹門（婷婷）'], ['blocks', '疊積木（婷婷）'], ['shh', '噓——（婷婷）'], ['hush', '被噓到（婷婷）'], ['mallet', '玩具木槌（婷婷）'], ['slam', '拍桌（婷婷）'], ['ko', 'K.O.'], ['move', '選單移動'], ['ok', '決定'], ['nope', '氣不夠']];
 KAO.sound = {
   on: true, ctx: null,
   // 開遊戲時就先建好（要花約 0.3 秒，等到第一次按鍵才建會卡一下）；瀏覽器規定按過鍵才能出聲，所以 start 在按鍵時叫
@@ -23,11 +23,17 @@ KAO.sound = {
     else if (k === 'undo') { this.tone('triangle', 900, 300, 0.16, 0.2); this.tone('triangle', 1200, 400, 0.18, 0.2, 0.12); }
     else if (k === 'hop') { this.tone('sine', 210, 85, 0.11, 0.45); this.noise(700, 0.05, 0.25); }
     else if (k === 'swish') { this.noise(3200, 0.16, 0.5); this.tone('square', 392, 390, 0.45, 0.13, 0.05); this.tone('square', 494, 492, 0.45, 0.1, 0.05); }
-    else if (k === 'idea') { this.tone('sine', 1180, 1190, 0.1, 0.16); this.tone('sine', 1570, 1580, 0.24, 0.16, 0.09); }
-    else if (k === 'crowd') { this.tone('square', 2100, 2300, 0.28, 0.06); this.noise(1100, 0.9, 0.5); this.noise(2200, 0.7, 0.25); }
-    else if (k === 'shutter') { this.noise(4200, 0.04, 0.6); this.tone('square', 1500, 1900, 0.05, 0.06, 0.07); this.tone('sine', 900, 2600, 0.2, 0.08, 0.1); }
     else if (k === 'pause') { this.tone('square', 1040, 1030, 0.07, 0.1); this.tone('square', 700, 690, 0.12, 0.1, 0.08); }
-    else if (k === 'flood') { this.tone('sine', 700, 260, 0.35, 0.14); this.noise(600, 0.9, 0.7); this.noise(1400, 0.7, 0.3); }
+    else if (k === 'gaze') { this.tone('sine', 300, 980, 0.3, 0.2); this.tone('sine', 309, 1010, 0.3, 0.2); }
+    else if (k === 'stone') { this.noise(500, 0.22, 1); this.tone('square', 180, 70, 0.16, 0.2); this.noise(2600, 0.08, 0.5); }
+    else if (k === 'oracle') [880, 1109, 1319, 1661].forEach((f, i) => this.tone('sine', f, f * 1.01, 0.3, 0.12, i * 0.07));
+    else if (k === 'slab') { this.noise(200, 0.3, 1.5); this.tone('sine', 110, 38, 0.28, 0.6); }
+    else if (k === 'whack') { this.noise(800, 0.2, 0.7); this.tone('triangle', 420, 120, 0.16, 0.26); }
+    else if (k === 'multi') [0, 1, 2, 3].forEach(i => this.tone('triangle', 520 + i * 150, 760 + i * 190, 0.08, 0.2, i * 0.05));
+    else if (k === 'radar') [0, 1].forEach(i => this.tone('sine', 1480, 1480, 0.07, 0.2, i * 0.1));
+    else if (k === 'event') { [523, 659, 784].forEach(f => this.tone('sawtooth', f, f, 0.5, 0.06)); [0, 1, 2].forEach(i => this.tone('square', i < 2 ? 660 : 990, i < 2 ? 660 : 990, 0.1, 0.1, 0.35 + i * 0.3)); }
+    else if (k === 'thunder') { this.noise(3400, 0.07, 1.1); this.noise(240, 0.4, 1.3); this.tone('sawtooth', 900, 60, 0.2, 0.2); }
+    else if (k === 'mama') { this.tone('sawtooth', 380, 640, 0.18, 0.24); this.tone('sawtooth', 640, 300, 0.6, 0.24, 0.16); this.tone('square', 960, 450, 0.55, 0.09, 0.16); this.noise(1200, 0.7, 0.8); }
     else if (k === 'flick') { this.tone('sine', 320, 1500, 0.08, 0.3); this.noise(2600, 0.05, 0.4); }
     else if (k === 'toss') { this.noise(1500, 0.14, 0.5); [520, 660, 820].forEach((f, i) => this.tone('triangle', f, f * 1.3, 0.09, 0.14, i * 0.05)); }
     else if (k === 'fly') { this.tone('triangle', 260, 1100, 0.34, 0.22); this.noise(1300, 0.35, 0.5); }
@@ -38,6 +44,16 @@ KAO.sound = {
     else if (k === 'taunt') [0, 1, 2].forEach(i => this.tone('sine', [988, 1319, 1760][i], [988, 1319, 1760][i], 0.12, 0.13, i * 0.07));
     else if (k === 'capsule') { this.noise(3000, 0.06, 0.5); [660, 880, 1320].forEach((f, i) => this.tone('triangle', f, f, 0.14, 0.18, i * 0.06)); }
     else if (k === 'fart') { for (let i = 0; i < 13; i++) this.tone('sawtooth', 128 - i * 4 + (i % 3) * 9, 62, 0.055, 0.3, i * 0.045); this.noise(240, 0.7, 0.9); }
+    else if (k === 'sticker') { this.tone('sine', 700, 1400, 0.09, 0.2); [1320, 1760].forEach((f, i) => this.tone('triangle', f, f, 0.12, 0.14, 0.08 + i * 0.07)); }
+    else if (k === 'boing') { this.tone('triangle', 260, 620, 0.1, 0.24); this.tone('sine', 620, 380, 0.1, 0.16, 0.08); }
+    else if (k === 'gacha') { for (let i = 0; i < 6; i++) this.tone('square', 240 + i % 2 * 70, 200, 0.035, 0.12, i * 0.06); [784, 988, 1175, 1568].forEach((f, i) => this.tone('triangle', f, f, 0.16, 0.16, 0.4 + i * 0.07)); }
+    else if (k === 'pop') { this.tone('sine', 380, 900, 0.07, 0.24); this.noise(2400, 0.04, 0.3); }
+    else if (k === 'door') { this.noise(260, 0.3, 1.2); this.tone('square', 150, 55, 0.2, 0.22); this.noise(1600, 0.12, 0.5); }
+    else if (k === 'blocks') [0, 1, 2, 3, 4, 5].forEach(i => { this.tone('triangle', 420 + i * 95, 360 + i * 95, 0.06, 0.28, i * 0.055); });
+    else if (k === 'shh') { this.noise(5200, 0.55, 0.9); this.noise(7800, 0.5, 0.6); }
+    else if (k === 'hush') { this.tone('sine', 660, 330, 0.16, 0.16); this.tone('sine', 440, 220, 0.2, 0.14, 0.12); }
+    else if (k === 'mallet') { this.noise(1500, 0.08, 0.3); this.tone('triangle', 520, 260, 0.09, 0.3, 0.06); }
+    else if (k === 'slam') { this.noise(220, 0.35, 1.4); this.tone('sine', 130, 42, 0.3, 0.6); this.tone('square', 1900, 1850, 0.04, 0.08, 0.14); }
     else if (k === 'nope') this.tone('square', 160, 120, 0.12, 0.1);
   },
 };

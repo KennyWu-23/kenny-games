@@ -81,14 +81,50 @@ for (const a of R) for (const b of R) for (const [id] of skills(a).filter(([id])
   { let ok = 0; for (let w = end - 34; w < end; w += 2) ok += !of(run(arena(a, b, 420), N, at, i => i >= w && i < w + 3 ? { up: true, left: true } : {}), 'hit').length; if (!ok) fail(`${b.name} 怎麼跳都躲不掉 ${a.name} 的 ${mv.name}`); }
   { const M = arena(a, b, 60); M.f[1].hp = 12; const e = run(M, N, at); if (of(e, 'ko').length !== 1 || M.f[0].wins !== 1 || M.f[1].wins) fail(`${a.name} ${mv.name} 打倒 ${b.name} 的結果不對`); }
 }
-// 定住：照到就停在原地、不扣血、按什麼都沒反應、時間到會動；跳到一半停在空中；被打到馬上解開；擋得住；定住時不能再定一次
+// 定住（石化）：碰到就停在原地、不扣血、按什麼都沒反應、時間到會動；跳到一半停在空中；被打到馬上解開；擋得住；定住時不能再定一次
 for (const a of R) for (const b of R) for (const [id] of skills(a).filter(([id]) => a.moves[id].freeze)) {
-  const mv = a.moves[id], at = typed(id), say = (ok, t) => ok || fail(`${a.name} ${mv.name} 對 ${b.name}：${t}`), go = (M, n, f2) => run(M, n, at, f2);
-  for (const g of [4, 120, 240]) { const M = arena(a, b, g), o = M.f[1], e = go(M, 18 + mv.s + 6), x = o.x; say(e.filter(v => v.k === 'pause').length === 1 && o.pause > 0, `距離 ${g} 沒定住`); run(M, mv.freeze - 20, null, i => ({ left: true, punch: i % 6 < 3 })); say(o.x === x && o.state !== 'attack' && o.hp === b.stats.hp, `距離 ${g} 定住時還會動或扣血`); run(M, 40, null, () => ({ left: true })); say(!o.pause && o.x !== x, '時間到沒有解開'); }
-  { const e = go(arena(a, b, 120), 70, i => i < 16 ? {} : { right: true }); say(e.some(v => v.k === 'guard') && !e.some(v => v.k === 'pause'), '應該擋得住'); }
-  { let ok = false; for (let w = 18; w < 34 && !ok; w++) { const M = arena(a, b, 120), o = M.f[1]; go(M, 90, i => i >= w && i < w + 3 ? { up: true } : {}); const N = arena(a, b, 120); let y = 0; for (let i = 0; i < 90; i++) { N.step(at(i), i >= w && i < w + 3 ? { up: true } : {}); const p = N.f[1]; if (p.pause > 20 && p.y < 0) { if (y && y !== p.y) fail(`${b.name} 在空中被定住還會掉下來`); y = p.y; ok = true; } } } say(ok, '跳起來時照不到'); }
-  { const M = arena(a, b, 30); go(M, 18 + mv.s + 22); const e = run(M, 14, tap({ punch: true })); say(e.some(v => v.k === 'hit') && !M.f[1].pause, '定住時打不到，或打到沒解開'); }
-  { const M = arena(a, b, 120); go(M, 18 + mv.s + 6); const left = M.f[1].pause; M.f[1].pause = 200; M.f[0].energy = 100; M.f[0].go('idle'); const e = run(M, 60, at); say(left > 0 && !e.some(v => v.k === 'pause'), '定住時又被定了一次'); }
+  const mv = a.moves[id], at = typed(id), say = (ok, t) => ok || fail(`${a.name} ${mv.name} 對 ${b.name}：${t}`), go = (M, n, f2) => run(M, n, at, f2), fly = mv.shot ? 30 : 0;   // 用飛的要等它飛到
+  for (const g of [4, 120, 240]) { const M = arena(a, b, g), o = M.f[1], e = []; for (let i = 0; i < 18 + mv.s + 6 + fly && !o.pause; i++) { M.step(at(i), {}); e.push(...M.events.map(v => ({ ...v }))); } const x = o.x; say(e.filter(v => v.k === 'pause' || v.k === 'stone').length === 1 && o.pause > 0, `距離 ${g} 沒定住`); run(M, mv.freeze - 8, null, i => ({ left: true, punch: i % 6 < 3 })); say(o.x === x && o.state !== 'attack' && o.hp === b.stats.hp, `距離 ${g} 定住時還會動或扣血`); M.f[0].x = 200; run(M, 40, null, () => ({ left: true })); say(!o.pause && o.x !== x, '時間到沒有解開'); }
+  { const e = go(arena(a, b, 120), 70, i => i < 16 ? {} : { right: true }); say(e.some(v => v.k === 'guard') && !e.some(v => v.k === 'pause' || v.k === 'stone'), '應該擋得住'); }
+  if (mv.shot) { let ok = false; for (let w = 24; w < 60 && !ok; w++) { const e = go(arena(a, b, 240), 110, i => i >= w && i < w + 3 ? { up: true } : {}); ok = !e.some(v => v.k === 'stone'); } say(ok, '怎麼跳都躲不掉'); }
+  else { let ok = false; for (let w = 18; w < 34 && !ok; w++) { const M = arena(a, b, 120), o = M.f[1]; go(M, 90, i => i >= w && i < w + 3 ? { up: true } : {}); const N = arena(a, b, 120); let y = 0; for (let i = 0; i < 90; i++) { N.step(at(i), i >= w && i < w + 3 ? { up: true } : {}); const p = N.f[1]; if (p.pause > 20 && p.y < 0) { if (y && y !== p.y) fail(`${b.name} 在空中被定住還會掉下來`); y = p.y; ok = true; } } } say(ok, '跳起來時照不到'); }
+  { const M = arena(a, b, 30); go(M, 18 + mv.s + 22 + (fly && 2)); const e = run(M, 14, tap({ punch: true })); say(e.some(v => v.k === 'hit') && !M.f[1].pause, '定住時打不到，或打到沒解開'); }
+  { const M = arena(a, b, 120); go(M, 18 + mv.s + 8 + (fly && 12)); const left = M.f[1].pause; M.f[1].pause = 200; M.f[0].energy = 100; M.f[0].go('idle'); M.shots = []; const e = run(M, 60, at); say(left > 0 && !e.some(v => v.k === 'pause' || v.k === 'stone'), '定住時又被定了一次'); }
+}
+// 暫停鈕：圈圈裡的人和他丟出來的東西都停住（跳到一半也停），擋不住；圈圈外面沒事；時間到接著動；被打到馬上會動
+for (const a of R) for (const b of R) for (const [id] of skills(a).filter(([id]) => a.moves[id].hold)) {
+  const mv = a.moves[id], at = typed(id), say = (ok, t) => ok || fail(`${a.name} ${mv.name} 對 ${b.name}：${t}`), on = 18 + mv.s + 3;
+  for (const f2 of [null, () => ({ right: true }), i => i > 18 && i < 22 ? { up: true } : {}]) { const M = arena(a, b, 120), o = M.f[1]; run(M, on, at, f2); const { x, y } = o; say(o.pause > 0, '沒停住'); run(M, mv.hold - 10, null, () => ({ left: true, punch: true })); say(o.x === x && o.y === y && o.hp === b.stats.hp, '停住時還會動或扣血'); M.f[0].x = 200; run(M, 50, null, () => ({ right: true })); say(!o.pause && o.x !== x, '時間到沒有解開'); }
+  { const M = arena(a, b, mv.range + 60); run(M, on, at); say(!M.f[1].pause, '圈圈外面也停住了'); }
+  { const M = arena(a, b, 20); run(M, on + 16, at); const e = run(M, 14, tap({ punch: true })); say(e.some(v => v.k === 'hit') && !M.f[1].pause, '停住時打不到，或打到沒解開'); }
+  { const M = arena(a, b, 150), k = KAO.typing('236P', 9, -1); let held = false; for (let i = 0; i < 60; i++) { M.step(at(i), k(i)); const s = M.shots.find(s => s.side === 1 && s.hold > 2); if (s) { held = true; const x = s.x; M.step({}, {}); say(s.x === x, '飛行道具停住時還在動'); break; } } if (KAO.STAGE && b.moves['236P'].s < 20) say(held, '飛行道具沒停住'); }
+}
+// 雷達：充飽才會閃、閃掉不扣血、用掉要重新充；自己有擋就不用；大絕招閃不掉；跳起來不會閃；充電中照樣被打
+for (const a of R.filter(c => c.radar)) for (const b of R) {
+  const say = (ok, t) => ok || fail(`${a.name} ${a.radar.name} 對 ${b.name}：${t}`), hit = e => e.some(v => v.k === 'hit' && v.by === 1), dodge = e => e.some(v => v.k === 'radar'), set = (gap, full = true) => { const M = arena(a, b, gap); M.f[0].radar = full ? a.radar.cd : 0; return M; }, punch = tap({ punch: true });
+  { const M = set(4), e = run(M, 30, null, punch); say(dodge(e) && !hit(e) && M.f[0].hp === a.stats.hp && M.f[0].radar < 40, '沒有閃開拳'); M.f[0].x = M.f[1].x - a.body.cm * 0 - 120; M.f[1].go('idle'); say(hit(run(M, 40, null, i => i < 20 ? { left: true } : i === 20 ? { punch: true } : {})), '用掉以後還在閃'); }
+  { const e = run(set(4, false), 30, null, punch); say(!dodge(e) && hit(e), '還沒充飽就閃了'); } { const e = run(set(4), 30, () => ({ left: true }), punch); say(!dodge(e) && !hit(e), '有擋的時候不該用掉雷達'); }
+  for (const id of ['236236P', '236236K']) if (b.moves[id]) say(hit(run(set(20), 200, null, KAO.typing(id, 18, -1))), `閃掉了大絕招 ${b.moves[id].name}`);
+}
+// 從天上掉下來的：站著不動、一直走都打得到神諭；預知後馬上改走另一邊就躲掉。雷電一直走就躲得掉、擋得住、太遠打不到
+for (const a of R) for (const b of R) for (const [id] of skills(a).filter(([id]) => a.moves[id].shot?.sky)) {
+  const mv = a.moves[id], w = mv.shot, at = typed(id), say = (ok, t) => ok || fail(`${a.name} ${mv.name} 對 ${b.name}：${t}`), N = 30 + mv.s + (w.after || 0) + (w.fan?.length || 0) * (w.each || 0) + w.lead + w.life, hits = (g, f2) => { const M = arena(a, b, g); M.f[0].x = 700; M.f[1].x = 700 + a.stats.hp * 0 + M.f[0].m.push + M.f[1].m.push + g; M.f.forEach(f => f.bones()); const e = run(M, N, at, f2); say(!M.shots.length, '沒有收掉'); return e; }, n = e => e.filter(v => v.k === 'hit').length;
+  const still = i => i < 16 ? {} : { right: true, down: true };
+  for (const g of [4, 150, 300]) say(n(hits(g)) === (w.fan?.length || 1), `距離 ${g} 站著不動只打到 ${n(hits(g))} 下`);
+  { const r = run((() => { const M = arena(a, b, 200); M.f[1].x = KAO.STAGE - 62; M.f[0].x = M.f[1].x - 320; return M; })(), N, at, still); say(!n(r) && r.some(v => v.k === 'guard'), '擋不住'); }
+  if (w.foresee) { say(n(hits(360, () => ({ left: true }))) === 1, '往前走沒有預測到'); say(hits(120, () => ({ right: true })).some(v => v.k === 'hit' || v.k === 'guard'), '往後退沒有預測到（後退快被打到時會自動擋）'); say(!n(hits(300, i => ({ [i < 18 + mv.s ? 'right' : 'left']: true }))), '臨時改方向應該躲得掉'); }
+  else { say(n(hits(60, () => ({ right: true }))) <= 1, '一直往外走應該躲得掉大部分'); say(!n(hits(w.range + 260)), '太遠還打得到'); }
+}
+{ const a = R.find(c => c.moves['236236P']?.shot?.sky); if (a) { const go = boost => { const M = arena(a, R[0]); M.f[0].boost = boost; run(M, 30, tap({ punch: true })); return R[0].stats.hp - M.f[1].hp; }; if (Math.abs(go(300) / go(0) - KAO.BOOST) > 1e-6) fail('攻擊力提升不對'); } }
+// 噓：不扣血、愣一下；時間內按絕招只會出拳腳、拳腳照樣能打，時間到就恢復；擋得住；電腦被噓了不會一直空按
+for (const a of R) for (const b of R) for (const [id] of skills(a).filter(([id]) => a.moves[id].hush)) {
+  const mv = a.moves[id], at = typed(id), say = (ok, t) => ok || fail(`${a.name} ${mv.name} 對 ${b.name}：${t}`);
+  for (const g of [4, 120]) {
+    const M = arena(a, b, g), o = M.f[1], e = run(M, 18 + mv.s + 6, at); say(e.filter(v => v.k === 'hush').length === 1 && o.hush > 0 && o.state === 'hurt' && o.hp === b.stats.hp, `距離 ${g} 沒噓到，或扣了血`);
+    M.f[0].x = 400; run(M, 24); const k = KAO.typing('236P', 10, -1), seen = []; for (let i = 0; i < 40; i++) { M.step({}, k(i)); if (o.state === 'attack' && o.t <= 1) seen.push(o.moveId); } say(seen[0] === 'punch', `被噓的時候按下前＋拳，出了 ${seen}`);
+    run(M, mv.hush); const k2 = KAO.typing('236P', 10, -1); let back = ''; for (let i = 0; i < 20; i++) { M.step({}, k2(i)); if (o.state === 'attack' && o.t <= 1) back = o.moveId; } say(!o.hush && back === '236P', `時間到還是放不出絕招：${back}`);
+  }
+  { const M = arena(a, b, 90), e = run(M, 70, at, i => i < 16 ? {} : { right: true }); say(e.some(v => v.k === 'guard') && !M.f[1].hush, '應該擋得住'); }
 }
 // 會飛回來的：站著不動去和回各打一下、飛回手上就收掉。往兩邊打的：對手在背後也打得到、往外推。從背後衝出來的：自己貼著牆也打得到
 for (const a of R) for (const b of R) for (const [id] of skills(a)) {
@@ -101,13 +137,13 @@ for (const a of R) for (const b of R) for (const [id] of skills(a)) {
 // 扮鬼臉：做完加氣、被打斷就沒有。轉身的招式：做完要轉回來
 for (const a of R) for (const b of R) for (const [id] of skills(a)) {
   const mv = a.moves[id], w = mv.shot, at = typed(id), say = (ok, t) => ok || fail(`${a.name} ${mv.name} 對 ${b.name}：${t}`), hits = e => e.filter(v => v.k === 'hit').length, still = i => i < 16 ? {} : { right: true };
-  if (w?.fan) { say(hits(run(arena(a, b, 4), 120, at)) === w.fan.length, '貼身沒有每個都打到'); for (const g of [60, 120, 180]) { const M = arena(a, b, g); say(hits(run(M, 130, at)) >= 1, `距離 ${g} 一個都沒打到`); say(!M.shots.length, '沒有收掉'); } }
+  if (w?.fan && !w.sky) { const N = 120 + (w.each ? w.fan.length * 15 : 0); say(hits(run(arena(a, b, 4), N, at)) === w.fan.length, '貼身沒有每個都打到'); for (const g of [60, 120, 180]) { const M = arena(a, b, g); say(hits(run(M, N + 10, at)) >= 1, `距離 ${g} 一個都沒打到`); say(!M.shots.length, '沒有收掉'); } }
   if (w?.beam) {
     for (const g of [4, 150, 300]) { const M = arena(a, b, g), e = run(M, 190, at); say(hits(e) === w.hits && e.some(v => v.k === 'fall'), `距離 ${g} 只打到 ${hits(e)} 下`); say(!M.shots.length && M.f[0].state === 'idle', '打完沒有收乾淨'); const r = run(arena(a, b, g), 190, at, still); say(!hits(r) && r.some(v => v.k === 'guard'), `距離 ${g} 擋不住`); }
     { const M = arena(a, b, 60), [f, o] = M.f; let n = 0; for (let i = 0; i < 190; i++) { M.step(at(i), {}); if (i === 22) o.x = f.x - (o.x - f.x); n += M.events.filter(v => v.k === 'hit').length; } say(!n, '站到背後還是被打到'); }
     { const M = arena(a, b, 360), k = KAO.typing('236P', 52, -1); let seen = false, left = true; for (let i = 0; i < 140; i++) { M.step(at(i), k(i)); const s = M.shots.find(s => s.side === 1); seen ||= !!s || M.events.some(e => e.k === 'guard'); left = !!s && s.y < -60; if (s && s.y > -60) break; if (M.events.some(e => e.k === 'hit' && e.by === 1)) say(false, '火擋不住飛過來的東西'); } say(seen && !left, '飛過來的東西沒有燒掉'); }
   }
-  if (w?.life && !w.beam) {
+  if (w?.life && !w.beam && !w.sky) {
     for (const g of [4, 60]) { const e = run(arena(a, b, g), 230, at); say(hits(e) >= 4, `距離 ${g} 只打到 ${hits(e)} 下`); const r = run(arena(a, b, g), 230, at, still); say(!hits(r) && r.some(v => v.k === 'guard'), `距離 ${g} 擋不住`); }
     { const M = arena(a, b, 420); run(M, 90, at); say(M.shots.length === 1, '沒有留在場上'); const e = run(M, 60, null, () => ({ left: true })); say(hits(e) >= 1, '走進去沒有被打到'); } { const M = arena(a, b, 800); run(M, 40 + mv.s + w.life, at); say(!M.shots.length, '時間到沒有消失'); }
   }
