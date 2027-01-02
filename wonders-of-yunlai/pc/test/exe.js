@@ -3,7 +3,7 @@
 const { spawn } = require('child_process'), fs = require('fs'), path = require('path'), exe = path.join(__dirname, '../dist/Wonders of Yunlai-win32-x64/WondersOfYunlai.exe'), D = path.join(process.env.APPDATA, 'WondersOfYunlai'), wait = ms => new Promise(r => setTimeout(r, ms));
 (async () => {
   if (fs.existsSync(path.join(D, 'settings.json'))) return console.log('已經有玩過的紀錄，不動它，跳過');
-  fs.mkdirSync(D, { recursive: true }); fs.writeFileSync(path.join(D, 'settings.json'), JSON.stringify({ yunlai_lang: 'tw', yunlai_cfg: JSON.stringify({ bgm: 0, sfx: 0, kv: 3 }), fullscreen: false }));
+  fs.mkdirSync(D, { recursive: true }); fs.writeFileSync(path.join(D, 'settings.json'), JSON.stringify({ yunlai_lang: 'tw', yunlai_cfg: JSON.stringify({ bgm: 0, sfx: 0, va: 3, kv: 3 }), fullscreen: false }));
   const t0 = Date.now(), p = spawn(exe, ['--remote-debugging-port=9333'], { stdio: 'ignore' }); let u; for (let i = 0; i < 60 && !u; i++) { await wait(200); u = await fetch('http://127.0.0.1:9333/json').then(r => r.json()).then(l => (l.find(x => x.type === 'page') || {}).webSocketDebuggerUrl).catch(() => null); }
   if (!u) { console.log('NG 連不上', p.exitCode); p.kill(); return; }
   const w = new WebSocket(u); await new Promise(r => { w.onopen = r; }); let id = 0; const js = s => new Promise(r => { const n = ++id; const h = m => { const o = JSON.parse(m.data); if (o.id === n) { w.removeEventListener('message', h); r(o.result.result ? o.result.result.value : o); } }; w.addEventListener('message', h); w.send(JSON.stringify({ id: n, method: 'Runtime.evaluate', params: { expression: s, awaitPromise: true, returnByValue: true } })); });

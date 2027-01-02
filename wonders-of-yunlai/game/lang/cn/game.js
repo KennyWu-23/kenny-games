@@ -126,10 +126,10 @@
   const KV2 = { up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight', esc: 'KeyA' };
   const FIXED = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', Escape: 'esc', Enter: 'esc', NumpadEnter: 'esc', Digit1: 'esc', Numpad1: 'esc' };
   const EXTRA = { Space: 'act', KeyJ: 'act', KeyK: 'magic', KeyL: 'fish' };
-  const CFG = { bgm: 10, sfx: 10, shake: true, autosave: true, fps: 60, kv: 3, keys: Object.assign({}, DEF_KEYS) };
+  const CFG = { bgm: 5, sfx: 5, va: 3, shake: true, autosave: true, fps: 60, kv: 3, keys: Object.assign({}, DEF_KEYS) };
   try {
     const o = JSON.parse(localStorage.getItem('yunlai_cfg') || 'null');
-    if (o) { for (const k of ['bgm', 'sfx', 'lastBgm']) if (typeof o[k] === 'number') CFG[k] = Math.max(0, Math.min(10, Math.round(o[k]))); for (const k of ['shake', 'autosave']) if (typeof o[k] === 'boolean') CFG[k] = o[k]; if (o.fps === 0) CFG.fps = 0; if (o.keys) { for (const [a] of ACTS) if (a in o.keys) CFG.keys[a] = o.keys[a] || null; if (o.kv === 2) for (const a of ['esc', 'up', 'down', 'left', 'right']) if (CFG.keys[a] === KV2[a] && !ACTS.some(([b]) => b !== a && CFG.keys[b] === DEF_KEYS[a])) CFG.keys[a] = DEF_KEYS[a];
+    if (o) { for (const k of ['bgm', 'sfx', 'lastBgm']) if (typeof o[k] === 'number') CFG[k] = o.va === 3 || !(o[k] > 0) ? Math.max(0, Math.min(10, Math.round(o[k]))) : 5;  for (const k of ['shake', 'autosave']) if (typeof o[k] === 'boolean') CFG[k] = o[k]; if (o.fps === 0) CFG.fps = 0; if (o.keys) { for (const [a] of ACTS) if (a in o.keys) CFG.keys[a] = o.keys[a] || null; if (o.kv === 2) for (const a of ['esc', 'up', 'down', 'left', 'right']) if (CFG.keys[a] === KV2[a] && !ACTS.some(([b]) => b !== a && CFG.keys[b] === DEF_KEYS[a])) CFG.keys[a] = DEF_KEYS[a];
       for (const [a] of ACTS) if (FIXED[CFG.keys[a]] && FIXED[CFG.keys[a]] !== a) CFG.keys[a] = ACTS.some(([b]) => CFG.keys[b] === DEF_KEYS[a]) ? null : DEF_KEYS[a]; } }
     else if (localStorage.getItem('yunlai_bgm') === '0') CFG.bgm = 0;
   } catch (e) {  }
@@ -237,14 +237,15 @@
 
   let ac = null;
   G.audio = () => ac;
+  const volOf = v => Math.pow(v / 10, 1.5);
 
-  const snd = (n, p, v, wait) => { if (G.sound) G.sound.play(n, CFG.sfx / 10 * (v || 1), p, wait); };
+  const snd = (n, p, v, wait) => { if (G.sound) G.sound.play(n, v || 1, p, wait); };
 
 
 
 
   const RAINY = { hub: 1, reedbay: 1, forest: 1, river: 1, grave: 1, swamp: 1, gearcity: 1 };
-  let rainSnd = null;
+  let rainSnd = null, sfxVol = null;
 
   function updateWeather(dt) {
     const w = st.wx || (st.wx = { on: false, k: 0, t: 180 + Math.random() * 120 });
@@ -252,7 +253,7 @@
     w.k = Math.max(0, Math.min(1, w.k + (w.on ? dt : -dt) / 4));
     st.rain = st.mode === 'play' && RAINY[st.map] ? w.k : 0;
 
-    const v = st.rain * 0.022 * CFG.sfx / 10;
+    const v = st.rain * 0.0095 * volOf(CFG.sfx);
     if (!rainSnd && v > 0 && ac) try {
       const b = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
       const src = ac.createBufferSource(), hp = ac.createBiquadFilter(), lp = ac.createBiquadFilter(), g = ac.createGain();
@@ -707,7 +708,7 @@
 
   function ask(pages, cb, choices, o) { say(pages, cb, Object.assign({ choices: choices || ['是', '否'], yesNo: !choices }, o)); }
   function talkTo(id) { st.talker = id; try { if (!G.quests.talk(id) && !G.folk.talk(id) && TALK[id]) TALK[id](); } finally { st.talker = null; } }
-  G.dev = { damage, say, ask, talkTo, syncEnts, warpTo, canStand: (x, y) => canStand(st.p, x, y), tryInteract, attack, swingAt, hurt, startEnding, useItem, playerDown, pickFish, startFishing, loadMap, enterRoom, roomAt, loadSlot, spawn, lightBrazier };
+  G.dev = { cfg: CFG, damage, say, ask, talkTo, syncEnts, warpTo, canStand: (x, y) => canStand(st.p, x, y), tryInteract, attack, swingAt, hurt, startEnding, useItem, playerDown, pickFish, startFishing, loadMap, enterRoom, roomAt, loadSlot, spawn, lightBrazier };
 
   const RING = [0, 3, 1, 2];
   function faceNpcs(dt) {
@@ -4704,7 +4705,7 @@
     if (pressed.up) { c.sel = (c.sel + n - 1) % n; snd('move'); } if (pressed.down) { c.sel = (c.sel + 1) % n; snd('move'); }
     const d = pressed.left ? -1 : pressed.right ? 1 : 0, row = CFG_ROWS[c.sel];
     if (d && row === '音乐音量') { CFG.bgm = Math.max(0, Math.min(10, CFG.bgm + d)); saveCfg(); }
-    if (d && row === '音效音量') { CFG.sfx = Math.max(0, Math.min(10, CFG.sfx + d)); saveCfg(); snd('ok'); }
+    if (d && row === '音效音量') { CFG.sfx = Math.max(0, Math.min(10, CFG.sfx + d)); if (G.sound) G.sound.setVol(volOf(sfxVol = CFG.sfx)); saveCfg(); snd('ok'); }
     if ((d || pressed.act) && row === '画面震动') { CFG.shake = !CFG.shake; saveCfg(); snd('move'); if (CFG.shake) st.quake = 0.25; }
     if ((d || pressed.act) && row === '自动存档') { CFG.autosave = !CFG.autosave; saveCfg(); snd('move'); }
     if ((d || pressed.act) && row === '全屏幕') { PC.setFull(!PC.isFull()); snd('move'); }
@@ -4930,10 +4931,11 @@
 
   function update(dt) {
     if (st.mode === 'play') st.flags.playT = (st.flags.playT || 0) + dt;
+    if (sfxVol !== CFG.sfx && G.sound) G.sound.setVol(volOf(sfxVol = CFG.sfx));
     if (G.music) {
-      if (G.music.vol() !== CFG.bgm / 10) G.music.setVol(CFG.bgm / 10);
+      if (G.music.vol() !== volOf(CFG.bgm)) G.music.setVol(volOf(CFG.bgm));
       G.music.follow(st, dt);
-      if (pressed.bgm && !keyWait) { if (CFG.bgm > 0) { CFG.lastBgm = CFG.bgm; CFG.bgm = 0; } else CFG.bgm = CFG.lastBgm || 10; saveCfg(); toast(CFG.bgm ? '音乐：开' : '音乐：关', 1.2); }
+      if (pressed.bgm && !keyWait) { if (CFG.bgm > 0) { CFG.lastBgm = CFG.bgm; CFG.bgm = 0; } else CFG.bgm = CFG.lastBgm || 5; saveCfg(); toast(CFG.bgm ? '音乐：开' : '音乐：关', 1.2); }
     }
     st.t += dt; updateWeather(dt); if (st.toast) { st.toast.t -= dt; if (st.toast.t <= 0) st.toast = null; } if (st.asNote) { st.asNote.t -= dt; if (st.asNote.t <= 0) st.asNote = null; }
     if (st.banner && !st.dialog && !st.pause) { st.banner.t -= dt; if (st.banner.t <= 0) st.banner = null; } st.quake = Math.max(0, (st.quake || 0) - dt); st.hurtFx = Math.max(0, (st.hurtFx || 0) - dt);

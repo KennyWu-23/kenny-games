@@ -11,7 +11,7 @@ const src=await(await fetch(document.querySelector('script[src*="game.js"]').src
 if(a<0||b<0)A('讀不到 game.js',0);else{const run=(save,ops)=>{let v=save;const ls={getItem:k=>k==='yunlai_cfg'?v:null,setItem:(k,s)=>v=s};return new Function('localStorage','down','ops',src.slice(a,b)+';ops&&ops(bindKey);return{CFG,KEY,kn}')(ls,{},ops)};
  const OLD={up:'KeyW',down:'KeyS',left:'KeyA',right:'KeyD',act:'KeyZ',magic:'KeyX',dash:'KeyC',red:'KeyV',green:'KeyB',fish:'KeyF',esc:'Escape',bgm:'KeyM'},V2=Object.assign({},OLD,{up:'ArrowUp',down:'ArrowDown',left:'ArrowLeft',right:'ArrowRight',esc:'KeyA'});
  const ok=r=>r.KEY.KeyA==='left'&&r.KEY.KeyW==='up'&&r.KEY.ArrowLeft==='left'&&['Escape','Enter','Digit1'].every(c=>r.KEY[c]==='esc')&&r.kn('esc')==='Esc';
- let r=run(null);A('全新的預設',ok(r));r=run(JSON.stringify({bgm:3,sfx:4,kv:2,keys:V2}));A('上一版沒改過按鍵：換成新的，音量留著 '+r.CFG.bgm+'/'+r.CFG.sfx,ok(r)&&r.CFG.bgm===3&&r.CFG.sfx===4);
+ let r=run(null);A('全新的預設',ok(r));r=run(JSON.stringify({bgm:3,sfx:4,kv:2,keys:V2}));A('上一版沒改過按鍵：換成新的，音量換成新預設 '+r.CFG.bgm+'/'+r.CFG.sfx,ok(r)&&r.CFG.bgm===5&&r.CFG.sfx===5);
  r=run(JSON.stringify({keys:OLD}));A('更早的舊設定',ok(r));r=run(JSON.stringify({kv:2,keys:Object.assign({},V2,{magic:'KeyQ'})}));A('改過道具鍵：留著，其他換新',ok(r)&&r.KEY.KeyQ==='magic'&&!r.KEY.KeyX);
  r=run(JSON.stringify({kv:2,keys:Object.assign({},V2,{dash:'KeyD'})}));A('D 已經指定給衝刺：不搶',r.KEY.KeyD==='dash'&&r.KEY.ArrowRight==='right'&&r.KEY.KeyA==='left');
  r=run(JSON.stringify({kv:2,keys:Object.assign({},V2,{red:'Digit1'})}));A('以前把 1 給喝紅泉水：換回 V，1 開選單',r.KEY.KeyV==='red'&&r.KEY.Digit1==='esc'&&r.kn('red')==='V');
