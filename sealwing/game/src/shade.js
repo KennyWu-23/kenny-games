@@ -2,7 +2,8 @@
 import * as THREE from 'three';
 import { FEET } from './feet.js';
 
-export const shoes = pics => { for (const k in FEET) { const i = pics[k.replace('_b', 'B')]; if (i) i.feet = FEET[k]; } };      // 把腳步資料掛到圖上
+const EVEN = ['doulun', 'patia', 'alus', 'claire'];      // 跑步跟站著一樣高的人：起步時不用把正面、背面拉高來遮（actor.js 的 tilt）
+export const shoes = pics => { for (const k in FEET) { const i = pics[k.replace('_b', 'B')]; if (i) i.feet = FEET[k], i.even = EVEN.includes(k); } };      // 把腳步資料掛到圖上
 const PX = 1 / 102 / 2, DEEP = 1 / Math.sin(.60);                  // 半個像素多寬；畫面上往下一像素＝地面上往前多少（鏡頭從上往下看）
 
 // ── 接觸陰影：兩隻鞋底各一小塊深的，身體下面一圈淡的。踩著的腳深又小，抬起來的腳變淡、散開

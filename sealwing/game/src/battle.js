@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { Sprite, Beast } from './actor.js';
 import { HOMES, SPOTS, floorY } from './arena.js';
 import { say, wait, tween, until, shake, fade, view, toast } from './director.js';
-import { slash, burst, dust, bolt } from './fx.js';
+import { slash, stab, burst, dust, bolt } from './fx.js';
 import { stage } from './dialog.js';
 import { sfx, playMusic } from './audio.js';
 import { FACES } from './faces.js';
@@ -114,8 +114,10 @@ export function makeBattle({ arenas, pics, party, fighters, cam }) {
   }
 
   // 一刀的中間格：raise＝起手舉起來到快砍中（t 秒），lower＝砍中之後甩過去、收回來（t 秒）
-  const raise = async (s, q, t) => { for (const [i, k] of [[0, .32], [CUT.up, .42], [2, .26]]) { s.frame(q + i); await wait(t * k); } };
-  const lower = async (u, q, t) => { for (const [i, k] of [[CUT.hit, .26], [4, .18], [5, .36], [CUT.last, .2]]) { if (u.hp > 0) u.s.frame(q + i); await wait(t * k); } };
+  // 出刀的節奏。BEAT：每一格停幾秒（起手、舉到底、半路｜砍中、過去、收到底、回來）；蓄力久、揮得快、收刀停一下。沒寫的人照原來平均分
+  const BEAT = { doulun: [.05, .13, .025, .075, .03, .14, .05], patia: [.04, .09, .02, .07, .025, .1, .045], alus: [.06, .15, .025, .08, .03, .16, .055], claire: [.05, .14, .02, .08, .03, .12, .06] };      // 派蒂亞輕快、阿路思沉重；克蕾亞用刺的（平刺、往上刺輪流），收手瞄準停久一點、刺出去最快
+  const raise = async (s, q, t, b) => { for (const [i, k] of [[0, .32], [CUT.up, .42], [2, .26]]) { s.frame(q + i); await wait(b ? b[i] : t * k); } };
+  const lower = async (u, q, t, b) => { for (const [i, k] of [[CUT.hit, .26], [4, .18], [5, .36], [CUT.last, .2]]) { if (u.hp > 0) u.s.frame(q + i); await wait(b ? b[i] : t * k); } };
   // 人形的敵人：跑過來砍，再跳回去
   async function swing(u, aim) {
     begin(u); const s = u.s, a = live(0), rest = a.filter(q => q.state !== 'act'), t = aim || (rest.length ? rest : a)[Math.random() * (rest.length || a.length) | 0]; if (!t) { end(u); return; } sfx('dash'); await dash(u, t.s.x - .8, t.s.z + .1, 11);
@@ -133,11 +135,12 @@ export function makeBattle({ arenas, pics, party, fighters, cam }) {
   async function home(u) { const s = u.s, X = s.x, Z = s.z, [hx, hz] = u.home; s.frame(F.idle); sfx('leap'); await tween(.36, k => { s.x = X + (hx - X) * k; s.z = Z + (hz - Z) * k; s.hop = 3.2 * k * (1 - k); s.place(); if ((s.gt += .016) > .05) { s.gt = 0; s.ghost(); } }); s.hop = 0; s.place(); }
   const begin = u => { u.state = 'act'; u.gauge = 0; B.busy++; if (u.side && u.burn > 0 && u.hp > 0) { u.burn--; for (let i = 0; i < 10; i++) burst(arena.air, u.s.x + rnd(-.4, .4), u.s.mesh.position.y + i * .14, u.s.z + .2, { n: 3, v: .5, up: 2.6, g: 1, size: .17, life: .5, color: [0xffd27a, 0xff4a1a], glow: 3.4 }); hit(u.burner, u, u.burnd * lava()); } }, end = u => { B.busy--; if (u.hp > 0) u.state = 'wait'; };
   async function cut(u, t, set, base, o) {                    // 一刀：蓄勢 → 斬 → 收
-    const s = u.s; await raise(s, set, .1); s.frame(set + CUT.hit); sfx(u.d.id === 'patia' || u.d.id === 'claire' ? 'knife' : 'slash'); if (t.hp > 0 || o.over) { if (o.bolt) { sfx('steal'); bolt(arena.air, t.s.x + .1, t.s.mesh.position.y + .5 * t.s.size + .15, t.s.z + .4); } slash(arena.air, t.s.x + .1, t.s.mesh.position.y + .6 * t.s.size + .1, t.s.z + .35, { ...o, size: (o.size || 2) * .78 }); hit(u, t, base); } await lower(u, set, .21);
+    const s = u.s, b = BEAT[u.d.id]; await raise(s, set, .1, b); s.frame(set + CUT.hit); sfx(o.stab ? 'stab' : u.d.id === 'patia' ? 'knife' : 'slash'); if (t.hp > 0 || o.over) { if (o.bolt) { sfx('steal'); bolt(arena.air, t.s.x + .1, t.s.mesh.position.y + .5 * t.s.size + .15, t.s.z + .4); } if (o.stab) stab(arena.air, t.s.x + (set === LOW ? .55 : .25), t.s.mesh.position.y + (set === F.b ? 1.2 : set === LOW ? .35 : .51) * u.s.tall, t.s.z + .35, { ...o, rot: set === F.b ? .36 : set === LOW ? -.42 : 0, size: set === LOW ? 1.7 : 2.6 }); else slash(arena.air, t.s.x + .1, t.s.mesh.position.y + .6 * t.s.size + .1, t.s.z + .35, { ...o, size: (o.size || 2) * .78 }); hit(u, t, base); } await lower(u, set, .21, b);
   }
-  const ARC = { alus: [{ size: 2.7, rot: .5, color: 0xcfe0ff }], claire: [{ size: 2.0, rot: .1, color: 0xffc890 }], begg: [{ size: 1.6, rot: .5, color: 0xd8c0ff }], patia: [{ size: 1.9, rot: .4, color: 0xb8ffd0 }, { size: 1.7, rot: 2.2, color: 0xb8ffd0 }], doulun: [{ size: 2.6, rot: .5 }, { size: 2.6, rot: -.7, flip: true }] };
+  const LOW = 44;                                            // 克蕾亞往下刺的那 7 格：矮的敵人用，平刺會從牠頭上飛過去（看起來刺到才算刺到）
+  const ARC = { alus: [{ size: 2.7, rot: .5, color: 0xcfe0ff }], claire: [{ stab: true, color: 0xffc890 }], begg: [{ size: 1.6, rot: .5, color: 0xd8c0ff }], patia: [{ size: 1.9, rot: .4, color: 0xb8ffd0 }, { size: 1.7, rot: 2.2, color: 0xb8ffd0 }], doulun: [{ size: 2.6, rot: .5 }, { size: 2.6, rot: -.7, flip: true }] };
   async function attack(u, t) {
-    begin(u); t = await approach(u, t); if (t) { await cut(u, t, F.a, stat(u.d, 'atk'), ARC[u.d.id][0]); if (u.d.hits > 1 && t.hp > 0) await cut(u, t, F.b, stat(u.d, 'atk'), ARC[u.d.id][1]); } await home(u); end(u);
+    begin(u); t = await approach(u, t); if (t) { const first = ARC[u.d.id][0], q = !first.stab ? F.a : t.s.tall < u.s.tall * .5 ? LOW : t.s.tall >= u.s.tall && (u.turn = !u.turn) === false ? F.b : F.a; await cut(u, t, q, stat(u.d, 'atk'), first); if (u.d.hits > 1 && t.hp > 0) await cut(u, t, F.b, stat(u.d, 'atk'), ARC[u.d.id][1]); } await home(u); end(u);
   }
   const pay = (u, k) => { u.d.ap -= SKILLS[k].ap; u.d.xp -= SKILLS[k].xp; };
   // 火海：戰場的地面鋪一層流動的岩漿，打完就收掉

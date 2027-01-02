@@ -10,6 +10,14 @@ export function slash(scene, x, y, z, { size = 2, rot = 0, color = 0x9fc4ff, lif
   const m = new THREE.Mesh(new THREE.PlaneGeometry(size, size), new THREE.ShaderMaterial({ vertexShader: ARC.v, fragmentShader: ARC.f, uniforms: { t: { value: 0 }, col: { value: new THREE.Color(color) } }, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
   m.position.set(x, y, z); m.rotation.set(-.35, 0, rot); if (flip) m.scale.x = -1; scene.add(m); live.push({ m, t: 0, life, tick(o) { o.m.material.uniforms.t.value = o.t / o.life; } });
 }
+// 刺出去的一道光（克蕾亞的西洋劍）：一條細線往前竄，尾巴越來越細，劍尖停下來的地方閃一個十字。dir：-1 往左、1 往右；rot：往上挑幾弧度
+const STAB = `varying vec2 u; uniform float t; uniform vec3 col; void main(){ float head = mix(-1., .62, 1.-pow(1.-min(1., t*4.2), 2.)), d = head-u.x, k = step(0., d)*(1.-smoothstep(.1, 1.5, d)), fade = 1.-smoothstep(.35, 1., t), y = abs(u.y);
+    float w = .15*k*fade, line = smoothstep(w, w*.2, y)*step(.004, w), halo = exp(-y*9.)*k*.35*fade; vec2 q = vec2((u.x-.62)*3.4, u.y); float on = smoothstep(.20, .26, t)*fade, s = on*(exp(-abs(q.x)*3.2)*exp(-abs(q.y)*26.)+exp(-abs(q.y)*3.2)*exp(-abs(q.x)*26.)+.7*exp(-dot(q,q)*26.));
+    gl_FragColor = vec4(mix(col, vec3(1.), line*k)*(line*1.9+halo)+mix(col, vec3(1.), .6)*s*2.4, 1.); }`;
+export function stab(scene, x, y, z, { size = 2.6, rot = 0, dir = -1, color = 0xffc890, life = .28 } = {}) {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(size, size / 3.4), new THREE.ShaderMaterial({ vertexShader: ARC.v, fragmentShader: STAB, uniforms: { t: { value: 0 }, col: { value: new THREE.Color(color) } }, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
+  m.position.set(x, y, z); m.rotation.set(-.35, 0, rot * dir); m.scale.x = dir; scene.add(m); live.push({ m, t: 0, life, tick(o) { o.m.material.uniforms.t.value = o.t / o.life; } });
+}
 // 由上往下劈的一道光：頭往下衝、尾巴在上面變細
 const CHOP = `varying vec2 u; uniform float t; uniform vec3 col; void main(){ float head = mix(1., -.96, min(1., t*2.6)), d = u.y-head, k = step(0., d)*(1.-smoothstep(.2, 1.8, d))*smoothstep(1., .7, u.y); float x = abs(u.x - .45*(1.-u.y*u.y) + .3), w = .34*k*smoothstep(-.02, .5, d+.1);
     float g = smoothstep(w, w*.15, x)*step(.01, w)*(1.-smoothstep(.45, 1., t)); gl_FragColor = vec4(mix(col, vec3(1.), k*.8)*g*2., 1.); }`;

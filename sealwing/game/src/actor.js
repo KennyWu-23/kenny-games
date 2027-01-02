@@ -62,13 +62,13 @@ if (gone > 0.) { vec2 c = floor(vMapUv * vec2(textureSize(map, 0)) / 2.); float 
   show(on) { this.mesh.visible = this.shadow.visible = on; }
 }
 export class Actor extends Sprite {
-  constructor(scene, img, x, z, pitch) { super(scene, img, FW, FH, x, z, pitch, .95); this.tall = 1.66; this.fwd = FOOT / APX / Math.sin(pitch); this.gait = GAIT.run; this.dir = 'down'; this.phase = 0; this.moving = this.posing = false; this.go = 1; this.breath = Math.random() * 2.6; this.rest = this.cols > REST ? REST : this.cols - 1; this.sync(0); }      // rest：吸氣那一格；白髮女子只會走，圖集沒有跑的那幾欄
+  constructor(scene, img, x, z, pitch) { super(scene, img, FW, FH, x, z, pitch, .95); this.even = img.even; this.tall = 1.66; this.fwd = FOOT / APX / Math.sin(pitch); this.gait = GAIT.run; this.dir = 'down'; this.phase = 0; this.moving = this.posing = false; this.go = 1; this.breath = Math.random() * 2.6; this.rest = this.cols > REST ? REST : this.cols - 1; this.sync(0); }      // rest：吸氣那一格；白髮女子只會走，圖集沒有跑的那幾欄
   face(dx, dz) { if (Math.abs(dx) > Math.abs(dz) * 1.05) this.dir = dx > 0 ? 'right' : 'left'; else if (dz) this.dir = dz > 0 ? 'down' : 'up'; }
   kneel(on) { this.sink = on ? .40 * MAN : 0; this.sync(0); }              // 被打倒、撐不住跪下來：身體沉下去一截
   strike(on) { this.posing = on; if (on) this.cell(4, ROW[this.dir]); else this.sync(0); this.mesh.rotation.z = on ? (this.dir === 'left' ? .2 : this.dir === 'right' ? -.2 : 0) : 0; }   // 出手：跨一步、身體往前傾
   idle() { if (!this.frozen && !this.posing && this.hd && STEP.breath) { const t = performance.now() / 1000 + this.breath * 2; this.sigh.value = breathe(t, this.moving ? this.go : 0); if (!this.moving) this.cell(this.plain ? PLAIN : 0, ROW[this.dir]); return; } if (!this.frozen && !this.moving && !this.posing) this.cell(this.plain ? PLAIN : (performance.now() / 1000 + this.breath) % 2.6 > 1.5 ? this.rest : 0, ROW[this.dir]); }      // 站著：輕輕呼吸。plain：不擺招牌站姿、兩手放下（多倫在緊張或難過的場面不會抱胸）
   // 起步：從站直的樣子，在跑出去的前半步裡慢慢傾到跑步的角度（紙片反方向轉一點、拉高一點，再收掉）
-  tilt() { if (this.posing) return; const k = this.moving && this.gait === GAIT.run ? 1 - this.go : 0, q = k * k; this.mesh.rotation.z = this.dir === 'left' ? -.15 * q : this.dir === 'right' ? .15 * q : 0; this.mesh.scale.y = this.dir === 'down' || this.dir === 'up' ? 1 + .06 * q : 1; }
+  tilt() { if (this.posing) return; const k = this.moving && this.gait === GAIT.run ? 1 - this.go : 0, q = k * k; this.mesh.rotation.z = this.dir === 'left' ? -.15 * q : this.dir === 'right' ? .15 * q : 0; this.mesh.scale.y = !this.even && (this.dir === 'down' || this.dir === 'up') ? 1 + .06 * q : 1; }
   sync(dist) {
     this.go = this.moving ? Math.min(1, this.go + dist / .7) : 0; this.tilt();
     if (this.moving) this.phase = (this.phase + dist / this.gait.step) % 1; else this.phase = .1;      // 起步從腳在身體下面的那一格開始，不會一下子跨出去；腳步跟著走的距離動，不會在地上滑
