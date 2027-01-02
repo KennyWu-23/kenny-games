@@ -71,7 +71,10 @@ def frames(name):
 def main():
     for name,P in dict(doulun=DU,patia=PA,mil=MI,mil2=M2,mil3=M3,des=DE,bk=BK,kris=KR,alus=AL,knight=KN,claire=CL,jel=JE).items():
         if len(sys.argv)>1 and name not in sys.argv[1:]: continue
-        ps=rig(name,P); fr=frames(name); R=-(-len(fr)//COLS); C=np.zeros((H*R,W*COLS,3)); Al=np.zeros((H*R,W*COLS))
-        for i,f in enumerate(fr): r,c=divmod(i,COLS); C[r*H:(r+1)*H,c*W:(c+1)*W],Al[r*H:(r+1)*H,c*W:(c+1)*W]=shrink(ps(**f))
+        ps=rig(name,P); fr=frames(name); big=[ps(**f) for f in fr]; R=-(-len(fr)//COLS); C=np.zeros((H*R,W*COLS,3)); Al=np.zeros((H*R,W*COLS))
+        for i,f in enumerate(fr): r,c=divmod(i,COLS); C[r*H:(r+1)*H,c*W:(c+1)*W],Al[r*H:(r+1)*H,c*W:(c+1)*W]=shrink(big[i])
         out=finish(C,Al>.5,P.get('colors',250)); save(A.pale(out) if name=='claire' else A.black(out,176,104) if name=='jel' else out,OUT+name+'_b.png'); print(name,out.shape,len(fr))
+        D=A.D; C=np.zeros((H*R*D,W*COLS*D,3),'float32'); Al=np.zeros(C.shape[:2],'float32'); w,h=W*D,H*D      # 兩倍細的
+        for i,cv in enumerate(big): r,c=divmod(i,COLS); C[r*h:(r+1)*h,c*w:(c+1)*w],Al[r*h:(r+1)*h,c*w:(c+1)*w]=shrink(cv,K//D)
+        o=A.crisp(C,Al); A.hdsave(A.pale(o) if name=='claire' else A.black(o,176*D,104*D) if name=='jel' else o,name+'_b')
 main()

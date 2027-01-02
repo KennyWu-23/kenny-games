@@ -11,6 +11,7 @@ export function noise(x, y) {
   return lerp(lerp(hash(i, j), hash(i + 1, j), u), lerp(hash(i, j + 1), hash(i + 1, j + 1), u), v);
 }
 export const fbm = (x, y) => noise(x, y) * .55 + noise(x * 2.1 + 7, y * 2.1 + 3) * .3 + noise(x * 4.3 + 1, y * 4.3 + 9) * .15;
+export const mottle = (x, z) => { const w = fbm(x * .7 + 3, z * .9 + 7) * 1.8 - .9; return noise(x * .46 + z * .32 + w, z * .62 - x * .26 + w); };      // 地面深淺：斜著取、再扭一下。直接用 noise 的話，暗的地方會是一塊一塊方的
 // 點到多邊形邊緣的距離：裡面是正的，外面是負的
 export function polyDist(poly, x, y) {
   let ins = false, d = 1e9;
