@@ -1,6 +1,6 @@
 // 鎮上六位人物：用主角的骨架畫筆（monkey.js 的 G.rig）畫，比例跟主角一樣，造型照對話頭像（faces.js）
-// 每人 32 格一輪（每秒 8 格）：全身跟著呼吸起伏，中間有一段自己的小動作（捋鬍子、晃菜籃、拉彈弓、撥算盤、茶壺冒煙、釣竿上下晃）
-// 講話時會轉向主角：土地公、村民、彈弓屋老闆、老漁翁有側面和背面（sd、bk）；掌櫃和老闆娘永遠隔著櫃台、主角只會在正下方，所以只有正面
+// 每人 32 格一輪（每秒 8 格）：全身跟著呼吸起伏，中間有一段自己的小動作（捋鬍子、晃菜籃、拉弓、撥算盤、茶壺冒煙、釣竿上下晃）
+// 講話時會轉向主角：土地公、村民、射箭館老闆、老漁翁有側面和背面（sd、bk）；掌櫃和老闆娘永遠隔著櫃台、主角只會在正下方，所以只有正面
 // G.npc(誰, 秒數, 方向 0下 1上 2左 3右) 回傳 { im 圖, at 腳底在圖上的位置 }；圖自己打好光，不用再經過 paint.js。第一次畫每格約幾毫秒，開場前由 G.warmHero 先畫好
 (function () {
   const { Pen, TAU, R, lerp, clamp, dim, ik, spike } = G.rig, N = 32, DK = '#1e1220', sin = Math.sin, cos = Math.cos;
@@ -19,6 +19,8 @@
     const [e, a] = ik(sx, sy, T[0], T[1], au, al, bend == null ? q : bend), m = [lerp(e[0], a[0], 0.52), lerp(e[1], a[1], 0.52)];
     p.begin().ell(a[0], a[1], 2.5, 2.4).fill(H, { r: 2.4, b: 0.06 }); p.begin().cap(sx, sy, r * 1.3, e[0], e[1], r * 1.22).cap(e[0], e[1], r * 1.22, m[0], m[1], r * 1.22 * k).fill(S, { r: r * 1.3, edge: 0.72 }); return a;
   }
+  const BOW = [[-2.6, -13], [-0.4, -10.4], [1.6, -6], [1.2, -2], [0.6, 0], [1.2, 2], [1.6, 6], [-0.4, 10.4], [-2.6, 13]]; // 射箭館老闆的弓（以握把為中心）
+  const string = (p, Q, M, pull) => { for (const q of [-13, 13]) for (let k = 0; k <= 16; k++) p.px(lerp(Q[0] - 2.6, M[0], k / 16), lerp(Q[1] + q, M[1], k / 16), '#f4ecd8'); if (pull) { const n = Math.round(Q[0] + 8 - M[0]); for (let k = 0; k <= n; k++) p.px(lerp(M[0], Q[0] + 8, k / n), lerp(M[1], Q[1], k / n), k < 4 ? RED[3] : k > n - 3 ? '#e8eefa' : WOOD[4]); } }; // 弦；拉開時搭著一支箭
   const hand = (p, H, a) => p.begin().ell(a[0], a[1], 2.5, 2.4).fill(H, { r: 2.4, b: 0.08 });
 
   // 一個人：o＝造型。hs 頭的大小、tl 身體長、tw 腰、sw 肩、ll 腿長、neck 脖子、hem 裙襬或袍子的寬度和離地高度
@@ -147,20 +149,20 @@
           for (let k = 0; k < 6; k++) p.px(X(-1.6) + k, Y(-8.4) - (k > 1 && k < 5 ? 1 : 0), HBR[4]); bun(c, -2.6); } },
       bk: { head(c) { const { p, cx, X, Y, S } = c; for (const q of [-1, 1]) spike(p, X(q * 7), Y(3), S(3), X(q * 8.4), Y(9), HBR, { b: -0.12 }); p.begin().ell(cx, Y(-1), S(10.4), S(10.4)).fill(HBR, { r: S(7), b: -0.02 }); for (const q of [-0.5, 0.5]) spike(p, X(q * 7), Y(5), S(3.4), X(q * 7.6), Y(10.8), HBR, { b: -0.06, edge: 0.8 }); for (const q of [-6.6, -3.4, 0, 3.4, 6.6]) for (let k = 0; k < 12; k++) { const u = k / 11; p.px(X(q * (0.35 + 0.7 * sin(u * 1.57))), Y(-8 + u * 15), HBR[1]); } bun(c, 0); } }
     },
-    // 彈弓屋老闆：壯壯的小夥子，刺刺頭、綠頭巾、紅短衫圍裙、露出手臂。小動作：把彈弓舉起來拉一下
+    // 射箭館老闆：壯壯的小夥子，刺刺頭、綠頭巾、紅短衫圍裙、露出手臂。小動作：把弓舉起來拉一下
     owner: {
       hs: 1.12, tl: 14.6, tw: 7.2, sw: 9, ll: 20.6, lr: 3.1, neck: 0.5, sp: 0.5, skin: TAN, leg: BROWN, shoe: SHOE, top: RED, eyes: 'bold', ears: 1, blush: 0,
       outfit(c) { const { p, tx, ty, hx, hy, r } = c; lapel(c, dim(RED, 0.8), 1.1); p.begin().poly([[tx - 4.6, ty + 6.4], [tx + 4.6, ty + 6.4], [hx + r * 0.86, hy - 3], [hx + r * 0.94, hy + 6.4 + c.wv(1) * 0.4], [hx - r * 0.94, hy + 6.4 + c.wv(1.3) * 0.4], [hx - r * 0.86, hy - 3]]).fill(CREAM, { r: 4 }); for (const q of [-1, 1]) p.begin().cap(tx + q * 4.2, ty + 6.8, 0.8, tx + q * 5, ty + 1.4, 0.8).fill(CREAM, { r: 1 }); p.begin().poly([[hx - 3.4, hy - 0.4], [hx + 3.4, hy - 0.4], [hx + 2.8, hy + 3.2], [hx - 2.8, hy + 3.2]]).fill(CREAM, { r: 1.6, b: -0.08, edge: 0.8 }); },
       arms(c) { const { p, tx, ty } = c, g = pulse(c.i, 13, 28), pl = clamp((c.i - 17) / 5, 0, 1) * (c.i < 23 ? 1 : 0) * g, sh = q => c.sh(q), bare = (q, T, k) => { const s = sh(q), [e, a] = ik(s[0], s[1], T[0], T[1], 6.8, 6.6, k); p.begin().cap(e[0], e[1], 2.5, a[0], a[1], 2.1).ell(a[0], a[1], 2.6, 2.5).fill(TAN, { r: 2.5, b: 0.04 }); p.begin().cap(s[0], s[1], 3.5, lerp(s[0], e[0], 0.8), lerp(s[1], e[1], 0.8), 3.5).fill(RED, { r: 3.3, edge: 0.72 }); return a; };
-        const T = [lerp(14.6, 14.4, g), lerp(ty + 14, ty + 4.6, g)], P = [lerp(-12, T[0] - 6 - pl * 4, g), lerp(ty + 15.8, ty + 1.6, g)], A = bare(1, T, 1), Q = [A[0] + 0.6, A[1] - 1.4]; p.begin().cap(Q[0], Q[1] + 3, 1.3, Q[0], Q[1] - 3, 1.3).chain([[Q[0], Q[1] - 3], [Q[0] - 3.6, Q[1] - 6], [Q[0] - 4.4, Q[1] - 9.4]], 1.3, 1.1).chain([[Q[0], Q[1] - 3], [Q[0] + 3.6, Q[1] - 6], [Q[0] + 4.4, Q[1] - 9.4]], 1.3, 1.1).fill(WOOD, { r: 1.5, b: 0.12 });
-        const B = bare(-1, P, g > 0.3 ? -1 : -1), M = g > 0.75 ? B : [Q[0], Q[1] - 7.6]; for (const q of [-1, 1]) for (let k = 0; k <= 12; k++) p.px(lerp(Q[0] + q * 4.4, M[0], k / 12), lerp(Q[1] - 9.2, M[1], k / 12), RED[3]); hand(p, TAN, A); },
+        const T = [lerp(14.6, 14.4, g), lerp(ty + 14, ty + 4.6, g)], P = [lerp(-12, T[0] - 6 - pl * 4, g), lerp(ty + 15.8, ty + 1.6, g)], A = bare(1, T, 1), Q = [A[0] + 0.6, A[1] - 1.4]; p.begin().chain(BOW.map(([u, v]) => [Q[0] + u, Q[1] + v]), 1.5, 1.5).fill(WOOD, { r: 1.5, b: 0.12 });
+        const B = bare(-1, P, g > 0.3 ? -1 : -1), M = g > 0.75 ? B : [Q[0] - 2.6, Q[1]]; string(p, Q, M, g > 0.75); hand(p, TAN, A); },
       hairBack(c) { const { p, X, Y, S, cx } = c, w = c.wv(1.4) * 0.5; for (const [x, tx_, ty_, r] of [[-6, -13.6, -11.6, 4], [6, 13.4, -11.4, 4], [-3.4, -9, -17.4, 4.6], [3.8, 9.6, -16.8, 4.6], [-0.6, -2.4, -20, 5], [2, 4.4, -19, 4.4]]) spike(p, X(x), Y(-7), S(r), X(tx_) + w, Y(ty_), HBK, { b: 0.06 }); p.begin().ell(cx, Y(-1.4), S(10), S(9.8)).fill(HBK, { r: S(7), b: -0.06 }); p.begin().chain([[X(9), Y(-5)], [X(13), Y(-4 + w)], [X(16.4), Y(-5.4 + w * 2)]], 1.7, 1.2).fill(GREEN, { r: 1.8 }); p.begin().chain([[X(9), Y(-5)], [X(12.4), Y(-1 + w)], [X(13.4), Y(4 + w * 2)]], 1.7, 1.2).fill(GREEN, { r: 1.8, b: -0.08 }); },
       head(c) { const { p, X, Y, S, cx } = c; for (const q of [-1, 1]) { for (let k = 0; k < 5; k++) { p.px(X(q * 2.2) + q * k, Y(-2.7) - (k > 0 ? 1 : 0), DK); p.px(X(q * 2.2) + q * k, Y(-2.7) - (k > 0 ? 0 : -1) , DK); } } p.stamp(cx - 3, Y(5.4), ['MMMMMMM', 'MTTTTTM', '.MRRRM.'], EYE);
         hair(c, HBK, [[-8.6, 14], [-8.6, 0], [-7, -2.8], [-5.2, -1.6], [-3.6, -4.2], [-1.6, -2.4], [0.4, -4.4], [2.2, -2.4], [4, -4.2], [5.6, -1.8], [7.2, -3], [8.6, 0], [8.6, 14]], { rx: 10, ry: 9.8, y: -1.4 }); p.begin().chain([[X(-10), Y(-4.4)], [X(-5), Y(-6.6)], [cx, Y(-7.2)], [X(5), Y(-6.6)], [X(10), Y(-4.4)]], 1.8, 1.8).fill(GREEN, { r: 1.9, b: 0.06 }); p.begin().ell(X(9.8), Y(-4.6), 2, 2).fill(GREEN, { r: 2, b: 0.12 }); },
       sd: { dp: 0.84,
         arm(c, far) { const { p, ty } = c, g = pulse(c.i, 13, 28), pl = clamp((c.i - 17) / 5, 0, 1) * (c.i < 23 ? 1 : 0) * g, K = far ? c.F : v => v, T = [lerp(6.4, 13.4, g), lerp(ty + 13.6, ty + 8.6, g)], P = [lerp(1.6, T[0] - 5 - pl * 4.4, g), lerp(ty + 15.6, ty + 5.4, g)];
           const bare = T => { const s = c.sh(far), [e, a] = ik(s[0], s[1], T[0], T[1], 6.8, 6.6, 1); p.begin().cap(e[0], e[1], 2.5, a[0], a[1], 2.1).ell(a[0], a[1], 2.6, 2.5).fill(K(TAN), { r: 2.5, b: 0.04 }); p.begin().cap(s[0], s[1], 3.4, lerp(s[0], e[0], 0.8), lerp(s[1], e[1], 0.8), 3.3).fill(K(RED), { r: 3.3, edge: 0.72 }); return a; };
-          if (c.near(true) !== far) { const A = bare(T), Q = [A[0] + 0.8, A[1] - 1.4], M = g > 0.75 ? P : [Q[0] - 1.4, Q[1] - 6.6]; p.begin().cap(Q[0], Q[1] + 3, 1.3, Q[0], Q[1] - 3, 1.3).chain([[Q[0], Q[1] - 3], [Q[0] - 1.6, Q[1] - 6], [Q[0] - 1.8, Q[1] - 9.4]], 1.3, 1.1).chain([[Q[0], Q[1] - 3], [Q[0] + 2, Q[1] - 6], [Q[0] + 2.4, Q[1] - 9.4]], 1.3, 1.1).fill(WOOD, { r: 1.5, b: 0.12 }); for (const q of [-1.8, 2.4]) for (let k = 0; k <= 12; k++) p.px(lerp(Q[0] + q, M[0], k / 12), lerp(Q[1] - 9.2, M[1], k / 12), RED[3]); hand(p, K(TAN), A); }
+          if (c.near(true) !== far) { const A = bare(T), Q = [A[0] + 0.8, A[1] - 1.4], M = g > 0.75 ? P : [Q[0] - 2.6, Q[1]]; p.begin().chain(BOW.map(([u, v]) => [Q[0] + u, Q[1] + v]), 1.5, 1.5).fill(WOOD, { r: 1.5, b: 0.12 }); string(p, Q, M, g > 0.75); hand(p, K(TAN), A); }
           else bare(P); },
         outfit(c) { const { p, tx, ty, hx, hy, r } = c; p.begin().poly([[tx + r * 0.1, ty + 6.2], [tx + r * 0.98, ty + 6], [hx + r * 0.98, hy - 3], [hx + r * 1.1, hy + 6.4 + c.wv(1) * 0.4], [hx - r * 0.3, hy + 6.4 + c.wv(1.3) * 0.4], [hx - r * 0.2, hy - 3]]).fill(CREAM, { r: 3.6 }); p.begin().chain([[tx + r * 0.5, ty + 6.6], [tx + r * 0.3, ty + 1.2]], 0.9, 0.9).fill(CREAM, { r: 1 }); p.begin().chain([[hx - r * 0.96, hy - 3], [hx + r * 0.1, hy - 3]], 0.9, 0.9).fill(CREAM, { r: 1, b: -0.06 }); },
         hairBack(c) { const { p, X, Y, S } = c, w = c.wv(1.4) * 0.5; for (const [x, y, u, v, r] of [[-6.4, 0, -13, 2.4, 3.6], [-6.8, -4, -15, -5.4, 4.4], [-5, -7, -12.6, -13.4, 4.8], [-1.6, -8, -6.4, -19, 5], [2, -8, 2.2, -19.4, 4.6], [4.4, -7, 9.4, -15.4, 3.8]]) spike(p, X(x), Y(y), S(r), X(u) + w, Y(v), HBK, { b: 0.06 }); p.begin().ell(X(-2), Y(-1.6), S(8.4), S(9.2)).fill(HBK, { r: S(7), b: -0.06 }); },

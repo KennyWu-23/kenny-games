@@ -8,8 +8,8 @@
   const up = G.mk(1, 1), upCtx = up.getContext('2d');
   const DIRS = [[0, 1], [0, -1], [-1, 0], [1, 0]];
   const HERO = [
-    { name: '孙悟空', speed: 72, desc: '金箍棒横扫，按住集气放开回旋斩，范围大' },
-    { name: '小龙女', speed: 84, desc: '身手轻快，集气快、回旋斩出招快' }
+    { name: '袁小飞', speed: 72, desc: '金箍棒横扫，按住集气放开回旋斩，范围大' },
+    { name: '敖小雨', speed: 84, desc: '身手轻快，集气快、回旋斩出招快' }
   ];
   const SAVE_KEY = 'kenny_games_adventure_slot', SLOTS = 10;
 
@@ -681,10 +681,10 @@
       for (let i = 0; i < L.length; i += 3) r.push(L.slice(i, i + 3)); return r; });
   }
 
-  const SPEAKER = { demon: ['幻天魔君', 'demon'], tudi: ['土地公', 'elder'], villager: ['菜婶', 'villager'], fisher: ['老渔翁', 'fisher'], owner: ['弹弓屋老板', 'owner'], merchant: ['杂货铺掌柜', 'merchant'], innkeeper: ['客栈老板娘', 'innkeeper'], soupaunt: ['湾婶', 'soupaunt'], boatwright: ['船匠', 'boatwright'], fishkid: ['小渔童', 'fishkid'], grandpa: ['阿爷', 'grandpa'], herbgran: ['药婆', 'herbgran'], mason: ['石匠', 'mason'], drumkid: ['小鼓', 'drumkid'], bathaunt: ['泉娘', 'bathaunt'], hunter: ['猎户', 'hunter'], snowkid: ['雪妞', 'snowkid'], camelman: ['驼队长', 'camelman'], bowlman: ['碗摊老板', 'bowlman'], teller: ['说书先生', 'teller'], smith: ['老铁匠', 'smith'], gearmaid: ['巧姐', 'gearmaid'], cogboy: ['阿齿', 'cogboy'], breadaunt: ['烤饼大婶', 'breadaunt'], gemman: ['宝石商人', 'gemman'], jargirl: ['打水姑娘', 'jargirl'], oldchess: ['老棋', 'oldchess'], porter: ['阿扛', 'porter'], fiddler: ['胡琴师傅', 'fiddler'], innhost: ['客栈掌柜', 'innhost'], coalboy: ['煤车阿黑', 'coalboy'], belltuner: ['试铃师傅', 'belltuner'], nailkid: ['阿钉', 'nailkid'], rivetkid: ['阿铆', 'rivetkid'], washgear: ['洗零件大婶', 'washgear'], wheelbot: ['阿轮', 'wheelbot'], beggar: ['破碗爷', 'beggar'], sugarman: ['糖人师傅', 'sugarman'], waterboy: ['阿牛', 'waterboy'], washmaid: ['阿桂', 'washmaid'], beanaunt: ['林婶', 'beanaunt'], fatkid: ['小胖', 'fatkid'], polegirl: ['丫丫', 'polegirl'], watchman: ['更夫', 'watchman'], courier: ['阿快', 'courier'], peddler: ['行商', 'peddler'], netmender: ['阿海', 'netmender'], fishmaid: ['阿珠', 'fishmaid'], fishmonger: ['鱼贩', 'fishmonger'], bigwave: ['大浪', 'bigwave'], smallwave: ['小浪', 'smallwave'], fishgran: ['渔家奶奶', 'fishgran'], gingerman: ['姜农', 'gingerman'], herbboy: ['药铺徒弟', 'herbboy'], bigdrum: ['大力', 'bigdrum'], loudboy: ['大声', 'loudboy'], thundersage: ['数雷先生', 'thundersage'], weavergran: ['织布阿婆', 'weavergran'], footone: ['泡脚大爷', 'footone'], foottwo: ['泡脚二爷', 'foottwo'], shoveler: ['铲雪大叔', 'shoveler'], snowball: ['小雪球', 'snowball'], yamman: ['烤红薯伯', 'yamman'], snowdad: ['雪妞的阿爹', 'snowdad'], wukong: ['悟空', 'hero0'], girl: ['小龙女', 'hero1'] };
+  const SPEAKER = { demon: ['幻天魔君', 'demon'], tudi: ['土地公', 'elder'], villager: ['菜婶', 'villager'], fisher: ['老渔翁', 'fisher'], owner: ['射箭馆老板', 'owner'], merchant: ['杂货铺掌柜', 'merchant'], innkeeper: ['客栈老板娘', 'innkeeper'], soupaunt: ['湾婶', 'soupaunt'], boatwright: ['船匠', 'boatwright'], fishkid: ['小渔童', 'fishkid'], grandpa: ['阿爷', 'grandpa'], herbgran: ['药婆', 'herbgran'], mason: ['石匠', 'mason'], drumkid: ['小鼓', 'drumkid'], bathaunt: ['泉娘', 'bathaunt'], hunter: ['猎户', 'hunter'], snowkid: ['雪妞', 'snowkid'], camelman: ['驼队长', 'camelman'], bowlman: ['碗摊老板', 'bowlman'], teller: ['说书先生', 'teller'], smith: ['老铁匠', 'smith'], gearmaid: ['巧姐', 'gearmaid'], cogboy: ['阿齿', 'cogboy'], breadaunt: ['烤饼大婶', 'breadaunt'], gemman: ['宝石商人', 'gemman'], jargirl: ['打水姑娘', 'jargirl'], oldchess: ['老棋', 'oldchess'], porter: ['阿扛', 'porter'], fiddler: ['胡琴师傅', 'fiddler'], innhost: ['客栈掌柜', 'innhost'], coalboy: ['煤车阿黑', 'coalboy'], belltuner: ['试铃师傅', 'belltuner'], nailkid: ['阿钉', 'nailkid'], rivetkid: ['阿铆', 'rivetkid'], washgear: ['洗零件大婶', 'washgear'], wheelbot: ['阿轮', 'wheelbot'], beggar: ['破碗爷', 'beggar'], sugarman: ['糖人师傅', 'sugarman'], waterboy: ['阿牛', 'waterboy'], washmaid: ['阿桂', 'washmaid'], beanaunt: ['林婶', 'beanaunt'], fatkid: ['小胖', 'fatkid'], polegirl: ['丫丫', 'polegirl'], watchman: ['更夫', 'watchman'], courier: ['阿快', 'courier'], peddler: ['行商', 'peddler'], netmender: ['阿海', 'netmender'], fishmaid: ['阿珠', 'fishmaid'], fishmonger: ['鱼贩', 'fishmonger'], bigwave: ['大浪', 'bigwave'], smallwave: ['小浪', 'smallwave'], fishgran: ['渔家奶奶', 'fishgran'], gingerman: ['姜农', 'gingerman'], herbboy: ['药铺徒弟', 'herbboy'], bigdrum: ['大力', 'bigdrum'], loudboy: ['大声', 'loudboy'], thundersage: ['数雷先生', 'thundersage'], weavergran: ['织布阿婆', 'weavergran'], footone: ['泡脚大爷', 'footone'], foottwo: ['泡脚二爷', 'foottwo'], shoveler: ['铲雪大叔', 'shoveler'], snowball: ['小雪球', 'snowball'], yamman: ['烤红薯伯', 'yamman'], snowdad: ['雪妞的阿爹', 'snowdad'], fei: ['袁小飞', 'hero0'], girl: ['敖小雨', 'hero1'] };
   const NARR = ['（', '(', '得到了', '拿到了', '领到了', '收下了', '买到了', '借到了'], narr = s => NARR.some(k => s.startsWith(k));
 
-  const byHero = (a, b) => st.p && st.p.hero === 1 ? b : a, me = () => byHero('wukong', 'girl');
+  const byHero = (a, b) => st.p && st.p.hero === 1 ? b : a, me = () => byHero('fei', 'girl');
 
   const DZ = EN ? 7 : 8, DH = EN ? 12 : 13, dlgN = w => Math.floor((w ? 222 : 262) / DZ);
 
@@ -872,7 +872,7 @@
     ['boss_icepalace', ['连火鸦王都打倒了！', '赤焰谷再往西是寒霜岭，山上的冰晶宫也有妖气。'], '下一站是寒霜岭的冰晶宫。', ['赤焰谷西边有一道熔岩沟，沟的对面就是上山的路。', '穿着飞云履，跳得过去。'], ['冰晶宫里住着霜狼，听说牠披着一身冰甲……', '火葫芦的火，或许融得掉。', '牠老是横冲直撞，殿里的柱子也许派得上用场。']],
     ['boss_tomb', ['连霜狼都打倒了！', '接下来是赤沙河东边的荒坟坡。那里入夜就黑漆漆的，坡上有一座古墓。'], '下一站是荒坟坡的古墓。', ['往荒坟坡的路被几颗石头堵住了。石头头上怎么会长叶子呢？用照妖镜照照看。', '古墓的门封着石板。两旁的烛台，用火葫芦点得亮。', '火要是被什么东西叼走了，别急，黑漆漆的坟地里，火光最好认。'], ['僵尸将军怕光，会一座一座把烛火吹熄。', '把牠引到烛光底下打。烛火熄了，就用火葫芦再点起来。']],
     ['boss_sandcity', ['连僵尸将军都打倒了！', '云来镇往西是蜃气沙漠，传说有一座古城沉在沙底下。'], '下一站是蜃气沙漠底下的古城。', ['峡谷口蹲着两只守门石兽，谁被看见就会被狂沙吹回来。披上隐身衣，牠们就看不见你了。', '古城在沙漠西北边那个最大的流沙漩涡底下。陷下去，就到了。'], ['沙蝎女王全身硬壳，只有尾巴是软的。', '牠那一记尾刺又猛又急，要是刺空了，尾巴可是会插在沙里拔不出来。']],
-    ['boss_tower', ['连沙蝎女王都打倒了！', '迷雾竹林再往北是鸣雷山，山顶的雷音塔整天打雷，八成有古怪。'], '下一站是鸣雷山顶的雷音塔。', ['山口刮着狂风，带着定风珠就不怕了。', '塔门被雷门锁住了。雷桩吸饱了雷，门就会开……站在雷桩旁边，雷就会被雷桩吸过去。'], ['雷鼓兽一打背上的鼓，雷就跟着打下来。', '塔顶有几根雷桩，吸饱了雷就会发蓝光。牠冲起来又不看路……']],
+    ['boss_tower', ['连沙蝎女王都打倒了！', '迷雾竹林再往北是鸣雷山，山顶的惊雷塔整天打雷，八成有古怪。'], '下一站是鸣雷山顶的惊雷塔。', ['山口刮着狂风，带着定风珠就不怕了。', '塔门被雷门锁住了。雷桩吸饱了雷，门就会开……站在雷桩旁边，雷就会被雷桩吸过去。'], ['雷鼓兽一打背上的鼓，雷就跟着打下来。', '塔顶有几根雷桩，吸饱了雷就会发蓝光。牠冲起来又不看路……']],
     ['boss_bogcave', ['连雷鼓兽都打倒了！', '迷雾竹林再往东是幽影沼泽，那里终年起雾、到处是毒沼。'], '下一站是幽影沼泽的毒瘴洞。', ['入口那两道毒沼又宽又长，用走的过不去。踩着风火轮，一口气冲过去吧。', '雾太浓看不清楚的话，用芭蕉扇搧一搧就散了。'], ['蟾蜍王泡在毒水里，皮又厚又滑，怎么打都不痛不痒。', '先用净瓶把牠脚下的毒水冲掉再说。']],
     ['boss_gearworks', ['连蟾蜍王都打倒了！', '蜃气沙漠再往西是千机城，城里的机关到现在还在自己动。'], '下一站是千机城的机关楼。', ['路上有一道毒水沟，带着避毒珠就走得过去。', '城里的输送带跑得比人还快，踩着风火轮才冲得上去。', '机关楼的大门要两个开关都打开：一个在北边的通道尽头，一个在南边水池的小岛上。'], ['木甲将军全身木甲、刀棍不入。', '牠的拳头打得又重又远，要是打进墙里，可就没那么好拔出来了……']],
     ['boss_cloudpalace', ['连木甲将军都打倒了！', '这股黑气，老夫认得。很久以前也来过一次，是住在天外云宫的幻天魔君。珠子就是牠夺走的。', '云宫就在天上。做好准备再去吧！'], '最后一站，是天上的天外云宫。', ['云来镇北边的尽头有一座“登云台”。带着筋斗云站上去，就能飞上去。', '云海上到处是缺口，一脚踩空可会掉下去！', '宫门要两盏天灯都点亮才会开，东边、西边的云岛上各有一盏。'], ['牠会变换各种结界护身，还会变出分身、聚起一团巨大的黑气……', '你一路上拿到的法宝，全都会派上用场。']]
@@ -928,7 +928,7 @@
     villager() {
       const n = shardCount(), f = st.flags;
       const talk = f.boss_cloudpalace ? '天上的黑云散了，好久没看到这么蓝的天了！镇云珠又亮了，大家都说要好好谢谢你。' : n >= 9 ? '镇云珠合好了！可是天上那团黑云还没散……真教人担心。' : n >= 5 ? `供台上的镇云珠一天比一天亮了（${n}／9），大家都说是你的功劳！` : n >= 1 ? `听说你拿回了镇云珠的碎片？供台上的珠子真的亮起来了（${n}／9）！` : '自从镇云珠被夺走，天上的黑云就没散过，妖怪也越来越凶……';
-      say([talk, ...(n >= 1 && n < 9 ? [byHero('你那根棍子耍起来好威风啊！镇上的小孩这阵子都拿竹竿学你耍棍呢。', '姑娘的剑法好俊！镇上的小姑娘这阵子都吵着要学剑呢。')] : []), ...(f.fix_arch ? ['南边那座新牌坊，是你出的钱吧？我每天出门都要多看两眼。'] : f.fix_flower ? ['广场的花开得真好！我每天早上都去浇水。'] : []), '广场上的告示牌画着附近的方位，迷路时可以去看看。', ...G.quests.news(), '广场西北边的坡上有一间弹弓屋，手痒的话可以去试试身手。东南边池塘旁的老渔翁，最爱拉着人聊钓鱼了。']);
+      say([talk, ...(n >= 1 && n < 9 ? [byHero('你那根棍子耍起来好威风啊！镇上的小孩这阵子都拿竹竿学你耍棍呢。', '姑娘的剑法好俊！镇上的小姑娘这阵子都吵着要学剑呢。')] : []), ...(f.fix_arch ? ['南边那座新牌坊，是你出的钱吧？我每天出门都要多看两眼。'] : f.fix_flower ? ['广场的花开得真好！我每天早上都去浇水。'] : []), '广场上的告示牌画着附近的方位，迷路时可以去看看。', ...G.quests.news(), '广场西北边的坡上有一间射箭馆，手痒的话可以去试试身手。东南边池塘旁的老渔翁，最爱拉着人聊钓鱼了。']);
     },
     fisher() {
       const f = st.flags, p = st.p, kinds = Object.keys(G.fish), n = Object.keys(f.book || {}).length;
@@ -992,7 +992,7 @@
     },
     owner() {
       const best = st.flags.slingBest || {}, done = SLING.filter(L => best[L.key]).map(L => `「${L.name}」`);
-      ask(['欢迎光临弹弓屋！打灯笼分三种：生手的灯笼慢，弹丸四颗；老手照老规矩；神射手的又快又忽快忽慢，赏银也最多。', ...(st.flags.slingBit ? [] : ['老手和神射手，头一回三盏全中，小店还送一片蟠桃碎片！']),
+      ask(['欢迎光临射箭馆！射灯笼分三种：生手的灯笼慢，箭有四支；老手照老规矩；神射手的又快又忽快忽慢，赏银也最多。', ...(st.flags.slingBit ? [] : ['老手和神射手，头一回三盏全中，小店还送一片蟠桃碎片！']),
         (done.length === 3 ? '三种客官都全中过了，真是好眼力！' : done.length ? `${done.join('')}，客官都全中过了。` : '') + '客官要玩哪一种？'], c => {
         if (c === 3) return say(['欢迎下次再来。']);
         const L = SLING[c]; if (st.p.money < L.cost) return say(['客官的银两不够哦。']);
@@ -1451,7 +1451,7 @@
 
     if (cres4(p)) {
       for (let d = 0; d < 4; d++) { const [dx, dy] = DIRS[d]; st.ents.push({ type: 'shot', kind: 'crescent', four: true, hero: p.hero, friendly: true, dmg: lampOn(p, 0) ? 2 : 1, dir: d, x: p.x + dx * 12, y: p.y - 7 + dy * 12, vx: dx * 230, vy: dy * 230, life: 1.6, t: 0 }); }
-      setTimeout(() => p.hero === 0 ? snd('moon') : snd('spark'), 120);
+      fx_(p.x, p.y - 2, p.hero ? 'rainring' : 'cloudring', 0.5); setTimeout(() => p.hero === 0 ? snd('moon') : snd('spark'), 120);
     }
   }
   const bossesBeaten = () => BOSSES.filter(([f]) => st.flags[f]).length;
@@ -1496,10 +1496,10 @@
   const cres4 = p => lampStage(p) >= 3 && lampOn(p, 1);
   function lampNotice() {
     const p = st.p, n = lampStage(p), was = st.flags.lampN || 0; if (n <= was || st.shardT > 0 || st.endT > 0 || st.ents.some(e => e.boss && !e.dead)) return;
-    st.flags.lampN = n; snd('great'); const w = p.hero === 0, [hA, hB] = LAMP_HP[p.hero].map(v => v / 2), who = HERO[p.hero].name, sw = w ? '挥棍' : '挥剑', cr = w ? '一道月牙' : '一颗光点';
-    const S1 = `金灯笼亮着的时候，${sw}的威力加倍，回旋斩也更痛！`, S2 = `绿灯笼亮着的时候，${sw}会往前射出${cr}！`, S3 = `绿灯笼亮着的时候，集气放开还会往上下左右各射出${cr}！`;
-    if (n - was > 1) return say([`${who}觉得全身充满了力量，体力旁边亮起了灯笼！`].concat([S1, S2, S3].slice(was, n), n > 1 ? `金灯笼要有 ${hA} 颗心以上才会亮，绿灯笼要有 ${hB} 颗心以上。熄掉了，把血补回来就会再亮。` : []));
-    say(n === 1 ? [`${who}觉得手上的${w ? '棍子' : '剑'}充满了力量……体力旁边多了一盏金灯笼！`, S1, `体力有 ${hA} 颗心以上，它才会亮。受伤熄掉了，把血补回来就会再亮起来。`] : n === 2 ? ['体力旁边又多了一盏绿灯笼！', S2, `它比金灯笼更容易熄：要有 ${hB} 颗心以上才会亮。`] : ['两盏灯笼的图案变了！', S3]);
+    st.flags.lampN = n; snd('great'); const w = p.hero === 0, [hA, hB] = LAMP_HP[p.hero].map(v => v / 2), who = HERO[p.hero].name, sw = w ? '挥棍' : '挥剑', cr = w ? '一朵飞云' : '一条水龙';
+    const S1 = `火纹亮着的时候，${sw}的威力加倍，回旋斩也更痛！`, S2 = `云纹亮着的时候，${sw}会往前放出${cr}！`, S3 = `云纹亮着的时候，集气放开还会往上下左右各放出${cr}！`;
+    if (n - was > 1) return say([`${who}觉得全身充满了力量，头像下面浮现了纹章！`].concat([S1, S2, S3].slice(was, n), n > 1 ? `火纹要有 ${hA} 颗心以上才会亮，云纹要有 ${hB} 颗心以上。暗掉了，把血补回来就会再亮。` : []));
+    say(n === 1 ? [`${who}觉得手上的${w ? '棍子' : '剑'}充满了力量……头像下面浮现了一枚火纹！`, S1, `体力有 ${hA} 颗心以上，它才会亮。受伤暗掉了，把血补回来就会再亮起来。`] : n === 2 ? ['头像下面又浮现了一枚云纹！', S2, `它比火纹更容易暗掉：要有 ${hB} 颗心以上才会亮。`] : ['两枚纹章都镶上了一圈光！', S3]);
   }
 
 
@@ -4243,7 +4243,7 @@
     const m = st.mini, p = st.p, L = m.L; m.t += dt;
 
     for (const t of m.targets) { t.x += t.v * dt * (L.wobble ? 1 + L.wobble * Math.sin(m.t + t.ph) : 1); if (t.x < 40) { t.x = 40; t.v = Math.abs(t.v); } if (t.x > 280) { t.x = 280; t.v = -Math.abs(t.v); } if (t.hit > 0) t.hit -= dt; }
-    if (pressed.act && m.shots > 0 && !m.stones.length) { m.shots--; m.stones.push({ x: p.x, y: p.y - 14 }); snd('lunge', 1.5, 0.7); }
+    if (pressed.act && m.shots > 0 && !m.stones.length) { m.shots--; m.stones.push({ x: p.x, y: p.y - 14 }); snd('arrow'); }
     for (const s of m.stones) {
       s.y -= 190 * dt;
       for (const t of m.targets) if (!t.lit && Math.abs(t.x - s.x) < L.win && Math.abs(s.y - 40) < 7) { s.dead = true; t.hit = 0.5; t.lit = true; m.hits++; p.money += L.pay; snd('coin'); }
@@ -4252,7 +4252,7 @@
     m.stones = m.stones.filter(s => !s.dead);
     if (m.shots === 0 && !m.stones.length) { m.end += dt; if (m.end > 0.7) { const h = m.hits, bit = h === 3 && L !== SLING[0] && !st.flags.slingBit; st.mini = null; if (h === 3) p.money += L.bonus; if (bit) st.flags.slingBit = true;
       const best = st.flags.slingBest || (st.flags.slingBest = {}); if (h === 3) best[L.key] = true;
-      say([h ? (h === 3 ? `“${L.name}”三盏全中！赏银 ${h * L.pay} 两，再加赏 ${L.bonus} 两！客官好身手。` + (bit ? '头一回全中，这片蟠桃碎片也送给客官！' : '') : `打中 ${h} 盏，赏银 ${h * L.pay} 两！`) : '可惜一盏都没中，下次再来试试手气。'], bit ? getPeachBit : undefined, { who: 'owner' }); } }
+      say([h ? (h === 3 ? `“${L.name}”三盏全中！赏银 ${h * L.pay} 两，再加赏 ${L.bonus} 两！客官好身手。` + (bit ? '头一回全中，这片蟠桃碎片也送给客官！' : '') : `射中 ${h} 盏，赏银 ${h * L.pay} 两！`) : '可惜一盏都没中，下次再来试试手气。'], bit ? getPeachBit : undefined, { who: 'owner' }); } }
   }
 
 
@@ -4352,7 +4352,7 @@
     ['webspider', '结网蛛', '幽影沼泽等', '在树中间拉一张网，走进去会被黏住，牠再爬过来咬。砍断网牠就摔下来、肚子朝天；火一烧整张网都没了。'],
     ['puppet', '木人', '千机城', '跟你站成一直线，就上紧发条冲过来。背后插着发条钥匙，从背后打它，发条会倒转，几秒内改帮你撞别的机关；再打它就换方向走。'], ['xbow', '机关弩', '千机城', '对准你就射出弩箭。打它一下会转四分之一圈、马上射一箭；弩箭伤得到别的机关，也射得开开关。'], ['roller', '滚轮', '千机城', '沿着一条线来回滚。顺着你打的方向滚出去，一路辗过别的机关，撞到墙才会坏。'], ['kitbot', '拼装兵', '千机城', '头、身体、脚分开乱跑，过一会儿凑起来变成一只砸地的大块头；打散了又会再组。趁散开的时候一块一块打掉。'],
     ['gongman', '铜哨兵', '千机城', '背对着你敲三下铜锣再回头，回头时看到有人在动就放箭。趁它敲锣时靠近、打它，回头了就别动，或躲到柱子后面。'], ['marionette', '提线木偶', '千机城等', '跟你反着走：你靠近它就退。被打时丝线一拉就躲开，逼到墙边才打得到；乾坤圈打断丝线就瘫在地上。'],
-    ['tsoldier', '天兵', '云海天路', '金盾挡得住正面，要绕到侧面或背后打。'], ['cloudbeast', '云兽', '云海天路', '化成云雾时打不到，芭蕉扇一搧就散。'], ['mirrorboy', '捧镜仙童', '云海天路等', '捧着铜镜，正面打来的月牙、火球、冰气都原路弹回来，刀棍也被挡开；牠会一直转身面向你，趁转身的空档从侧面或背后打。'], ['tiangou', '天狗', '云海天路等', '一发现你就把光吞掉，躲在暗处扑过来咬人；暗处的牠打不到。用长明灯照牠，牠就把光吐出来逃开，这时打得到。'],
+    ['tsoldier', '天兵', '云海天路', '金盾挡得住正面，要绕到侧面或背后打。'], ['cloudbeast', '云兽', '云海天路', '化成云雾时打不到，芭蕉扇一搧就散。'], ['mirrorboy', '捧镜仙童', '云海天路等', '捧着铜镜，正面打来的飞云、水龙、火球、冰气都原路弹回来，刀棍也被挡开；牠会一直转身面向你，趁转身的空档从侧面或背后打。'], ['tiangou', '天狗', '云海天路等', '一发现你就把光吞掉，躲在暗处扑过来咬人；暗处的牠打不到。用长明灯照牠，牠就把光吐出来逃开，这时打得到。'],
     ['cloudram', '啃云羊', '云海天路等', '把脚下的云啃出一个洞，再低头把你撞下去。打牠一下就把云吐回来、洞也补好；不管它，过一阵子也会长回来。']
   ];
   G.bestiary = BESTIARY;
@@ -4456,7 +4456,7 @@
     const p = st.p;
     if (id[0] === '?') return { has: false, name: '？？？', desc: '还没有拿到的宝物。听说打倒更远地方的魔王就拿得到。' };
     if (ITEMS[id]) { const it = ITEMS[id], has = p.items.includes(id); return { has, icon: it.icon, name: has ? it.name : '？？？', desc: has ? it.desc : '还没有拿到的宝物。' }; }
-    if (id === 'peachbit') { const b = st.flags.pbits || 0; return { has: b > 0, icon: 'peachBit', name: b > 0 ? `蟠桃碎片（${b % 4}／4）` : '？？？', desc: b > 0 ? `野外的宝箱、杂货铺、弹弓屋都找得到，全部 12 片。集满 4 片合成一颗蟠桃，体力上限加一颗心。（已经找到 ${b}／12 片）` : '还没有拿到的宝物。' }; }
+    if (id === 'peachbit') { const b = st.flags.pbits || 0; return { has: b > 0, icon: 'peachBit', name: b > 0 ? `蟠桃碎片（${b % 4}／4）` : '？？？', desc: b > 0 ? `野外的宝箱、杂货铺、射箭馆都找得到，全部 12 片。集满 4 片合成一颗蟠桃，体力上限加一颗心。（已经找到 ${b}／12 片）` : '还没有拿到的宝物。' }; }
     const k = KEYITEM[id], has = !!k.has(); return { has, icon: k.icon, name: has ? k.name : '？？？', desc: has ? k.desc : '还没有拿到的宝物。' };
   }
   function drawTreasure() {
@@ -4807,7 +4807,7 @@
     else text('云来奇谈', 160, 22, { size: 30, align: 'center', color: '#ffe066' });
     if (st.help) {
       box(40, 68, 240, 118);
-      [`方向键${(m => m === '↑←↓→' ? '' : '／' + m)(['up', 'left', 'down', 'right'].map(kn).join(''))}：移动（可斜走）`, '{act}：攻击、对话（按住集气、放开回旋斩）', '{magic}：使用上方中间框里的道具（有的会耗法力）', '{dash}：风火轮冲刺（拿到风火轮之后）', '{red}／{green}：喝红／蓝泉水（体力／法力补满）', '{bgm}：音乐开关　{fish}：钓鱼（面向水边）', (m => m === 'Esc' ? '' : m + '／')(kn('esc')) + 'Esc／Enter／1：菜单（道具、地图、设置、保存）', '手柄：A 攻击　B 道具　X 冲刺　Y 钓鱼　LB／RB 红／蓝泉水'].forEach((s, i) => text(s, 50, 72 + i * 12, { size: i === 7 ? 8 : 10 }));
+      [`方向键${(m => m === '↑←↓→' ? '' : '／' + m)(['up', 'left', 'down', 'right'].map(kn).join(''))}：移动（可斜走）`, '{act}：攻击、对话（按住集气、放开回旋斩）', '{magic}：使用右上角框里的道具（有的会耗法力）', '{dash}：风火轮冲刺（拿到风火轮之后）', '{red}／{green}：喝红／蓝泉水（体力／法力补满）', '{bgm}：音乐开关　{fish}：钓鱼（面向水边）', (m => m === 'Esc' ? '' : m + '／')(kn('esc')) + 'Esc／Enter／1：菜单（道具、地图、设置、保存）', '手柄：A 攻击　B 道具　X 冲刺　Y 钓鱼　LB／RB 红／蓝泉水'].forEach((s, i) => text(s, 50, 72 + i * 12, { size: i === 7 ? 8 : 10 }));
       text('按 {act} 返回　按键可以在“设置”里改', 160, 172, { size: 9, align: 'center', color: '#c9c9d8' });
     } else {
       box(104, 90, 112, 84);
@@ -4837,42 +4837,40 @@
   }
   function drawHud() {
     const p = st.p;
-    { const g = bx.createLinearGradient(0, 0, 0, 30); g.addColorStop(0, 'rgba(10,8,30,0.55)'); g.addColorStop(1, 'rgba(10,8,30,0)'); bx.fillStyle = g; bx.fillRect(0, 0, W, 30); }
+    { const g = bx.createLinearGradient(0, 0, 0, 40); g.addColorStop(0, 'rgba(10,8,30,0.58)'); g.addColorStop(1, 'rgba(10,8,30,0)'); bx.fillStyle = g; bx.fillRect(0, 0, W, 40); }
+    G.drawFaceIn(bx, 'hero' + p.hero, 4, 4, 26, S);
     const hn = p.maxHp / 2, rowsH = Math.ceil(hn / 8), dy = (rowsH - 1) * 9;
     for (let h = 0; h < hn; h++) {
-      const im = (warded() ? spr.heartGold : spr.heart)[p.hp >= (h + 1) * 2 ? 2 : p.hp === h * 2 + 1 ? 1 : 0], b = h === Math.ceil(p.hp / 2) - 1 ? Math.max(0, Math.sin(st.t * (p.hp <= 2 ? 9 : 5))) ** 3 * 0.13 : 0, x = 6 + (h % 8) * 10, y = 4 + Math.floor(h / 8) * 9;
+      const im = (warded() ? spr.heartGold : spr.heart)[p.hp >= (h + 1) * 2 ? 2 : p.hp === h * 2 + 1 ? 1 : 0], b = h === Math.ceil(p.hp / 2) - 1 ? Math.max(0, Math.sin(st.t * (p.hp <= 2 ? 9 : 5))) ** 3 * 0.13 : 0, x = 34 + (h % 8) * 10, y = 4 + Math.floor(h / 8) * 9;
       bx.fillStyle = 'rgba(8,4,20,0.4)'; bx.beginPath(); bx.ellipse(x + 4.3, y + 7.7, 3.4, 0.9, 0, 0, 7); bx.fill(); midImg(im, x + G.iw(im) / G.K / 2, y + G.ih(im) / G.K / 2, 1 + b);
     }
-    text('法力', 6, 14 + dy, { size: 8, mw: 20 }); bx.fillStyle = '#1a1020'; rr(27, 16 + dy, 62, 7, 1.6); bx.fill(); bx.fillStyle = '#1c2a5a'; bx.fillRect(28, 17 + dy, 60, 5);
-    { const w = Math.round(p.mp * 0.6), y = 17 + dy; let g = bx.createLinearGradient(0, y, 0, y + 5); g.addColorStop(0, '#8cc6ff'); g.addColorStop(0.35, '#3a8af0'); g.addColorStop(1, '#2058c0'); bx.fillStyle = g; bx.fillRect(28, y, w, 5); bx.fillStyle = '#b4dcff'; bx.fillRect(28, y, w, 0.7);
-      const x = 18 + (st.t * 22) % 110, a = Math.max(28, x), b = Math.min(28 + w, x + 10); if (b > a) { g = bx.createLinearGradient(x, 0, x + 10, 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.5, 'rgba(255,255,255,0.5)'); g.addColorStop(1, 'rgba(255,255,255,0)'); bx.fillStyle = g; bx.fillRect(a, y, b - a, 5); } }
+    text('法力', 34, 14 + dy, { size: 8, mw: 20 }); bx.fillStyle = '#1a1020'; rr(55, 16 + dy, 58, 7, 1.6); bx.fill(); bx.fillStyle = '#1c2a5a'; bx.fillRect(56, 17 + dy, 56, 5);
+    { const w = Math.round(p.mp * 0.56), y = 17 + dy; let g = bx.createLinearGradient(0, y, 0, y + 5); g.addColorStop(0, '#8cc6ff'); g.addColorStop(0.35, '#3a8af0'); g.addColorStop(1, '#2058c0'); bx.fillStyle = g; bx.fillRect(56, y, w, 5); bx.fillStyle = '#b4dcff'; bx.fillRect(56, y, w, 0.7);
+      const x = 46 + (st.t * 22) % 110, a = Math.max(56, x), b = Math.min(56 + w, x + 10); if (b > a) { g = bx.createLinearGradient(x, 0, x + 10, 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.5, 'rgba(255,255,255,0.5)'); g.addColorStop(1, 'rgba(255,255,255,0)'); bx.fillStyle = g; bx.fillRect(a, y, b - a, 5); } }
     for (let k = 0; k < 2; k++) if (lampHas(p, k)) {
-      const on = lampOn(p, k), x = 93 + k * 16, y = 4 + Math.round(dy / 2), L = st.lampFx = st.lampFx || [[on, -9], [on, -9]], Q = L[k] || (L[k] = [on, -9]); if (Q[0] !== on) { Q[0] = on; Q[1] = st.t; }
-      const u = Math.max(0, 1 - (st.t - Q[1]) / 0.45), a = (on ? 0.36 + 0.05 * Math.sin(st.t * 7 + k * 2) + 0.03 * Math.sin(st.t * 17 + k) : 0) + u * 0.5, c = !on ? '255,90,70' : k ? '110,255,140' : '255,190,70';
-      if (a > 0.01) { const r = 14 + u * 8, X = x + 7.3, Y = y + 9.5, g = bx.createRadialGradient(X, Y, 0, X, Y, r); g.addColorStop(0, `rgba(${c},${a})`); g.addColorStop(1, `rgba(${c},0)`); bx.globalCompositeOperation = 'lighter'; bx.fillStyle = g; bx.fillRect(X - r, Y - r, r * 2, r * 2); bx.globalCompositeOperation = 'source-over'; }
-      icon(k ? 'lampB' : 'lampA', x, y, (lampStage(p) >= 3 ? 2 : 0) + (on ? 1 : 0));
+      const on = lampOn(p, k), L = st.lampFx = st.lampFx || [[on, -9], [on, -9]], Q = L[k] || (L[k] = [on, -9]); if (Q[0] !== on) { Q[0] = on; Q[1] = st.t; }
+      const X = 10.5 + k * 14, Y = 38.5, u = Math.max(0, 1 - (st.t - Q[1]) / 0.45), c = !on ? '255,80,70' : k ? '130,200,255' : '255,130,60';
+      if (u > 0) { const r = 7 + (1 - u) * 9; bx.strokeStyle = `rgba(${c},${u})`; bx.lineWidth = 1.2; bx.beginPath(); bx.arc(X, Y, r, 0, 7); bx.stroke(); }
+      midImg(spr[k ? 'markCloud' : 'markFire'][(lampStage(p) >= 3 ? 2 : 0) + (on ? 1 : 0)], X, Y, 1 + (on ? u * 0.3 : 0));
+      if (on) { const q = (st.t * 0.45 + k * 0.5) % 1 * 3; if (q < 1) { bx.save(); bx.beginPath(); bx.arc(X, Y, 5.4, 0, 7); bx.clip(); bx.globalCompositeOperation = 'lighter'; bx.fillStyle = 'rgba(255,255,255,0.28)'; bx.beginPath(); const x = X - 9 + q * 18; bx.moveTo(x - 1, Y + 7); bx.lineTo(x + 1.6, Y + 7); bx.lineTo(x + 4.6, Y - 7); bx.lineTo(x + 2, Y - 7); bx.fill(); bx.restore(); } }
     }
-    box(134, 3, 20, 20);
-    if (st.quaff && st.t < st.quaff.until) { const im = spr[st.quaff.c === 'r' ? 'gourdR' : 'gourdG']; pxImg(im, 144 - G.iw(im) / G.K / 2, 13 - G.ih(im) / G.K / 2); }
-    else if (ITEMS[p.item] && p.items.includes(p.item)) { const im = spr[ITEMS[p.item].icon]; pxImg(im, 144 - G.iw(im) / G.K / 2, 13 - G.ih(im) / G.K / 2); }
-    else if (st.flags.token) icon('token', 138, 6);
+    box(294, 4, 22, 22);
+    { const mid = im => pxImg(im, 305 - G.iw(im) / G.K / 2, 15 - G.ih(im) / G.K / 2); if (st.quaff && st.t < st.quaff.until) mid(spr[st.quaff.c === 'r' ? 'gourdR' : 'gourdG']); else if (ITEMS[p.item] && p.items.includes(p.item)) mid(spr[ITEMS[p.item].icon]); else if (st.flags.token) mid(spr.token); }
     if (dun()) {
-      icon('key', 167, 16); text('×' + (st.flags['keys_' + st.map] || 0), 176, 16, { size: 9 });
-      if (st.flags['bk_' + st.map]) icon('bigkey', 194, 14);
-      if (st.flags['dmap_' + st.map]) icon('dmap', 205, 16);
-      if (st.flags['cmp_' + st.map]) icon('compass', 219, 16);
+      let x = 291; if (st.flags['cmp_' + st.map]) icon('compass', x -= 14, 17); if (st.flags['dmap_' + st.map]) icon('dmap', x -= 15, 17); if (st.flags['bk_' + st.map]) icon('bigkey', x -= 12, 15);
+      const s = '×' + (st.flags['keys_' + st.map] || 0), w = s.length * 5.4; text(s, x - 3, 17, { size: 9, align: 'right' }); icon('key', x - w - 13, 17);
     }
-    p.gourds.forEach((c, i) => icon('gourdS', 162 + i * 9, 3, c === 'r' ? 1 : c === 'g' ? 2 : 0));
+    p.gourds.forEach((c, i) => icon('gourdS', 307 - (p.gourds.length - 1 - i) * 9, 29, c === 'r' ? 1 : c === 'g' ? 2 : 0));
     if (st.coinShow == null || st.coinP !== p || Math.abs(p.money - st.coinShow) > 400) { st.coinShow = p.money; st.coinP = p; st.coinT = -9; }
     const cd = p.money - st.coinShow, dts = Math.min(0.05, Math.max(0, st.t - (st.coinAt || 0))); st.coinAt = st.t; if (cd) { st.coinShow += Math.sign(cd) * Math.min(Math.abs(cd), Math.max(24, Math.abs(cd) * 3) * dts); if (cd > 0) st.coinT = st.t; }
-    const pop = Math.max(0, 1 - (st.t - st.coinT) * 4), ci = spr.coin, ck = 1 + pop * 0.25; bx.imageSmoothingEnabled = false; bx.drawImage(ci, 210 - G.iw(ci) / G.K / 2 * ck, 10 - G.ih(ci) / G.K / 2 * ck, G.iw(ci) / G.K * ck, G.ih(ci) / G.K * ck);
-    text('×' + Math.round(st.coinShow), 216, 5 - pop, { size: 9 + pop * 1.6, color: pop > 0.05 ? '#ffe066' : '#fff' });
+    const pop = Math.max(0, 1 - (st.t - st.coinT) * 4), ci = spr.coin, ck = 1 + pop * 0.25, ms = '×' + Math.round(st.coinShow), mx = 290 - ms.length * 5.6; bx.imageSmoothingEnabled = false; bx.drawImage(ci, mx - 6 - pop * 4 - G.iw(ci) / G.K / 2 * ck, 10 - G.ih(ci) / G.K / 2 * ck, G.iw(ci) / G.K * ck, G.ih(ci) / G.K * ck);
+    text(ms, 290, 5 - pop, { align: 'right', size: 9 + pop * 1.6, color: pop > 0.05 ? '#ffe066' : '#fff' });
     let fishN = 0; for (const k in p.basket) fishN += p.basket[k];
-    if (fishN) { fishIcon('crucian', 254, 3, 13); text('×' + fishN, 268, 5, { size: 9 }); }
+    if (fishN) { const s = '×' + fishN, x = mx - 17; text(s, x, 5, { size: 9, align: 'right' }); fishIcon('crucian', x - s.length * 5.6 - 14, 3, 13); }
     const boss = st.ents.find(e => e.boss && !e.dead);
-    if (boss) { text(boss.name, 104, 25 + dy, { size: 9, align: 'right', color: '#ffd0a0' }); bar(108, 27 + dy, 108, 5, boss.hp / boss.max, boss.phase >= 3 ? '#ff5a3a' : boss.phase === 2 ? '#ffa23a' : '#7cd050'); }
-    if (EN && st.toast && !st.pause && !st.list && G.tw(half(keyfy(st.toast.s))) > 30) { const [L, k] = para(st.toast.s, 30, 2); L.forEach((s, i) => text(s, 160, (boss ? 38 : 32) + dy + i * 12 * k, { size: 10 * k, align: 'center', color: '#ffe066' })); }
-    else if (st.toast && !st.pause && !st.list) text(st.toast.s, 160, (boss ? 38 : 32) + dy, { size: Math.min(11, 308 / G.tw(st.toast.s)), align: 'center', color: '#ffe066' });
+    if (boss) { text(boss.name, 167, 5, { size: 9, mw: 92, align: 'center', color: '#ffd0a0' }); bar(122, 18, 90, 5, boss.hp / boss.max, boss.phase >= 3 ? '#ff5a3a' : boss.phase === 2 ? '#ffa23a' : '#7cd050'); }
+    if (EN && st.toast && !st.pause && !st.list && G.tw(half(keyfy(st.toast.s))) > 30) { const [L, k] = para(st.toast.s, 30, 2); L.forEach((s, i) => text(s, 160, 32 + dy + i * 12 * k, { size: 10 * k, align: 'center', color: '#ffe066' })); }
+    else if (st.toast && !st.pause && !st.list) text(st.toast.s, 160, 32 + dy, { size: Math.min(11, 308 / G.tw(st.toast.s)), align: 'center', color: '#ffe066' });
     if (st.asNote && !st.pause && !st.dialog) text(st.asNote.s, 314, 186, { size: 8, align: 'right', color: '#c9e8ff' });
     if (st.banner && !st.pause) { const b = st.banner, a = Math.min(1, b.t / 0.5, (2.6 - b.t) / 0.4); const g = bx.createLinearGradient(0, 0, W, 0), w = 160 * ease(Math.min(1, Math.max(0, (2.6 - b.t) / 0.5))); g.addColorStop(0, `rgba(10,6,20,${0.2 * a})`); g.addColorStop(0.5, `rgba(10,6,20,${0.62 * a})`); g.addColorStop(1, `rgba(10,6,20,${0.2 * a})`); bx.fillStyle = g; bx.fillRect(0, 74, W, 34); bx.fillStyle = `rgba(232,196,90,${0.55 * a})`; bx.fillRect(160 - w, 74, w * 2, 0.5); bx.fillRect(160 - w, 107.5, w * 2, 0.5); text(b.s, 160, 80, { size: 20, align: 'center', color: `rgba(255,214,120,${a})` }); }
   }
@@ -4925,8 +4923,8 @@
   function drawMini() {
     const m = st.mini, cy = Math.round(st.cam.y);
     for (const t of m.targets) pxImg(t.hit > 0 || t.lit ? spr.lanternHit : spr.lantern, Math.round(t.x) - 6, 32 - cy);
-    bx.fillStyle = '#d0d4dc'; for (const s of m.stones) bx.fillRect(Math.round(s.x) - 1, Math.round(s.y) - cy, 3, 3);
-    text(`【${m.L.name}】弹丸 ×` + m.shots + '　看准时机按 {act} 发射', 160, 184, { size: 10, align: 'center', color: '#ffe066' });
+    { const A = G.powers.arrow(), cx = Math.round(st.cam.x); for (const s of m.stones) pxImg(A.im, s.x - cx - A.at[0] / G.K, s.y - cy - A.at[1] / G.K); }
+    text(`【${m.L.name}】箭 ×` + m.shots + '　看准时机按 {act} 放箭', 160, 184, { size: 10, align: 'center', color: '#ffe066' });
   }
 
 

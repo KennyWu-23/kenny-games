@@ -94,7 +94,7 @@ for(const c of CFG){const R=[],map=c.map||FL[c.i],bd=G.maps[map].ents.find(o=>o.
   move(0,0);for(const k in held)set(k,false);R.push({t:Math.round(st.t-t0),hits,lost:lost/2,dead,cyc,open:open/60,gold:Math.round(gold/n*100),green:Math.round(green/n*100),ref,left:e.dying||e.dead?0:+e.hp.toFixed(1),tin,stage});
  }
  if(!R.length)continue;const av=k=>(R.reduce((a,b)=>a+b[k],0)/R.length).toFixed(1);
- L.push(`${c.tag||''}${c.i+1}.${bd.name} ${c.hero?'龍女':'悟空'} ${4+c.i+(c.ex||0)}心 血${bd.hp||G.maps[map].bossHp}：${av('t')} 秒、被打 ${av('hits')} 次（${av('lost')} 顆心）、倒下 ${av('dead')}、破綻 ${av('cyc')} 次共 ${av('open')} 秒、金燈亮 ${av('gold')}%、綠燈亮 ${av('green')}%、沒打完 ${R.filter(o=>o.left).length}/${R.length}、補法 ${av('ref')}`);
+ L.push(`${c.tag||''}${c.i+1}.${bd.name} ${c.hero?'龍女':'小飛'} ${4+c.i+(c.ex||0)}心 血${bd.hp||G.maps[map].bossHp}：${av('t')} 秒、被打 ${av('hits')} 次（${av('lost')} 顆心）、倒下 ${av('dead')}、破綻 ${av('cyc')} 次共 ${av('open')} 秒、金燈亮 ${av('gold')}%、綠燈亮 ${av('green')}%、沒打完 ${R.filter(o=>o.left).length}/${R.length}、補法 ${av('ref')}`);
  {const T={};R.forEach(o=>{for(const k in o.tin)T[k]=(T[k]||0)+o.tin[k]});L.push('   被打：'+Object.entries(T).sort((a,b)=>b[1]-a[1]).slice(0,9).map(([k,v])=>k+' '+(v/R.length).toFixed(1)).join('、'))}
  if(c.v)R.forEach(o=>{const {stage,...q}=o;if(o.left)L.push('   '+JSON.stringify(q),...stage)});
 }

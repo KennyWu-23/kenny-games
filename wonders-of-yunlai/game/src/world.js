@@ -751,7 +751,7 @@
   }
   // 刀光（月牙斬）：依方向畫一道弧
   // 迴旋斬的月牙：16 個角度預先畫好。月牙頭（angle 方向）最粗，往後收細成尾巴；尾巴漸淡
-  // 小龍女：外緣白、中間青、內緣藍；悟空：外緣白、中間金、內緣橘，而且半徑大一點（棍子比劍長）
+  // 小雨：外緣白、中間青、內緣藍；小飛：外緣白、中間金、內緣橘，而且半徑大一點（棍子比劍長）
   const crescents = (C1, C2, R) => Array.from({ length: 16 }, (_, i) => {
     const a = new Art(64, 64), head = i / 16 * Math.PI * 2, span = 1.7, c = 32;
     for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) {
@@ -765,37 +765,11 @@
     }
     return a.canvas();
   });
-  const CRESCENT = [crescents('#ffe066', '#ff9a20', 29), crescents('#8af4ff', '#3aa8e8', 26)]; // 依角色：0 悟空、1 小龍女
-  // 刀光染料（townfix.js）：換了顏色的月牙、光點，第一次用到才畫
+  const CRESCENT = [crescents('#ffe066', '#ff9a20', 29), crescents('#8af4ff', '#3aa8e8', 26)]; // 依角色：0 小飛、1 小雨
+  // 刀光染料（townfix.js）：換了顏色的刀光、集氣的光，第一次用到才畫
   const dyed = {}, dyeArt = (kind, k, fn) => dyed[kind + k] || (dyed[kind + k] = fn(G.DYE[k]));
-  // 小龍女的光點：白心、青身、藍邊的四芒星；兩格交替（十字長芒／斜向短芒）看起來一閃一閃
-  const lightShot = (C1, C2) => [0, 1].map(f => {
-    const a = new Art(22, 22), c = 10.5;
-    for (let y = 0; y < 22; y++) for (let x = 0; x < 22; x++) {
-      let dx = x + 0.5 - c - 0.5, dy = y + 0.5 - c - 0.5; if (f) { const r = (dx + dy) / Math.SQRT2, s = (dx - dy) / Math.SQRT2; dx = r; dy = s; }
-      const ax = Math.abs(dx), ay = Math.abs(dy), L = f ? 7 : 10.5;
-      const core = 1 - (ax + ay) / 4.6, arm = Math.max(1 - ay / 1.4 - ax / L, 1 - ax / 1.4 - ay / L), k = Math.max(core * 1.5, arm);
-      if (k <= 0.06) continue;
-      a.px(x, y, rgb(k > 0.8 ? '#ffffff' : k > 0.45 ? C1 : C2), Math.round(255 * Math.min(1, k * 1.9)));
-    }
-    return a.canvas();
-  });
-  const LIGHT_SHOT = lightShot('#9af6ff', '#3aa8e8');
-  // 悟空的飛行月牙：凸面朝前的白色月牙，內緣帶金色；依上下左右 4 個方向各畫一張
-  const crescentShot = (C1, C2) => [0, 1, 2, 3].map(dir => {
-    const a = new Art(26, 26);
-    for (let j = 0; j < 26; j++) for (let i = 0; i < 26; i++) {
-      const u = i - 12.5, v = j - 12.5; let p, q;
-      if (dir === 3) { p = u; q = v; } else if (dir === 2) { p = -u; q = v; } else if (dir === 0) { p = v; q = u; } else { p = -v; q = u; }
-      const d1 = Math.hypot(p + 2, q), d2 = Math.hypot(p + 7.5, q * 0.92);
-      if (d1 > 11 || d2 <= 11) continue;
-      a.px(i, j, rgb(d1 > 9.6 ? '#ffffff' : d2 > 12.6 ? C1 : C2)); // 外緣白、中間淡黃、內緣金
-    }
-    return a.outline(0.55).canvas();
-  });
-  const CRESCENT_SHOT = crescentShot('#fff6cf', '#ffd23a');
   // 集氣的光點：未集滿是小小的閃光，集滿後變大、外圈多一圈光環；兩格交替閃爍
-  // 依角色：0 悟空（棍尖的金光）、1 小龍女（手前的青光）
+  // 依角色：0 小飛（棍尖的金光）、1 小雨（手前的青光）
   const glowArt = (C1, C2) => [0, 1].map(full => [0, 1].map(f => {
     const a = new Art(15, 15), c = 7, W = rgb('#ffffff'), C = rgb(C1), B = rgb(C2);
     if (f === 0) { const L = full ? 6 : 4; for (let k = -L; k <= L; k++) { const col = Math.abs(k) < 2 ? W : Math.abs(k) < L - 1 ? C : B; a.px(c + k, c, col); a.px(c, c + k, col); } }
@@ -1039,7 +1013,7 @@
         else { D[i] = l * 0.62 + D[i] * 0.14 + 14; D[i + 1] = l * 0.66 + D[i + 1] * 0.12 + 10; D[i + 2] = l * 0.7 + D[i + 2] * 0.1 + 22; }
       }
     }
-    if (!TH && !HL && (d.theme === 'storm' || d.theme === 'tower')) { // 鳴雷山：烏雲底下的高山草地，偏灰綠、帶一點藍；雷音塔：石頭偏青灰、帶一點紫
+    if (!TH && !HL && (d.theme === 'storm' || d.theme === 'tower')) { // 鳴雷山：烏雲底下的高山草地，偏灰綠、帶一點藍；驚雷塔：石頭偏青灰、帶一點紫
       const D = g.art.d, tower = d.theme === 'tower';
       for (let i = 0; i < D.length; i += 4) { if (!(i & 0x3ffff)) yield;
         if (!D[i + 3]) continue; const l = D[i] * 0.3 + D[i + 1] * 0.55 + D[i + 2] * 0.15;
@@ -1167,7 +1141,7 @@
     return b.canvas();
   }
 
-  // ───────────── 室內擺設（彈弓屋）─────────────
+  // ───────────── 室內擺設（射箭館）─────────────
   // 地圖的 decor：[代號, 格子x, 格子y]。貼地的（後牆的靶場布景、地毯）畫在地面上；其他的依前後順序跟角色一起畫，(x, y) 是物件左下角那一格
   const CLOTH = ramp('#34427c', 5, 0.32), LAC = ramp('#b4362a', 5, 0.36), INK = ramp('#2c201c', 3, 0.22), CARPET = ramp('#9c2e2a', 5, 0.3),
     ROPE = ramp('#cc3a30', 4, 0.38), STRAW = ramp('#d2ac5a', 5, 0.3), CLAY = ramp('#b46a3c', 4, 0.32), JADE = ramp('#3f8a78', 4, 0.36), PEB = ramp('#8e8c94', 4, 0.36),
@@ -1195,7 +1169,7 @@
     for (let k = -2; k <= 2; k += 2) { a.line(x - 3, y + k, x + 3, y + k, ROPE[0]); a.line(x + k, y - 3, x + k, y + 3, ROPE[0]); }
     a.ball(x, y + 4.5, 1.4, 1.4, PAL.gold); for (let i = -1; i <= 1; i++) a.rect(x + i - 0.25, y + 6, 0.5, 6 - Math.abs(i), ROPE[i ? 1 : 2]);
   }
-  // 後牆的靶場布景 432x58：紅漆橫樑和柱子、深藍布幔上繡祥雲、一根銅桿（彈弓小遊戲的燈籠掛在這根桿子上跑）；正上方是 HUD 的道具框，所以不放匾額
+  // 後牆的靶場布景 432x58：紅漆橫樑和柱子、深藍布幔上繡祥雲、一根銅桿（射箭小遊戲的燈籠掛在這根桿子上跑）；
   function gallery() {
     const W = 432, H = 58, a = new HArt(W, H), Gd = PAL.gold;
     a.slab(8, 8, W - 16, 41, CLOTH, { gy: 0.35, lift: -0.06 });
@@ -1240,19 +1214,18 @@
     }
     return a.outline().canvas();
   }
-  // 彈弓架 48x46：木板牆架掛三把彈弓，下層擺彈丸罐和皮囊
-  function slingRack() {
+  // 弓架 48x46：木板牆架掛三把弓，下層擺一袋箭、一個護腕和一塊磨箭頭的石頭
+  function bowRack() {
     const W = 48, H = 46, a = new HArt(W, H), Wd = PAL.wood, Gd = PAL.gold;
     for (const x of [2, 42]) a.slab(x, 2, 4, 43, PAL.beam, { gx: 0.6 });
     a.slab(5, 4, 38, 26, Wd, { lift: -0.12, noise: 0.05, seed: 9 }); for (const y of [12, 21]) a.rect(5, y, 38, 0.5, Wd[1]);
-    for (const [x, c] of [[13, PAL.trunk], [24, Wd], [35, PAL.trunk]]) { // 彈弓：Y 字形的木頭，叉子之間綁一條皮筋
-      a.rect(x - 0.5, 7, 1, 1, Gd[1]); a.slab(x - 1, 14, 2, 12, c, { gx: 0.6 }); a.line(x, 15, x - 4, 8, c[2]); a.line(x + 0.5, 15, x - 3.5, 8, c[1]);
-      a.line(x, 15, x + 4, 8, c[2]); a.line(x + 0.5, 15, x + 4.5, 8, c[1]); a.line(x - 4, 8.5, x + 4, 8.5, INK[1]); a.slab(x - 1.5, 9, 3, 2, ROPE, {});
+    for (const [x, c] of [[11, PAL.trunk], [23, LAC], [35, PAL.trunk]]) { // 弓：往右彎的木頭，左邊一條直直的弦，中間纏一段握把
+      a.rect(x + 3.5, 14, 2, 1, Gd[1]); for (let y = 6; y <= 28; y += 0.5) { const u = (y - 17) / 11, bx = x + 5.4 * (1 - u * u) - (Math.abs(u) > 0.82 ? (Math.abs(u) - 0.82) * 9 : 0); a.rect(bx, y, 2, 0.5, c[2]); a.rect(bx, y, 0.5, 0.5, c[3]); a.rect(bx + 1.5, y, 0.5, 0.5, c[1]); }
+      a.line(x - 1, 6.5, x - 1, 28, PAL.paper[2]); a.slab(x + 4.5, 15, 3, 4, ROPE, {}); a.rect(x + 4.5, 14.5, 3, 0.5, Gd[2]); a.rect(x + 4.5, 19, 3, 0.5, Gd[2]);
     }
     a.slab(0, 30, W, 4, Wd, { gy: 0.5 }); a.rect(0, 30, W, 0.5, Wd[4]);
-    a.ball(12, 27, 4, 3.6, CLAY, { lift: 0.15 }); a.rect(9, 23, 6, 1.5, CLAY[3]); a.ball(12, 23.5, 2.6, 1, PEB, {});    // 彈丸罐
-    a.ball(25, 27.5, 3.5, 3, STRAW, {}); a.line(22, 25, 28, 25, INK[1]);                                                  // 皮囊
-    a.ball(36, 28, 3, 2.4, PEB, {}); a.ball(38.5, 28.5, 2, 1.8, PEB, {});
+    a.slab(7, 25, 16, 5, STRAW, { lift: 0.05 }); for (const y of [25.5, 27, 28.5]) { a.line(22, y, 29, y, Wd[3]); a.rect(29, y - 0.5, 1.5, 1.5, PEB[3]); a.rect(5, y - 0.5, 2.5, 1.5, LAC[3]); }   // 一袋箭
+    a.ball(37, 27.8, 3.6, 2.4, PEB, {}); a.rect(35, 26.5, 3, 0.5, PEB[3]);                                                                                                      // 磨石
     return a.outline().canvas();
   }
   // 賞品櫃 48x56：黑漆櫃子三層，擺布老虎、小鼓、風車、紙鳶、金葫蘆、玉鐲，頂上貼一張「賞」字的紅紙
@@ -1280,13 +1253,13 @@
     a.outline();
     return writeOn(a.canvas(), ['一局', '十兩起'], 14, 13, 7, '#a81e16', 8, true);
   }
-  // 彈丸桶 24x28：木桶裝滿灰色的小石子
-  function pelletBarrel() {
-    const a = new HArt(24, 28), r = G.rng(12);
-    a.slab(3, 6, 18, 20, PAL.wood, { gx: 0.55, noise: 0.04, seed: 3 }); for (const x of [8, 12, 16]) a.rect(x, 7, 0.5, 19, PAL.wood[1]);
-    for (const y of [9, 21]) { a.rect(3, y, 18, 1.5, PAL.rock[1]); a.rect(3, y, 18, 0.5, PAL.rock[3]); }
-    a.ball(12, 6, 9, 3, PAL.wood, { lift: -0.2 }); a.ball(12, 6, 7.6, 2.2, PEB, { lift: 0.1 });
-    for (let i = 0; i < 14; i++) a.dot(6 + r() * 12, 4.5 + r() * 3, r() < 0.5 ? PEB[3] : PEB[0]);
+  // 箭桶 24x38：木桶插滿了箭，露出紅白的箭羽
+  function arrowBarrel() {
+    const a = new HArt(24, 38), r = G.rng(12), WH = PAL.paper;
+    for (const [x, y, c] of [[4, 6, LAC], [8, 1, WH], [12, 4, LAC], [16, 0, LAC], [19, 5, WH], [6, 9, WH], [14, 8, WH], [10, 8, LAC]]) { a.rect(x + 1, y, 1, 18, PAL.wood[3]); a.slab(x - 0.5, y + 1, 4, 6.5, c, { gx: 0.5, lift: 0.1 }); a.rect(x + 1, y, 1, 8, PAL.wood[4]); a.dot(x - 0.5, y + 1, c[1]); a.dot(x + 3, y + 1, c[1]); }
+    a.ball(12, 16, 9, 2.6, PAL.wood, { lift: -0.2 }); for (const x of [5, 9, 13, 17, 20]) a.rect(x, 13 + r() * 2, 1, 4, PAL.wood[3]);
+    a.slab(3, 17, 18, 19, PAL.wood, { gx: 0.55, noise: 0.04, seed: 3 }); for (const x of [8, 12, 16]) a.rect(x, 18, 0.5, 18, PAL.wood[1]);
+    for (const y of [20, 31]) { a.rect(3, y, 18, 1.5, PAL.rock[1]); a.rect(3, y, 18, 0.5, PAL.rock[3]); }
     return a.outline().canvas();
   }
   // 長椅 48x22：木頭長板凳，一頭擺一個茶壺和茶杯
@@ -1488,8 +1461,8 @@
   // 代號 → [做圖的函式, 貼地?, 圖左上角相對格子的位移(美術單位), 影子]
   const DECOR = {
     gallery: [gallery, true, 0, -10], runner: [runner, true, 0, 0],
-    railing: [railing, false, 0, -24, null], slingRack: [slingRack, false, 0, -44, null], prizeCab: [prizeCab, false, 0, -54, null],
-    priceBoard: [priceBoard, false, -2, -32, [12, 21, 9, 3]], barrel: [pelletBarrel, false, 0, -26, [12, 21, 10, 3]],
+    railing: [railing, false, 0, -24, null], bowRack: [bowRack, false, 0, -44, null], prizeCab: [prizeCab, false, 0, -54, null],
+    priceBoard: [priceBoard, false, -2, -32, [12, 21, 9, 3]], arrowBarrel: [arrowBarrel, false, 0, -36, [12, 21, 10, 3]],
     bench: [bench, false, 0, -20, [24, 21, 20, 3]], plant: [pottedPlant, false, 0, -36, [12, 21, 9, 3]],
     storeWall: [storeWall, true, 0, -10], storeCounter: [storeCounter, false, 0, -32, null], herbCabinet: [herbCabinet, false, 0, -46, null], sacks: [sacks, false, 0, -28, null],
     clothRack: [clothRack, false, 0, -44, null], jarShelf: [jarShelf, false, 0, -44, null], basketTable: [basketTable, false, 0, -26, [24, 21, 20, 3]], umbrellaJar: [umbrellaJar, false, 0, -38, [12, 21, 8, 3]],
@@ -1874,7 +1847,7 @@
     }
     if (theme === 'water') caustics(st.t, camX, camY); // 河底水府：地上晃動的水波光紋
     const wet = st.rain || 0; if (wet > 0.02) rainSplash(st, wet, at, camX, camY); // 下雨：地上濺起的水花、水面的漣漪
-    if (G.maps[st.map].gallery && !st.mini && G.spr.lantern) { const im = G.spr.lantern; for (const lx of [60, 160, 250]) ctx.drawImage(im, A(lx - 6) - camX, A(32) - camY, G.iw(im) * K, G.ih(im) * K); } // 彈弓屋：沒在玩的時候，三盞燈籠靶掛在銅桿上
+    if (G.maps[st.map].gallery && !st.mini && G.spr.lantern) { const im = G.spr.lantern; for (const lx of [60, 160, 250]) ctx.drawImage(im, A(lx - 6) - camX, A(32) - camY, G.iw(im) * K, G.ih(im) * K); } // 射箭館：沒在玩的時候，三盞燈籠靶掛在銅桿上
     G.water.rapids(ctx, at, WV, G.flowAt, M.beds); if (theme === 'water' || theme === 'ruin') G.water.falls(ctx, M.falls || (M.falls = G.water.fallSpots(md1.base, mw, mh)), WV); if (!opt.noPlayer) G.water.wake(ctx, st, at, WV); // 急流、牆上的出水口、踩水的水痕
     if (st.quick) drawQuick(st, at, camX, camY, wf); // 流沙、海市蜃樓的綠洲
     // 浮雲：凝成雲的時候是一塊軟綿綿的雲（快散的時候一閃一閃），散開的時候只剩一圈淡淡的虛線
@@ -2457,15 +2430,8 @@
         ctx.strokeStyle = 'rgba(255,210,90,0.55)'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(x - ux * 14, y - uy * 14); ctx.lineTo(x + ux * 4, y + uy * 4); ctx.stroke();
         ctx.strokeStyle = 'rgba(255,255,230,0.95)'; ctx.lineWidth = 2; ctx.stroke(); ctx.restore(); break;
       }
-      if (e.kind === 'crescent' && e.hero === 1) { // 小龍女的光點：外面一圈青色光暈，後面拖兩顆漸淡的殘影
-        const dk = G.dyeNow(st), dc = dk ? G.DYE[dk].out : null, im = (dk ? dyeArt('light', dk, D => lightShot(D.light, D.deep)) : LIGHT_SHOT)[Math.floor(e.t * 14) % 2], tx = e.vx * K * 0.022, ty = e.vy * K * 0.022;
-        ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(x, y, 0, x, y, 14); g.addColorStop(0, `rgba(${dc || '120,230,255'},0.55)`); g.addColorStop(1, `rgba(${dc || '60,160,255'},0)`); ctx.fillStyle = g; ctx.fillRect(x - 14, y - 14, 28, 28); ctx.restore();
-        ctx.globalAlpha = 0.22; put(im, 11 + Math.round(tx * 2), 11 + Math.round(ty * 2)); ctx.globalAlpha = 0.45; put(im, 11 + Math.round(tx), 11 + Math.round(ty)); ctx.globalAlpha = 1; put(im, 11, 11); break;
-      }
-      if (e.kind === 'crescent') { // 飛行月牙：後面拖一道淡淡的殘影
-        const dk = G.dyeNow(st), im = (dk ? dyeArt('shot', dk, D => crescentShot(D.light, D.deep)) : CRESCENT_SHOT)[e.dir], tx = Math.round(e.vx * K * 0.03), ty = Math.round(e.vy * K * 0.03);
-        ctx.globalAlpha = 0.35; put(im, 13 + tx, 13 + ty); ctx.globalAlpha = 1; put(im, 13, 13); break;
-      } if (e.kind === 'gust') { drawGust(e, x, y); break; } if (e.kind === 'leafdart') { ctx.save(); ctx.translate(x, y); ctx.rotate(Math.atan2(e.vy, e.vx)); ctx.drawImage(S.leafdart, -6, -4); ctx.restore(); break; }
+      if (e.kind === 'crescent') { G.powers.shot(ctx, st, e, x, y); break; } // 飛雲、水龍（powers.js）
+      if (e.kind === 'gust') { drawGust(e, x, y); break; } if (e.kind === 'leafdart') { ctx.save(); ctx.translate(x, y); ctx.rotate(Math.atan2(e.vy, e.vx)); ctx.drawImage(S.leafdart, -6, -4); ctx.restore(); break; }
       if (e.kind === 'gbolt') { ctx.save(); ctx.translate(x, y); ctx.rotate(Math.atan2(e.vy, e.vx)); ctx.drawImage(S.gbolt, -6, -2); ctx.restore(); break; }
       { const im = e.kind === 'arrow' ? S.arrow[e.vx < 0 ? 0 : 1] : S[e.kind]; put(im, G.iw(im) >> 1, G.ih(im) >> 1); break; }
       case 'boss': if (e.kind === 'demon') { drawDemon(st, e, x, y); break; } if (e.kind === 'mecha') { drawMecha(st, e, x, y); break; } if (e.kind === 'toad') { drawToad(st, e, x, y); break; } if (e.kind === 'drum') { drawDrum(st, e, x, y); break; } if (e.kind === 'queen') { drawQueen(st, e, x, y); break; } if (e.kind === 'general') { drawGeneral(st, e, x, y); break; } if (e.kind === 'wolf') { drawWolf(st, e, x, y); break; } if (e.kind === 'catfish') { drawCatfish(st, e, x, y); break; } if (e.kind === 'crow') drawCrow(st, e, x, y); break;
@@ -2817,6 +2783,7 @@
       ctx.globalAlpha = 1 - k; for (let i = 0; i < 8; i++) { const a = i * 0.785 + k * 2; twinkle(x + Math.cos(a) * r, y + Math.sin(a) * r * 0.62, 2, '#ffffff', 'rgba(255,240,190,0.9)'); } ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = 'source-over'; return;
     }
+    if (e.kind === 'cloudring' || e.kind === 'rainring') { G.powers.burst(ctx, G.st, e, x, y, k); return; } // 騰雲、喚雨（powers.js）
     if (e.kind === 'flare') { // 長明燈的強光：一大圈暖白色的光往外擴散
       const r = 10 + k * 140; ctx.globalCompositeOperation = 'lighter';
       if (k < 0.6) { const g = ctx.createRadialGradient(x, y, 0, x, y, 60); g.addColorStop(0, `rgba(255,250,220,${0.7 * (1 - k / 0.6)})`); g.addColorStop(1, 'rgba(255,220,140,0)'); ctx.fillStyle = g; ctx.fillRect(x - 60, y - 60, 120, 120); }
@@ -2871,7 +2838,7 @@
   function drawPlayer(st, x, y, camX, camY) {
     const c = st.p.cloak || 0, s = Math.round(Math.min(1, st.p.sinkT || 0) * 20); // 陷進流沙：整個人往下沉，沉到沙面下的部分不畫
     if (s) { ctx.save(); ctx.beginPath(); ctx.rect(x - 60, y - 90, 120, 92); ctx.clip(); }
-    const ht = st.p.hole ? st.p.hole.t : 0, hk = ht > 0.12 ? Math.ceil(Math.min(1, (ht - 0.12) / 0.48) * 7) / 7 : 0; // 掉進洞裡：先嚇一跳，再分七格越縮越小，最後剩一顆白色星芒（照原作）
+    const ht = st.p.hole ? st.p.hole.t : 0, hk = ht > 0.12 ? Math.ceil(Math.min(1, (ht - 0.12) / 0.48) * 7) / 7 : 0; // 掉進洞裡：先嚇一跳，再分七格越縮越小，最後剩一顆白色星芒
     if (ht > 0.6) { const n = ht < 0.7 ? 4 : ht < 0.8 ? 2 : ht < 0.9 ? 0 : -1, X = Math.round(x), Y = Math.round(y - 7); if (n >= 0) { ctx.fillStyle = '#ffffff'; ctx.fillRect(X - n, Y, n * 2 + 1, 1); ctx.fillRect(X, Y - n, 1, n * 2 + 1); if (n > 2) ctx.fillRect(X - 1, Y - 1, 3, 3); } return; }
     if (hk) { ctx.save(); ctx.translate(x, y - 8); ctx.scale(1 - hk * 0.86, 1 - hk * 0.86); ctx.translate(-x, -(y - 8)); }
     if (c > 0) ctx.globalAlpha = c < 1 && Math.floor(c * 10) % 2 ? 0.7 : 0.32; drawPlayer0(st, x, y + s, camX, camY); ctx.globalAlpha = 1;
@@ -2959,7 +2926,7 @@
       const dk = G.dyeNow(st), g = (dk ? dyeArt('glow', dk, D => glowArt(D.light, D.deep)) : GLOW[p.hero])[p.chargeK >= 1 ? 1 : 0][Math.floor(st.t * 20) % 2];
       ctx.drawImage(g, hx + D[0] * (len + 1) - 7, hy + D[1] * (len + 1) - 7);
     };
-    const back = (wA !== null ? show : p.dir) === 1 || F.under; if (back) weapon();
+    const back = (wA !== null ? show : p.dir) === 1 || F.under; if (back && !st.mini) weapon();
     // 釣竿和釣線。左右：往前上方伸出去。正面、背面：直直朝前（正面往下、背面往上），浮標也落在同一條直線上（game.js 的 startFishing）；背面先畫，才會在頭的後面
     const fi = st.fishing, rod = () => {
       const pull = mn === 'reel' ? Math.sin(st.t * 14) * 1.5 + 4 : 0, fx = Math.round(fi.vx * K) - camX, fy = Math.round((fi.vy - fi.vh) * K) - camY, bx = Math.round(hx), by = Math.round(hy);
@@ -2968,8 +2935,9 @@
       line(tx, ty, fx, fy, 'rgba(240,240,240,0.8)'); if (D[1] > 0) grip();
     };
     if (fi && fi.phase !== 'caught' && D[1] < 0) rod();
+    if (st.mini) { const B = G.powers.bow(st.mini.shots > 0 && !st.mini.stones.length ? 1 : 0); ctx.drawImage(B.im, x - B.at[0], y - 31 - B.at[1]); } // 射箭館：弓舉在身體前面（背後看過去，下半截被頭擋住）
     ctx.drawImage(im2, x - ax, y - ay);
-    if (!back) weapon(); glow(); // 光點畫在最前面，不會被頭擋住
+    if (!back && !st.mini) weapon(); glow(); // 光點畫在最前面，不會被頭擋住
     if (wA !== null) {
       const dk = G.dyeNow(st), C = dk ? dyeArt('cres' + p.hero, dk, D => crescents(D.light, D.deep, p.hero ? 26 : 29)) : CRESCENT[p.hero], idx = ((Math.round(wA / (Math.PI * 2) * 16) % 16) + 16) % 16, prev = (idx + 1) % 16;
       ctx.globalAlpha = 0.35; ctx.drawImage(C[prev], x - 32, y - 14 - 32); ctx.globalAlpha = 1;

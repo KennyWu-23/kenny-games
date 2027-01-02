@@ -1,10 +1,10 @@
 // steam_docs.js：把 steam/store.js（商店頁文案、標籤、成就）寫進設定集的「Steam 上架準備」一節，順便產生成就圖示：node tools/steam_docs.js
-//   簡中用 tools/i18n 的轉換表。規格數字是 2026-12-31 讀 Steamworks 官方文件核對的，真的要上架時再對一次。先跑 char_docs.sh（圖示用設定集裡的圖）
+//   簡中用 tools/i18n 的轉換表。規格數字是 2027-01-02 讀 Steamworks 官方文件核對的，真的要上架時再對一次。先跑 char_docs.sh（圖示用設定集裡的圖）
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process'), { toCn } = require('./i18n/i18n.js'), R = path.join(__dirname, '..'), { ACH, SHORT, ABOUT, TAGS } = require('../steam/store.js');
 const F = path.join(R, 'docs/game_guide.html'); let s = fs.readFileSync(F, 'utf8');
 const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;'), all = ACH.flatMap(g => g[1]);
 if (SHORT.tw.length > 300 || SHORT.en.length > 300) throw new Error('簡短說明太長');
-const cn = toCn([SHORT.tw, ...ABOUT.tw.split('\n'), ...all.flatMap(a => [a.tw, a.d])]), C = t => cn.get(t) || t;
+const cn = toCn([SHORT.tw, ...ABOUT.tw.split('\n'), ...all.flatMap(a => [a.tw, a.d])]), C = t => (cn.get(t) || t).replace(/牠/g, '它').replace(/跟著/g, '跟着').replace(/手把/g, '手柄'); // 轉換表漏掉的三個
 if (/[黑雲選]/.test(SHORT.tw) && C(SHORT.tw) === SHORT.tw) throw new Error('簡中沒有轉到');
 
 // ── 圖示：從設定集找同名的圖 ──
@@ -17,13 +17,21 @@ fs.mkdirSync(path.join(R, 'steam/icons'), { recursive: true }); const tmp = path
 for (const f of fs.readdirSync(path.join(R, 'steam/icons'))) if (/^ACH_.*\.png$/.test(f) && !all.some(a => a.id + '.png' === f)) fs.unlinkSync(path.join(R, 'steam/icons', f)); // 改掉代號的舊圖示
 console.log(execFileSync('uv', ['run', '-q', '--no-project', '--with', 'pillow', 'python', path.join(__dirname, 'steam_icons.py'), tmp], { encoding: 'utf8' }).trim());
 
+// ── 成就匯入檔：後台「成就 → Bulk Import/Export」一次拖進去（欄位照 ach_guide 文件；拿到 AppID、填好 pc/steam.json 後重跑，檔名才會對）──
+const UP = path.join(R, 'steam/upload'), ID = require('../pc/steam.json').appId || 'APPID', q = t => '"' + String(t).replace(/"/g, '""') + '"';
+fs.rmSync(UP, { recursive: true, force: true }); fs.mkdirSync(UP, { recursive: true });
+fs.writeFileSync(path.join(UP, ID + '-achievements-definitions.csv'), ['api_name,setid,permission,spoiler,archived,progress_stat_name,progress_stat_min,progress_stat_max', ...all.map(a => [a.id, '', 'Client', !!a.hide, false, '', '', ''].join(','))].join('\r\n') + '\r\n');
+fs.writeFileSync(path.join(UP, ID + '-achievements-localization.csv'), ['api_name,field,english,tchinese,schinese', ...all.flatMap(a => [[a.id, 'name', q(a.en), q(a.tw), q(C(a.tw))], [a.id, 'description', q(a.de), q(a.d), q(C(a.d))]].map(r => r.join(',')))].join('\r\n') + '\r\n');
+for (const a of all) fs.copyFileSync(path.join(R, 'steam/icons', a.id + '.png'), path.join(UP, a.id + '_ACHIEVED.png'));
+
 // ── 版面 ──
 const tb = (head, rows, cls = '') => `<div class="stw"><table class="t st ${cls}"><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('\n')}</tbody></table></div>`;
 const copy = (name, text, open) => `<details class="cp"${open ? ' open' : ''}><summary>${name}<small>${text.length} 字元</small></summary><button class="mb" type="button" data-copy>複製</button><pre>${esc(text)}</pre></details>`;
 const ach = ACH.map(([g, L]) => `<h4>${g}<small>${L.length} 個</small></h4>` + tb(['', '名稱', '達成條件', '什麼時候給', '代號'], L.map(a => [`<img loading="lazy" src="../steam/icons/${a.id}.png" width="56" height="56" alt="${a.tw}的圖示">`,
   `<b>${a.tw}</b>${a.hide ? ' <span class="tag dun">防劇透</span>' : ''}<br><small>${C(a.tw)}<br>${esc(a.en)}</small>`, `${a.d}<br><small>${C(a.d)}<br>${esc(a.de)}</small>`, a.how + (a.stat ? `<br><small>可以顯示進度：${a.stat}</small>` : ''), `<code>${a.id}</code>`]), 'ach')).join('\n');
-const html = `<!--STEAM--><section id="steam"><h2>Steam 上架準備<small>先備好的文案、成就和清單；遊戲裡還沒接上 Steam</small></h2>
-  <p>這一節是草稿，還沒送出去任何東西。規格是 2026-12-31 照 Steam 官方文件核對的，真的要上架時再對一次。</p>
+const html = `<!--STEAM--><section id="steam"><h2>Steam 上架準備<small>照著做的步驟，和要貼上的文案、圖、成就</small></h2>
+  <p>規定是 2027-01-02 照 Steam 官方文件核對的。後台要登入才看得到，按鈕的實際名稱可能有一點出入，以後台為準。</p>
+${require('./steam_steps.js')({ tb, copy, TAGS })}
 
   <h3 class="group" id="steam-text">商店頁文案<small>三種語言，按「複製」就能貼到 Steam 後台</small></h3>
   <p><b>簡短說明</b>：放在商店頁最上面。只能是純文字、不能換行，也不能寫「現已推出」這種跟時間有關的話。</p>
@@ -33,14 +41,14 @@ const html = `<!--STEAM--><section id="steam"><h2>Steam 上架準備<small>先�
 
   <h3 class="group" id="steam-info">商店頁要填的資料</h3>
   ${tb(['項目', '準備填什麼', '狀態'], [
-    ['遊戲名稱', '雲來奇談／云来奇谈／Wonders of Yunlai', '上架前再查一次商標'],
+    ['遊戲名稱', '雲來奇談／云来奇谈／Wonders of Yunlai', '好了'],
     ['類型', '動作、冒險、獨立製作', '好了'],
     ['標籤（至少 5 個，最多顯示 20 個）', TAGS.map(([e, t], i) => `${i < 5 ? '<b>' + t + '</b>' : t}（${e}）`).join('、') + '<br><small>粗體的前 5 個最重要，Steam 靠它們決定推薦給誰。實際名稱以後台的標籤精靈為準。</small>', '好了'],
     ['支援語言', '繁體中文、簡體中文、英文：介面和字幕都有，沒有語音', '好了'],
-    ['功能', '單人、Steam 成就、Steam 雲端存檔、手把', '成就和雲端存檔要等 PC 版'],
-    ['手把', '左類比或十字鍵移動，A 攻擊、B 道具、X 衝刺、Y 釣魚、LB 紅泉水、RB 藍泉水、Start 選單', '能玩；畫面上的提示還是鍵盤按鍵'],
-    ['系統需求', '還沒定。要等 PC 版做出來，在舊一點的電腦上實測才能寫', '還沒做'],
-    ['價格、開發者名稱、客服信箱', '還沒決定', '還沒定']
+    ['功能', '單人、Steam 成就、Steam 雲端存檔、手把', '程式接好了，拿到 AppID 才能測'],
+    ['手把', '左類比或十字鍵移動，A 攻擊、B 道具、X 衝刺、Y 釣魚、LB 紅泉水、RB 藍泉水、Start 選單', '接上手把，畫面上的提示會換成手把按鈕；還沒用實體手把從頭玩過'],
+    ['系統需求', '草稿在<a href="#steam-s5">步驟 5</a>', '還沒在舊電腦實測'],
+    ['價格、開發者名稱、客服信箱', '見<a href="#steam-s1">步驟 1</a>', '還沒定']
   ])}
 
   <h3 class="group" id="steam-ach">成就<small>${all.length} 個；圖示是用遊戲裡的圖做的草稿</small></h3>
@@ -58,31 +66,21 @@ const html = `<!--STEAM--><section id="steam"><h2>Steam 上架準備<small>先�
     ['遊戲截圖', '至少 5 張，1920×1080 以上、16:9', '只能是真的遊戲畫面；至少 4 張標成適合所有年齡', '必要'], ['預告片', '最高 1920×1080，MP4（H.264）', '一開頭就是遊戲畫面', '必要']
   ], 'wd')}
   <div class="grid wide" style="margin-top:12px">
-    <article class="card"><h3>拍好的 10 張截圖</h3><ol><li>雲來鎮廣場，白天，人來人往</li><li>集氣放出四方月牙，打一群妖怪</li><li>冰晶宮用寒冰珠凍出一條路</li><li>雷鼓獸戰，牠一頭撞上發光的雷樁</li><li>幻天魔君放大招</li><li>六鄉燈會的晚上，滿天天燈</li><li>在月牙湖釣到稀有魚</li><li>跟小雪球比滑冰</li><li>跟土地公說話，看得到對話頭像</li><li>大地圖，十個地區都亮了</li></ol></article>
-    <article class="card"><h3>預告片內容（61 秒）</h3><ol><li>0～6 秒：直接從戰鬥開始，四方月牙、四方光點、風火輪、雷令旗，每招一小節</li><li>6～12 秒：黑雲裡伸出一隻手，奪走鎮雲珠</li><li>12～25 秒：十個地區各 1.25 秒，照音樂的拍子切，左下角是地區名</li><li>25～38 秒：四隻魔王，火鴉王、霜狼、雷鼓獸、幻天魔君，每隻 3.3 秒，字幕寫怎麼打</li><li>38～48 秒：釣魚、摸小狗、滑冰、逛小鎮</li><li>48～61 秒：六鄉燈會的花燈一盞盞亮，標題淡入</li></ol></article>
+    <article class="card"><h3>拍好的 10 張截圖</h3><ol><li>雲來鎮廣場，白天，人來人往</li><li>集氣放出四朵飛雲，打一群妖怪</li><li>冰晶宮用寒冰珠凍出一條路</li><li>雷鼓獸戰，牠一頭撞上發光的雷樁</li><li>幻天魔君放大招</li><li>六鄉燈會的晚上，滿天天燈</li><li>在月牙湖釣到稀有魚</li><li>跟小雪球比滑冰</li><li>跟土地公說話，看得到對話頭像</li><li>大地圖，十個地區都亮了</li></ol></article>
+    <article class="card"><h3>預告片內容（61 秒）</h3><ol><li>0～6 秒：直接從戰鬥開始，四朵飛雲、四條水龍、風火輪、雷令旗，每招一小節</li><li>6～12 秒：黑雲裡伸出一隻手，奪走鎮雲珠</li><li>12～25 秒：十個地區各 1.25 秒，照音樂的拍子切，左下角是地區名</li><li>25～38 秒：四隻魔王，火鴉王、霜狼、雷鼓獸、幻天魔君，每隻 3.3 秒，字幕寫怎麼打</li><li>38～48 秒：釣魚、摸小狗、滑冰、逛小鎮</li><li>48～61 秒：六鄉燈會的花燈一盞盞亮，標題淡入</li></ol></article>
   </div>
 
   <h3 class="group" id="steam-survey">內容問卷草稿<small>送審前一定要填，填的內容要照實</small></h3>
   ${tb(['題目', '照遊戲現在的內容', '要注意'], [
     ['暴力', '卡通式的打妖怪，沒有血腥畫面，妖怪打倒後會冒煙消失', ''],
     ['恐怖', '荒墳坡和古墓有殭屍、骷髏、鬼火，畫風可愛', ''],
-    ['賭博', '胡楊驛的「猜碗」要押 10 兩遊戲裡的錢，猜中拿回 20 兩；彈弓屋玩一局也要付錢。遊戲裡的錢不能用真錢買', '問卷問到模擬賭博時要照實寫'],
+    ['賭博', '胡楊驛的「猜碗」要押 10 兩遊戲裡的錢，猜中拿回 20 兩；射箭館玩一局也要付錢。遊戲裡的錢不能用真錢買', '問卷問到模擬賭博時要照實寫'],
     ['酒', '客棧裡擺著酒罈當裝飾，主角不會喝', ''],
     ['內購、連線、聊天', '都沒有', ''],
     ['AI 產生的內容（開發時做的）', '有，要揭露。對話頭像和商店圖的人物、背景是用本機的繪圖模型產生，再挑選、修改；程式、像素圖、音樂、音效、文字和翻譯，是在 AI 工具協助下做的', '送出前要再逐項確認一次'],
     ['AI 產生的內容（遊戲進行中做的）', '沒有。遊戲執行時不會用到 AI', '']
   ], 'wd')}
 
-  <h3 class="group" id="steam-todo">上架前還要做的事<small>照順序</small></h3>
-  <ol class="todo">
-    <li><b>PC 版外殼：做好了</b>（2026-12-31，在 pc/ 資料夾）：視窗、全螢幕、存檔寫成檔案、附上可商用的字型、接手把時按鍵提示換成手把按鈕；寬螢幕左右加了深藍祥雲邊框，用一個檔案就能換掉。</li>
-    <li><b>測成就和雲端存檔</b>：程式已經接好，但要先註冊、拿到這款遊戲的編號（AppID）才能真的測；三種語言各測一次。</li>
-    <li><b>註冊 Steam 開發者</b>：填身分、銀行和稅務資料，稅務審核最久可能要 30 天。每款遊戲要付 100 美元，不能退；賣到 1,000 美元後可以拿回來。</li>
-    <li><b>商店圖、截圖和預告片：做好了</b>（2027-01-01，三種語言）。預告片在 <code>steam/trailer/</code>（<code>trailer_tw.mp4</code>、<code>trailer_cn.mp4</code>、<code>trailer_en.mp4</code>），影片檔太大，不放進 repo。上傳時英文版設成「Base video」（基本影片），繁中、簡中在 Advanced Settings 各自指定語言，玩家會看到自己語言的那支。</li>
-    <li><b>商店頁送審</b>：大約 3～5 個工作天，最好提早 7 個工作天送。通過後，「即將推出」的頁面至少要公開兩個星期。</li>
-    <li><b>遊戲送審</b>：商店頁要先送，遊戲才能送。從付款到上市，至少要隔 21 天。</li>
-    <li><b>按下發行</b>：通過之後不會自己上架，要自己按。</li>
-  </ol>
   <p class="legend">規格出處（Steam 官方文件）：${[['商店圖片', 'store/assets/standard'], ['收藏庫圖片', 'store/assets/libraryassets'], ['圖示', 'store/assets/community'], ['圖片規則', 'store/assets/rules'], ['文字說明', 'store/page/description'], ['標籤', 'store/tags'], ['預告片', 'store/trailer'], ['成就', 'features/achievements/ach_guide'], ['雲端存檔', 'features/cloud'], ['內容問卷', 'gettingstarted/contentsurvey'], ['註冊', 'gettingstarted/onboarding'], ['費用', 'gettingstarted/appfee'], ['即將推出', 'store/coming_soon'], ['發行流程', 'store/releasing']].map(([n, u]) => `<a href="https://partner.steamgames.com/doc/${u}">${n}</a>`).join('、')}</p>
   <script>document.getElementById('steam').addEventListener('click', e => { const b = e.target.closest('[data-copy]'); if (!b) return; const t = b.nextElementSibling, ok = () => { b.textContent = '複製好了'; setTimeout(() => { b.textContent = '複製'; }, 1500); }, pick = () => { const r = document.createRange(); r.selectNodeContents(t); const g = getSelection(); g.removeAllRanges(); g.addRange(r); if (document.execCommand('copy')) ok(); }; navigator.clipboard ? navigator.clipboard.writeText(t.textContent).then(ok, pick) : pick(); });</script>
 </section><!--/STEAM-->`;

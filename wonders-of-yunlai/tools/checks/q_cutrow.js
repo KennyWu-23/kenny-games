@@ -1,4 +1,4 @@
-// q_cutrow.js：飛出去的月牙（悟空）、光點（小龍女）穿過草叢，一次割掉一整排，後面的妖怪也打得到；撞牆會停；擋路的竹筍割一個就停
+// q_cutrow.js：飛出去的月牙（小飛）、光點（小雨）穿過草叢，一次割掉一整排，後面的妖怪也打得到；撞牆會停；擋路的竹筍割一個就停
 const p=st.p,T=16,FL='cellar palace lavacave icepalace tomb sandcity tower bogcave gearworks cloudpalace'.split(' ');FL.forEach(k=>st.flags['boss_'+k]=true);st.flags.lampN=9;
 const cr=()=>st.ents.filter(e=>e.kind==='crescent'&&!e.dead),V=[[0,1],[0,-1],[-1,0],[1,0]];
 for(const hero of[0,1])for(const dir of[0,1,2,3])for(const c of dir>1?['b','1']:['b']){D.loadMap('hub',19,14,0);await W(400);for(let i=0;i<3;i++){st.dialog=st.hold=null;st.lampFx=null;await W(50)}

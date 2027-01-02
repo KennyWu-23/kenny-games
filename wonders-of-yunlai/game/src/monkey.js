@@ -1,5 +1,5 @@
 'use strict';
-// 悟空（猴王版，2026-12-26 定案）：不是一格一格畫死的圖，而是一副「骨架」——每個姿勢是一組關節數字，
+// 小飛（猴王版，2026-12-26 定案）：不是一格一格畫死的圖，而是一副「骨架」——每個姿勢是一組關節數字，
 // 畫的時候才把手腳、身體、頭、尾巴接上去，所以全身每一格都會動，中間的姿勢可以自動算出來。
 // 造型：棕毛、桃心臉、大圓耳、金箍（前面有兩個雲頭）、紅短衫金邊、虎皮裙、翠綠腰帶、長尾巴。
 // 圖自己打好光，不用再經過 paint.js。側面只畫朝右，朝左翻過去；武器永遠在右手，所以拿武器的動作左右是兩套不同的圖。
@@ -282,7 +282,7 @@
     get.cad = cad; get.size = Object.assign({ idle: NI, walk: NW, dash: NW }, Object.fromEntries(Object.entries(MOVES).map(([k, v]) => [k, v.length]))); return get;
   }
   // 用骨架畫的主角：RIGGED[角色]。回傳 { im, at: 腳底中心在圖上的位置, hand: 握武器的手（相對腳底中心，像素）, go, under: 武器畫在身體後面, chin: 頭頂到下巴多高 }
-  const RIGGED = G.rigged = [hero(draw, WALK, DASH, [0.5, 0.3], 16.5)]; // 小龍女在 girl.js 加進來
+  const RIGGED = G.rigged = [hero(draw, WALK, DASH, [0.5, 0.3], 16.5)]; // 小雨在 girl.js 加進來
   G.heroMove = (h, d, name, i) => RIGGED[h](d, name, i);
   G.rig = { Pen, penOf, AX, AY, TAU, R, lerp, clamp, mix, dim, ik, spike, hero, airOf }; // 給其他主角共用
   // 走路的格子照時間走，不照移動距離；衝刺換成小跑。同一個時間點呼叫好幾次（畫影子、畫人）結果一樣

@@ -163,7 +163,7 @@ G.rng = function (seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 
   t('~', { solid: true, water: true });
   for (const c of '#TYBHRWwGoX$|') t(c, { solid: true, shot: true });
   t('D', { shot: true });
-  t('b', { cut: true, grass: true });          // 草叢：走得進去，但會變慢；武器、火、月牙都割得掉
+  t('b', { cut: true, grass: true });          // 草叢：走得進去，但會變慢；武器、火、飛雲、水龍都割得掉
   t('c', { solid: true }); t('L', { solid: true }); t('f', { solid: true });
   t('+', { solid: true });                    // 室內家具底下的格子：擋路，家具本身由地圖的 decor 畫
   t('"', { solid: true });                    // 戶外擺設底下的格子（曬網架、船台……）：擋路，地面照樣是草地，東西由地圖的 decor 畫
@@ -209,7 +209,7 @@ G.rng = function (seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 
   t('*', { solid: true, shot: true, src: true }); t('-', { solid: true, shot: true }); // 毒泉源頭（毒瘴洞）：* 冒著毒泡、淨瓶的淨水打中就淨化成 -（清澈的泉眼）
   t('(', { solid: true, shot: true, burn: true }); // 巨大毒菇（毒瘴洞的毒菇林）：擋住去路，用火葫蘆燒得掉
   t('?', { solid: true, shot: true }); t('/'); t('`', { solid: true, shot: true }); // 齒輪環（機關樓）：? 關著的齒輪閘門、/ 打開的齒輪閘門、` 大搖桿（打一下，那一環的閘門開關對調、輸送帶反轉）
-  t('['); t(']');                              // 升降台（雷音塔）：[ 還沒電、] 充飽電（站上去就升到另一頭），被雷打中就充電
+  t('['); t(']');                              // 升降台（驚雷塔）：[ 還沒電、] 充飽電（站上去就升到另一頭），被雷打中就充電
   t('@', { solid: true, shot: true, mill: true }); // 大風車（流沙古城的風車塔）：芭蕉扇的風吹中就換方向轉，整條大街的沙暴跟著轉向
   t('0', { fall: true, hole: true });       // 迷宮地上的洞：踩進去會掉到下一層（底下沒有樓層的話跟雲海的缺口一樣，扣血、回到原地）
   t(':', { phase: true });                   // 浮雲：一下子凝成雲、一下子散開；散開的時候跟雲海的缺口一樣會掉下去

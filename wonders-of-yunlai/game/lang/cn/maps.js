@@ -345,10 +345,10 @@
 
 
     shop: {
-      name: '弹弓屋', theme: 'shop', indoor: true, gallery: true,
+      name: '射箭馆', theme: 'shop', indoor: true, gallery: true,
 
       build() { return M(20, 12, 'F').frame('W').rect(1, 1, 18, 2, 'W').rect(1, 4, 18, 1, '+').rect(1, 5, 2, 1, '+').rect(17, 5, 2, 1, '+').rect(15, 6, 3, 1, 'c').put(14, 7, '+').put(1, 7, '+').rect(2, 8, 2, 1, '+').put(1, 9, '+').put(18, 9, '+').put(10, 10, '^'); },
-      decor: [['gallery', 1, 1], ['runner', 9, 5], ['railing', 3, 4], ['slingRack', 1, 5], ['prizeCab', 17, 5], ['priceBoard', 14, 7], ['barrel', 1, 7], ['bench', 2, 8], ['plant', 1, 9], ['plant', 18, 9]],
+      decor: [['gallery', 1, 1], ['runner', 9, 5], ['railing', 3, 4], ['bowRack', 1, 5], ['prizeCab', 17, 5], ['priceBoard', 14, 7], ['arrowBarrel', 1, 7], ['bench', 2, 8], ['plant', 1, 9], ['plant', 18, 9]],
       ents: [{ type: 'npc', id: 'owner', spr: 'owner', x: 16, y: 7 }, { type: 'prop', k: 'oldSign', x: 11, y: 2, when: done('oldpal') }],
       exits: [{ x: 10, y: 10, w: 1, h: 1, to: 'hub', tx: 10, ty: 7, dir: 0 }]
     },
@@ -1687,12 +1687,12 @@
       gale: { x0: 18, x1: 21, y0: 21, y1: 27 },
       storm: { y1: 20 },
       posts: [
-        { need: [[16, 6], [23, 6]], set: [[19, 5, '_'], [20, 5, '_']], msg: '两根雷桩都吸饱了雷——雷音塔的雷门打开了！' },
+        { need: [[16, 6], [23, 6]], set: [[19, 5, '_'], [20, 5, '_']], msg: '两根雷桩都吸饱了雷——惊雷塔的雷门打开了！' },
         { need: [[28, 10], [36, 11], [31, 14]], set: [[33, 7, '_'], [34, 7, '_']], msg: '三根雷桩都吸饱了雷，雷神祠的雷门打开了！' }
       ],
       ents: [
         { type: 'sign', x: 18, y: 28, text: ['【鸣雷山】', '山上雷雨不停。打雷前，落点的地上会先亮起一圈光。'] },
-        { type: 'sign', x: 21, y: 8, text: ['【雷音塔】', '雷桩吸饱了雷，雷门就会开。'] },
+        { type: 'sign', x: 21, y: 8, text: ['【惊雷塔】', '雷桩吸饱了雷，雷门就会开。'] },
         { type: 'sign', x: 23, y: 27, text: ['【往东：听雷村】'] },
         ...MOUNT_FOES.map(([type, x, y]) => ({ type, x, y })),
         ...[[4, 5], [3, 18], [32, 5]].map(([x, y], i) => ({ type: 'qpick', k: 'qpeg', id: 'g_peg' + i, x, y, q: 'lampThunder', when: on('lampThunder') })),
@@ -1715,7 +1715,7 @@
 
 
     tower: {
-      name: '雷音塔', indoor: true, dungeon: true, tier: 2, bossHp: 56, bossDmg: 3, theme: 'tower', ver: 2, spring: [2, 4, 6, 4],
+      name: '惊雷塔', indoor: true, dungeon: true, tier: 2, bossHp: 56, bossDmg: 3, theme: 'tower', ver: 2, spring: [2, 4, 6, 4],
       floors: [{ name: '五楼塔顶', tag: '五楼', x: 3, y: 0, w: 2, h: 1 }, { name: '四楼', tag: '四楼', x: 0, y: 0, w: 2, h: 2 }, { name: '三楼', tag: '三楼', x: 5, y: 0, w: 1, h: 3 },
         { name: '二楼', tag: '二楼', x: 3, y: 2, w: 2, h: 2 }, { name: '一楼', tag: '一楼', x: 0, y: 4, w: 3, h: 1 }],
       stairs: [[4, 57, 69, 31], [94, 45, 105, 9], [110, 33, 8, 9], [36, 9, 65, 9]],
@@ -1880,7 +1880,7 @@
       mechs: [{ need: [['clr', 4, 3]], set: [[94, 45, 'u']], bake: true, msg: '妖怪都打倒了——瓦砾底下露出一道往上的楼梯！' }],
       ents: [
 
-        R(1, 4, 6, 9, { type: 'sign', text: ['【雷音塔】', '有几层的楼板塌了，掉下去就回到下一层。'] }),
+        R(1, 4, 6, 9, { type: 'sign', text: ['【惊雷塔】', '有几层的楼板塌了，掉下去就回到下一层。'] }),
         R(1, 4, 2, 3, { type: 'pot' }), R(1, 4, 17, 3, { type: 'pot' }),
 
         R(0, 4, 6, 4, { type: 'tbird' }), R(0, 4, 8, 9, { type: 'ballspark' }), R(0, 4, 3, 6, { type: 'boltkid' }),

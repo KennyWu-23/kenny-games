@@ -8,8 +8,8 @@
   const up = G.mk(1, 1), upCtx = up.getContext('2d');
   const DIRS = [[0, 1], [0, -1], [-1, 0], [1, 0]];
   const HERO = [
-    { name: 'Sun Wukong', speed: 72, desc: 'Wide staff sweeps. Hold to charge a big Spin Slash.' },
-    { name: 'Little Dragon', speed: 84, desc: 'Light on her feet. Fast charge and spin.' }
+    { name: 'Fei', speed: 72, desc: 'Wide staff sweeps. Hold to charge a big Spin Slash.' },
+    { name: 'Yu', speed: 84, desc: 'Light on her feet. Fast charge and spin.' }
   ];
   const SAVE_KEY = 'kenny_games_adventure_slot', SLOTS = 10;
 
@@ -681,10 +681,10 @@
       for (let i = 0; i < L.length; i += 3) r.push(L.slice(i, i + 3)); return r; });
   }
 
-  const SPEAKER = { demon: ['Lord Mirage', 'demon'], tudi: ['Earth God', 'elder'], villager: ['Auntie Cai', 'villager'], fisher: ['Old Fisherman', 'fisher'], owner: ['Slingshot Owner', 'owner'], merchant: ['Shopkeeper', 'merchant'], innkeeper: ['Innkeeper', 'innkeeper'], soupaunt: ['Auntie Wan', 'soupaunt'], boatwright: ['Boatwright', 'boatwright'], fishkid: ['Fisher Boy', 'fishkid'], grandpa: ['Grandpa', 'grandpa'], herbgran: ['Granny Herb', 'herbgran'], mason: ['Mason', 'mason'], drumkid: ['Little Drum', 'drumkid'], bathaunt: ['Spring Lady', 'bathaunt'], hunter: ['Hunter', 'hunter'], snowkid: ['Xueniu', 'snowkid'], camelman: ['Caravan Leader', 'camelman'], bowlman: ['Bowl Vendor', 'bowlman'], teller: ['Storyteller', 'teller'], smith: ['Old Smith', 'smith'], gearmaid: ['Sister Qiao', 'gearmaid'], cogboy: ['Cog', 'cogboy'], breadaunt: ['Bread Auntie', 'breadaunt'], gemman: ['Gem Trader', 'gemman'], jargirl: ['Water Maiden', 'jargirl'], oldchess: ['Old Chess', 'oldchess'], porter: ['Porter Kang', 'porter'], fiddler: ['Fiddler', 'fiddler'], innhost: ['Inn Manager', 'innhost'], coalboy: ['Coal Boy Hei', 'coalboy'], belltuner: ['Bell Tuner', 'belltuner'], nailkid: ['Nail', 'nailkid'], rivetkid: ['Rivet', 'rivetkid'], washgear: ['Parts Washer', 'washgear'], wheelbot: ['Wheels', 'wheelbot'], beggar: ['Old Beggar', 'beggar'], sugarman: ['Candy Man', 'sugarman'], waterboy: ['Ah Niu', 'waterboy'], washmaid: ['Ah Gui', 'washmaid'], beanaunt: ['Auntie Lin', 'beanaunt'], fatkid: ['Tubby', 'fatkid'], polegirl: ['Yaya', 'polegirl'], watchman: ['Night Watchman', 'watchman'], courier: ['Swift', 'courier'], peddler: ['Peddler', 'peddler'], netmender: ['Ah Hai', 'netmender'], fishmaid: ['Ah Zhu', 'fishmaid'], fishmonger: ['Fishmonger', 'fishmonger'], bigwave: ['Big Wave', 'bigwave'], smallwave: ['Little Wave', 'smallwave'], fishgran: ['Fisher Granny', 'fishgran'], gingerman: ['Ginger Farmer', 'gingerman'], herbboy: ['Apprentice', 'herbboy'], bigdrum: ['Dali', 'bigdrum'], loudboy: ['Loudmouth', 'loudboy'], thundersage: ['Thunder Counter', 'thundersage'], weavergran: ['Weaver Granny', 'weavergran'], footone: ['Soaking Gramps', 'footone'], foottwo: ['Soaking Uncle', 'foottwo'], shoveler: ['Snow Shoveler', 'shoveler'], snowball: ['Snowball', 'snowball'], yamman: ['Yam Roaster', 'yamman'], snowdad: ['Xueniu\'s Dad', 'snowdad'], wukong: ['Wukong', 'hero0'], girl: ['Little Dragon', 'hero1'] };
+  const SPEAKER = { demon: ['Lord Mirage', 'demon'], tudi: ['Earth God', 'elder'], villager: ['Auntie Cai', 'villager'], fisher: ['Old Fisherman', 'fisher'], owner: ['Archery Master', 'owner'], merchant: ['Shopkeeper', 'merchant'], innkeeper: ['Innkeeper', 'innkeeper'], soupaunt: ['Auntie Wan', 'soupaunt'], boatwright: ['Boatwright', 'boatwright'], fishkid: ['Fisher Boy', 'fishkid'], grandpa: ['Grandpa', 'grandpa'], herbgran: ['Granny Herb', 'herbgran'], mason: ['Mason', 'mason'], drumkid: ['Little Drum', 'drumkid'], bathaunt: ['Spring Lady', 'bathaunt'], hunter: ['Hunter', 'hunter'], snowkid: ['Xueniu', 'snowkid'], camelman: ['Caravan Leader', 'camelman'], bowlman: ['Bowl Vendor', 'bowlman'], teller: ['Storyteller', 'teller'], smith: ['Old Smith', 'smith'], gearmaid: ['Sister Qiao', 'gearmaid'], cogboy: ['Cog', 'cogboy'], breadaunt: ['Bread Auntie', 'breadaunt'], gemman: ['Gem Trader', 'gemman'], jargirl: ['Water Maiden', 'jargirl'], oldchess: ['Old Chess', 'oldchess'], porter: ['Porter Kang', 'porter'], fiddler: ['Fiddler', 'fiddler'], innhost: ['Inn Manager', 'innhost'], coalboy: ['Coal Boy Hei', 'coalboy'], belltuner: ['Bell Tuner', 'belltuner'], nailkid: ['Nail', 'nailkid'], rivetkid: ['Rivet', 'rivetkid'], washgear: ['Parts Washer', 'washgear'], wheelbot: ['Wheels', 'wheelbot'], beggar: ['Old Beggar', 'beggar'], sugarman: ['Candy Man', 'sugarman'], waterboy: ['Ah Niu', 'waterboy'], washmaid: ['Ah Gui', 'washmaid'], beanaunt: ['Auntie Lin', 'beanaunt'], fatkid: ['Tubby', 'fatkid'], polegirl: ['Yaya', 'polegirl'], watchman: ['Night Watchman', 'watchman'], courier: ['Swift', 'courier'], peddler: ['Peddler', 'peddler'], netmender: ['Ah Hai', 'netmender'], fishmaid: ['Ah Zhu', 'fishmaid'], fishmonger: ['Fishmonger', 'fishmonger'], bigwave: ['Big Wave', 'bigwave'], smallwave: ['Little Wave', 'smallwave'], fishgran: ['Fisher Granny', 'fishgran'], gingerman: ['Ginger Farmer', 'gingerman'], herbboy: ['Apprentice', 'herbboy'], bigdrum: ['Dali', 'bigdrum'], loudboy: ['Loudmouth', 'loudboy'], thundersage: ['Thunder Counter', 'thundersage'], weavergran: ['Weaver Granny', 'weavergran'], footone: ['Soaking Gramps', 'footone'], foottwo: ['Soaking Uncle', 'foottwo'], shoveler: ['Snow Shoveler', 'shoveler'], snowball: ['Snowball', 'snowball'], yamman: ['Yam Roaster', 'yamman'], snowdad: ['Xueniu\'s Dad', 'snowdad'], fei: ['Fei', 'hero0'], girl: ['Yu', 'hero1'] };
   const NARR = ['（', '(', 'You got ', 'You got ', 'Received ', 'Received ', 'Bought ', 'Borrowed '], narr = s => NARR.some(k => s.startsWith(k));
 
-  const byHero = (a, b) => st.p && st.p.hero === 1 ? b : a, me = () => byHero('wukong', 'girl');
+  const byHero = (a, b) => st.p && st.p.hero === 1 ? b : a, me = () => byHero('fei', 'girl');
 
   const DZ = EN ? 7 : 8, DH = EN ? 12 : 13, dlgN = w => Math.floor((w ? 222 : 262) / DZ);
 
@@ -928,7 +928,7 @@
     villager() {
       const n = shardCount(), f = st.flags;
       const talk = f.boss_cloudpalace ? 'The black cloud is gone! I haven\'t seen a sky this blue in ages. And the Cloud Pearl is shining again. We all want to thank you.' : n >= 9 ? 'The Cloud Pearl is whole! But that black cloud is still up there... I\'m worried.' : n >= 5 ? `The Cloud Pearl gets brighter every day (${n}/9). Everyone says it's all thanks to you!` : n >= 1 ? `I hear you brought back a Cloud Pearl shard? The pearl really is glowing again (${n}/9)!` : 'Ever since the Cloud Pearl was stolen, that black cloud won\'t leave, and the monsters get meaner...';
-      say([talk, ...(n >= 1 && n < 9 ? [byHero('You look so cool twirling that staff! The kids in town have all been copying you with bamboo poles.', 'You\'re so good with that sword, miss! The girls in town all want to learn now.')] : []), ...(f.fix_arch ? ['You paid for that new archway to the south, right? I stop to admire it every time I go out.'] : f.fix_flower ? ['The flowers in the square look lovely! I water them every morning.'] : []), 'The sign in the square shows what\'s nearby. Check it if you get lost.', ...G.quests.news(), 'If you\'re itching for some fun, try the Slingshot House on the slope northwest of the square. And the Old Fisherman by the southeast pond loves to talk fishing.']);
+      say([talk, ...(n >= 1 && n < 9 ? [byHero('You look so cool twirling that staff! The kids in town have all been copying you with bamboo poles.', 'You\'re so good with that sword, miss! The girls in town all want to learn now.')] : []), ...(f.fix_arch ? ['You paid for that new archway to the south, right? I stop to admire it every time I go out.'] : f.fix_flower ? ['The flowers in the square look lovely! I water them every morning.'] : []), 'The sign in the square shows what\'s nearby. Check it if you get lost.', ...G.quests.news(), 'If you\'re itching for some fun, try the Archery Hall on the slope northwest of the square. And the Old Fisherman by the southeast pond loves to talk fishing.']);
     },
     fisher() {
       const f = st.flags, p = st.p, kinds = Object.keys(G.fish), n = Object.keys(f.book || {}).length;
@@ -992,7 +992,7 @@
     },
     owner() {
       const best = st.flags.slingBest || {}, done = SLING.filter(L => best[L.key]).map(L => `「${L.name}」`);
-      ask(['Welcome to the Slingshot House! Three ways to play: Novice has slow lanterns and four shots. Veteran is the classic game. Sharpshooter is fast and tricky, but pays the most.', ...(st.flags.slingBit ? [] : ['Hit all three on Veteran or Sharpshooter for the first time, and you win a Peach Shard too!']),
+      ask(['Welcome to the Archery Hall! Three ways to play: Novice has slow lanterns and four arrows. Veteran is the classic game. Sharpshooter is fast and tricky, but pays the most.', ...(st.flags.slingBit ? [] : ['Hit all three on Veteran or Sharpshooter for the first time, and you win a Peach Shard too!']),
         (done.length === 3 ? 'You\'ve aced all three levels. What an eye!' : done.length ? `You've already aced ${done.join('')}.` : '') + ' Which one will it be, friend?'], c => {
         if (c === 3) return say(['Come again soon.']);
         const L = SLING[c]; if (st.p.money < L.cost) return say(['You don\'t have enough silver, friend.']);
@@ -1451,7 +1451,7 @@
 
     if (cres4(p)) {
       for (let d = 0; d < 4; d++) { const [dx, dy] = DIRS[d]; st.ents.push({ type: 'shot', kind: 'crescent', four: true, hero: p.hero, friendly: true, dmg: lampOn(p, 0) ? 2 : 1, dir: d, x: p.x + dx * 12, y: p.y - 7 + dy * 12, vx: dx * 230, vy: dy * 230, life: 1.6, t: 0 }); }
-      setTimeout(() => p.hero === 0 ? snd('moon') : snd('spark'), 120);
+      fx_(p.x, p.y - 2, p.hero ? 'rainring' : 'cloudring', 0.5); setTimeout(() => p.hero === 0 ? snd('moon') : snd('spark'), 120);
     }
   }
   const bossesBeaten = () => BOSSES.filter(([f]) => st.flags[f]).length;
@@ -1496,10 +1496,10 @@
   const cres4 = p => lampStage(p) >= 3 && lampOn(p, 1);
   function lampNotice() {
     const p = st.p, n = lampStage(p), was = st.flags.lampN || 0; if (n <= was || st.shardT > 0 || st.endT > 0 || st.ents.some(e => e.boss && !e.dead)) return;
-    st.flags.lampN = n; snd('great'); const w = p.hero === 0, [hA, hB] = LAMP_HP[p.hero].map(v => v / 2), who = HERO[p.hero].name, sw = w ? 'your staff swings' : 'your sword swings', cr = w ? 'a crescent' : 'a light orb';
-    const S1 = `While the gold lantern is lit, ${sw} deal double damage, and Spin Slash hits harder too!`, S2 = `While the green lantern is lit, ${sw} shoot ${cr} forward!`, S3 = `While the green lantern is lit, releasing a charge also shoots ${cr} up, down, left, and right!`;
-    if (n - was > 1) return say([`${who} feels full of power! Lanterns light up beside your health!`].concat([S1, S2, S3].slice(was, n), n > 1 ? `The gold lantern needs at least ${hA} hearts to stay lit, and the green one needs ${hB}. If one goes out, heal up and it'll light again.` : []));
-    say(n === 1 ? [`${who} feels power surging through the ${w ? 'staff' : 'sword'}... A gold lantern appears beside your health!`, S1, `It stays lit while you have at least ${hA} hearts. If you get hurt and it goes out, heal up and it'll light again.`] : n === 2 ? ['A green lantern joins the gold one!', S2, `It goes out more easily than the gold one: you need at least ${hB} hearts to keep it lit.`] : ['The patterns on both lanterns have changed!', S3]);
+    st.flags.lampN = n; snd('great'); const w = p.hero === 0, [hA, hB] = LAMP_HP[p.hero].map(v => v / 2), who = HERO[p.hero].name, sw = w ? 'your staff swings' : 'your sword swings', cr = w ? 'a flying cloud' : 'a water dragon';
+    const S1 = `While the Fire Crest glows, ${sw} deal double damage, and Spin Slash hits harder too!`, S2 = `While the Cloud Crest glows, ${sw} send ${cr} forward!`, S3 = `While the Cloud Crest glows, releasing a charge also sends ${cr} up, down, left, and right!`;
+    if (n - was > 1) return say([`${who} feels full of power! Crests light up under your portrait!`].concat([S1, S2, S3].slice(was, n), n > 1 ? `The Fire Crest needs at least ${hA} hearts to glow, and the Cloud Crest needs ${hB}. If one goes dark, heal up and it'll glow again.` : []));
+    say(n === 1 ? [`${who} feels power surging through the ${w ? 'staff' : 'sword'}... A Fire Crest appears under your portrait!`, S1, `It glows while you have at least ${hA} hearts. If you get hurt and it goes dark, heal up and it'll glow again.`] : n === 2 ? ['A Cloud Crest appears beside the Fire Crest!', S2, `It goes dark more easily than the Fire Crest: you need at least ${hB} hearts to keep it glowing.`] : ['Both crests are now ringed with light!', S3]);
   }
 
 
@@ -4243,7 +4243,7 @@
     const m = st.mini, p = st.p, L = m.L; m.t += dt;
 
     for (const t of m.targets) { t.x += t.v * dt * (L.wobble ? 1 + L.wobble * Math.sin(m.t + t.ph) : 1); if (t.x < 40) { t.x = 40; t.v = Math.abs(t.v); } if (t.x > 280) { t.x = 280; t.v = -Math.abs(t.v); } if (t.hit > 0) t.hit -= dt; }
-    if (pressed.act && m.shots > 0 && !m.stones.length) { m.shots--; m.stones.push({ x: p.x, y: p.y - 14 }); snd('lunge', 1.5, 0.7); }
+    if (pressed.act && m.shots > 0 && !m.stones.length) { m.shots--; m.stones.push({ x: p.x, y: p.y - 14 }); snd('arrow'); }
     for (const s of m.stones) {
       s.y -= 190 * dt;
       for (const t of m.targets) if (!t.lit && Math.abs(t.x - s.x) < L.win && Math.abs(s.y - 40) < 7) { s.dead = true; t.hit = 0.5; t.lit = true; m.hits++; p.money += L.pay; snd('coin'); }
@@ -4456,7 +4456,7 @@
     const p = st.p;
     if (id[0] === '?') return { has: false, name: '？？？', desc: 'You don\'t have this yet. A faraway boss is said to have it.' };
     if (ITEMS[id]) { const it = ITEMS[id], has = p.items.includes(id); return { has, icon: it.icon, name: has ? it.name : '？？？', desc: has ? it.desc : 'You don\'t have this treasure yet.' }; }
-    if (id === 'peachbit') { const b = st.flags.pbits || 0; return { has: b > 0, icon: 'peachBit', name: b > 0 ? `Peach Shards (${b % 4}/4)` : '？？？', desc: b > 0 ? `Found in chests in the wild, at the general store, and at the Slingshot House. There are 12 in all. Every 4 make an Immortal Peach, which adds a heart. (Found: ${b}/12)` : 'You don\'t have this treasure yet.' }; }
+    if (id === 'peachbit') { const b = st.flags.pbits || 0; return { has: b > 0, icon: 'peachBit', name: b > 0 ? `Peach Shards (${b % 4}/4)` : '？？？', desc: b > 0 ? `Found in chests in the wild, at the general store, and at the Archery Hall. There are 12 in all. Every 4 make an Immortal Peach, which adds a heart. (Found: ${b}/12)` : 'You don\'t have this treasure yet.' }; }
     const k = KEYITEM[id], has = !!k.has(); return { has, icon: k.icon, name: has ? k.name : '？？？', desc: has ? k.desc : 'You don\'t have this treasure yet.' };
   }
   function drawTreasure() {
@@ -4807,7 +4807,7 @@
     else text('Wonders of Yunlai', 160, 22, { size: 30, align: 'center', color: '#ffe066' });
     if (st.help) {
       box(40, 68, 240, 118);
-      [`Arrow keys${(m => m === '↑←↓→' ? '' : '／' + m)(['up', 'left', 'down', 'right'].map(kn).join(''))}: Move (diagonals too)`, '{act}: Attack, talk (hold to charge, let go to spin)', '{magic}: Use the item in the top frame (may cost magic)', '{dash}: Dash (once you have the Wind-Fire Wheels)', '{red}/{green}: Red/Blue Spring Water (refill health/magic)', '{bgm}: Music on/off  {fish}: Fish (facing water)', (m => m === 'Esc' ? '' : m + '／')(kn('esc')) + 'Esc/Enter/1: Menu (items, map, settings, save)', 'Pad: A Attack  B Item  X Dash  Y Fish  LB/RB Red/Blue Water'].forEach((s, i) => text(s, 50, 72 + i * 12, { size: i === 7 ? 8 : 10 }));
+      [`Arrow keys${(m => m === '↑←↓→' ? '' : '／' + m)(['up', 'left', 'down', 'right'].map(kn).join(''))}: Move (diagonals too)`, '{act}: Attack, talk (hold to charge, let go to spin)', '{magic}: Use the item in the top-right frame (may cost magic)', '{dash}: Dash (once you have the Wind-Fire Wheels)', '{red}/{green}: Red/Blue Spring Water (refill health/magic)', '{bgm}: Music on/off  {fish}: Fish (facing water)', (m => m === 'Esc' ? '' : m + '／')(kn('esc')) + 'Esc/Enter/1: Menu (items, map, settings, save)', 'Pad: A Attack  B Item  X Dash  Y Fish  LB/RB Red/Blue Water'].forEach((s, i) => text(s, 50, 72 + i * 12, { size: i === 7 ? 8 : 10 }));
       text('{act} Back  You can change keys in Settings', 160, 172, { size: 9, align: 'center', color: '#c9c9d8' });
     } else {
       box(104, 90, 112, 84);
@@ -4837,42 +4837,40 @@
   }
   function drawHud() {
     const p = st.p;
-    { const g = bx.createLinearGradient(0, 0, 0, 30); g.addColorStop(0, 'rgba(10,8,30,0.55)'); g.addColorStop(1, 'rgba(10,8,30,0)'); bx.fillStyle = g; bx.fillRect(0, 0, W, 30); }
+    { const g = bx.createLinearGradient(0, 0, 0, 40); g.addColorStop(0, 'rgba(10,8,30,0.58)'); g.addColorStop(1, 'rgba(10,8,30,0)'); bx.fillStyle = g; bx.fillRect(0, 0, W, 40); }
+    G.drawFaceIn(bx, 'hero' + p.hero, 4, 4, 26, S);
     const hn = p.maxHp / 2, rowsH = Math.ceil(hn / 8), dy = (rowsH - 1) * 9;
     for (let h = 0; h < hn; h++) {
-      const im = (warded() ? spr.heartGold : spr.heart)[p.hp >= (h + 1) * 2 ? 2 : p.hp === h * 2 + 1 ? 1 : 0], b = h === Math.ceil(p.hp / 2) - 1 ? Math.max(0, Math.sin(st.t * (p.hp <= 2 ? 9 : 5))) ** 3 * 0.13 : 0, x = 6 + (h % 8) * 10, y = 4 + Math.floor(h / 8) * 9;
+      const im = (warded() ? spr.heartGold : spr.heart)[p.hp >= (h + 1) * 2 ? 2 : p.hp === h * 2 + 1 ? 1 : 0], b = h === Math.ceil(p.hp / 2) - 1 ? Math.max(0, Math.sin(st.t * (p.hp <= 2 ? 9 : 5))) ** 3 * 0.13 : 0, x = 34 + (h % 8) * 10, y = 4 + Math.floor(h / 8) * 9;
       bx.fillStyle = 'rgba(8,4,20,0.4)'; bx.beginPath(); bx.ellipse(x + 4.3, y + 7.7, 3.4, 0.9, 0, 0, 7); bx.fill(); midImg(im, x + G.iw(im) / G.K / 2, y + G.ih(im) / G.K / 2, 1 + b);
     }
-    text('Magic', 6, 14 + dy, { size: 8, mw: 20 }); bx.fillStyle = '#1a1020'; rr(27, 16 + dy, 62, 7, 1.6); bx.fill(); bx.fillStyle = '#1c2a5a'; bx.fillRect(28, 17 + dy, 60, 5);
-    { const w = Math.round(p.mp * 0.6), y = 17 + dy; let g = bx.createLinearGradient(0, y, 0, y + 5); g.addColorStop(0, '#8cc6ff'); g.addColorStop(0.35, '#3a8af0'); g.addColorStop(1, '#2058c0'); bx.fillStyle = g; bx.fillRect(28, y, w, 5); bx.fillStyle = '#b4dcff'; bx.fillRect(28, y, w, 0.7);
-      const x = 18 + (st.t * 22) % 110, a = Math.max(28, x), b = Math.min(28 + w, x + 10); if (b > a) { g = bx.createLinearGradient(x, 0, x + 10, 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.5, 'rgba(255,255,255,0.5)'); g.addColorStop(1, 'rgba(255,255,255,0)'); bx.fillStyle = g; bx.fillRect(a, y, b - a, 5); } }
+    text('Magic', 34, 14 + dy, { size: 8, mw: 20 }); bx.fillStyle = '#1a1020'; rr(55, 16 + dy, 58, 7, 1.6); bx.fill(); bx.fillStyle = '#1c2a5a'; bx.fillRect(56, 17 + dy, 56, 5);
+    { const w = Math.round(p.mp * 0.56), y = 17 + dy; let g = bx.createLinearGradient(0, y, 0, y + 5); g.addColorStop(0, '#8cc6ff'); g.addColorStop(0.35, '#3a8af0'); g.addColorStop(1, '#2058c0'); bx.fillStyle = g; bx.fillRect(56, y, w, 5); bx.fillStyle = '#b4dcff'; bx.fillRect(56, y, w, 0.7);
+      const x = 46 + (st.t * 22) % 110, a = Math.max(56, x), b = Math.min(56 + w, x + 10); if (b > a) { g = bx.createLinearGradient(x, 0, x + 10, 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.5, 'rgba(255,255,255,0.5)'); g.addColorStop(1, 'rgba(255,255,255,0)'); bx.fillStyle = g; bx.fillRect(a, y, b - a, 5); } }
     for (let k = 0; k < 2; k++) if (lampHas(p, k)) {
-      const on = lampOn(p, k), x = 93 + k * 16, y = 4 + Math.round(dy / 2), L = st.lampFx = st.lampFx || [[on, -9], [on, -9]], Q = L[k] || (L[k] = [on, -9]); if (Q[0] !== on) { Q[0] = on; Q[1] = st.t; }
-      const u = Math.max(0, 1 - (st.t - Q[1]) / 0.45), a = (on ? 0.36 + 0.05 * Math.sin(st.t * 7 + k * 2) + 0.03 * Math.sin(st.t * 17 + k) : 0) + u * 0.5, c = !on ? '255,90,70' : k ? '110,255,140' : '255,190,70';
-      if (a > 0.01) { const r = 14 + u * 8, X = x + 7.3, Y = y + 9.5, g = bx.createRadialGradient(X, Y, 0, X, Y, r); g.addColorStop(0, `rgba(${c},${a})`); g.addColorStop(1, `rgba(${c},0)`); bx.globalCompositeOperation = 'lighter'; bx.fillStyle = g; bx.fillRect(X - r, Y - r, r * 2, r * 2); bx.globalCompositeOperation = 'source-over'; }
-      icon(k ? 'lampB' : 'lampA', x, y, (lampStage(p) >= 3 ? 2 : 0) + (on ? 1 : 0));
+      const on = lampOn(p, k), L = st.lampFx = st.lampFx || [[on, -9], [on, -9]], Q = L[k] || (L[k] = [on, -9]); if (Q[0] !== on) { Q[0] = on; Q[1] = st.t; }
+      const X = 10.5 + k * 14, Y = 38.5, u = Math.max(0, 1 - (st.t - Q[1]) / 0.45), c = !on ? '255,80,70' : k ? '130,200,255' : '255,130,60';
+      if (u > 0) { const r = 7 + (1 - u) * 9; bx.strokeStyle = `rgba(${c},${u})`; bx.lineWidth = 1.2; bx.beginPath(); bx.arc(X, Y, r, 0, 7); bx.stroke(); }
+      midImg(spr[k ? 'markCloud' : 'markFire'][(lampStage(p) >= 3 ? 2 : 0) + (on ? 1 : 0)], X, Y, 1 + (on ? u * 0.3 : 0));
+      if (on) { const q = (st.t * 0.45 + k * 0.5) % 1 * 3; if (q < 1) { bx.save(); bx.beginPath(); bx.arc(X, Y, 5.4, 0, 7); bx.clip(); bx.globalCompositeOperation = 'lighter'; bx.fillStyle = 'rgba(255,255,255,0.28)'; bx.beginPath(); const x = X - 9 + q * 18; bx.moveTo(x - 1, Y + 7); bx.lineTo(x + 1.6, Y + 7); bx.lineTo(x + 4.6, Y - 7); bx.lineTo(x + 2, Y - 7); bx.fill(); bx.restore(); } }
     }
-    box(134, 3, 20, 20);
-    if (st.quaff && st.t < st.quaff.until) { const im = spr[st.quaff.c === 'r' ? 'gourdR' : 'gourdG']; pxImg(im, 144 - G.iw(im) / G.K / 2, 13 - G.ih(im) / G.K / 2); }
-    else if (ITEMS[p.item] && p.items.includes(p.item)) { const im = spr[ITEMS[p.item].icon]; pxImg(im, 144 - G.iw(im) / G.K / 2, 13 - G.ih(im) / G.K / 2); }
-    else if (st.flags.token) icon('token', 138, 6);
+    box(294, 4, 22, 22);
+    { const mid = im => pxImg(im, 305 - G.iw(im) / G.K / 2, 15 - G.ih(im) / G.K / 2); if (st.quaff && st.t < st.quaff.until) mid(spr[st.quaff.c === 'r' ? 'gourdR' : 'gourdG']); else if (ITEMS[p.item] && p.items.includes(p.item)) mid(spr[ITEMS[p.item].icon]); else if (st.flags.token) mid(spr.token); }
     if (dun()) {
-      icon('key', 167, 16); text('×' + (st.flags['keys_' + st.map] || 0), 176, 16, { size: 9 });
-      if (st.flags['bk_' + st.map]) icon('bigkey', 194, 14);
-      if (st.flags['dmap_' + st.map]) icon('dmap', 205, 16);
-      if (st.flags['cmp_' + st.map]) icon('compass', 219, 16);
+      let x = 291; if (st.flags['cmp_' + st.map]) icon('compass', x -= 14, 17); if (st.flags['dmap_' + st.map]) icon('dmap', x -= 15, 17); if (st.flags['bk_' + st.map]) icon('bigkey', x -= 12, 15);
+      const s = '×' + (st.flags['keys_' + st.map] || 0), w = s.length * 5.4; text(s, x - 3, 17, { size: 9, align: 'right' }); icon('key', x - w - 13, 17);
     }
-    p.gourds.forEach((c, i) => icon('gourdS', 162 + i * 9, 3, c === 'r' ? 1 : c === 'g' ? 2 : 0));
+    p.gourds.forEach((c, i) => icon('gourdS', 307 - (p.gourds.length - 1 - i) * 9, 29, c === 'r' ? 1 : c === 'g' ? 2 : 0));
     if (st.coinShow == null || st.coinP !== p || Math.abs(p.money - st.coinShow) > 400) { st.coinShow = p.money; st.coinP = p; st.coinT = -9; }
     const cd = p.money - st.coinShow, dts = Math.min(0.05, Math.max(0, st.t - (st.coinAt || 0))); st.coinAt = st.t; if (cd) { st.coinShow += Math.sign(cd) * Math.min(Math.abs(cd), Math.max(24, Math.abs(cd) * 3) * dts); if (cd > 0) st.coinT = st.t; }
-    const pop = Math.max(0, 1 - (st.t - st.coinT) * 4), ci = spr.coin, ck = 1 + pop * 0.25; bx.imageSmoothingEnabled = false; bx.drawImage(ci, 210 - G.iw(ci) / G.K / 2 * ck, 10 - G.ih(ci) / G.K / 2 * ck, G.iw(ci) / G.K * ck, G.ih(ci) / G.K * ck);
-    text('×' + Math.round(st.coinShow), 216, 5 - pop, { size: 9 + pop * 1.6, color: pop > 0.05 ? '#ffe066' : '#fff' });
+    const pop = Math.max(0, 1 - (st.t - st.coinT) * 4), ci = spr.coin, ck = 1 + pop * 0.25, ms = '×' + Math.round(st.coinShow), mx = 290 - ms.length * 5.6; bx.imageSmoothingEnabled = false; bx.drawImage(ci, mx - 6 - pop * 4 - G.iw(ci) / G.K / 2 * ck, 10 - G.ih(ci) / G.K / 2 * ck, G.iw(ci) / G.K * ck, G.ih(ci) / G.K * ck);
+    text(ms, 290, 5 - pop, { align: 'right', size: 9 + pop * 1.6, color: pop > 0.05 ? '#ffe066' : '#fff' });
     let fishN = 0; for (const k in p.basket) fishN += p.basket[k];
-    if (fishN) { fishIcon('crucian', 254, 3, 13); text('×' + fishN, 268, 5, { size: 9 }); }
+    if (fishN) { const s = '×' + fishN, x = mx - 17; text(s, x, 5, { size: 9, align: 'right' }); fishIcon('crucian', x - s.length * 5.6 - 14, 3, 13); }
     const boss = st.ents.find(e => e.boss && !e.dead);
-    if (boss) { text(boss.name, 104, 25 + dy, { size: 9, align: 'right', color: '#ffd0a0' }); bar(108, 27 + dy, 108, 5, boss.hp / boss.max, boss.phase >= 3 ? '#ff5a3a' : boss.phase === 2 ? '#ffa23a' : '#7cd050'); }
-    if (EN && st.toast && !st.pause && !st.list && G.tw(half(keyfy(st.toast.s))) > 30) { const [L, k] = para(st.toast.s, 30, 2); L.forEach((s, i) => text(s, 160, (boss ? 38 : 32) + dy + i * 12 * k, { size: 10 * k, align: 'center', color: '#ffe066' })); }
-    else if (st.toast && !st.pause && !st.list) text(st.toast.s, 160, (boss ? 38 : 32) + dy, { size: Math.min(11, 308 / G.tw(st.toast.s)), align: 'center', color: '#ffe066' });
+    if (boss) { text(boss.name, 167, 5, { size: 9, mw: 92, align: 'center', color: '#ffd0a0' }); bar(122, 18, 90, 5, boss.hp / boss.max, boss.phase >= 3 ? '#ff5a3a' : boss.phase === 2 ? '#ffa23a' : '#7cd050'); }
+    if (EN && st.toast && !st.pause && !st.list && G.tw(half(keyfy(st.toast.s))) > 30) { const [L, k] = para(st.toast.s, 30, 2); L.forEach((s, i) => text(s, 160, 32 + dy + i * 12 * k, { size: 10 * k, align: 'center', color: '#ffe066' })); }
+    else if (st.toast && !st.pause && !st.list) text(st.toast.s, 160, 32 + dy, { size: Math.min(11, 308 / G.tw(st.toast.s)), align: 'center', color: '#ffe066' });
     if (st.asNote && !st.pause && !st.dialog) text(st.asNote.s, 314, 186, { size: 8, align: 'right', color: '#c9e8ff' });
     if (st.banner && !st.pause) { const b = st.banner, a = Math.min(1, b.t / 0.5, (2.6 - b.t) / 0.4); const g = bx.createLinearGradient(0, 0, W, 0), w = 160 * ease(Math.min(1, Math.max(0, (2.6 - b.t) / 0.5))); g.addColorStop(0, `rgba(10,6,20,${0.2 * a})`); g.addColorStop(0.5, `rgba(10,6,20,${0.62 * a})`); g.addColorStop(1, `rgba(10,6,20,${0.2 * a})`); bx.fillStyle = g; bx.fillRect(0, 74, W, 34); bx.fillStyle = `rgba(232,196,90,${0.55 * a})`; bx.fillRect(160 - w, 74, w * 2, 0.5); bx.fillRect(160 - w, 107.5, w * 2, 0.5); text(b.s, 160, 80, { size: 20, align: 'center', color: `rgba(255,214,120,${a})` }); }
   }
@@ -4925,8 +4923,8 @@
   function drawMini() {
     const m = st.mini, cy = Math.round(st.cam.y);
     for (const t of m.targets) pxImg(t.hit > 0 || t.lit ? spr.lanternHit : spr.lantern, Math.round(t.x) - 6, 32 - cy);
-    bx.fillStyle = '#d0d4dc'; for (const s of m.stones) bx.fillRect(Math.round(s.x) - 1, Math.round(s.y) - cy, 3, 3);
-    text(`[${m.L.name}] Shots ×` + m.shots + '  Press {act} at the right time to shoot', 160, 184, { size: 10, align: 'center', color: '#ffe066' });
+    { const A = G.powers.arrow(), cx = Math.round(st.cam.x); for (const s of m.stones) pxImg(A.im, s.x - cx - A.at[0] / G.K, s.y - cy - A.at[1] / G.K); }
+    text(`[${m.L.name}] Arrows ×` + m.shots + '  Press {act} at the right time to shoot', 160, 184, { size: 10, align: 'center', color: '#ffe066' });
   }
 
 

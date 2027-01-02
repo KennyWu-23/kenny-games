@@ -1,4 +1,4 @@
-// q_cres.js：集氣放出四方月牙後馬上普通揮擊，也要射得出月牙；連揮時同時最多兩個
+// q_cres.js：集氣往四方放出飛雲／水龍後馬上普通揮擊，也要放得出來；連揮時同時最多兩個
 const p=st.p,FL='cellar palace lavacave icepalace tomb sandcity tower bogcave gearworks cloudpalace'.split(' ');FL.forEach(k=>st.flags['boss_'+k]=true);st.flags.lampN=9;
 const dn=c=>dispatchEvent(new KeyboardEvent('keydown',{code:c})),up=c=>dispatchEvent(new KeyboardEvent('keyup',{code:c})),cr=()=>st.ents.filter(e=>e.kind==='crescent'&&!e.dead);
 for(const hero of[0,1])for(const dir of[0,3]){D.loadMap('hub',19,14,0);await W(500);for(let i=0;i<4;i++){st.dialog=st.hold=null;st.lampFx=null;await W(60)}

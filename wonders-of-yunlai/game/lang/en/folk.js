@@ -6,7 +6,7 @@
 (function () {
   const T = G.T, S = () => G.st, F = () => S().flags, sin = Math.sin, cos = Math.cos, rnd = (a, b) => a + Math.random() * (b - a);
   const K = {};
-  const hero = (a, b) => S().p && S().p.hero === 1 ? b : a, beat = m => !!F()['boss_' + m], done = q => F()['s_' + q] === 2, over = () => !!F().cleared, name = () => hero('Wukong', 'Little Dragon');
+  const hero = (a, b) => S().p && S().p.hero === 1 ? b : a, beat = m => !!F()['boss_' + m], done = q => F()['s_' + q] === 2, over = () => !!F().cleared, name = () => hero('Fei', 'Yu');
   const pick = L => L[Math.floor(Math.random() * L.length)];
 
   const age = () => over() ? 2 : K.beat() >= 2 || done('lampHub') ? 1 : 0;
@@ -28,7 +28,7 @@
     },
     washmaid: {
       hi: () => ['Scrub, scrub, scrub...', 'Why won\'t this come out?'],
-      say: a => [beat('palace') ? ['The river\'s safe at last. Clean clothes, bright heart.', 'Still, I like it here. Auntie Lin keeps me company.'] : ['The south river\'s full of odd noises. I won\'t wash there now.', 'So Ah Niu hauls me water, and I scrub away here.'], a === 2 ? ['Now the wash dries in no time!', 'Under the clouds, three days and still wet.'] : ['It\'s the Slingshot Owner\'s. Look at these holes!', 'He blames mice. I blame his own slingshot.']]
+      say: a => [beat('palace') ? ['The river\'s safe at last. Clean clothes, bright heart.', 'Still, I like it here. Auntie Lin keeps me company.'] : ['The south river\'s full of odd noises. I won\'t wash there now.', 'So Ah Niu hauls me water, and I scrub away here.'], a === 2 ? ['Now the wash dries in no time!', 'Under the clouds, three days and still wet.'] : ['It\'s the Archery Master\'s. Look at these holes!', 'He blames mice. I blame his own arrows.']]
     },
     beanaunt: {
       hi: () => ['Come here, listen up...', 'Did you hear the news?'],

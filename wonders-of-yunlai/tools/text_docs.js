@@ -40,10 +40,10 @@ const guide = read('docs/game_guide.html'), TOWN = [], HOME = {};
 
 // ───── 4. 分類 ─────
 const TABS = ['主線故事', '鎮上的人', '支線任務', '地點和牌子', '道具和商店', '妖怪和戰鬥', '選單'], G = {}; TABS.forEach(t => { G[t] = new Map(); });
-// 「＠」開頭是主角自己說的；byHero 裡沒有「＠」的，是別人對他說的或旁白，標成「玩悟空時」
-const put = (tab, head, name, who, t, l) => { t = show(t); if (!HAN.test(t) || /^(悟空|小龍女)$/.test(t) && t === who || /^零一二三/.test(t)) return; let me = who || ''; if (/^＠/.test(t)) { t = t.slice(1); me = me === '悟空' || me === '小龍女' ? me : '主角'; } else if (me === '悟空' || me === '小龍女') me = '玩' + me + '時'; const H = G[tab], k = head + '|' + name; if (!H.has(k)) H.set(k, []); const L = H.get(k); if (!L.some(r => r[0] === me && r[1] === t)) L.push([me, t]); };
-// 悟空的說法、小龍女的說法：byHero('…', '…')
-const hero = (L, i) => /(byHero|hero)\($/.test(L[i].pre) ? '悟空' : i && /^\s*,\s*$/.test(L[i].gap) && /(byHero|hero)\($/.test(L[i - 1].pre) ? '小龍女' : '';
+// 「＠」開頭是主角自己說的；byHero 裡沒有「＠」的，是別人對他說的或旁白，標成「玩小飛時」
+const put = (tab, head, name, who, t, l) => { t = show(t); if (!HAN.test(t) || /^(小飛|小雨)$/.test(t) && t === who || /^零一二三/.test(t)) return; let me = who || ''; if (/^＠/.test(t)) { t = t.slice(1); me = me === '小飛' || me === '小雨' ? me : '主角'; } else if (me === '小飛' || me === '小雨') me = '玩' + me + '時'; const H = G[tab], k = head + '|' + name; if (!H.has(k)) H.set(k, []); const L = H.get(k); if (!L.some(r => r[0] === me && r[1] === t)) L.push([me, t]); };
+// 小飛的說法、小雨的說法：byHero('…', '…')
+const hero = (L, i) => /(byHero|hero)\($/.test(L[i].pre) ? '小飛' : i && /^\s*,\s*$/.test(L[i].gap) && /(byHero|hero)\($/.test(L[i - 1].pre) ? '小雨' : '';
 const lineOf = (src, re) => { const i = src.split('\n').findIndex(l => re.test(l)); if (i < 0) throw new Error('程式改過了，找不到分段的地方：' + re); return i + 1; };
 
 // ── game.js：從哪一行開始算哪一類（用程式裡的字找，不怕行數變；一樣的分類可以出現好幾次）──
@@ -52,7 +52,7 @@ const HINT = ['妖怪和戰鬥', '戰鬥提示'], CUT = [
   [/^ {2}function drinkSpring/, '道具和商店', '商店', '靈泉、仙泉'], [/^ {2}\/\/ 土地公指路：/, '主線故事', '故事', '土地公的指路', '土地公'], [/^ {4}merchant\(\) \{/, 'NPC'], [/^ {2}\/\/ 蟠桃：體力上限加一顆心/, '道具和商店', '道具', '拿到東西的時候'], [/^ {2}\/\/ ── 迷宮的門 ──/, ...HINT, '門、石獅、登雲台'],
   [/^ {2}\/\/ ─+ 戰鬥 ─/, ...HINT, '走路、機關'], [/^ {2}const BOSS_LINE = /, '主線故事', '故事', '打倒魔王之後', 'PAIR'], [/^ {2}const SHARD_LINE = /, '主線故事', '故事', '打倒魔王之後', 'SHARD'], [/^ {2}function shardMsg/, '主線故事', '故事', '打倒魔王之後'], [/^ {2}function lampNotice/, '主線故事', '故事', '三階段燈籠'], [/^ {2}\/\/ 冰面：速度慢慢追上/, ...HINT, '走路、機關'], [/^ {2}const ITEMS = \{/, '道具和商店', '道具', '主道具'],
   [/^ {2}\/\/ ── 芭蕉扇的風/, ...HINT, '走路、機關'], [/^ {2}\/\/ ─+ 魔王（共通） ─/, ...HINT, '魔王共同'], [/^ {2}\/\/ ─+ 開場演出 ─/, '主線故事', '故事', '開場'], [/^ {2}\/\/ ─+ 結局 ─/, '主線故事', '故事', '結局'], [/^ {2}function playerDown/, '主線故事', '故事', '倒下、重新挑戰'], [/^ {2}function hurt\(/, ...HINT, '走路、機關'],
-  [/^ {2}\/\/ ─+ 小遊戲：彈弓打燈籠 ─/, '道具和商店', '商店', '彈弓屋'], [/^ {2}\/\/ ─+ 存檔 ─/, '選單', '選單', '存檔'], [/^ {2}\/\/ ─+ 妖怪圖鑑 ─/, '妖怪和戰鬥', '圖鑑', '妖怪圖鑑'], [/^ {2}\/\/ ─+ 暫停選單 ─/, '選單', '選單', '暫停選單、設定'], [/^ {2}const KEYITEM = \{/, '道具和商店', '道具', '寶物'], [/^ {4}\/\/ 統計$/, '選單', '選單', '暫停選單、設定']];
+  [/^ {2}\/\/ ─+ 小遊戲：射箭射燈籠 ─/, '道具和商店', '商店', '射箭館'], [/^ {2}\/\/ ─+ 存檔 ─/, '選單', '選單', '存檔'], [/^ {2}\/\/ ─+ 妖怪圖鑑 ─/, '妖怪和戰鬥', '圖鑑', '妖怪圖鑑'], [/^ {2}\/\/ ─+ 暫停選單 ─/, '選單', '選單', '暫停選單、設定'], [/^ {2}const KEYITEM = \{/, '道具和商店', '道具', '寶物'], [/^ {4}\/\/ 統計$/, '選單', '選單', '暫停選單、設定']];
 const BOSS = {}; { let k = ''; for (const l of read('game/src/maps.js').split('\n')) { const m = l.match(/^ {4}(\w+): (?:\{|\(\(\) => \{)$/), b = l.match(/type: 'boss'[^}]*?name: '([^']+)'/); if (m) k = m[1]; if (b && !BOSS[k]) BOSS[k] = b[1]; } }
 const npc = (id, t, l, who) => { const n = WHO[id]; if (!n || !HOME[n]) return false; put('鎮上的人', HOME[n], n, who, t, l); return true; };
 {
@@ -64,7 +64,7 @@ const npc = (id, t, l, who) => { const n = WHO[id]; if (!n || !HOME[n]) return f
     if (c[2] === '妖怪圖鑑') { const m = q.pre.match(/\['\w+', '([^']+)', '([^']+)', $/); if (m) return put(c[0], c[1], c[2], m[1] + '（' + m[2] + '）', q.t, q.l); if (/\['\w+', ('[^']+', )?$/.test(q.pre)) return; }
     if (/^(主道具|寶物)$/.test(c[2])) { const nm = GM.split('\n')[q.l - 1].match(/^ {4}\w+: \{ name: '([^']+)'/); if (nm && q.t === nm[1]) return; if (nm) return put(c[0], c[1], c[2], nm[1], q.t, q.l); }
     const h = hero(Q, i); if (c[0] === 'NPC') { if (!npc(own[q.l], q.t, q.l, h)) put('鎮上的人', '其他', '其他', h, q.t, q.l); return; }
-    const bk = BOSS[([...q.pre.matchAll(/(\w+): /g)].pop() || [])[1]] || '', pair = c[3] === 'PAIR' ? (/: \[$/.test(q.pre) ? '悟空' : '小龍女') + '・' + bk : c[3] === 'SHARD' ? bk + '的碎片' : c[3]; put(c[0], c[1], c[2], h || (/^土地公$/.test(pair || '') ? '' : pair), q.t, q.l);
+    const bk = BOSS[([...q.pre.matchAll(/(\w+): /g)].pop() || [])[1]] || '', pair = c[3] === 'PAIR' ? (/: \[$/.test(q.pre) ? '小飛' : '小雨') + '・' + bk : c[3] === 'SHARD' ? bk + '的碎片' : c[3]; put(c[0], c[1], c[2], h || (/^土地公$/.test(pair || '') ? '' : pair), q.t, q.l);
   });
 }
 
@@ -127,7 +127,7 @@ const LINES = [['故事', '怎麼接'],
   ['一封信', '客棧老闆娘 → 灣嬸 → 燈會重逢 → 結局輪流吃飯'],
   ['三斤薑', '灣嬸 → 藥婆 → 薑農'],
   ['師徒', '船匠 ↔ 老鐵匠 → 新槌子 → 燈會拉正衣領'],
-  ['老搭檔', '碗攤老闆 ↔ 彈弓屋老闆 → 招牌掛回去'],
+  ['老搭檔', '碗攤老闆 ↔ 射箭館老闆 → 招牌掛回去'],
   ['三十年的賭約', '老漁翁 ↔ 阿爺 → 一起釣魚'],
   ['最後一封信', '阿快 → 破碗爺（以前點燈的人）'],
   ['夜明珠', '寶石商人 → 主角 → 小胖 → 寶石商人改賣彈珠'],
